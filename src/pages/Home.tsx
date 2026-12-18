@@ -109,7 +109,7 @@ export default function Home() {
               <span dir="ltr">YouTube Shorts</span> بحسب ما نتفق عليه لكل حملة.
             </p>
           </div>
-          <div className="pt-12">
+          <div className="lg:pt-12">
             <HeroPhones />
           </div>
         </div>

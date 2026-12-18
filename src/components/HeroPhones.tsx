@@ -52,7 +52,7 @@ export default function HeroPhones() {
 
   return (
     <div
-      className="relative mx-auto w-full max-w-[34rem]"
+      className="relative mx-auto w-full max-w-[34rem] pb-12"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
@@ -93,25 +93,25 @@ export default function HeroPhones() {
             </div>
           );
         })}
+          {/* Dots, centred under the front phone */}
+          {n > 1 && (
+            <div className="absolute inset-x-0 top-full z-40 mt-5 flex justify-center gap-2" role="group" aria-label="المقاطع">
+              {slides.map((s, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => setActive(i)}
+                  aria-label={s.kind === "clip" ? `مقطع ${s.clip.handle}` : `مثال توضيحي ${i + 1}`}
+                  aria-current={i === active}
+                  className="flex h-6 items-center"
+                >
+                  <span className={`block h-1.5 rounded-full transition-all ${i === active ? "w-6 bg-accent" : "w-1.5 bg-white/30"}`} />
+                </button>
+              ))}
+            </div>
+          )}
       </div>
 
-      {/* Dots */}
-      {n > 1 && (
-        <div className="mt-8 flex justify-center gap-2" role="group" aria-label="المقاطع">
-          {slides.map((s, i) => (
-            <button
-              key={i}
-              type="button"
-              onClick={() => setActive(i)}
-              aria-label={s.kind === "clip" ? `مقطع ${s.clip.handle}` : `مثال توضيحي ${i + 1}`}
-              aria-current={i === active}
-              className="flex h-6 items-center"
-            >
-              <span className={`block h-1.5 rounded-full transition-all ${i === active ? "w-6 bg-accent" : "w-1.5 bg-white/30"}`} />
-            </button>
-          ))}
-        </div>
-      )}
     </div>
   );
 }
