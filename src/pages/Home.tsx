@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowUpLeft, Check, FileBarChart, Megaphone, Mic, Plus, Podcast, Scissors, Target, Upload } from "lucide-react";
-import HeroVisual from "../components/HeroVisual";
+import HeroPhones from "../components/HeroPhones";
 import Section from "../components/Section";
 import TikTokClip from "../components/TikTokClip";
 import { moreClips } from "../data/clips";
@@ -74,42 +74,44 @@ export default function Home() {
   return (
     <>
       {/* Hero */}
-      <section id="top" aria-labelledby="hero-title" className="relative overflow-hidden pt-14 pb-20 sm:pt-20 sm:pb-24">
+      <section id="top" aria-labelledby="hero-title" className="relative overflow-hidden pt-12 pb-16 sm:pt-16 lg:pt-20 lg:pb-20">
+        {/* Glow behind the phones, towards the inline end (left in RTL) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[42rem]"
-          style={{ background: "radial-gradient(60% 55% at 50% 0%, rgba(86,66,230,0.38) 0%, rgba(86,66,230,0.08) 55%, transparent 100%)" }}
+          className="pointer-events-none absolute inset-0"
+          style={{ background: "radial-gradient(55% 75% at 12% 55%, rgba(86,66,230,0.55) 0%, rgba(86,66,230,0.14) 45%, transparent 75%)" }}
         />
-        <div className="container-x relative text-center">
-          <p className="mx-auto inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/[0.04] px-4 py-1.5 text-sm font-medium text-muted">
-            <span aria-hidden="true" className="size-2 rounded-full bg-accent" />
-            وكالة مقاطع قصيرة للمؤثرين والبودكاست والعلامات
-          </p>
-          <h1 id="hero-title" className="mx-auto mt-7 max-w-4xl text-[2.75rem] leading-[1.2] font-bold text-balance sm:text-7xl sm:leading-[1.15] lg:text-[5.5rem]">
-            خلّ محتواك الطويل <span className="text-gradient">يوصل أبعد</span>
-          </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg text-muted sm:text-xl">
-            نحوّل حلقاتك وبثوثك إلى مقاطع قصيرة، وندير نشرها عبر صناع مقاطع مختارين لحملتك.
-          </p>
-          <div className="mt-9 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
-            <a href="#request-campaign" className="btn btn-primary min-h-14 py-1.5 ps-8 pe-2.5 text-lg">
-              اطلب حملة
-              <span className="btn-arrow size-10">
-                <ArrowUpLeft aria-hidden="true" className="size-5" />
+        <div className="container-x relative grid items-center gap-16 lg:grid-cols-[1fr_1.05fr] lg:gap-10">
+          <div className="text-center">
+            <h1 id="hero-title">
+              <span className="block text-xl font-medium text-ink sm:text-2xl">خلّ محتواك الطويل</span>
+              <span className="text-gradient mt-1 block text-[3.4rem] leading-[1.15] font-bold sm:text-7xl lg:text-[5.25rem]">
+                يوصل أبعد
               </span>
-            </a>
-            <a href="#join-publisher" className="btn btn-secondary min-h-14 px-8 text-lg">
-              انضم كناشر
-              <ArrowUpLeft aria-hidden="true" className="size-5" />
-            </a>
+            </h1>
+            <p className="mx-auto mt-5 max-w-xl text-lg text-ink/85 sm:text-xl">
+              نحوّل حلقاتك وبثوثك إلى مقاطع قصيرة، وندير نشرها عبر صناع مقاطع مختارين لحملتك.
+            </p>
+            <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
+              <a href="#request-campaign" className="btn btn-primary min-h-14 py-1.5 ps-8 pe-2.5 text-lg">
+                اطلب حملة
+                <span className="btn-arrow size-10">
+                  <ArrowUpLeft aria-hidden="true" className="size-5" />
+                </span>
+              </a>
+              <a href="#join-publisher" className="btn btn-secondary min-h-14 px-8 text-lg">
+                انضم كناشر
+                <ArrowUpLeft aria-hidden="true" className="size-5" />
+              </a>
+            </div>
+            <p className="mt-6 text-sm text-muted">
+              ننشر على <span dir="ltr">TikTok</span> و<span dir="ltr">Instagram Reels</span> و
+              <span dir="ltr">YouTube Shorts</span> بحسب ما نتفق عليه لكل حملة.
+            </p>
           </div>
-          <p className="mt-6 text-sm text-muted">
-            ننشر على <span dir="ltr">TikTok</span> و<span dir="ltr">Instagram Reels</span> و
-            <span dir="ltr">YouTube Shorts</span> بحسب ما نتفق عليه لكل حملة.
-          </p>
-        </div>
-        <div className="container-x relative mt-14 sm:mt-20">
-          <HeroVisual />
+          <div className="pt-12">
+            <HeroPhones />
+          </div>
         </div>
       </section>
 

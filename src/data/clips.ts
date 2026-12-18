@@ -2,7 +2,7 @@
   Real clips, shown through TikTok's own player (nothing is downloaded or re-hosted).
   Add only clips you have the right to show.
   To add one: copy the video link and put the number at its end in `id`.
-  The first three clips fill the home page hero's cards (middle, then right, then left);
+  The first clips rotate as phones in the home page hero (up to four);
   any others appear in the "نماذج مقاطع" section.
 */
 export interface Clip {
@@ -12,6 +12,9 @@ export interface Clip {
   handle: string;
   url: string;
   label?: string;
+  /** Optional real, approved figures shown under the phone, e.g. "1.2M+". Leave out if not confirmed. */
+  views?: string;
+  likes?: string;
 }
 
 export const clips: Clip[] = [
@@ -29,5 +32,5 @@ export const clips: Clip[] = [
   },
 ];
 
-export const heroClips: Clip[] = clips.slice(0, 3);
-export const moreClips: Clip[] = clips.slice(3);
+export const heroClips: Clip[] = clips.slice(0, 4);
+export const moreClips: Clip[] = clips.slice(4);
