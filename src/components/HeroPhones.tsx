@@ -4,8 +4,7 @@ import { heroClips, type Clip } from "../data/clips";
 
 /*
   A fanned stack of phones that rotates through the real clips in src/data/clips.ts.
-  Each phone plays its clip muted through TikTok's own player, with the account's
-  handle above it.
+  Each phone plays its clip muted through TikTok's own player.
   If there are fewer than three clips, illustrated phones marked «مثال توضيحي» fill the stack.
 */
 
@@ -71,12 +70,6 @@ export default function HeroPhones() {
               className={`absolute inset-0 origin-bottom transition-all duration-700 ease-[cubic-bezier(.2,.7,.2,1)] motion-reduce:transition-none ${place[Math.min(d, 3)]}`}
               aria-hidden={!isFront}
             >
-              <p
-                dir="ltr"
-                className={`absolute inset-x-0 -top-10 text-center text-xl font-bold tracking-wide whitespace-nowrap text-ink sm:-top-12 sm:text-2xl ${isFront ? "" : "opacity-0"} transition-opacity duration-500`}
-              >
-                {s.kind === "clip" ? s.clip.handle : ""}
-              </p>
               <div className="absolute inset-0 overflow-hidden rounded-[2.1rem] border-[7px] border-[#1d1d2a] bg-black shadow-[0_40px_80px_-30px_rgba(0,0,0,0.95)] ring-1 ring-white/10">
                 {s.kind === "clip" ? (
                   <TikTokPlayer clip={s.clip} clean />
