@@ -23,8 +23,8 @@ export default function Header({ page }: { page: Page }) {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur">
       <div className="container-x flex h-16 items-center justify-between gap-4">
-        <a href="#top" aria-label="Clip Mode، الصفحة الرئيسية" className="flex min-h-11 items-center">
-          <Logo />
+        <a href="#top" aria-label="Clip Mode، الصفحة الرئيسية" className="flex min-h-11 shrink-0 items-center">
+          <Logo className="h-6 sm:h-8" />
         </a>
 
         <nav aria-label="التنقل الرئيسي" className="hidden items-center gap-1 lg:flex">

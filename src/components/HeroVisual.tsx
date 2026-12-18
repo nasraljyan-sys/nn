@@ -27,7 +27,7 @@ export default function HeroVisual() {
         مثال توضيحي
       </span>
 
-      <div className="rounded-3xl border border-line bg-surface p-4 shadow-[0_20px_60px_-30px_rgba(20,21,26,0.35)] sm:p-5">
+      <div className="rounded-3xl border border-line bg-surface p-4 shadow-[0_20px_60px_-30px_rgba(14,18,33,0.35)] sm:p-5">
         {/* Long horizontal episode */}
         <div className="overflow-hidden rounded-2xl bg-ink text-white">
           <div className="flex items-center justify-between px-4 pt-3 text-xs text-white/70">

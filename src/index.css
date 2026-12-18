@@ -8,25 +8,25 @@
 @import "@fontsource/ibm-plex-sans-arabic/latin-700.css";
 
 /*
-  Brand tokens. PROVISIONAL until the Clip Mode logo file is added:
-  replace --color-brand* with the logo's main colour and re-check that
-  white text on --color-brand keeps a contrast of at least 4.5:1.
+  Brand tokens, taken from the Clip Mode logo:
+  indigo mark #432DCF (white text on it: contrast about 8:1) and navy wordmark #0E1221.
+  The page background is a light cool off-white so the logo stays clearly readable.
 */
 @theme {
   --font-sans: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
 
-  --color-bg: #fafaf7;
+  --color-bg: #f8f8fc;
   --color-surface: #ffffff;
-  --color-ink: #14151a;
-  --color-muted: #565b6b;
-  --color-line: #e6e4dd;
+  --color-ink: #0e1221;
+  --color-muted: #51566a;
+  --color-line: #e3e3ee;
 
-  --color-brand: #4b3be8;
-  --color-brand-strong: #3a2cc4;
-  --color-brand-soft: #eeebff;
+  --color-brand: #432dcf;
+  --color-brand-strong: #3421a8;
+  --color-brand-soft: #eceafb;
   --color-on-brand: #ffffff;
 
-  --color-clip-a: #4b3be8;
+  --color-clip-a: #432dcf;
   --color-clip-b: #b45f06;
   --color-clip-c: #0b7f77;
 

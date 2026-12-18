@@ -5,7 +5,7 @@ export default function Footer() {
     <footer className="border-t border-line bg-surface">
       <div className="container-x flex flex-col gap-8 py-12 md:flex-row md:items-start md:justify-between">
         <div className="max-w-sm">
-          <Logo />
+          <Logo className="h-8" />
           <p className="mt-3 text-[0.95rem] text-muted">
             وكالة سعودية تحوّل المحتوى الطويل إلى مقاطع قصيرة، وتدير نشرها عبر صناع مقاطع مختارين لكل حملة.
           </p>
