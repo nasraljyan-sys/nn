@@ -1,7 +1,8 @@
 import { ArrowLeft, ArrowUpLeft, Check, FileBarChart, Megaphone, Mic, Plus, Podcast, Scissors, Target, Upload } from "lucide-react";
 import HeroVisual from "../components/HeroVisual";
 import Section from "../components/Section";
-import TikTokClip, { type Clip } from "../components/TikTokClip";
+import TikTokClip from "../components/TikTokClip";
+import { moreClips } from "../data/clips";
 
 /* Steps adapted from the "How It Works Steps" block on 21st.dev (ln-dev7/how-it-works-09). */
 const steps = [
@@ -66,19 +67,6 @@ const faqs = [
   approved data is added here. The section stays hidden while this list is empty.
 */
 const caseStudies: { client: string; summary: string; result: string }[] = [];
-
-/*
-  Real clips, shown through TikTok's own player. Add only clips you have the right to show.
-  To add one: copy the video link and put the number at its end in `id`.
-*/
-const clips: Clip[] = [
-  {
-    id: "7712607446442806529",
-    handle: "@wa3y.3",
-    url: "https://www.tiktok.com/@wa3y.3/video/7712607446442806529",
-    label: "مقطع قصير",
-  },
-];
 
 const contentTypes = ["حلقات بودكاست", "بثوث مباشرة", "مقابلات", "ندوات ولقاءات", "فيديوهات يوتيوب", "حوارات المؤسسين", "جلسات أسئلة وأجوبة"];
 
@@ -145,7 +133,7 @@ export default function Home() {
       </div>
 
       {/* Real clips */}
-      {clips.length > 0 && (
+      {moreClips.length > 0 && (
         <Section
           id="clips"
           eyebrow="نماذج مقاطع"
@@ -156,8 +144,8 @@ export default function Home() {
           }
           lead="مقاطع قصيرة حقيقية تشتغل مباشرة من TikTok."
         >
-          <ul className={`grid gap-5 ${clips.length === 1 ? "mx-auto max-w-xs" : "mx-auto max-w-xs sm:max-w-none sm:grid-cols-2 lg:grid-cols-4"}`}>
-            {clips.map((clip) => (
+          <ul className={`grid gap-5 ${moreClips.length === 1 ? "mx-auto max-w-xs" : "mx-auto max-w-xs sm:max-w-none sm:grid-cols-2 lg:grid-cols-4"}`}>
+            {moreClips.map((clip) => (
               <li key={clip.id}>
                 <TikTokClip clip={clip} />
               </li>

@@ -1,9 +1,12 @@
 import { ArrowDown, ArrowLeft } from "lucide-react";
+import TikTokPlayer from "./TikTokPlayer";
+import { heroClip } from "../data/clips";
 
 /*
-  Original illustration, drawn in markup: one horizontal podcast episode
-  becomes three vertical clips, each from a different angle of the same material.
-  No real footage, people or brands are shown.
+  One horizontal podcast episode becomes three vertical clips, each from a different
+  angle of the same material. The episode and the side cards are an original illustration
+  drawn in markup. When a real clip is set (src/data/clips.ts), it plays in the middle card
+  through TikTok's own player, and the caption says which part is real.
 */
 const clips = [
   { tag: "سؤال لافت", caption: "«وش أكبر غلطة سويتها في أول سنة؟»", time: "0:24", color: "var(--color-clip-a)", start: "12%", width: "14%", tilt: "lg:rotate-[5deg] lg:translate-y-4" },
@@ -55,8 +58,23 @@ export default function HeroVisual() {
         </span>
 
         {/* Three vertical clips */}
-        <ul className="grid w-full max-w-md grid-cols-3 gap-3 lg:max-w-none lg:flex-[6] lg:gap-4">
-          {clips.map((c, i) => (
+        <ul
+          className={`grid w-full max-w-md items-center gap-3 lg:max-w-none lg:flex-[6] lg:gap-4 ${heroClip ? "grid-cols-[1fr_1.45fr_1fr]" : "grid-cols-3"}`}
+        >
+          {clips.map((c, i) =>
+            heroClip && i === 1 ? (
+              <li key="real" className="relative z-10">
+                <div
+                  className="clip-card relative aspect-[9/16] overflow-hidden rounded-2xl border border-white/25 shadow-[0_30px_70px_-20px_rgba(86,66,230,0.85)]"
+                  style={{ animationDelay: "0.4s" }}
+                >
+                  <TikTokPlayer clip={heroClip} clean />
+                  <span className="pointer-events-none absolute start-2 top-2 rounded-md bg-black/55 px-1.5 py-0.5 text-[0.62rem] leading-tight font-semibold text-white sm:text-xs">
+                    مقطع حقيقي
+                  </span>
+                </div>
+              </li>
+            ) : (
             <li key={c.tag} className={c.tilt}>
               <div
                 className="clip-card relative flex aspect-[9/16] flex-col overflow-hidden rounded-2xl border border-white/15 text-white shadow-[0_24px_50px_-20px_rgba(0,0,0,0.9)]"
@@ -74,13 +92,23 @@ export default function HeroVisual() {
                 </div>
               </div>
             </li>
-          ))}
+            ),
+          )}
         </ul>
       </div>
 
       <figcaption className="mt-8 text-center text-sm text-muted">
         <span className="me-2 rounded-full border border-white/15 px-2.5 py-1 text-xs font-semibold text-ink">مثال توضيحي</span>
         حلقة واحدة، وثلاث زوايا مختلفة من المادة نفسها.
+        {heroClip && (
+          <span className="mt-2 block">
+            المقطع في الوسط حقيقي من حساب{" "}
+            <a href={heroClip.url} target="_blank" rel="noopener noreferrer" dir="ltr" className="font-medium text-ink underline-offset-4 hover:underline">
+              {heroClip.handle}
+            </a>
+            ، والباقي رسم توضيحي.
+          </span>
+        )}
       </figcaption>
     </figure>
   );

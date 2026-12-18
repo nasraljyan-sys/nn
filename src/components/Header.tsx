@@ -2,9 +2,10 @@ import { useEffect, useState } from "react";
 import { ArrowUpLeft, Menu, X } from "lucide-react";
 import Logo from "./Logo";
 import type { Page } from "../lib/router";
+import { moreClips } from "../data/clips";
 
 const links = [
-  { href: "#clips", label: "نماذج مقاطع" },
+  ...(moreClips.length > 0 ? [{ href: "#clips", label: "نماذج مقاطع" }] : []),
   { href: "#how", label: "كيف نشتغل" },
   { href: "#who", label: "لمن الخدمة" },
   { href: "#paths", label: "للعملاء والناشرين" },
