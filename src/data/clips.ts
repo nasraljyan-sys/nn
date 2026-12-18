@@ -30,6 +30,12 @@ export const clips: Clip[] = [
     url: "https://www.tiktok.com/@sosy_u/video/7719953664160320775",
     label: "مقطع قصير",
   },
+  {
+    id: "7639452551061966087",
+    handle: "@biker..content",
+    url: "https://www.tiktok.com/@biker..content/video/7639452551061966087",
+    label: "مقطع قصير",
+  },
 ];
 
 export const heroClips: Clip[] = clips.slice(0, 4);
