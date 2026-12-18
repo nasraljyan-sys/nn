@@ -1,6 +1,6 @@
 import { ArrowDown, ArrowLeft } from "lucide-react";
 import TikTokPlayer from "./TikTokPlayer";
-import { heroClip } from "../data/clips";
+import { heroClips, type Clip } from "../data/clips";
 
 /*
   One horizontal podcast episode becomes three vertical clips, each from a different
@@ -13,6 +13,19 @@ const clips = [
   { tag: "إجابة قصيرة", caption: "«ثلاث أشياء لو عرفتها بدري…»", time: "0:41", color: "var(--color-clip-b)", start: "43%", width: "18%", tilt: "lg:-translate-y-2" },
   { tag: "لحظة تستحق المشاركة", caption: "«هنا تغيّر كل شيء»", time: "0:18", color: "var(--color-clip-c)", start: "76%", width: "11%", tilt: "lg:-rotate-[5deg] lg:translate-y-4" },
 ];
+
+// Card order on screen is [right, middle, left] in RTL; the first real clip takes the middle.
+const realBySlot: (Clip | undefined)[] = [heroClips[1], heroClips[0], heroClips[2]];
+const hasReal = heroClips.length > 0;
+const allReal = realBySlot.every(Boolean);
+
+function RealTag() {
+  return (
+    <span className="pointer-events-none absolute start-2 top-2 rounded-md bg-black/55 px-1.5 py-0.5 text-[0.62rem] leading-tight font-semibold text-white sm:text-xs">
+      مقطع حقيقي
+    </span>
+  );
+}
 
 function Speaker({ className = "" }: { className?: string }) {
   return (
@@ -59,54 +72,76 @@ export default function HeroVisual() {
 
         {/* Three vertical clips */}
         <ul
-          className={`grid w-full max-w-md items-center gap-3 lg:max-w-none lg:flex-[6] lg:gap-4 ${heroClip ? "grid-cols-[1fr_1.45fr_1fr]" : "grid-cols-3"}`}
+          className={`grid w-full max-w-md items-center gap-3 lg:max-w-none lg:flex-[6] lg:gap-4 ${realBySlot[1] ? "grid-cols-[1fr_1.45fr_1fr]" : "grid-cols-3"}`}
         >
-          {clips.map((c, i) =>
-            heroClip && i === 1 ? (
-              <li key="real" className="relative z-10">
+          {clips.map((c, i) => {
+            const real = realBySlot[i];
+            if (real && i === 1) {
+              return (
+                <li key={real.id} className="relative z-10">
+                  <div
+                    className="clip-card relative aspect-[9/16] overflow-hidden rounded-2xl border border-white/25 shadow-[0_30px_70px_-20px_rgba(86,66,230,0.85)]"
+                    style={{ animationDelay: "0.4s" }}
+                  >
+                    <TikTokPlayer clip={real} clean />
+                    <RealTag />
+                  </div>
+                </li>
+              );
+            }
+            if (real) {
+              return (
+                <li key={real.id} className={c.tilt}>
+                  <div
+                    className="clip-card relative aspect-[9/16] overflow-hidden rounded-2xl border border-white/20 shadow-[0_24px_50px_-20px_rgba(0,0,0,0.9)]"
+                    style={{ animationDelay: `${0.25 + i * 0.15}s` }}
+                  >
+                    <TikTokPlayer clip={real} clean />
+                    <RealTag />
+                  </div>
+                </li>
+              );
+            }
+            return (
+              <li key={c.tag} className={c.tilt}>
                 <div
-                  className="clip-card relative aspect-[9/16] overflow-hidden rounded-2xl border border-white/25 shadow-[0_30px_70px_-20px_rgba(86,66,230,0.85)]"
-                  style={{ animationDelay: "0.4s" }}
+                  className="clip-card relative flex aspect-[9/16] flex-col overflow-hidden rounded-2xl border border-white/15 text-white shadow-[0_24px_50px_-20px_rgba(0,0,0,0.9)]"
+                  style={{ background: c.color, animationDelay: `${0.25 + i * 0.15}s` }}
                 >
-                  <TikTokPlayer clip={heroClip} clean />
-                  <span className="pointer-events-none absolute start-2 top-2 rounded-md bg-black/55 px-1.5 py-0.5 text-[0.62rem] leading-tight font-semibold text-white sm:text-xs">
-                    مقطع حقيقي
+                  <span className="m-2 self-start rounded-md bg-black/40 px-1.5 py-0.5 text-[0.62rem] leading-tight font-semibold sm:text-xs">
+                    {c.tag}
                   </span>
+                  <Speaker className="mx-auto mt-auto h-[46%] w-[70%] justify-end opacity-90" />
+                  <div className="bg-black/50 px-2 py-2">
+                    <p className="text-[0.62rem] leading-snug font-medium sm:text-xs">{c.caption}</p>
+                    <span dir="ltr" className="mt-0.5 block text-end text-[0.6rem] tabular-nums text-white/80">
+                      {c.time}
+                    </span>
+                  </div>
                 </div>
               </li>
-            ) : (
-            <li key={c.tag} className={c.tilt}>
-              <div
-                className="clip-card relative flex aspect-[9/16] flex-col overflow-hidden rounded-2xl border border-white/15 text-white shadow-[0_24px_50px_-20px_rgba(0,0,0,0.9)]"
-                style={{ background: c.color, animationDelay: `${0.25 + i * 0.15}s` }}
-              >
-                <span className="m-2 self-start rounded-md bg-black/40 px-1.5 py-0.5 text-[0.62rem] leading-tight font-semibold sm:text-xs">
-                  {c.tag}
-                </span>
-                <Speaker className="mx-auto mt-auto h-[46%] w-[70%] justify-end opacity-90" />
-                <div className="bg-black/50 px-2 py-2">
-                  <p className="text-[0.62rem] leading-snug font-medium sm:text-xs">{c.caption}</p>
-                  <span dir="ltr" className="mt-0.5 block text-end text-[0.6rem] tabular-nums text-white/80">
-                    {c.time}
-                  </span>
-                </div>
-              </div>
-            </li>
-            ),
-          )}
+            );
+          })}
         </ul>
       </div>
 
       <figcaption className="mt-8 text-center text-sm text-muted">
-        <span className="me-2 rounded-full border border-white/15 px-2.5 py-1 text-xs font-semibold text-ink">مثال توضيحي</span>
+        {!allReal && (
+          <span className="me-2 rounded-full border border-white/15 px-2.5 py-1 text-xs font-semibold text-ink">مثال توضيحي</span>
+        )}
         حلقة واحدة، وثلاث زوايا مختلفة من المادة نفسها.
-        {heroClip && (
+        {hasReal && (
           <span className="mt-2 block">
-            المقطع في الوسط حقيقي من حساب{" "}
-            <a href={heroClip.url} target="_blank" rel="noopener noreferrer" dir="ltr" className="font-medium text-ink underline-offset-4 hover:underline">
-              {heroClip.handle}
-            </a>
-            ، والباقي رسم توضيحي.
+            {allReal ? "المقاطع حقيقية من حسابات " : "البطاقات المعلّمة «مقطع حقيقي» من حسابات "}
+            {heroClips.map((clip, i) => (
+              <span key={clip.id}>
+                {i > 0 && "، "}
+                <a href={clip.url} target="_blank" rel="noopener noreferrer" dir="ltr" className="font-medium text-ink underline-offset-4 hover:underline">
+                  {clip.handle}
+                </a>
+              </span>
+            ))}
+            {allReal ? "." : "، والباقي رسم توضيحي."}
           </span>
         )}
       </figcaption>
