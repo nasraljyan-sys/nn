@@ -4,6 +4,7 @@ import Logo from "./Logo";
 import type { Page } from "../lib/router";
 
 const links = [
+  { href: "#clips", label: "نماذج مقاطع" },
   { href: "#how", label: "كيف نشتغل" },
   { href: "#who", label: "لمن الخدمة" },
   { href: "#paths", label: "للعملاء والناشرين" },
