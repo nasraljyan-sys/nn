@@ -5,8 +5,7 @@ import { heroClips, type Clip } from "../data/clips";
 /*
   A fanned stack of phones that rotates through the real clips in src/data/clips.ts.
   Each phone plays its clip muted through TikTok's own player, with the account's
-  handle above it. Figures under the front phone appear only when real, approved
-  numbers are set on the clip (views / likes); otherwise neutral facts are shown.
+  handle above it.
   If there are fewer than three clips, illustrated phones marked «مثال توضيحي» fill the stack.
 */
 
@@ -40,17 +39,6 @@ function Speaker() {
   );
 }
 
-function Stat({ value, label }: { value: string; label: string }) {
-  return (
-    <div className="min-w-[7.5rem] rounded-xl border border-accent/40 bg-[#0b0b14]/90 px-4 py-2 text-center backdrop-blur">
-      <p dir="ltr" className="text-2xl leading-tight font-bold text-accent tabular-nums sm:text-3xl">
-        {value}
-      </p>
-      <p className="text-sm text-ink">{label}</p>
-    </div>
-  );
-}
-
 export default function HeroPhones() {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -62,8 +50,6 @@ export default function HeroPhones() {
     const t = window.setTimeout(() => setActive((a) => (a + 1) % n), 6000);
     return () => window.clearTimeout(t);
   }, [active, paused, n]);
-
-  const front = slides[active];
 
   return (
     <div
@@ -92,7 +78,6 @@ export default function HeroPhones() {
                 {s.kind === "clip" ? s.clip.handle : ""}
               </p>
               <div className="absolute inset-0 overflow-hidden rounded-[2.1rem] border-[7px] border-[#1d1d2a] bg-black shadow-[0_40px_80px_-30px_rgba(0,0,0,0.95)] ring-1 ring-white/10">
-                <span aria-hidden="true" className="absolute top-2 left-1/2 z-10 h-4 w-[34%] -translate-x-1/2 rounded-full bg-[#1d1d2a]" />
                 {s.kind === "clip" ? (
                   <TikTokPlayer clip={s.clip} clean />
                 ) : (
@@ -115,28 +100,11 @@ export default function HeroPhones() {
             </div>
           );
         })}
-
-        {/* Figures under the front phone */}
-        <div key={active} className="clip-card absolute inset-x-[-14%] -bottom-8 z-40 flex justify-center gap-2.5">
-          {front.kind === "clip" && (front.clip.views || front.clip.likes) ? (
-            <>
-              {front.clip.views && <Stat value={front.clip.views} label="مشاهدة" />}
-              {front.clip.likes && <Stat value={front.clip.likes} label="إعجاب" />}
-            </>
-          ) : front.kind === "clip" ? (
-            <>
-              <Stat value="TikTok" label="المنصة" />
-              <Stat value="9:16" label="مقطع حقيقي" />
-            </>
-          ) : (
-            <Stat value="9:16" label="مثال توضيحي" />
-          )}
-        </div>
       </div>
 
       {/* Dots */}
       {n > 1 && (
-        <div className="mt-16 flex justify-center gap-2" role="group" aria-label="المقاطع">
+        <div className="mt-8 flex justify-center gap-2" role="group" aria-label="المقاطع">
           {slides.map((s, i) => (
             <button
               key={i}

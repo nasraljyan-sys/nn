@@ -12,9 +12,6 @@ export interface Clip {
   handle: string;
   url: string;
   label?: string;
-  /** Optional real, approved figures shown under the phone, e.g. "1.2M+". Leave out if not confirmed. */
-  views?: string;
-  likes?: string;
 }
 
 export const clips: Clip[] = [
