@@ -1,19 +1,19 @@
-import { ArrowLeft, Check, ChevronDown, Megaphone, Mic, Podcast } from "lucide-react";
+import { ArrowLeft, ArrowUpLeft, Check, FileBarChart, Megaphone, Mic, Plus, Podcast, Scissors, Target, Upload } from "lucide-react";
 import HeroVisual from "../components/HeroVisual";
 import Section from "../components/Section";
 
-/* Steps layout adapted from the "How It Works Steps" block on 21st.dev (ln-dev7/how-it-works-09). */
+/* Steps adapted from the "How It Works Steps" block on 21st.dev (ln-dev7/how-it-works-09). */
 const steps = [
-  { n: "1", title: "ترسل محتواك", body: "حلقة، بث، مقابلة أو أي فيديو طويل تملك حق استخدامه. تشاركنا الرابط وتحدد المواد المصرّح باستخدامها." },
-  { n: "2", title: "نتفق على الجمهور والميزانية", body: "نحدد معك هدف الحملة، والجمهور اللي تبغى توصله، والمنصات، والميزانية المناسبة." },
-  { n: "3", title: "ندير المقاطع من الإعداد إلى النشر", body: "صناع مقاطع مشاركون في حملتك يجهزون المقاطع، ونراجعها معك قبل النشر، ثم ندير نشرها." },
-  { n: "4", title: "نسلّمك تقرير الحملة", body: "تقرير واضح بالمقاطع المنشورة وأدائها مقارنةً بالهدف اللي اتفقنا عليه." },
+  { n: "01", icon: Upload, title: "ترسل محتواك", body: "حلقة، بث، مقابلة أو أي فيديو طويل تملك حق استخدامه. تشاركنا الرابط وتحدد المواد المصرّح باستخدامها." },
+  { n: "02", icon: Target, title: "نتفق على الجمهور والميزانية", body: "نحدد معك هدف الحملة، والجمهور اللي تبغى توصله، والمنصات، والميزانية المناسبة." },
+  { n: "03", icon: Scissors, title: "ندير المقاطع من الإعداد إلى النشر", body: "صناع مقاطع مشاركون في حملتك يجهزون المقاطع، ونراجعها معك قبل النشر، ثم ندير نشرها." },
+  { n: "04", icon: FileBarChart, title: "نسلّمك تقرير الحملة", body: "تقرير واضح بالمقاطع المنشورة وأدائها مقارنةً بالهدف اللي اتفقنا عليه." },
 ];
 
 const audiences = [
-  { icon: Mic, title: "مؤثر يبغى يوزّع محتواه", body: "عندك بثوث وفيديوهات طويلة، وتبغى أفضل ما فيها يوصل لجمهور ما يتابع الفيديو الكامل." },
-  { icon: Podcast, title: "صاحب بودكاست", body: "في كل حلقة لحظات تستاهل تنتشر لوحدها. نبرزها في مقاطع قصيرة ترجّع المشاهد للحلقة." },
-  { icon: Megaphone, title: "علامة تجارية", body: "عندكم مقابلات، ندوات أو فيديوهات طويلة جاهزة. نعيد استخدامها في مقاطع بدل ما تبقى في الأرشيف." },
+  { icon: Mic, label: "للمؤثرين", title: "مؤثر يبغى يوزّع محتواه", body: "عندك بثوث وفيديوهات طويلة، وتبغى أفضل ما فيها يوصل لجمهور ما يتابع الفيديو الكامل." },
+  { icon: Podcast, label: "للبودكاست", title: "صاحب بودكاست", body: "في كل حلقة لحظات تستاهل تنتشر لوحدها. نبرزها في مقاطع قصيرة ترجّع المشاهد للحلقة." },
+  { icon: Megaphone, label: "للعلامات", title: "علامة تجارية", body: "عندكم مقابلات، ندوات أو فيديوهات طويلة جاهزة. نعيد استخدامها في مقاطع بدل ما تبقى في الأرشيف." },
 ];
 
 const paths = [
@@ -66,51 +66,91 @@ const faqs = [
 */
 const caseStudies: { client: string; summary: string; result: string }[] = [];
 
+const contentTypes = ["حلقات بودكاست", "بثوث مباشرة", "مقابلات", "ندوات ولقاءات", "فيديوهات يوتيوب", "حوارات المؤسسين", "جلسات أسئلة وأجوبة"];
+
 export default function Home() {
   return (
     <>
       {/* Hero */}
-      <section id="top" aria-labelledby="hero-title" className="pt-12 pb-20 sm:pt-16 sm:pb-24 lg:pt-20">
-        <div className="container-x grid items-center gap-14 lg:grid-cols-2 lg:gap-12">
-          <div>
-            <p className="eyebrow">وكالة مقاطع قصيرة للمؤثرين والبودكاست والعلامات</p>
-            <h1 id="hero-title" className="mt-3 text-4xl leading-[1.25] font-bold text-balance sm:text-5xl sm:leading-[1.2] lg:text-[3.5rem]">
-              خلّ محتواك الطويل يوصل أبعد
-            </h1>
-            <p className="mt-5 max-w-xl text-lg text-muted sm:text-xl">
-              نحوّل حلقاتك وبثوثك إلى مقاطع قصيرة، وندير نشرها عبر صناع مقاطع مختارين لحملتك.
-            </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <a href="#request-campaign" className="btn btn-primary min-h-14 px-8 text-lg">
-                اطلب حملة
-                <ArrowLeft aria-hidden="true" className="size-5" />
-              </a>
-              <a href="#join-publisher" className="btn btn-secondary min-h-14 px-8 text-lg">
-                انضم كناشر
-              </a>
-            </div>
-            <p className="mt-5 text-sm text-muted">
-              ننشر على <span dir="ltr">TikTok</span> و<span dir="ltr">Instagram Reels</span> و
-              <span dir="ltr">YouTube Shorts</span> بحسب ما نتفق عليه لكل حملة.
-            </p>
+      <section id="top" aria-labelledby="hero-title" className="relative overflow-hidden pt-14 pb-20 sm:pt-20 sm:pb-24">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[42rem]"
+          style={{ background: "radial-gradient(60% 55% at 50% 0%, rgba(86,66,230,0.38) 0%, rgba(86,66,230,0.08) 55%, transparent 100%)" }}
+        />
+        <div className="container-x relative text-center">
+          <p className="mx-auto inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/[0.04] px-4 py-1.5 text-sm font-medium text-muted">
+            <span aria-hidden="true" className="size-2 rounded-full bg-accent" />
+            وكالة مقاطع قصيرة للمؤثرين والبودكاست والعلامات
+          </p>
+          <h1 id="hero-title" className="mx-auto mt-7 max-w-4xl text-[2.75rem] leading-[1.2] font-bold text-balance sm:text-7xl sm:leading-[1.15] lg:text-[5.5rem]">
+            خلّ محتواك الطويل <span className="text-gradient">يوصل أبعد</span>
+          </h1>
+          <p className="mx-auto mt-6 max-w-2xl text-lg text-muted sm:text-xl">
+            نحوّل حلقاتك وبثوثك إلى مقاطع قصيرة، وندير نشرها عبر صناع مقاطع مختارين لحملتك.
+          </p>
+          <div className="mt-9 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
+            <a href="#request-campaign" className="btn btn-primary min-h-14 py-1.5 ps-8 pe-2.5 text-lg">
+              اطلب حملة
+              <span className="btn-arrow size-10">
+                <ArrowUpLeft aria-hidden="true" className="size-5" />
+              </span>
+            </a>
+            <a href="#join-publisher" className="btn btn-secondary min-h-14 px-8 text-lg">
+              انضم كناشر
+              <ArrowUpLeft aria-hidden="true" className="size-5" />
+            </a>
           </div>
+          <p className="mt-6 text-sm text-muted">
+            ننشر على <span dir="ltr">TikTok</span> و<span dir="ltr">Instagram Reels</span> و
+            <span dir="ltr">YouTube Shorts</span> بحسب ما نتفق عليه لكل حملة.
+          </p>
+        </div>
+        <div className="container-x relative mt-14 sm:mt-20">
           <HeroVisual />
         </div>
       </section>
 
+      {/* Content types strip */}
+      <div className="relative overflow-hidden border-y border-line bg-surface py-5" dir="ltr">
+        <p className="sr-only" dir="rtl">
+          نشتغل على: {contentTypes.join("، ")}.
+        </p>
+        <div aria-hidden="true" className="marquee-track flex w-max gap-10" dir="rtl">
+          {[0, 1].map((copy) => (
+            <ul key={copy} className="flex shrink-0 items-center gap-10">
+              {contentTypes.map((t) => (
+                <li key={t} className="flex items-center gap-10 text-lg font-bold whitespace-nowrap text-muted">
+                  {t}
+                  <span className="size-2 rotate-45 bg-accent" />
+                </li>
+              ))}
+            </ul>
+          ))}
+        </div>
+      </div>
+
       {/* How we work */}
-      <Section id="how" tone="surface" eyebrow="كيف نشتغل" title="أربع خطوات من محتواك الطويل إلى تقرير الحملة">
-        <ol className="relative grid gap-10 md:grid-cols-2 lg:grid-cols-4 lg:gap-8">
-          <div aria-hidden="true" className="absolute inset-x-0 top-6 hidden h-px bg-line lg:block" />
-          {steps.map((s) => (
-            <li key={s.n} className="relative flex gap-4 lg:flex-col">
-              <span className="relative z-10 flex size-12 shrink-0 items-center justify-center rounded-full border border-brand/30 bg-brand-soft text-lg font-bold text-brand tabular-nums">
-                {s.n}
-              </span>
-              <div>
-                <h3 className="text-lg font-semibold">{s.title}</h3>
-                <p className="mt-2 text-[0.98rem] text-muted">{s.body}</p>
+      <Section
+        id="how"
+        eyebrow="كيف نشتغل"
+        title={
+          <>
+            أربع خطوات من محتواك الطويل إلى <span className="text-gradient">تقرير الحملة</span>
+          </>
+        }
+      >
+        <ol className="card grid overflow-hidden md:grid-cols-2 lg:grid-cols-4">
+          {steps.map(({ n, icon: Icon, title, body }) => (
+            <li key={n} className="border-b border-line p-6 last:border-b-0 sm:p-7 md:border-e md:[&:nth-child(2n)]:border-e-0 md:[&:nth-last-child(-n+2)]:border-b-0 lg:border-b-0 lg:[&:nth-child(2n)]:border-e lg:last:border-e-0">
+              <div className="flex items-center justify-between">
+                <Icon aria-hidden="true" className="size-6 text-accent" />
+                <span dir="ltr" className="text-sm font-semibold text-muted tabular-nums">
+                  {n}
+                </span>
               </div>
+              <h3 className="mt-6 text-xl font-bold">{title}</h3>
+              <p className="mt-3 text-[0.98rem] text-muted">{body}</p>
             </li>
           ))}
         </ol>
@@ -118,27 +158,32 @@ export default function Home() {
 
       {/* Who it's for */}
       <Section id="who" eyebrow="لمن الخدمة" title="لكل من عنده محتوى طويل يستاهل يوصل">
-        <ul className="grid gap-5 md:grid-cols-3">
-          {audiences.map(({ icon: Icon, title, body }) => (
-            <li key={title} className="rounded-2xl border border-line bg-surface p-6 sm:p-7">
-              <span className="flex size-12 items-center justify-center rounded-xl bg-brand-soft text-brand">
-                <Icon aria-hidden="true" className="size-6" />
-              </span>
-              <h3 className="mt-5 text-xl font-semibold">{title}</h3>
-              <p className="mt-2 text-muted">{body}</p>
+        <ul className="grid gap-4 md:grid-cols-3">
+          {audiences.map(({ icon: Icon, label, title, body }) => (
+            <li key={title} className="card flex flex-col p-6 sm:p-8">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-semibold text-accent">{label}</span>
+                <Icon aria-hidden="true" className="size-6 text-muted" />
+              </div>
+              <h3 className="mt-6 text-2xl leading-snug font-bold">{title}</h3>
+              <p className="mt-3 flex-1 text-muted">{body}</p>
+              <a href="#request-campaign" className="mt-6 inline-flex min-h-11 items-center gap-2 self-start font-semibold text-ink transition-colors hover:text-accent">
+                اطلب حملة
+                <ArrowLeft aria-hidden="true" className="size-4 text-accent" />
+              </a>
             </li>
           ))}
         </ul>
       </Section>
 
       {caseStudies.length > 0 && (
-        <Section id="work" tone="surface" eyebrow="من أعمالنا" title="حملات اشتغلنا عليها">
-          <ul className="grid gap-5 md:grid-cols-3">
+        <Section id="work" eyebrow="من أعمالنا" title="حملات اشتغلنا عليها">
+          <ul className="grid gap-4 md:grid-cols-3">
             {caseStudies.map((c) => (
-              <li key={c.client} className="rounded-2xl border border-line bg-bg p-6">
+              <li key={c.client} className="card p-6">
                 <h3 className="text-lg font-semibold">{c.client}</h3>
                 <p className="mt-2 text-muted">{c.summary}</p>
-                <p className="mt-4 font-semibold text-brand">{c.result}</p>
+                <p className="mt-4 font-semibold text-accent">{c.result}</p>
               </li>
             ))}
           </ul>
@@ -146,29 +191,35 @@ export default function Home() {
       )}
 
       {/* Client path / publisher path */}
-      <Section id="paths" tone="surface" eyebrow="مساران" title="اختر المسار اللي يناسبك">
-        <div className="grid gap-5 md:grid-cols-2">
+      <Section
+        id="paths"
+        eyebrow="مساران"
+        title={
+          <>
+            اختر <span className="text-gradient">المسار</span> اللي يناسبك
+          </>
+        }
+      >
+        <div className="grid gap-4 md:grid-cols-2">
           {paths.map((p) => (
             <article
               key={p.id}
-              className={`flex flex-col rounded-3xl border p-7 sm:p-9 ${p.primary ? "border-ink bg-ink text-white" : "border-line bg-bg"}`}
+              className={`card relative flex flex-col p-7 sm:p-9 ${p.primary ? "border-brand-strong/70 shadow-[0_30px_80px_-40px_rgba(86,66,230,0.9)]" : ""}`}
+              style={p.primary ? { background: "linear-gradient(180deg, rgba(86,66,230,0.16) 0%, var(--color-surface) 60%)" } : undefined}
             >
-              <p className={`text-sm font-semibold ${p.primary ? "text-white/70" : "text-brand"}`}>{p.label}</p>
-              <h3 className="mt-2 text-2xl font-bold">{p.title}</h3>
-              <ul className="mt-6 flex flex-1 flex-col gap-3">
+              <p className="text-sm font-semibold text-accent">{p.label}</p>
+              <h3 className="mt-3 text-3xl font-bold">{p.title}</h3>
+              <ul className="mt-7 flex flex-1 flex-col gap-3.5 border-t border-line pt-7">
                 {p.points.map((point) => (
                   <li key={point} className="flex items-start gap-3">
-                    <Check aria-hidden="true" className={`mt-1 size-5 shrink-0 ${p.primary ? "text-white" : "text-brand"}`} />
-                    <span className={p.primary ? "text-white/90" : "text-ink"}>{point}</span>
+                    <Check aria-hidden="true" className="mt-1 size-5 shrink-0 text-accent" />
+                    <span>{point}</span>
                   </li>
                 ))}
               </ul>
-              <a
-                href={p.href}
-                className={`btn mt-8 self-start ${p.primary ? "bg-white text-ink hover:bg-white/90" : "btn-primary"}`}
-              >
+              <a href={p.href} className={`btn mt-9 w-full ${p.primary ? "btn-primary" : "btn-secondary"}`}>
                 {p.cta}
-                <ArrowLeft aria-hidden="true" className="size-5" />
+                <ArrowUpLeft aria-hidden="true" className="size-5" />
               </a>
             </article>
           ))}
@@ -176,38 +227,53 @@ export default function Home() {
       </Section>
 
       {/* FAQ */}
-      <Section id="faq" eyebrow="أسئلة شائعة" title="أسئلة تتكرر قبل بداية أي حملة">
-        <div className="max-w-3xl divide-y divide-line rounded-2xl border border-line bg-surface">
-          {faqs.map((f) => (
-            <details key={f.q} className="group px-5 sm:px-7">
-              <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-4 text-lg font-semibold [&::-webkit-details-marker]:hidden">
-                {f.q}
-                <ChevronDown aria-hidden="true" className="size-5 shrink-0 text-muted transition-transform duration-200 group-open:rotate-180" />
-              </summary>
-              <p className="pb-6 text-muted">{f.a}</p>
-            </details>
-          ))}
+      <section id="faq" aria-labelledby="faq-title" className="border-t border-line py-20 sm:py-28">
+        <div className="container-x grid gap-10 lg:grid-cols-[4fr_7fr] lg:gap-16">
+          <div>
+            <p className="eyebrow">أسئلة شائعة</p>
+            <h2 id="faq-title" className="section-title mt-4">
+              أسئلة تتكرر قبل أي حملة
+            </h2>
+          </div>
+          <div className="border-t border-line">
+            {faqs.map((f) => (
+              <details key={f.q} className="group border-b border-line">
+                <summary className="flex min-h-18 cursor-pointer list-none items-center justify-between gap-4 py-5 text-lg font-semibold [&::-webkit-details-marker]:hidden">
+                  {f.q}
+                  <Plus aria-hidden="true" className="size-5 shrink-0 text-accent transition-transform duration-200 group-open:rotate-45" />
+                </summary>
+                <p className="pb-6 text-muted">{f.a}</p>
+              </details>
+            ))}
+          </div>
         </div>
-      </Section>
+      </section>
 
       {/* Closing CTA */}
-      <section aria-labelledby="cta-title" className="pb-24">
-        <div className="container-x">
-          <div className="rounded-3xl bg-brand px-6 py-14 text-center text-on-brand sm:px-12">
-            <h2 id="cta-title" className="text-3xl font-bold text-balance sm:text-4xl">
-              جاهز تبدأ؟ أرسل لنا محتواك
-            </h2>
-            <p className="mx-auto mt-4 max-w-xl text-lg text-white/90">
-              عبّ النموذج في دقيقتين، وفريقنا يراجع التفاصيل ويتواصل معك.
-            </p>
-            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-              <a href="#request-campaign" className="btn min-h-14 bg-white px-8 text-lg text-ink hover:bg-white/90">
-                اطلب حملة
-              </a>
-              <a href="#join-publisher" className="btn min-h-14 border border-white/60 px-8 text-lg text-white hover:bg-white/10">
-                انضم كناشر
-              </a>
-            </div>
+      <section aria-labelledby="cta-title" className="relative overflow-hidden border-t border-line py-24 sm:py-32">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{ background: "radial-gradient(45% 60% at 50% 50%, rgba(86,66,230,0.32) 0%, transparent 100%)" }}
+        />
+        <div className="container-x relative text-center">
+          <h2 id="cta-title" className="mx-auto max-w-3xl text-4xl leading-[1.25] font-bold text-balance sm:text-6xl sm:leading-[1.2]">
+            محتواك جاهز. خلّه يوصل لكل مكان.
+          </h2>
+          <p className="mx-auto mt-5 max-w-xl text-lg text-muted">
+            عبّ النموذج في دقيقتين، وفريقنا يراجع التفاصيل ويتواصل معك.
+          </p>
+          <div className="mt-9 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
+            <a href="#request-campaign" className="btn btn-primary min-h-14 py-1.5 ps-8 pe-2.5 text-lg">
+              اطلب حملة
+              <span className="btn-arrow size-10">
+                <ArrowUpLeft aria-hidden="true" className="size-5" />
+              </span>
+            </a>
+            <a href="#join-publisher" className="btn btn-secondary min-h-14 px-8 text-lg">
+              انضم كناشر
+              <ArrowUpLeft aria-hidden="true" className="size-5" />
+            </a>
           </div>
         </div>
       </section>

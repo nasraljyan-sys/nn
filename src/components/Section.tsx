@@ -4,27 +4,22 @@ import { useReveal } from "../lib/useReveal";
 interface Props {
   id: string;
   eyebrow: string;
-  title: string;
+  title: ReactNode;
   lead?: string;
-  tone?: "plain" | "surface";
   children: ReactNode;
 }
 
-export default function Section({ id, eyebrow, title, lead, tone = "plain", children }: Props) {
+export default function Section({ id, eyebrow, title, lead, children }: Props) {
   const ref = useReveal<HTMLDivElement>();
   return (
-    <section
-      id={id}
-      aria-labelledby={`${id}-title`}
-      className={`py-20 sm:py-28 ${tone === "surface" ? "border-y border-line bg-surface" : ""}`}
-    >
+    <section id={id} aria-labelledby={`${id}-title`} className="border-t border-line py-20 sm:py-28">
       <div ref={ref} className="reveal container-x">
-        <div className="mb-12 max-w-2xl">
+        <div className="mb-12 max-w-3xl sm:mb-14">
           <p className="eyebrow">{eyebrow}</p>
-          <h2 id={`${id}-title`} className="section-title mt-2">
+          <h2 id={`${id}-title`} className="section-title mt-4">
             {title}
           </h2>
-          {lead && <p className="mt-4 text-lg text-muted">{lead}</p>}
+          {lead && <p className="mt-5 max-w-2xl text-lg text-muted">{lead}</p>}
         </div>
         {children}
       </div>

@@ -8,35 +8,38 @@
 @import "@fontsource/ibm-plex-sans-arabic/latin-700.css";
 
 /*
-  Brand tokens, taken from the Clip Mode logo:
-  indigo mark #432DCF (white text on it: contrast about 8:1) and navy wordmark #0E1221.
-  The page background is a light cool off-white so the logo stays clearly readable.
+  Dark theme. Brand colours come from the Clip Mode logo:
+  --color-brand is the logo's indigo (#432DCF), used for button fills (white text on it: about 8:1).
+  --color-accent is a lighter tint of the same hue, for text and icons on the dark background.
 */
 @theme {
   --font-sans: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
 
-  --color-bg: #f8f8fc;
-  --color-surface: #ffffff;
-  --color-ink: #0e1221;
-  --color-muted: #51566a;
-  --color-line: #e3e3ee;
+  --color-bg: #07070c;
+  --color-surface: #101019;
+  --color-surface-2: #181824;
+  --color-ink: #f4f2fa;
+  --color-muted: #a6a4b8;
+  --color-line: #24243a;
 
   --color-brand: #432dcf;
-  --color-brand-strong: #3421a8;
-  --color-brand-soft: #eceafb;
+  --color-brand-strong: #5642e6;
+  --color-brand-soft: #1a1640;
   --color-on-brand: #ffffff;
+  --color-accent: #a99cff;
 
   --color-clip-a: #432dcf;
   --color-clip-b: #b45f06;
   --color-clip-c: #0b7f77;
 
-  --color-danger: #b42323;
-  --color-danger-soft: #fdecec;
-  --color-ok: #0b6b4f;
-  --color-ok-soft: #e7f6ef;
+  --color-danger: #ff9a9a;
+  --color-danger-soft: #3a1418;
+  --color-ok: #6fe3b8;
+  --color-ok-soft: #0f2e25;
 }
 
 html {
+  color-scheme: dark;
   scroll-behavior: smooth;
   scroll-padding-top: 5.5rem;
 }
@@ -49,7 +52,7 @@ body {
   overflow-x: hidden;
 }
 :focus-visible {
-  outline: 3px solid var(--color-brand);
+  outline: 3px solid var(--color-accent);
   outline-offset: 3px;
   border-radius: 6px;
 }
@@ -59,22 +62,42 @@ body {
     @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
   }
   .btn {
-    @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full px-6 text-base font-semibold transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-3 rounded-full px-6 text-base font-semibold whitespace-nowrap transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-60;
   }
   .btn-primary {
     @apply bg-brand text-on-brand hover:bg-brand-strong;
+    box-shadow: 0 10px 36px -8px rgba(86, 66, 230, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.18);
   }
   .btn-secondary {
-    @apply border border-ink/20 bg-surface text-ink hover:border-ink/50;
+    @apply border border-white/15 bg-white/[0.04] text-ink hover:border-white/35 hover:bg-white/[0.08];
+  }
+  /* Small circle holding the arrow inside a button */
+  .btn-arrow {
+    @apply flex size-8 shrink-0 items-center justify-center rounded-full bg-white/15;
   }
   .eyebrow {
-    @apply text-sm font-semibold text-brand;
+    @apply flex items-center gap-3 text-sm font-semibold text-accent;
+  }
+  .eyebrow::before {
+    content: "";
+    @apply h-px w-8 bg-accent/60;
   }
   .section-title {
-    @apply text-3xl leading-snug font-bold text-balance sm:text-4xl;
+    @apply text-4xl leading-[1.25] font-bold text-balance sm:text-5xl sm:leading-[1.2];
+  }
+  .text-gradient {
+    background: linear-gradient(100deg, #7d6bff 0%, #b9aeff 55%, #e4dfff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    /* room for Arabic diacritics so the clipped gradient is not cut off */
+    padding-block: 0.12em;
+  }
+  .card {
+    @apply rounded-3xl border border-line bg-surface;
   }
   .field-input {
-    @apply block min-h-12 w-full rounded-xl border border-ink/25 bg-surface px-4 py-2.5 text-base text-ink transition-colors duration-150 placeholder:text-muted/70 hover:border-ink/50 disabled:bg-bg disabled:text-muted;
+    @apply block min-h-12 w-full rounded-xl border border-white/20 bg-surface-2 px-4 py-2.5 text-base text-ink transition-colors duration-150 placeholder:text-muted/60 hover:border-white/40 disabled:opacity-50;
   }
   .field-input[aria-invalid="true"] {
     @apply border-danger;
@@ -99,12 +122,17 @@ body {
   0%, 100% { opacity: 0.55; }
   50% { opacity: 1; }
 }
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(50%); }
+}
 .clip-card { animation: clip-in 0.5s ease-out both; }
+.marquee-track { animation: marquee 38s linear infinite; }
 .seg { animation: seg-pulse 3.6s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .reveal { opacity: 1; transform: none; transition: none; }
-  .clip-card, .seg { animation: none; }
+  .clip-card, .seg, .marquee-track { animation: none; }
   .seg { opacity: 1; }
 }

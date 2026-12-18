@@ -137,18 +137,23 @@ export default function RequestForm(props: Props) {
   const pending = status === "pending";
 
   return (
-    <section aria-labelledby={`${uid}-title`} className="py-12 sm:py-20">
-      <div className="container-x grid gap-10 lg:grid-cols-[5fr_6fr] lg:gap-16">
+    <section aria-labelledby={`${uid}-title`} className="relative overflow-hidden py-12 sm:py-20">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[30rem]"
+        style={{ background: "radial-gradient(55% 60% at 50% 0%, rgba(86,66,230,0.28) 0%, transparent 100%)" }}
+      />
+      <div className="container-x relative grid gap-10 lg:grid-cols-[5fr_6fr] lg:gap-16">
         <div>
           <p className="eyebrow">{props.eyebrow}</p>
-          <h1 id={`${uid}-title`} className="mt-2 text-3xl leading-snug font-bold text-balance sm:text-4xl">
+          <h1 id={`${uid}-title`} className="mt-4 text-4xl leading-[1.25] font-bold text-balance sm:text-5xl sm:leading-[1.2]">
             {props.title}
           </h1>
           <p className="mt-4 text-lg text-muted">{props.description}</p>
           <ul className="mt-8 flex flex-col gap-3">
             {props.notes.map((note) => (
               <li key={note} className="flex items-start gap-3 text-[0.98rem]">
-                <CheckCircle2 aria-hidden="true" className="mt-1 size-5 shrink-0 text-brand" />
+                <CheckCircle2 aria-hidden="true" className="mt-1 size-5 shrink-0 text-accent" />
                 <span>{note}</span>
               </li>
             ))}
@@ -156,7 +161,7 @@ export default function RequestForm(props: Props) {
           {props.aside}
         </div>
 
-        <div className="rounded-3xl border border-line bg-surface p-5 sm:p-8">
+        <div className="card p-5 sm:p-8">
           {status === "success" ? (
             <div ref={successRef} tabIndex={-1} role="status" className="py-8 text-center outline-none">
               <span className="mx-auto flex size-14 items-center justify-center rounded-full bg-ok-soft text-ok">
@@ -171,7 +176,7 @@ export default function RequestForm(props: Props) {
           ) : (
             <form noValidate onSubmit={onSubmit} aria-busy={pending} className="flex flex-col gap-5">
               {!isBackendConfigured && (
-                <p className="rounded-xl border border-line bg-bg px-4 py-3 text-sm text-muted">
+                <p className="rounded-xl border border-line bg-surface-2 px-4 py-3 text-sm text-muted">
                   نسخة معاينة: استقبال الطلبات لم يُربط بعد، فالإرسال لن يحفظ البيانات.
                 </p>
               )}
@@ -202,7 +207,7 @@ export default function RequestForm(props: Props) {
                       <input
                         id={id}
                         type="checkbox"
-                        className="size-5 cursor-pointer accent-brand"
+                        className="size-5 cursor-pointer accent-brand-strong"
                         checked={Boolean(values[f.name])}
                         disabled={pending}
                         onChange={(e) => update(f.name, e.target.checked)}

@@ -1,4 +1,4 @@
-import { ArrowDown } from "lucide-react";
+import { ArrowDown, ArrowLeft } from "lucide-react";
 
 /*
   Original illustration, drawn in markup: one horizontal podcast episode
@@ -6,9 +6,9 @@ import { ArrowDown } from "lucide-react";
   No real footage, people or brands are shown.
 */
 const clips = [
-  { tag: "سؤال لافت", caption: "«وش أكبر غلطة سويتها في أول سنة؟»", time: "0:24", color: "var(--color-clip-a)", start: "12%", width: "14%" },
-  { tag: "إجابة قصيرة", caption: "«ثلاث أشياء لو عرفتها بدري…»", time: "0:41", color: "var(--color-clip-b)", start: "43%", width: "18%" },
-  { tag: "لحظة تستحق المشاركة", caption: "«هنا تغيّر كل شيء»", time: "0:18", color: "var(--color-clip-c)", start: "76%", width: "11%" },
+  { tag: "سؤال لافت", caption: "«وش أكبر غلطة سويتها في أول سنة؟»", time: "0:24", color: "var(--color-clip-a)", start: "12%", width: "14%", tilt: "lg:rotate-[5deg] lg:translate-y-4" },
+  { tag: "إجابة قصيرة", caption: "«ثلاث أشياء لو عرفتها بدري…»", time: "0:41", color: "var(--color-clip-b)", start: "43%", width: "18%", tilt: "lg:-translate-y-2" },
+  { tag: "لحظة تستحق المشاركة", caption: "«هنا تغيّر كل شيء»", time: "0:18", color: "var(--color-clip-c)", start: "76%", width: "11%", tilt: "lg:-rotate-[5deg] lg:translate-y-4" },
 ];
 
 function Speaker({ className = "" }: { className?: string }) {
@@ -22,67 +22,64 @@ function Speaker({ className = "" }: { className?: string }) {
 
 export default function HeroVisual() {
   return (
-    <figure className="relative mx-auto w-full max-w-md lg:max-w-none">
-      <span className="absolute -top-3 start-4 z-10 rounded-full border border-line bg-surface px-3 py-1 text-xs font-semibold text-muted shadow-sm">
-        مثال توضيحي
-      </span>
-
-      <div className="rounded-3xl border border-line bg-surface p-4 shadow-[0_20px_60px_-30px_rgba(14,18,33,0.35)] sm:p-5">
+    <figure className="mx-auto w-full max-w-5xl">
+      <div className="flex flex-col items-center gap-5 lg:flex-row lg:gap-8">
         {/* Long horizontal episode */}
-        <div className="overflow-hidden rounded-2xl bg-ink text-white">
-          <div className="flex items-center justify-between px-4 pt-3 text-xs text-white/70">
+        <div className="w-full max-w-md overflow-hidden rounded-3xl border border-white/10 bg-surface-2 shadow-[0_30px_80px_-30px_rgba(86,66,230,0.55)] lg:max-w-none lg:flex-[5]">
+          <div className="flex items-center justify-between px-5 pt-4 text-xs text-muted">
             <span>حلقة بودكاست كاملة</span>
             <span dir="ltr" className="tabular-nums">48:20</span>
           </div>
-          <div className="relative flex aspect-[16/7] items-end justify-center gap-[14%] px-[12%] pt-3">
+          <div className="relative flex aspect-[16/8] items-end justify-center gap-[14%] px-[12%] pt-3">
             <Speaker className="h-full w-[20%] justify-end" />
             <div className="mb-[4%] h-[34%] w-[3px] rounded-full bg-white/40" aria-hidden="true" />
             <Speaker className="h-full w-[20%] justify-end" />
           </div>
           {/* Timeline with the three picked moments */}
-          <div className="px-4 pt-3 pb-4" dir="ltr">
-            <div className="relative h-2.5 rounded-full bg-white/15">
+          <div className="px-5 pt-4 pb-5" dir="ltr">
+            <div className="relative h-2.5 rounded-full bg-white/10">
               {clips.map((c, i) => (
                 <span
                   key={c.tag}
                   className="seg absolute inset-y-0 rounded-full"
-                  style={{ left: c.start, width: c.width, background: c.color, filter: "brightness(1.5)", animationDelay: `${i * 1.2}s` }}
+                  style={{ left: c.start, width: c.width, background: c.color, filter: "brightness(1.6)", animationDelay: `${i * 1.2}s` }}
                 />
               ))}
             </div>
           </div>
         </div>
 
-        <div className="my-3 grid grid-cols-3 gap-3" aria-hidden="true">
-          {clips.map((c) => (
-            <ArrowDown key={c.tag} className="mx-auto size-5" style={{ color: c.color }} />
-          ))}
-        </div>
+        <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.04] text-accent">
+          <ArrowDown className="size-5 lg:hidden" />
+          <ArrowLeft className="hidden size-5 lg:block" />
+        </span>
 
         {/* Three vertical clips */}
-        <ul className="grid grid-cols-3 gap-3">
+        <ul className="grid w-full max-w-md grid-cols-3 gap-3 lg:max-w-none lg:flex-[6] lg:gap-4">
           {clips.map((c, i) => (
-            <li
-              key={c.tag}
-              className="clip-card relative flex aspect-[9/16] flex-col overflow-hidden rounded-xl text-white"
-              style={{ background: c.color, animationDelay: `${0.25 + i * 0.15}s` }}
-            >
-              <span className="m-1.5 self-start rounded-md bg-black/35 px-1.5 py-0.5 text-[0.62rem] leading-tight font-semibold sm:text-[0.7rem]">
-                {c.tag}
-              </span>
-              <Speaker className="mx-auto mt-auto h-[46%] w-[70%] justify-end opacity-90" />
-              <div className="bg-black/45 px-1.5 py-1.5">
-                <p className="text-[0.62rem] leading-snug font-medium sm:text-[0.72rem]">{c.caption}</p>
-                <span dir="ltr" className="mt-0.5 block text-end text-[0.6rem] tabular-nums text-white/80">
-                  {c.time}
+            <li key={c.tag} className={c.tilt}>
+              <div
+                className="clip-card relative flex aspect-[9/16] flex-col overflow-hidden rounded-2xl border border-white/15 text-white shadow-[0_24px_50px_-20px_rgba(0,0,0,0.9)]"
+                style={{ background: c.color, animationDelay: `${0.25 + i * 0.15}s` }}
+              >
+                <span className="m-2 self-start rounded-md bg-black/40 px-1.5 py-0.5 text-[0.62rem] leading-tight font-semibold sm:text-xs">
+                  {c.tag}
                 </span>
+                <Speaker className="mx-auto mt-auto h-[46%] w-[70%] justify-end opacity-90" />
+                <div className="bg-black/50 px-2 py-2">
+                  <p className="text-[0.62rem] leading-snug font-medium sm:text-xs">{c.caption}</p>
+                  <span dir="ltr" className="mt-0.5 block text-end text-[0.6rem] tabular-nums text-white/80">
+                    {c.time}
+                  </span>
+                </div>
               </div>
             </li>
           ))}
         </ul>
       </div>
 
-      <figcaption className="mt-3 text-center text-sm text-muted">
+      <figcaption className="mt-8 text-center text-sm text-muted">
+        <span className="me-2 rounded-full border border-white/15 px-2.5 py-1 text-xs font-semibold text-ink">مثال توضيحي</span>
         حلقة واحدة، وثلاث زوايا مختلفة من المادة نفسها.
       </figcaption>
     </figure>
