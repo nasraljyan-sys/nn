@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>رفيق الإبرة — دليلك السعودي للأكل والعضلات والشعر وما بعد التوقف</title>
+<style>
+/* ---------- Fonts (IBM Plex Sans Arabic, SIL Open Font License) ---------- */
+@font-face{font-family:"Plex";font-weight:300;src:url(fonts/ibm-plex-sans-arabic-arabic-300-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:"Plex";font-weight:400;src:url(fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:"Plex";font-weight:500;src:url(fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:"Plex";font-weight:600;src:url(fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:"Plex";font-weight:700;src:url(fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:"Plex";font-weight:300;src:url(fonts/ibm-plex-sans-arabic-latin-300-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Plex";font-weight:400;src:url(fonts/ibm-plex-sans-arabic-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Plex";font-weight:500;src:url(fonts/ibm-plex-sans-arabic-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Plex";font-weight:600;src:url(fonts/ibm-plex-sans-arabic-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Plex";font-weight:700;src:url(fonts/ibm-plex-sans-arabic-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212,U+2215,U+FEFF,U+FFFD}
+
+:root{
+  --ink:#1D2928; --muted:#5E6B69; --line:#D9D2C5;
+  --teal:#0E5C57; --teal2:#2D8077; --mint:#E4F1EC;
+  --sand:#F7F1E7; --sand2:#EADBC3; --gold:#A97B32;
+  --coral:#B9492F; --coralbg:#FBEAE4; --amber:#9A6A12; --amberbg:#FBF2DC;
+  --greenbg:#E3F2E6; --green:#2E7D46;
+}
+
+/* ---------- Page setup: A5, reads well on a phone and prints at home ---------- */
+@page{
+  size:A5; margin:12mm 12mm 14mm 12mm;
+  @bottom-left{content:counter(page);font-family:"Plex";font-size:8pt;color:#8A9391}
+  @bottom-right{content:"رفيق الإبرة";font-family:"Plex";font-size:8pt;color:#8A9391}
+}
+@page cover{margin:0;@bottom-left{content:none}@bottom-right{content:none}}
+
+*{box-sizing:border-box}
+html{font-family:"Plex",sans-serif;color:var(--ink);font-size:9.2pt;line-height:1.72;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0}
+h1,h2,h3,h4{margin:0;line-height:1.45;color:var(--teal)}
+p{margin:0 0 2.4mm}
+ul,ol{margin:0 0 2.6mm;padding-inline-start:5mm}
+li{margin-bottom:1.2mm}
+li::marker{color:var(--teal2)}
+strong{font-weight:600}
+.small{font-size:8.3pt;color:var(--muted)}
+.muted{color:var(--muted)}
+
+/* ---------- Cover ---------- */
+.cover{page:cover;width:148mm;height:210mm;background:var(--teal);color:var(--sand);position:relative;overflow:hidden}
+.cover .inner{position:absolute;inset:0;padding:22mm 16mm 0}
+.cover .kicker{display:inline-block;font-size:8.5pt;font-weight:500;letter-spacing:0;background:rgba(247,241,231,.14);border:1px solid rgba(247,241,231,.35);border-radius:20px;padding:1mm 4mm;color:var(--sand)}
+.cover h1{color:#fff;font-size:44pt;font-weight:700;line-height:1.25;margin:9mm 0 4mm}
+.cover .sub{font-size:13pt;font-weight:400;line-height:1.7;color:var(--sand);max-width:110mm}
+.cover .pills{margin-top:9mm;display:flex;flex-wrap:wrap;gap:2mm}
+.cover .pills span{font-size:8.8pt;background:var(--sand);color:var(--teal);border-radius:3mm;padding:1.2mm 3.2mm;font-weight:500}
+.cover .band{position:absolute;left:0;right:0;bottom:0;height:52mm}
+.cover .foot{position:absolute;bottom:9mm;right:16mm;left:16mm;display:flex;justify-content:space-between;font-size:8pt;color:var(--teal)}
+.cover .foot b{font-weight:600}
+
+/* ---------- Generic blocks ---------- */
+.chapter{break-before:page}
+.chead{display:flex;align-items:center;gap:4mm;margin-bottom:3mm;padding-bottom:2.4mm;border-bottom:1.4px solid var(--sand2)}
+.chead .num{flex:0 0 13mm;height:13mm;border-radius:50%;background:var(--teal);color:#fff;font-size:15pt;font-weight:700;display:flex;align-items:center;justify-content:center}
+.chead h2{font-size:17pt;font-weight:700}
+.chead .tag{font-size:8.5pt;color:var(--muted);font-weight:400;display:block;margin-top:-.5mm}
+.lede{font-size:10pt;line-height:1.78;color:var(--ink);margin-bottom:3mm}
+h3{font-size:11.4pt;font-weight:600;margin:3.4mm 0 1.4mm;break-after:avoid}
+h4{break-after:avoid}
+h4{font-size:10.2pt;font-weight:600;margin:3mm 0 1.2mm;color:var(--ink)}
+
+.box{border-radius:3mm;padding:2.6mm 3.6mm;margin:2.4mm 0;break-inside:avoid}
+.box.note{background:var(--sand)}
+.box.mint{background:var(--mint)}
+.box.warn{background:var(--coralbg);border-inline-start:2mm solid var(--coral)}
+.box.warn h4,.box.warn .t{color:var(--coral)}
+.box.amber{background:var(--amberbg);border-inline-start:2mm solid #D7A23A}
+.box .t{font-weight:600;color:var(--teal);margin-bottom:1mm;display:block}
+.box p:last-child,.box ul:last-child{margin-bottom:0}
+
+/* checklist */
+.check{list-style:none;padding:0;margin:0 0 2mm}
+.check li{position:relative;padding-inline-start:7mm;margin-bottom:1.6mm}
+.check li::before{content:"";position:absolute;inset-inline-start:0;top:1.3mm;width:3.6mm;height:3.6mm;border:1.3px solid var(--teal2);border-radius:.8mm;background:#fff}
+
+/* do / don't */
+.dd{display:grid;grid-template-columns:1fr 1fr;gap:3mm;margin:3mm 0}
+.dd .col{border-radius:3mm;padding:3mm 3.4mm;break-inside:avoid}
+.dd .yes{background:var(--greenbg)}
+.dd .no{background:var(--coralbg)}
+.dd h4{margin-top:0}
+.dd .yes h4{color:var(--green)}
+.dd .no h4{color:var(--coral)}
+.dd ul{padding-inline-start:4mm;margin:0;font-size:9pt}
+
+/* rules */
+.rule{display:flex;gap:3.2mm;margin-bottom:2.4mm;break-inside:avoid}
+.rule .n{flex:0 0 8mm;height:8mm;border-radius:2mm;background:var(--mint);color:var(--teal);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:10.5pt}
+.rule h4{margin:0 0 .5mm;color:var(--teal)}
+.rule p{margin:0}
+
+/* tables */
+table{width:100%;border-collapse:collapse;margin:2mm 0 3mm;font-size:8.9pt;break-inside:auto}
+th{background:var(--teal);color:#fff;font-weight:500;text-align:start;padding:1.6mm 2.2mm}
+td{padding:1.4mm 2.2mm;border-bottom:1px solid #E7E0D3;vertical-align:top}
+tr{break-inside:avoid}
+tbody tr:nth-child(even) td{background:#FBF8F2}
+td.num,th.num{text-align:center;white-space:nowrap;font-weight:600}
+tr.group td{background:var(--sand2)!important;font-weight:600;color:var(--teal)}
+
+/* meals */
+.meal{display:flex;gap:3mm;padding:1.8mm 0;border-bottom:1px dashed var(--line);break-inside:avoid}
+.meal .i{flex:0 0 7mm;font-weight:700;color:var(--gold);font-size:10pt}
+.meal .b{flex:1}
+.meal h4{margin:0;font-size:10pt;display:flex;justify-content:space-between;align-items:baseline;gap:2mm}
+.meal h4 .p{font-size:8.3pt;font-weight:600;color:var(--teal);background:var(--mint);border-radius:2mm;padding:0 2mm;white-space:nowrap}
+.meal .what{margin:.6mm 0 0;font-size:9.1pt}
+.meal .tip{margin:.6mm 0 0;font-size:8.4pt;color:var(--muted)}
+.mealgroup{font-size:11.5pt;font-weight:600;color:var(--teal);margin:4mm 0 1mm;padding:1.2mm 3mm;background:var(--sand);border-radius:2mm;break-after:avoid}
+
+/* exercises */
+.ex{border:1.2px solid var(--sand2);border-radius:3mm;padding:2.4mm 3.2mm;margin-bottom:2.4mm;break-inside:avoid}
+.ex h4{margin:0 0 1mm;color:var(--teal);font-size:10.4pt}
+.ex .how{font-size:9.1pt;margin-bottom:1.6mm}
+.lv{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6mm}
+.lv div{background:var(--sand);border-radius:2mm;padding:1.2mm 2mm;font-size:8.4pt;line-height:1.6}
+.lv b{display:block;color:var(--teal);font-weight:600}
+
+/* zones */
+.zone{display:flex;gap:3mm;align-items:flex-start;border-radius:3mm;padding:2.6mm 3.4mm;margin-bottom:2mm;break-inside:avoid}
+.zone .dot{flex:0 0 5mm;height:5mm;border-radius:50%;margin-top:1mm}
+.zone.g{background:var(--greenbg)} .zone.g .dot{background:#3D9A5A}
+.zone.y{background:var(--amberbg)} .zone.y .dot{background:#D7A23A}
+.zone.r{background:var(--coralbg)} .zone.r .dot{background:var(--coral)}
+.zone h4{margin:0}
+.zone p{margin:0;font-size:9.1pt}
+
+/* phases */
+.phase{border-radius:3mm;margin-bottom:3.5mm;overflow:hidden;border:1.2px solid var(--sand2);break-inside:avoid}
+.phase .ph{background:var(--teal);color:#fff;padding:2mm 3.6mm;display:flex;justify-content:space-between;align-items:baseline}
+.phase .ph b{font-size:10.6pt;font-weight:600}
+.phase .ph span{font-size:8.5pt;opacity:.9}
+.phase .pb{padding:2.6mm 3.6mm 1mm}
+
+/* trackers */
+.tracker th,.tracker td{text-align:center;padding:1.2mm .8mm;font-size:8pt}
+.tracker td{height:9.5mm;border:1px solid #D8D0C1}
+.tracker td:first-child{font-weight:600;background:var(--sand)!important;width:15mm}
+.tracker.wide td:first-child{width:27mm;text-align:start;padding-inline-start:2mm}
+.tracker tbody tr:nth-child(even) td{background:#fff}
+.fill{border-bottom:1px solid #BFB6A6;display:inline-block;min-width:28mm;height:5mm}
+.lines div{border-bottom:1px solid #D2C9B9;height:8.5mm}
+
+/* toc */
+.toc{list-style:none;padding:0;margin:4mm 0 0}
+.toc li{display:flex;gap:3.5mm;align-items:center;padding:2.1mm 0;border-bottom:1px solid #ECE5D8;margin:0;font-size:10.4pt}
+.toc .n{flex:0 0 7.5mm;height:7.5mm;border-radius:50%;background:var(--mint);color:var(--teal);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:9pt}
+.toc .d{color:var(--muted);font-size:8.4pt;margin-inline-start:auto}
+
+.stat{display:flex;gap:3mm;margin:3mm 0}
+.stat div{flex:1;background:var(--sand);border-radius:3mm;padding:2.6mm 3mm;break-inside:avoid}
+.stat b{display:block;font-size:17pt;color:var(--teal);font-weight:700;line-height:1.3}
+.stat span{font-size:8.4pt;color:var(--muted);line-height:1.55;display:block}
+
+.phrase{background:var(--sand);border-radius:3mm;padding:1.6mm 3.2mm;margin-bottom:1.5mm;font-size:9.6pt;break-inside:avoid}
+.phrase i{font-style:normal;color:var(--muted);font-size:8.3pt;display:block}
+
+.plate{display:grid;grid-template-columns:1fr 1fr;gap:2.6mm;margin:2.5mm 0 3mm}
+.plate div{background:var(--mint);border-radius:3mm;padding:2.4mm 3mm;font-size:9pt;break-inside:avoid}
+.plate b{color:var(--teal);font-weight:600;display:block}
+.plate .sum{display:block;margin-top:.6mm;font-weight:600;color:var(--gold)}
+
+.src{font-size:7.9pt;line-height:1.7;padding-inline-start:4.5mm}
+.src li{margin-bottom:1.2mm}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.keep{break-inside:avoid}
+</style>
+</head>
+<body>
+
+<!-- ======================= COVER ======================= -->
+<section class="cover">
+  <div class="inner">
+    <span class="kicker">لمن يستخدم إبر التنحيف أو السكر بوصفة طبيبه</span>
+    <h1>رفيق<br>الإبرة</h1>
+    <div class="sub">دليلك السعودي للأكل، والعضلات، والشعر…<br>وخطة ما بعد التوقف</div>
+    <div class="pills">
+      <span>بروتين من أكلنا</span><span>30 وجبة خفيفة على المعدة</span><span>تمارين بيت 15 دقيقة</span><span>خطة 12 أسبوع</span>
+    </div>
+  </div>
+  <svg class="band" viewBox="0 0 148 52" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <rect x="0" y="14" width="148" height="38" fill="#F7F1E7"/>
+    <g fill="#F7F1E7">
+      <polygon points="0,14 6,4 12,14"/><polygon points="12,14 18,4 24,14"/><polygon points="24,14 30,4 36,14"/><polygon points="36,14 42,4 48,14"/><polygon points="48,14 54,4 60,14"/><polygon points="60,14 66,4 72,14"/><polygon points="72,14 78,4 84,14"/><polygon points="84,14 90,4 96,14"/><polygon points="96,14 102,4 108,14"/><polygon points="108,14 114,4 120,14"/><polygon points="120,14 126,4 132,14"/><polygon points="132,14 138,4 144,14"/><polygon points="144,14 150,4 156,14"/>
+    </g>
+    <g fill="#A97B32" opacity=".55">
+      <polygon points="3,22 6,17 9,22"/><polygon points="15,22 18,17 21,22"/><polygon points="27,22 30,17 33,22"/><polygon points="39,22 42,17 45,22"/><polygon points="51,22 54,17 57,22"/><polygon points="63,22 66,17 69,22"/><polygon points="75,22 78,17 81,22"/><polygon points="87,22 90,17 93,22"/><polygon points="99,22 102,17 105,22"/><polygon points="111,22 114,17 117,22"/><polygon points="123,22 126,17 129,22"/><polygon points="135,22 138,17 141,22"/>
+    </g>
+  </svg>
+  <div class="foot"><span>الإصدار 1.0 · ديسمبر 2026</span><span>راجعه: <b>[اسم أخصائي التغذية المرخّص]</b></span></div>
+</section>
+
+<!-- ======================= BEFORE YOU START ======================= -->
+<section class="chapter">
+  <div class="chead"><div><h2>قبل ما تبدأ</h2><span class="tag">دقيقتين تقرأها مرة وحدة</span></div></div>
+
+  <div class="box warn">
+    <span class="t">هذا الدليل تثقيفي، ولا يغني عن طبيبك</span>
+    <ul>
+      <li>ما نوصي بأي دواء، وما نتكلم عن الجرعات. <strong>الجرعة، ومتى ترفعها، ومتى توقف: قرار طبيبك فقط.</strong></li>
+      <li>إذا عندك مرض كلى أو قلب، أو تستخدم إنسولين أو حبوب سكر تنزّل السكر، أو حامل أو تخططين للحمل: كلّم طبيبك قبل أي تغيير في أكلك أو رياضتك.</li>
+      <li>الأرقام في الجداول <strong>تقريبية</strong>، هدفها تعطيك صورة عملية، مو حساب دقيق.</li>
+    </ul>
+  </div>
+
+  <h3>لمن هذا الدليل؟</h3>
+  <p>لك إذا طبيبك وصف لك إبرة من عائلة أدوية <strong>GLP-1</strong>، مثل السيماغلوتايد (أوزمبيك، ويغوفي) أو التيرزيباتايد (مونجارو)، سواء للسكر أو للوزن، وتبي:</p>
+  <ul>
+    <li>تعرف وش تاكل لما تكون شهيتك قليلة أو معدتك تعبانة.</li>
+    <li>تحافظ على عضلاتك وشعرك وأنت تنزل وزن.</li>
+    <li>تكون جاهز لليوم اللي توقف فيه، عشان ما يرجع الوزن.</li>
+  </ul>
+
+  <h3>كيف تستخدمه؟</h3>
+  <div class="rule"><div class="n">1</div><div><h4>اقرأ "القواعد الذهبية" اليوم</h4><p>القسم 2: عشر دقايق تغيّر أسبوعك.</p></div></div>
+  <div class="rule"><div class="n">2</div><div><h4>اطبع جدول المتابعة الأسبوعي</h4><p>أو صوّره وحطه خلفية لجوالك. القسم 12.</p></div></div>
+  <div class="rule"><div class="n">3</div><div><h4>ارجع لقائمة الوجبات كل ما احترت</h4><p>القسم 5: 30 وجبة من أكلنا، مع البروتين التقريبي لكل وحدة.</p></div></div>
+  <div class="rule"><div class="n">4</div><div><h4>قبل التوقف بشهرين: افتح خطة الـ12 أسبوع</h4><p>القسم 11، وخذ صفحة "أسئلة الطبيب" معك للموعد.</p></div></div>
+</section>
+
+<!-- ======================= TOC ======================= -->
+<section class="chapter">
+  <div class="chead"><div><h2>المحتويات</h2></div></div>
+  <ul class="toc">
+    <li><span class="n">1</span>ليش هذا الدليل؟<span class="d">المشاكل الثلاث</span></li>
+    <li><span class="n">2</span>القواعد الذهبية الثمان<span class="d">ابدأ هنا</span></li>
+    <li><span class="n">3</span>البروتين بالأكل السعودي<span class="d">جدول + أمثلة صحون</span></li>
+    <li><span class="n">4</span>لما يجيك الغثيان<span class="d">وش يساعد ووش يزيده</span></li>
+    <li><span class="n">5</span>30 وجبة سعودية خفيفة على المعدة<span class="d">فطور، غدا وعشا، سناك</span></li>
+    <li><span class="n">6</span>العزايم والمناسبات وأنت على الإبرة<span class="d">بدون إحراج</span></li>
+    <li><span class="n">7</span>الشعر: ليش يتساقط ووش يساعد<span class="d">وأي تحاليل تسأل عنها</span></li>
+    <li><span class="n">8</span>العضلات: تمارين البيت 15 دقيقة<span class="d">3 مستويات</span></li>
+    <li><span class="n">9</span>الماء، والإمساك، والحر<span class="d">مشاكل يومية</span></li>
+    <li><span class="n">10</span>علامات تكلّم فيها طبيبك فورًا<span class="d">احفظها</span></li>
+    <li><span class="n">11</span>خطة الـ12 أسبوع: قبل التوقف وبعده<span class="d">مع أسئلة الطبيب</span></li>
+    <li><span class="n">12</span>جداول المتابعة<span class="d">للطباعة</span></li>
+    <li><span class="n">•</span>المصادر</li>
+  </ul>
+</section>
+
+<!-- ======================= 1 WHY ======================= -->
+<section class="chapter">
+  <div class="chead"><div class="num">1</div><div><h2>ليش هذا الدليل؟</h2><span class="tag">الإبرة بداية ممتازة… بس مو كل الحل</span></div></div>
+  <p class="lede">الإبرة تسوي شي واحد بشكل ممتاز: تخفف الجوع، وتبطّئ خروج الأكل من المعدة، فتاكل أقل وينزل وزنك. لكنها ما تعلّمك وش تاكل، ولا تحمي عضلاتك، ولا تجهزك لليوم اللي توقفها فيه.</p>
+
+  <h3>ثلاث مشاكل نسمعها كثير</h3>
+  <div class="rule"><div class="n">1</div><div><h4>"ما أقدر آكل، وإذا أكلت تعبت"</h4><p>الغثيان وثقل المعدة شائعة، خصوصًا أول الأسابيع وبعد كل رفع للجرعة. وأغلب نصائح الأكل المنتشرة مكتوبة لأكل غربي، مو لصحن الكبسة والجريش.</p></div></div>
+  <div class="rule"><div class="n">2</div><div><h4>"شعري يتساقط، وحاس إني ضعفت"</h4><p>في دراسة سعودية على مستخدمي هذه الإبر، <strong>7 من كل 10</strong> لاحظوا تساقط شعر بعد البدء. وفي الدراسات الكبيرة، جزء من الوزن النازل كان عضل، مو بس دهون (من الربع إلى قرابة 40% حسب الدراسة).</p></div></div>
+  <div class="rule"><div class="n">3</div><div><h4>"خايف أوقفها ويرجع كل شي"</h4><p>في دراسة متابعة كبيرة، الناس رجع لهم <strong>تقريبًا ثلثين الوزن اللي نزّلوه خلال سنة</strong> من التوقف. والمراجعات العلمية لقت أن الوزن يبدأ يرجع خلال أسابيع إذا ما فيه خطة.</p></div></div>
+
+
+  <div class="box mint">
+    <span class="t">الخبر الطيب</span>
+    <p>المشاكل الثلاث لها حلول عملية، وهذا الدليل مبني عليها:</p>
+    <ul>
+      <li><strong>أكل خفيف على المعدة من مطبخنا</strong> (الأقسام 4 و5 و6).</li>
+      <li><strong>بروتين كافي وتمارين بسيطة في البيت</strong> تحمي العضل والشعر (الأقسام 3 و7 و8).</li>
+      <li><strong>عادات تبنيها وأنت على الإبرة</strong> عشان تكمل معك بعدها (القسم 11).</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ======================= 2 GOLDEN RULES ======================= -->
+<section class="chapter">
+  <div class="chead"><div class="num">2</div><div><h2>القواعد الذهبية الثمان</h2><span class="tag">لو ما قريت غير هذي الصفحة… تكفي للبداية</span></div></div>
+
+  <div class="rule"><div class="n">1</div><div><h4>البروتين أول لقمة</h4><p>ابدأ كل وجبة بالبروتين: دجاج، سمك، لحم، بيض، لبن، زبادي. شهيتك محدودة، فخلّ أول اللقمات للأهم.</p></div></div>
+  <div class="rule"><div class="n">2</div><div><h4>صحن صغير ولقمات صغيرة</h4><p>استخدم صحن الحلا أو صحن جانبي. حط الملعقة بين كل لقمة والثانية، وخذ حوالي 20 دقيقة للوجبة.</p></div></div>
+  <div class="rule"><div class="n">3</div><div><h4>وقّف عند أول إحساس بالشبع</h4><p>مع الإبرة، "شبعت شوي" تتحول بسرعة إلى "تعبت". انسَ قاعدة "خلّص صحنك".</p></div></div>
+  <div class="rule"><div class="n">4</div><div><h4>خفّف الدسم الثقيل والمقلي</h4><p>شحم المندي، والسمبوسة، والمقليات، والصوصات الدسمة: هذي أكثر شي يسبب الثقل والغثيان.</p></div></div>
+  <div class="rule"><div class="n">5</div><div><h4>3 وجبات صغيرة وسناك بروتين</h4><p>لا تقعد يوم كامل بدون أكل ثم تاكل وجبة كبيرة بالليل. القليل المنتظم أريح لمعدتك.</p></div></div>
+  <div class="rule"><div class="n">6</div><div><h4>الماء بين الوجبات، مو وسطها</h4><p>اشرب على دفعات طول اليوم، وخفّف الشرب الكثير وقت الأكل عشان ما تمتلي معدتك بسرعة.</p></div></div>
+  <div class="rule"><div class="n">7</div><div><h4>لا تنسدح بعد الأكل</h4><p>انتظر ساعتين إلى ثلاث قبل النوم. هذا يخفف الحرقة والتجشؤ.</p></div></div>
+  <div class="rule"><div class="n">8</div><div><h4>حرّك عضلاتك 3 مرات بالأسبوع</h4><p>15 دقيقة في البيت تكفي للبداية (القسم 8). هذي أقوى حماية لعضلاتك، ولوزنك بعد التوقف.</p></div></div>
+
+  <div class="box amber">
+    <span class="t">إذا عندك سكري</span>
+    <p>وتستخدم إنسولين أو حبوب تنزّل السكر (مثل السلفونيل يوريا)، لا تقلل أكلك بقوة قبل ما تكلم طبيبك. قلة الأكل مع هذه الأدوية ممكن تسبب هبوط سكر.</p>
+  </div>
+</section>
+
+<!-- ======================= 3 PROTEIN ======================= -->
+<section class="chapter">
+  <div class="chead"><div class="num">3</div><div><h2>البروتين بالأكل السعودي</h2><span class="tag">أهم رقم في يومك وأنت على الإبرة</span></div></div>
+  <p class="lede">لما تاكل أقل، أول شي ينقص عادة هو البروتين. والبروتين هو اللي يحمي عضلاتك وشعرك، ويخليك شبعان لما ترجع الشهية.</p>
+
+  <h3>كم أحتاج؟</h3>
+  <div class="box mint">
+    <span class="t">القاعدة البسيطة</span>
+    <p><strong>25 إلى 30 جرام بروتين في كل وجبة رئيسية.</strong> ثلاث وجبات تعطيك تقريبًا 75 إلى 100 جرام باليوم، وهذا مناسب لأغلب البالغين.</p>
+    <p class="small">تبي رقم أدق؟ أخصائي التغذية يحسبه لك حسب وزنك وصحتك. وإذا عندك مرض كلى، لا ترفع البروتين قبل ما تكلم طبيبك.</p>
+  </div>
+
+  <h3>جدول البروتين التقريبي</h3>
+  <table>
+    <thead><tr><th>الأكل</th><th>الكمية</th><th class="num">بروتين (جم)</th></tr></thead>
+    <tbody>
+      <tr class="group"><td colspan="3">لحوم ودواجن وسمك</td></tr>
+      <tr><td>صدر دجاج مشوي (شواية أو تكا)</td><td>100 جم (بحجم كف اليد)</td><td class="num">30</td></tr>
+      <tr><td>دجاج شواية بالجلد</td><td>ربع دجاجة</td><td class="num">25</td></tr>
+      <tr><td>لحم غنم أو حاشي مطبوخ، بدون شحم</td><td>100 جم</td><td class="num">25</td></tr>
+      <tr><td>كبدة غنم أو بقر</td><td>100 جم</td><td class="num">26</td></tr>
+      <tr><td>كفتة أو لحم مفروم مشوي</td><td>100 جم</td><td class="num">22</td></tr>
+      <tr><td>سمك مشوي (هامور، شعور، بياض…)</td><td>100 جم</td><td class="num">23</td></tr>
+      <tr><td>تونة معلبة بالماء (بعد التصفية)</td><td>100 جم</td><td class="num">25</td></tr>
+      <tr><td>روبيان مطبوخ</td><td>100 جم</td><td class="num">24</td></tr>
+      <tr class="group"><td colspan="3">بيض وألبان</td></tr>
+      <tr><td>بيضة كبيرة</td><td>حبة</td><td class="num">6</td></tr>
+      <tr><td>لبن (روب سائل)</td><td>كوب 240 مل</td><td class="num">8</td></tr>
+      <tr><td>حليب بقر أو حليب ناقة</td><td>كوب 240 مل</td><td class="num">8</td></tr>
+      <tr><td>زبادي عادي</td><td>علبة 170 جم</td><td class="num">6</td></tr>
+      <tr><td>زبادي يوناني</td><td>علبة 170 جم</td><td class="num">15</td></tr>
+      <tr><td>جبن قريش (كوتج)</td><td>نص كوب</td><td class="num">12</td></tr>
+      <tr><td>جبنة حلوم</td><td>شريحتين (30 جم)</td><td class="num">6</td></tr>
+      <tr><td>جبنة بيضاء (فيتا أو عكاوي)</td><td>30 جم</td><td class="num">5</td></tr>
+      <tr><td>لبنة</td><td>ملعقتين كبار</td><td class="num">2</td></tr>
+      <tr><td>مشروب أو مسحوق بروتين</td><td>علبة أو سكوب</td><td class="num">20–25</td></tr>
+      <tr class="group"><td colspan="3">بقوليات وحبوب ومكسرات</td></tr>
+      <tr><td>عدس مطبوخ</td><td>كوب</td><td class="num">18</td></tr>
+      <tr><td>شوربة عدس</td><td>صحن متوسط</td><td class="num">9</td></tr>
+      <tr><td>حمص مطبوخ</td><td>كوب</td><td class="num">14</td></tr>
+      <tr><td>فول مدمس</td><td>كوب</td><td class="num">13</td></tr>
+      <tr><td>حمص بالطحينة (متبل)</td><td>4 ملاعق كبار</td><td class="num">5</td></tr>
+      <tr><td>خبز بر</td><td>رغيف متوسط</td><td class="num">6</td></tr>
+      <tr><td>جريش مطبوخ</td><td>كوب</td><td class="num">5</td></tr>
+      <tr><td>شوفان</td><td>نص كوب ناشف</td><td class="num">5</td></tr>
+      <tr><td>رز مطبوخ</td><td>كوب</td><td class="num">4</td></tr>
+      <tr><td>لوز</td><td>حفنة صغيرة (30 جم)</td><td class="num">6</td></tr>
+      <tr><td>طحينة</td><td>ملعقة كبيرة</td><td class="num">3</td></tr>
+    </tbody>
+  </table>
+  <p class="small">التمر والفواكه والخضار مفيدة، بس البروتين فيها قليل جدًا، فلا تحسبها على هدف البروتين. القيم تقريبية وتختلف حسب الطبخ والماركة؛ لو فيه ملصق غذائي، اعتمد عليه.</p>
+
+  <h3>كيف تبني صحن فيه 25 إلى 30 جرام؟</h3>
+  <div class="plate">
+    <div><b>فطور</b>بيضتين + شريحتين حلوم + كوب لبن<span class="sum">≈ 26 جم</span></div>
+    <div><b>غدا</b>100 جم دجاج مشوي + ربع صحن رز + سلطة<span class="sum">≈ 32 جم</span></div>
+    <div><b>عشا</b>100 جم تونة بالليمون + نص رغيف بر + خيار<span class="sum">≈ 28 جم</span></div>
+    <div><b>سناك</b>كوب لبن + حفنة لوز صغيرة<span class="sum">≈ 14 جم</span></div>
+  </div>
+  <div class="box note">
+    <span class="t">حيلة الكف</span>
+    <p>ما عندك ميزان؟ قطعة دجاج أو لحم أو سمك <strong>بحجم كف يدك وسُمكها</strong> (بدون الأصابع) تعطيك تقريبًا 25 إلى 30 جرام بروتين.</p>
+  </div>
+</section>
+
+<!-- ======================= 4 NAUSEA ======================= -->
+<section class="chapter">
+  <div class="chead"><div class="num">4</div><div><h2>لما يجيك الغثيان</h2><span class="tag">افهمه، وخطّط له، وغالبًا يخف مع الوقت</span></div></div>
+  <p class="lede">الإبرة تبطّئ مرور الأكل من المعدة. يعني الأكل يقعد في معدتك وقت أطول، فإذا أكلت كثير أو دسم تحس بثقل وغثيان. عند أغلب الناس يكون أقوى في أول الأسابيع وبعد كل رفع للجرعة، ثم يخف.</p>
+
+  <div class="dd">
+    <div class="col yes"><h4>اللي يساعد</h4>
+      <ul>
+        <li>أكل بارد أو فاتر: ريحته أخف (زبادي، لبن، سلطة دجاج باردة).</li>
+        <li>وجبات صغيرة كل 3 إلى 4 ساعات.</li>
+        <li>رشفات ماء بارد، أو ماء بليمون ونعناع، على مدار اليوم.</li>
+        <li>شاي زنجبيل خفيف (يريح بعض الناس).</li>
+        <li>هوا نقي: اطلع من المطبخ إذا ريحة الطبخ تتعبك.</li>
+        <li>مشي خفيف 10 دقايق بعد الأكل.</li>
+      </ul>
+    </div>
+    <div class="col no"><h4>اللي يزيده</h4>
+      <ul>
+        <li>الدسم الثقيل: شحم المندي، المقلقل الدسم، السمبوسة، البطاطس المقلية.</li>
+        <li>الحلا الثقيل والعصيرات المحلاة الكبيرة.</li>
+        <li>الأكل بسرعة، أو تكملة الصحن وأنت شبعان.</li>
+        <li>وجبة كبيرة متأخرة ثم نوم.</li>
+        <li>المشروبات الغازية (تنفخ).</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>وقت الغثيان القوي</h3>
+  <p>كُل شي <strong>جاف وخفيف بكمية صغيرة</strong>: خبز محمص، أو بسكويت شوفان سادة، أو كم ملعقة زبادي. وأول ما تتحسن، ارجع للبروتين. لا تعتمد على الخبز والبسكويت لأيام، لأنها ترفع السكر وما تحمي عضلك.</p>
+
+  <h3>يوم الإبرة واليومين بعده</h3>
+  <p>كثير من الناس يحسون الأعراض أقوى في اليوم الأول والثاني بعد الإبرة. خطّط لها:</p>
+  <ul class="check">
+    <li>خلّ أكل هذه الأيام أبسط وأخف.</li>
+    <li>جهّز في الثلاجة أشياء باردة جاهزة: لبن، زبادي يوناني، بيض مسلوق، دجاج مشوي مقطّع.</li>
+    <li>لا تحط عزيمة أو مناسبة كبيرة في يوم الإبرة إذا تقدر.</li>
+  </ul>
+
+  <h3>قيّم غثيانك كل يوم</h3>
+  <table>
+    <thead><tr><th class="num">الدرجة</th><th>المعنى</th></tr></thead>
+    <tbody>
+      <tr><td class="num">0</td><td>ما فيه غثيان</td></tr>
+      <tr><td class="num">1</td><td>خفيف، آكل عادي</td></tr>
+      <tr><td class="num">2</td><td>متوسط، يقلل أكلي</td></tr>
+      <tr><td class="num">3</td><td>قوي، أو ترجيع</td></tr>
+    </tbody>
+  </table>
+  <div class="box warn">
+    <span class="t">متى تكلم الطبيب؟</span>
+    <p>إذا كانت الدرجة 3 أكثر من يوم، أو ما تقدر تثبت الماء، أو معها ألم بطن شديد: كلّم طبيبك ولا تنتظر (القسم 10). وسجّل الدرجات في جدول المتابعة، عشان تعطي طبيبك صورة واضحة.</p>
+  </div>
+</section>
+
+<!-- ======================= 5 MEALS ======================= -->
+<section class="chapter">
+  <div class="chead"><div class="num">5</div><div><h2>30 وجبة سعودية خفيفة على المعدة</h2><span class="tag">كميات لشهية قليلة… والبروتين محسوب تقريبيًا</span></div></div>
+  <p class="small">إذا جعت أكثر، زِد البروتين والخضار أولًا، مو الرز والخبز.</p>
+
+  <div class="mealgroup">الفطور</div>
+  <div class="meal"><div class="i">1</div><div class="b"><h4>بيض مسلوق ولبن <span class="p">≈ 20 جم</span></h4><p class="what">بيضتين مسلوقة، وكوب لبن، وخيار وطماطم.</p><p class="tip">بارد وسهل، ممتاز لصباح يوم الإبرة.</p></div></div>
+  <div class="meal"><div class="i">2</div><div class="b"><h4>شكشوكة خفيفة بالجبن <span class="p">≈ 17 جم</span></h4><p class="what">بيضتين بصلصة طماطم وزيت قليل، و30 جم جبنة بيضاء، وربع رغيف بر.</p><p class="tip">خفّف الزيت؛ الزيت الكثير يثقل المعدة.</p></div></div>
+  <div class="meal"><div class="i">3</div><div class="b"><h4>فول وبيضة <span class="p">≈ 13 جم</span></h4><p class="what">نص كوب فول بملعقة زيت زيتون صغيرة، وبيضة مسلوقة، وخضار.</p><p class="tip">إذا الفول ينفخك هالفترة، قلّل الكمية.</p></div></div>
+  <div class="meal"><div class="i">4</div><div class="b"><h4>شوفان بارد بالحليب <span class="p">≈ 16 جم</span></h4><p class="what">نص كوب شوفان منقوع من الليل في كوب حليب، وملعقتين زبادي يوناني، وقليل توت أو قرفة.</p><p class="tip">يتجهز من الليل، ويطلع لك بارد الصبح.</p></div></div>
+  <div class="meal"><div class="i">5</div><div class="b"><h4>زبادي يوناني باللوز <span class="p">≈ 18 جم</span></h4><p class="what">علبة زبادي يوناني، و10 حبات لوز، ورشة قرفة.</p></div></div>
+  <div class="meal"><div class="i">6</div><div class="b"><h4>لبنة وحلوم وبيضة <span class="p">≈ 17 جم</span></h4><p class="what">ملعقتين لبنة، وشريحتين حلوم مشوي، وبيضة مسلوقة، ونص رغيف بر، وخضار.</p><p class="tip">اللبنة وحدها بروتينها قليل، لذلك أضفنا البيض والحلوم.</p></div></div>
+  <div class="meal"><div class="i">7</div><div class="b"><h4>عجة بالخضار <span class="p">≈ 16 جم</span></h4><p class="what">بيضتين وبياض بيضة، مع بصل وطماطم وبقدونس.</p></div></div>
+  <div class="meal"><div class="i">8</div><div class="b"><h4>جبن قريش بالخيار والنعناع <span class="p">≈ 15 جم</span></h4><p class="what">نص كوب جبن قريش، وخيار، وكم حبة زيتون، ونص رغيف بر.</p></div></div>
+  <div class="meal"><div class="i">9</div><div class="b"><h4>سموذي بروتين بارد <span class="p">≈ 30 جم</span></h4><p class="what">كوب حليب، وسكوب بروتين، ونص موزة مجمدة.</p><p class="tip">لأيام الغثيان القوي: تشربه على مهلك خلال نص ساعة.</p></div></div>
+  <div class="meal"><div class="i">10</div><div class="b"><h4>حمص وبيض <span class="p">≈ 17 جم</span></h4><p class="what">4 ملاعق حمص بالطحينة، وبيضتين مسلوقة، وخيار وجزر.</p></div></div>
+
+  <div class="mealgroup">الغدا والعشا</div>
+  <div class="meal"><div class="i">11</div><div class="b"><h4>دجاج مشوي بصحن ذكي <span class="p">≈ 32 جم</span></h4><p class="what">100 جم دجاج مشوي، وربع صحن رز، وسلطة.</p><p class="tip">ابدأ بالدجاج والسلطة، والرز آخر شي.</p></div></div>
+  <div class="meal"><div class="i">12</div><div class="b"><h4>كبسة "الصحن الذكي" <span class="p">≈ 32 جم</span></h4><p class="what">قطعة لحم أو دجاج من الكبسة بحجم الكف (بدون جلد أو شحم)، وربع صحن رز، وسلطة أو دقوس.</p><p class="tip">ما تحتاج تودّع الكبسة. تحتاج تعرف كيف تغرف.</p></div></div>
+  <div class="meal"><div class="i">13</div><div class="b"><h4>سمك مشوي وخضار <span class="p">≈ 28 جم</span></h4><p class="what">120 جم سمك مشوي، وخضار مشوية، وليمون.</p></div></div>
+  <div class="meal"><div class="i">14</div><div class="b"><h4>صالونة خضار باللحم <span class="p">≈ 27 جم</span></h4><p class="what">صحن صالونة (كوسا، باذنجان، قرع)، و100 جم لحم بدون شحم، وملعقتين رز أو ربع رغيف.</p><p class="tip">شيل طبقة الدهن من فوق الصالونة بعد ما تبرد.</p></div></div>
+  <div class="meal"><div class="i">15</div><div class="b"><h4>جريش بالدجاج <span class="p">≈ 29 جم</span></h4><p class="what">كوب جريش، و80 جم دجاج مقطّع.</p><p class="tip">قوامه الناعم مريح للمعدة. خفّف السمن على الوجه.</p></div></div>
+  <div class="meal"><div class="i">16</div><div class="b"><h4>سليق بالدجاج المشوي <span class="p">≈ 34 جم</span></h4><p class="what">نص كوب سليق، و100 جم دجاج مشوي بدون جلد.</p><p class="tip">السليق ناعم ومريح، بس نشوياته عالية؛ خلّه نص كوب، خصوصًا لمرضى السكري.</p></div></div>
+  <div class="meal"><div class="i">17</div><div class="b"><h4>شوربة عدس وبيض <span class="p">≈ 21 جم</span></h4><p class="what">صحن شوربة عدس، وبيضتين مسلوقة.</p></div></div>
+  <div class="meal"><div class="i">18</div><div class="b"><h4>كفتة مشوية مع حمص وسلطة <span class="p">≈ 26 جم</span></h4><p class="what">100 جم كفتة مشوية، و3 ملاعق حمص، وسلطة.</p></div></div>
+  <div class="meal"><div class="i">19</div><div class="b"><h4>سلطة دجاج باردة <span class="p">≈ 35 جم</span></h4><p class="what">100 جم دجاج مقطّع، و3 ملاعق زبادي يوناني بدل المايونيز، وخيار وخس وليمون.</p><p class="tip">أفضل وجبة لأيام الغثيان: باردة، ريحتها خفيفة، وبروتينها عالي.</p></div></div>
+  <div class="meal"><div class="i">20</div><div class="b"><h4>تونة بالليمون وخبز بر <span class="p">≈ 28 جم</span></h4><p class="what">100 جم تونة مصفّاة، وبصل وليمون وبقدونس، ونص رغيف بر.</p></div></div>
+  <div class="meal"><div class="i">21</div><div class="b"><h4>شيش طاووق وخضار <span class="p">≈ 35 جم</span></h4><p class="what">120 جم شيش طاووق، وخضار مشوية، وملعقتين زبادي بالثوم بدل الثومية.</p></div></div>
+  <div class="meal"><div class="i">22</div><div class="b"><h4>كبدة بالبصل <span class="p">≈ 29 جم</span></h4><p class="what">100 جم كبدة، وبصل، ونص رغيف بر.</p><p class="tip">غنية بالحديد وفيتامين ب12. مرة بالأسبوع تكفي، ويتجنبها الحوامل.</p></div></div>
+
+  <div class="mealgroup">سناكات صغيرة</div>
+  <div class="meal"><div class="i">23</div><div class="b"><h4>لبن ولوز <span class="p">≈ 14 جم</span></h4><p class="what">كوب لبن، وحفنة لوز صغيرة.</p></div></div>
+  <div class="meal"><div class="i">24</div><div class="b"><h4>بيضتين مسلوقة <span class="p">≈ 12 جم</span></h4><p class="what">جاهزة في الثلاجة لأي وقت.</p></div></div>
+  <div class="meal"><div class="i">25</div><div class="b"><h4>زبادي يوناني <span class="p">≈ 15 جم</span></h4><p class="what">علبة، مع رشة قرفة أو كم حبة توت.</p></div></div>
+  <div class="meal"><div class="i">26</div><div class="b"><h4>جبن قريش وخيار <span class="p">≈ 12 جم</span></h4><p class="what">نص كوب جبن قريش، وخيار مقطّع.</p></div></div>
+  <div class="meal"><div class="i">27</div><div class="b"><h4>شرائح دجاج باردة <span class="p">≈ 18 جم</span></h4><p class="what">60 جم دجاج مشوي بارد، وخيار.</p></div></div>
+  <div class="meal"><div class="i">28</div><div class="b"><h4>حليب بارد <span class="p">≈ 8 جم</span></h4><p class="what">كوب حليب بقر أو حليب ناقة.</p></div></div>
+  <div class="meal"><div class="i">29</div><div class="b"><h4>قهوة وتمرتين… ومعها لبن <span class="p">≈ 9 جم</span></h4><p class="what">فنجال قهوة، وتمرتين، وكوب لبن.</p><p class="tip">بدل 6 أو 7 تمرات مع القهوة: تمرتين ومعها بروتين. مرضى السكري: حسب ما يحدد طبيبك.</p></div></div>
+  <div class="meal"><div class="i">30</div><div class="b"><h4>مشروب بروتين جاهز <span class="p">≈ 20–25 جم</span></h4><p class="what">علبة، حسب الملصق.</p><p class="tip">اختر واحد سكره قليل، وخلّه للأيام اللي ما تقدر تاكل فيها.</p></div></div>
+</section>
+
+<!-- ======================= 6 GATHERINGS ======================= -->
+<section class="chapter">
+  <div class="chead"><div class="num">6</div><div><h2>العزايم والمناسبات وأنت على الإبرة</h2><span class="tag">لا تحرج أحد… ولا تتعب معدتك</span></div></div>
+  <p class="lede">مع الإبرة، المشكلة غالبًا مو إنك جوعان. المشكلة إنك تاكل فوق طاقتك "عشان ما يزعل المعزّب"، ثم تقضي الليل تعبان.</p>
+
+  <h3>خطة العزيمة</h3>
+  <ul class="check">
+    <li><strong>اغرف لنفسك إذا تقدر:</strong> الصحن اللي تعبيه بنفسك أقل إحراج من الصحن اللي ينحط قدامك.</li>
+    <li><strong>الترتيب:</strong> اللحم أو الدجاج أول، ثم السلطة، ثم ملعقتين رز.</li>
+    <li><strong>المندي والمفطّح:</strong> خذ من اللحم بدون الشحم، أو الدجاج بدون جلد، وقلّل الرز الدسم.</li>
+    <li><strong>القهوة والتمر:</strong> فنجال وتمرة أو تمرتين تكفي. وخفّف الحلا اللي يجي مع القهوة.</li>
+    <li><strong>الزواجات المتأخرة:</strong> إذا العشا بعد 12 بالليل، كُل شي خفيف قبل، وخذ من البوفيه شوي.</li>
+    <li><strong>بعد العزيمة:</strong> لا تنسدح مباشرة. امشِ شوي، أو اقعد معتدل.</li>
+  </ul>
+
+  <h3>كلمات تحفظ الود</h3>
+  <div class="phrase">"الله يكثر خيرك، والله إني شبعت، وأكلك ما عليه كلام."</div>
+  <div class="phrase">"تسلم يمينك، الدكتور مخليني على أكل خفيف هالفترة."</div>
+  <div class="phrase">"والله إن نفسي فيه، بس معدتي هالأيام ما تتحمل."</div>
+  <div class="phrase">"خلني أتقهوى معكم، وصحتين وعافية على الجميع."</div>
+  <div class="phrase">"عاد الحين خلها للمرة الجاية، إن شاء الله ما تكون آخر عزيمة."</div>
+
+  <div class="box note">
+    <span class="t">إذا حلف عليك</span>
+    <p>خذ لقمة أو لقمتين بشكر ورضا. اللقمة الصغيرة تبر يمينه، وتحمي معدتك.</p>
+  </div>
+</section>
+
+<!-- ======================= 7 HAIR ======================= -->
+<section class="chapter">
+  <div class="chead"><div class="num">7</div><div><h2>الشعر: ليش يتساقط ووش يساعد</h2><span class="tag">غالبًا مؤقت… لكن له أسباب تقدر تتعامل معها</span></div></div>
+
+  <h3>ليش يتساقط؟</h3>
+  <p>الأطباء يربطونه غالبًا بنزول الوزن السريع نفسه، أكثر من الإبرة. لما يمر الجسم بتغيير كبير (نزول وزن سريع، أكل قليل، نقص بروتين)، تدخل شعرات أكثر من المعتاد في "مرحلة الراحة"، ثم تتساقط بعد شهرين إلى أربعة تقريبًا. هذا النوع اسمه طبيًا <strong>التساقط الكربي</strong>، وفي الغالب يكون مؤقت، ويرجع الشعر يطلع خلال شهور.</p>
+
+  <h3>وش يساعد؟</h3>
+  <div class="rule"><div class="n">1</div><div><h4>البروتين الكافي يوميًا</h4><p>أهم خطوة. ارجع للقسم 3، وخلّ هدفك 25 إلى 30 جرام بكل وجبة.</p></div></div>
+  <div class="rule"><div class="n">2</div><div><h4>لا تجوّع نفسك فوق تأثير الإبرة</h4><p>الأكل القليل جدًا يزيد التساقط. كُل وجباتك الصغيرة حتى لو ما أنت جوعان.</p></div></div>
+  <div class="rule"><div class="n">3</div><div><h4>اطلب تحاليل من طبيبك</h4><p>مخزون الحديد (فيريتين)، وفيتامين د، وفيتامين ب12، والغدة الدرقية (TSH)، وتعداد الدم. ونقص فيتامين د شائع عندنا في السعودية.</p></div></div>
+  <div class="rule"><div class="n">4</div><div><h4>لا تاخذ مكملات عشوائية</h4><p>الحديد وبعض الفيتامينات زيادتها تضر. خذ المكمل اللي يحدده طبيبك حسب التحليل.</p></div></div>
+  <div class="rule"><div class="n">5</div><div><h4>عامل شعرك بلطف هالفترة</h4><p>خفّف الشد، والسشوار الحار، والصبغات القوية، لين يهدأ التساقط.</p></div></div>
+
+  <div class="box warn">
+    <span class="t">متى تراجع طبيب الجلدية؟</span>
+    <ul>
+      <li>تساقط على شكل بقع أو فراغات واضحة.</li>
+      <li>حكة، أو احمرار، أو قشور في فروة الراس.</li>
+      <li>تساقط مستمر أكثر من 6 شهور.</li>
+      <li>تساقط مع تعب شديد، أو دوخة، أو برودة دايمة.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ======================= 8 MUSCLE ======================= -->
+<section class="chapter">
+  <div class="chead"><div class="num">8</div><div><h2>العضلات: تمارين البيت 15 دقيقة</h2><span class="tag">بدون نادي، بدون أجهزة، وبدون ما تطلع في الحر</span></div></div>
+  <p class="lede">لما ينزل الوزن، جزء منه عضل. والعضل هو محرك الحرق، وقوتك، وتوازنك مع العمر. تمارين المقاومة مع البروتين أقوى طريقتين تحميه. وفي دراسة دنماركية، اللي جمعوا الرياضة مع الدواء احتفظوا بنزول وزن أكبر بعد سنة من التوقف، مقارنة باللي اعتمدوا على الدواء وحده.</p>
+
+  <div class="box amber">
+    <span class="t">قبل تبدأ</span>
+    <p>إذا عندك مرض قلب، أو ضغط غير منضبط، أو آلام مفاصل أو ظهر، أو عمرك فوق 60 وما تعودت تتمرن: كلّم طبيبك أول. وقّف أي تمرين يسبب ألم حاد أو دوخة.</p>
+  </div>
+
+  <h3>التسخين (دقيقتين)</h3>
+  <p>مشي في مكانك دقيقة، ثم دوّر كتوفك للأمام وللخلف، وحرّك ذراعيك بهدوء.</p>
+
+  <h3>التمارين الست</h3>
+  <div class="ex"><h4>1. القيام من الكرسي</h4>
+    <p class="how">اقعد على طرف كرسي ثابت، ورجولك بعرض الحوض. قم وأنت دافع بكعوبك، وارجع اقعد بهدوء.</p>
+    <div class="lv"><div><b>مستوى 1</b>8 مرات، بمساعدة اليدين</div><div><b>مستوى 2</b>12 مرة، بدون يدين</div><div><b>مستوى 3</b>15 مرة، والنزول على 3 ثواني</div></div></div>
+  <div class="ex"><h4>2. الضغط على الجدار أو الطاولة</h4>
+    <p class="how">حط يدينك على الجدار بعرض الكتوف، وجسمك مستقيم. انزل بصدرك للجدار وارجع.</p>
+    <div class="lv"><div><b>مستوى 1</b>على الجدار، 8 مرات</div><div><b>مستوى 2</b>على طاولة المطبخ، 10 مرات</div><div><b>مستوى 3</b>على الركب بالأرض، 10 مرات</div></div></div>
+  <div class="ex"><h4>3. التجديف بقارورة ماء</h4>
+    <p class="how">امسك قارورة ماء (1.5 لتر) أو شنطة فيها أغراض. انحنِ شوي للأمام وظهرك مستقيم، واسحب الكوع للخلف جنب جسمك.</p>
+    <div class="lv"><div><b>مستوى 1</b>8 لكل يد</div><div><b>مستوى 2</b>12 لكل يد</div><div><b>مستوى 3</b>15 لكل يد بوزن أثقل</div></div></div>
+  <div class="ex"><h4>4. رفع الحوض</h4>
+    <p class="how">انسدح على ظهرك والركب مثنية. ارفع حوضك واشدّ المؤخرة ثانيتين، ثم انزل بهدوء.</p>
+    <div class="lv"><div><b>مستوى 1</b>8 مرات</div><div><b>مستوى 2</b>12 مرة</div><div><b>مستوى 3</b>15 مرة، وثبات 3 ثواني فوق</div></div></div>
+  <div class="ex"><h4>5. طلوع الدرجة</h4>
+    <p class="how">امسك الدرابزين، واطلع درجة وحدة برجل، ثم انزل. بدّل الرجل.</p>
+    <div class="lv"><div><b>مستوى 1</b>8 لكل رجل</div><div><b>مستوى 2</b>12 لكل رجل</div><div><b>مستوى 3</b>15 لكل رجل</div></div></div>
+  <div class="ex"><h4>6. الثبات المائل</h4>
+    <p class="how">حط ساعديك على طرف الطاولة أو الكنبة الثابتة، وارجع برجولك لين يصير جسمك خط مستقيم. اثبت وأنت تتنفس.</p>
+    <div class="lv"><div><b>مستوى 1</b>15 ثانية</div><div><b>مستوى 2</b>30 ثانية</div><div><b>مستوى 3</b>45 ثانية</div></div></div>
+
+  <div class="box mint">
+    <span class="t">كم مرة؟ وكيف أتقدم؟</span>
+    <ul>
+      <li><strong>3 أيام بالأسبوع، غير متتالية</strong> (مثلًا: السبت والاثنين والأربعاء).</li>
+      <li>مستوى 1: دورة وحدة. مستوى 2: دورتين. مستوى 3: دورتين إلى ثلاث. وارتح 30 إلى 60 ثانية بين التمارين.</li>
+      <li>انتقل للمستوى الأعلى لما يصير التمرين سهل، وتقدر تزيد مرتين عن المطلوب براحة. تقريبًا: الأسابيع 1 إلى 4 مستوى 1، و5 إلى 8 مستوى 2، و9 إلى 12 مستوى 3.</li>
+    </ul>
+  </div>
+
+  <h3>المشي في الحر</h3>
+  <ul>
+    <li><strong>10 دقايق بعد الغدا والعشا:</strong> في الصالة أو الممر، أو في المول، أو في الممشى بعد المغرب. المشي بعد الأكل مفيد للسكر وللهضم.</li>
+    <li><strong>الخطوات:</strong> اعرف متوسطك الحالي من جوالك، وزِد 1000 خطوة كل أسبوعين، لين توصل 7000 إلى 8000 خطوة باليوم.</li>
+  </ul>
+</section>
+
+<!-- ======================= 9 WATER ======================= -->
+<section class="chapter">
+  <div class="chead"><div class="num">9</div><div><h2>الماء، والإمساك، والحر</h2><span class="tag">مشاكل صغيرة… تخرّب يومك إذا أهملتها</span></div></div>
+
+  <h3>الماء</h3>
+  <p>الإبرة تقلل الإحساس بالعطش عند بعض الناس، ومع حر السعودية يجيك الجفاف بسرعة.</p>
+  <ul>
+    <li><strong>الهدف لأغلب الناس:</strong> 8 إلى 10 أكواب باليوم، وأكثر في الحر أو مع الرياضة. إلا إذا طبيبك حدد لك كمية (مثل بعض مرضى القلب أو الكلى).</li>
+    <li><strong>حيلة القارورتين:</strong> قارورة لتر تخلّصها قبل الظهر، وقارورة لتر قبل المغرب.</li>
+    <li><strong>علامات الجفاف:</strong> بول غامق، صداع، دوخة، تعب، جفاف الفم.</li>
+    <li><strong>مع الترجيع أو الإسهال:</strong> محلول أملاح من الصيدلية، وكلّم طبيبك إذا ما تقدر تشرب.</li>
+  </ul>
+
+  <h3>الإمساك</h3>
+  <p>من أكثر الأعراض شيوعًا مع هذه الإبر.</p>
+  <ul>
+    <li><strong>زِد الألياف بالتدريج:</strong> خضار، وشوفان، وعدس وفول وحمص، وفواكه بقشرها، وملعقة بذور شيا.</li>
+    <li><strong>الماء ضروري مع الألياف،</strong> وإلا يزيد الإمساك بدل ما يخف.</li>
+    <li><strong>المشي اليومي</strong> يحرّك الأمعاء.</li>
+    <li><strong>الملينات:</strong> بعد ما تستشير الصيدلي أو الطبيب.</li>
+  </ul>
+
+  <h3>الحرقة والتجشؤ</h3>
+  <ul>
+    <li>وجبات صغيرة، ولا تنسدح بعد الأكل بساعتين إلى ثلاث.</li>
+    <li>خفّف الدسم، والحار، والمشروبات الغازية.</li>
+    <li>ارفع راس السرير شوي إذا الحرقة تجيك بالليل.</li>
+  </ul>
+
+  <div class="box warn">
+    <span class="t">كلّم طبيبك إذا</span>
+    <p>استمر الإمساك أكثر من أسبوع، أو جاك معه ألم بطن شديد أو ترجيع، أو الحرقة ما خفت مع هذه الخطوات.</p>
+  </div>
+</section>
+
+<!-- ======================= 10 RED FLAGS ======================= -->
+<section class="chapter">
+  <div class="chead"><div class="num">10</div><div><h2>علامات تكلّم فيها طبيبك فورًا</h2><span class="tag">صوّر هذي الصفحة وخلها في جوالك</span></div></div>
+
+  <div class="box warn">
+    <span class="t">روح الطوارئ أو كلّم طبيبك فورًا إذا جاك:</span>
+    <ul>
+      <li><strong>ألم شديد ومستمر في البطن،</strong> ممكن يمتد للظهر، مع ترجيع أو بدونه.</li>
+      <li><strong>ألم أعلى البطن من اليمين،</strong> أو حرارة، أو اصفرار في العين أو الجلد.</li>
+      <li><strong>ترجيع أو إسهال مستمر</strong> وما تقدر تثبت الماء، أو قلة شديدة في البول.</li>
+      <li><strong>أعراض هبوط السكر</strong> (إذا تستخدم إنسولين أو حبوب سكر): رجفة، عرق، دوخة، جوع مفاجئ، تشوش.</li>
+      <li><strong>تورم في الوجه أو الحلق،</strong> أو صعوبة تنفس، أو طفح جلدي شديد.</li>
+      <li><strong>كتلة في الرقبة،</strong> أو بحة مستمرة، أو صعوبة في البلع.</li>
+      <li><strong>تغير مفاجئ في النظر،</strong> خصوصًا لمرضى السكري.</li>
+      <li><strong>حزن شديد أو أفكار بإيذاء نفسك:</strong> اطلب المساعدة فورًا، ولا تنتظر.</li>
+    </ul>
+  </div>
+
+  <div class="stat">
+    <div><b class="ltr">997</b><span>الهلال الأحمر (إسعاف)</span></div>
+    <div><b class="ltr">911</b><span>الطوارئ الموحد (في المناطق المتاحة)</span></div>
+    <div><b class="ltr">937</b><span>مركز اتصال وزارة الصحة</span></div>
+  </div>
+
+  <h3>تنبيهات مهمة</h3>
+  <div class="rule"><div class="n">!</div><div><h4>قبل أي عملية أو منظار أو تخدير</h4><p>قل للطبيب إنك على الإبرة، لأنها تبطئ المعدة، وهذا يهم فريق التخدير.</p></div></div>
+  <div class="rule"><div class="n">!</div><div><h4>الحمل</h4><p>إذا تخططين للحمل أو صار حمل، كلّمي طبيبك فورًا. وبعض هذه الأدوية ممكن يقلل فعالية حبوب منع الحمل، فاسألي طبيبك عن البديل المناسب.</p></div></div>
+  <div class="rule"><div class="n">!</div><div><h4>رمضان</h4><p>قبل رمضان بأسابيع، كلّم طبيبك عن الصيام مع الإبرة وأدويتك الثانية، خصوصًا إذا عندك سكري.</p></div></div>
+</section>
+
+<!-- ======================= 11 PLAN ======================= -->
+<section class="chapter">
+  <div class="chead"><div class="num">11</div><div><h2>خطة الـ12 أسبوع: قبل التوقف وبعده</h2><span class="tag">8 أسابيع تجهيز، و4 أسابيع انتقال</span></div></div>
+
+  <div class="box warn">
+    <span class="t">مهم</span>
+    <p>متى توقف، وهل توقف مرة وحدة أو بالتدريج: <strong>قرار طبيبك فقط.</strong> هذي الخطة تجهّزك أنت: عاداتك، وأكلك، وتمارينك، عشان تكون الإبرة بداية، مو كل الحل.</p>
+  </div>
+
+  <p class="lede">بعد التوقف، ترجع الشهية بالتدريج خلال أسابيع. اللي يفرق بين اللي يحافظ على وزنه واللي يرجع له: العادات اللي بناها قبل ما توقف.</p>
+
+  <div class="phase"><div class="ph"><b>المرحلة 1: ابنِ الأساس</b><span>الأسابيع 1 إلى 4 · وأنت على الإبرة</span></div><div class="pb">
+    <ul class="check">
+      <li>بروتين 25 إلى 30 جرام بكل وجبة، 5 أيام من 7 على الأقل.</li>
+      <li>تمارين البيت 3 مرات بالأسبوع.</li>
+      <li>مشي 10 دقايق بعد وجبتين باليوم.</li>
+      <li>وزن أسبوعي ثابت: نفس اليوم، الصبح، قبل الأكل.</li>
+      <li>اعرف متوسط خطواتك اليومي.</li>
+    </ul></div></div>
+
+  <div class="phase"><div class="ph"><b>المرحلة 2: تدرّب على الجوع</b><span>الأسابيع 5 إلى 8 · وأنت على الإبرة</span></div><div class="pb">
+    <ul class="check">
+      <li>ثبّت 3 وجبات بأوقات ثابتة، حتى لو شهيتك قليلة. لما ترجع الشهية، يكون عندك نظام جاهز.</li>
+      <li>تعلّم صحنك: نصه خضار، وربعه بروتين، وربعه نشويات.</li>
+      <li>اكتب 10 وجبات تحبها وتشبعك: هذي "قائمتك الآمنة" (القسم 12).</li>
+      <li>اكتب أكثر 3 مواقف تخليك تاكل زيادة (عزايم؟ سهر؟ ضغط شغل؟) وخطة لكل واحد.</li>
+      <li>نام 7 ساعات على الأقل؛ قلة النوم تزيد الجوع.</li>
+      <li>احجز موعد مع طبيبك عشان تتكلمون عن خطة التوقف.</li>
+    </ul></div></div>
+
+  <div class="phase"><div class="ph"><b>المرحلة 3: الانتقال</b><span>الأسابيع 9 إلى 12 · حسب قرار طبيبك</span></div><div class="pb">
+    <ul class="check">
+      <li>خذ "أسئلة الطبيب" (الصفحة الجاية) معك للموعد.</li>
+      <li>كمّل التمارين: هذي أهم فترة لها.</li>
+      <li>وزن أسبوعي، وسجّله في جدول منطقة الأمان (القسم 12).</li>
+      <li>لما ترجع الشهية: ابدأ كل وجبة بالبروتين والخضار، مو بالنشويات.</li>
+      <li>خلّ الحلا والسناكات العالية برّا البيت. لما تبي، اشترِ حصة وحدة.</li>
+      <li>امدح نفسك على العادات، مو بس على رقم الميزان.</li>
+    </ul></div></div>
+
+  <h3>منطقة الأمان بعد التوقف</h3>
+  <p>سجّل وزنك يوم التوقف. هذا "وزن البداية الجديد". وكل أسبوع قارن به:</p>
+  <div class="zone g"><div class="dot"></div><div><h4>زيادة لين 1.5 كجم</h4><p>طبيعي: ماء وأكل. كمّل على خطتك.</p></div></div>
+  <div class="zone y"><div class="dot"></div><div><h4>زيادة من 1.5 إلى 3 كجم</h4><p>ارجع لـ"أسبوع الأساس": بروتين بكل وجبة، و3 تمارين، ومشي بعد الأكل، ووقّف السناكات العشوائية.</p></div></div>
+  <div class="zone r"><div class="dot"></div><div><h4>زيادة أكثر من 3 كجم</h4><p>كلّم طبيبك أو أخصائي التغذية بدري، لا تنتظر. تعديل الخطة أو الرجوع للعلاج قرار طبي، ومو فشل.</p></div></div>
+  <p class="small">هذي الأرقام إرشادية. اتفق مع طبيبك على الأرقام المناسبة لك.</p>
+</section>
+
+<section class="chapter">
+  <div class="chead"><div><h2>أسئلة الطبيب</h2><span class="tag">صوّرها أو اطبعها، وخذها لموعدك</span></div></div>
+  <ol>
+    <li>متى الوقت المناسب للتوقف في حالتي؟ وهل الأفضل أوقف مرة وحدة أو بالتدريج؟</li>
+    <li>هل فيه خيار جرعة أقل للمحافظة، بدل التوقف الكامل؟</li>
+    <li>وش الوزن أو المؤشر اللي إذا وصلت له نرجع نتكلم؟</li>
+    <li>هل أحتاج أغيّر أدويتي الثانية (السكر أو الضغط) قبل أو بعد التوقف؟</li>
+    <li>وش التحاليل اللي أسويها قبل وبعد؟ (السكر التراكمي، الحديد، فيتامين د…)</li>
+    <li>شعري يتساقط: هل أحتاج تحاليل أو مكمل؟</li>
+    <li>كيف أتعامل مع الصيام في رمضان، مع الإبرة وأدويتي؟</li>
+    <li>متى موعد المتابعة الجاية؟</li>
+  </ol>
+  <h3>ملاحظاتي من الموعد</h3>
+  <div class="lines"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
+</section>
+
+<!-- ======================= 12 TRACKERS ======================= -->
+<section class="chapter">
+  <div class="chead"><div class="num">12</div><div><h2>المتابعة الأسبوعية</h2><span class="tag">انسخ هذي الصفحة لكل أسبوع</span></div></div>
+  <p>الأسبوع رقم: <span class="fill"></span> &nbsp;&nbsp; وزن هذا الأسبوع: <span class="fill"></span> كجم</p>
+  <table class="tracker">
+    <thead><tr><th>اليوم</th><th>إبرة</th><th>بروتين<br>(3 وجبات)</th><th>ماء<br>(أكواب)</th><th>تمرين</th><th>مشي بعد<br>الأكل</th><th>غثيان<br>0 إلى 3</th></tr></thead>
+    <tbody>
+      <tr><td>السبت</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>الأحد</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>الاثنين</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>الثلاثاء</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>الأربعاء</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>الخميس</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>الجمعة</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    </tbody>
+  </table>
+  <h4>أحسن شي سويته هالأسبوع</h4>
+  <div class="lines"><div></div><div></div></div>
+  <h4>شي واحد أحسّنه الأسبوع الجاي</h4>
+  <div class="lines"><div></div><div></div></div>
+</section>
+
+<section class="chapter">
+  <div class="chead"><div><h2>التقدم الشهري</h2><span class="tag">الميزان مو كل القصة</span></div></div>
+  <table class="tracker wide">
+    <thead><tr><th></th><th>الشهر 1</th><th>الشهر 2</th><th>الشهر 3</th><th>الشهر 4</th><th>الشهر 5</th><th>الشهر 6</th></tr></thead>
+    <tbody>
+      <tr><td>الوزن</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>محيط الخصر</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>الطاقة 1 إلى 10</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>النوم (ساعات)</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>مستوى التمارين</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>متوسط الخطوات</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    </tbody>
+  </table>
+
+</section>
+
+<section class="chapter">
+  <div class="chead"><div><h2>تحاليلي</h2><span class="tag">اكتب النتيجة ووحدتها كما في ورقة المختبر</span></div></div>
+  <table class="tracker wide">
+    <thead><tr><th>التحليل</th><th>التاريخ:<br>....</th><th>التاريخ:<br>....</th><th>التاريخ:<br>....</th><th>التاريخ:<br>....</th></tr></thead>
+    <tbody>
+      <tr><td>السكر التراكمي</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>السكر الصائم</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>فيريتين (الحديد)</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>فيتامين د</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>فيتامين ب12</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>الغدة (TSH)</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>الدهون الثلاثية</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>الكوليسترول الضار</td><td></td><td></td><td></td><td></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="chapter">
+  <div class="chead"><div><h2>جدول منطقة الأمان</h2><span class="tag">12 أسبوع بعد التوقف</span></div></div>
+  <p>وزن يوم التوقف: <span class="fill"></span> كجم</p>
+  <table class="tracker">
+    <thead><tr><th>الأسبوع</th><th>الوزن</th><th>الفرق</th><th>المنطقة<br>(أخضر/أصفر/أحمر)</th><th>وش سويت؟</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>2</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>3</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>4</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>5</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>6</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>7</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>8</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>9</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>10</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>11</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>12</td><td></td><td></td><td></td><td></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="chapter">
+  <div class="chead"><div><h2>قائمتي الآمنة</h2><span class="tag">10 وجبات أحبها، تشبعني، ومناسبة لي</span></div></div>
+  <table class="tracker">
+    <thead><tr><th>#</th><th>الوجبة</th><th>البروتين فيها</th><th>متى تناسبني؟</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td></td><td></td><td></td></tr>
+      <tr><td>2</td><td></td><td></td><td></td></tr>
+      <tr><td>3</td><td></td><td></td><td></td></tr>
+      <tr><td>4</td><td></td><td></td><td></td></tr>
+      <tr><td>5</td><td></td><td></td><td></td></tr>
+      <tr><td>6</td><td></td><td></td><td></td></tr>
+      <tr><td>7</td><td></td><td></td><td></td></tr>
+      <tr><td>8</td><td></td><td></td><td></td></tr>
+      <tr><td>9</td><td></td><td></td><td></td></tr>
+      <tr><td>10</td><td></td><td></td><td></td></tr>
+    </tbody>
+  </table>
+  <h3>مواقفي الصعبة وخطتي لها</h3>
+  <table class="tracker">
+    <thead><tr><th>الموقف</th><th>وش يصير عادة؟</th><th>خطتي</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td></td><td></td></tr>
+      <tr><td>2</td><td></td><td></td></tr>
+      <tr><td>3</td><td></td><td></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ======================= SOURCES ======================= -->
+<section class="chapter">
+  <div class="chead"><div><h2>المصادر</h2><span class="tag">للي يحب يتعمق</span></div></div>
+  <ol class="src" dir="ltr" style="text-align:left">
+    <li>Saudi cross-sectional study of hair shedding among GLP-1 receptor agonist users (Sep 2024 – Jan 2025): 70.4% reported shedding. PMC12965749.</li>
+    <li>Wilding JPH et al. Weight regain and cardiometabolic effects after withdrawal of semaglutide: the STEP 1 trial extension. Diabetes Obes Metab. 2022.</li>
+    <li>Aronne LJ et al. Continued treatment with tirzepatide for maintenance of weight reduction (SURMOUNT-4). JAMA. 2024.</li>
+    <li>Wilding JPH et al. Once-weekly semaglutide in adults with overweight or obesity (STEP 1), including body-composition sub-study. N Engl J Med. 2021.</li>
+    <li>Jensen SBK et al. Healthy weight loss maintenance with exercise, GLP-1 receptor agonist, or both combined, followed by one year without treatment. eClinicalMedicine. 2024.</li>
+    <li>Meta-analysis of weight regain after stopping GLP-1 medicines, as reported in the NZ Herald.</li>
+    <li>Cambridge University Hospitals NHS: Dietary advice for people with type 2 diabetes using tirzepatide (Mounjaro).</li>
+    <li>US prescribing information for semaglutide (Ozempic, Wegovy) and tirzepatide (Mounjaro, Zepbound): warnings and precautions.</li>
+    <li>Saudi Ministry of Health awareness platform: diabetes and fasting in Ramadan.</li>
+    <li>Saudi Food and Drug Authority: registered drug list and prices.</li>
+    <li>USDA FoodData Central: protein values of foods (approximate, adapted to Saudi portions).</li>
+  </ol>
+  <div class="box note" dir="rtl" style="text-align:right">
+    <span class="t">تنبيه أخير</span>
+    <p>هذا الدليل للتثقيف فقط، ولا يغني عن الاستشارة الطبية. ارجع لطبيبك في كل ما يخص الدواء والجرعات والتوقف. جميع الحقوق محفوظة © 2026. ممنوع إعادة البيع أو النشر.</p>
+  </div>
+</section>
+
+</body>
+</html>
