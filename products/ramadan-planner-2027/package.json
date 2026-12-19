@@ -1,0 +1,12 @@
+{
+  "name": "ramadan-planner-2027",
+  "private": true,
+  "description": "Bilingual (Arabic/English) Ramadan 2027 printable planner - HTML source rendered to PDF with Chromium",
+  "scripts": { "build": "node build.mjs" },
+  "dependencies": {
+    "@fontsource/amiri": "^5.0.0",
+    "@fontsource/cormorant-garamond": "^5.0.0",
+    "@fontsource/ibm-plex-sans": "^5.0.0",
+    "@fontsource/ibm-plex-sans-arabic": "^5.0.0"
+  }
+}

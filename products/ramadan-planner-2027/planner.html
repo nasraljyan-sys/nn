@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ramadan Planner 1448 AH / 2027 – Arabic &amp; English</title>
+<link rel="stylesheet" href="node_modules/@fontsource/amiri/400.css">
+<link rel="stylesheet" href="node_modules/@fontsource/amiri/700.css">
+<link rel="stylesheet" href="node_modules/@fontsource/cormorant-garamond/500.css">
+<link rel="stylesheet" href="node_modules/@fontsource/cormorant-garamond/600.css">
+<link rel="stylesheet" href="node_modules/@fontsource/cormorant-garamond/500-italic.css">
+<link rel="stylesheet" href="node_modules/@fontsource/ibm-plex-sans/400.css">
+<link rel="stylesheet" href="node_modules/@fontsource/ibm-plex-sans/500.css">
+<link rel="stylesheet" href="node_modules/@fontsource/ibm-plex-sans/600.css">
+<link rel="stylesheet" href="node_modules/@fontsource/ibm-plex-sans-arabic/400.css">
+<link rel="stylesheet" href="node_modules/@fontsource/ibm-plex-sans-arabic/500.css">
+<link rel="stylesheet" href="node_modules/@fontsource/ibm-plex-sans-arabic/600.css">
+<style>
+:root{
+  --pw:210mm; --ph:297mm;
+  --green:#1F4D45; --green2:#2F6A5F; --gold:#A9823A; --gold-l:#DCC9A2;
+  --sand:#F7F2E8; --sand2:#EEE4D2; --ink:#2B2A27; --muted:#857C6E; --line:#D5CAB6;
+  --en-serif:'Cormorant Garamond', Georgia, serif; --ar-serif:'Amiri', serif;
+  --en:'IBM Plex Sans', Arial, sans-serif; --ar:'IBM Plex Sans Arabic', sans-serif;
+  --lh:6.6mm;
+}
+body.letter{ --pw:215.9mm; --ph:279.4mm; }
+@page{ margin:0 }
+*{box-sizing:border-box; margin:0; padding:0}
+html,body{background:#fff}
+body{font-family:var(--en); color:var(--ink); font-size:8.3pt; line-height:1.35;
+  -webkit-print-color-adjust:exact; print-color-adjust:exact}
+[lang=ar]{font-family:var(--ar); direction:rtl; unicode-bidi:isolate}
+svg{overflow:visible}
+
+/* ---------- page frame ---------- */
+.page{width:var(--pw); height:var(--ph); padding:12mm 13mm 8mm; display:flex; flex-direction:column;
+  position:relative; overflow:hidden; break-after:page}
+.page:last-child{break-after:auto}
+.ph-row{display:flex; align-items:flex-end; justify-content:space-between; gap:6mm}
+.t-en{font-family:var(--en-serif); font-weight:600; font-size:25pt; color:var(--green); line-height:1}
+.t-ar{font-family:var(--ar-serif); font-weight:700; font-size:22pt; color:var(--green); line-height:1}
+.rule{display:flex; align-items:center; gap:2mm; margin:2.4mm 0 1.4mm; color:var(--gold)}
+.rule span{flex:1; height:.9mm; border-top:.3mm solid var(--gold); border-bottom:.15mm solid var(--gold-l)}
+.rule svg{width:4.2mm; height:4.2mm}
+.ph-sub{display:flex; justify-content:space-between; gap:6mm; color:var(--muted); font-size:7.6pt}
+.ph-sub [lang=ar]{font-size:8.6pt}
+.body{flex:1; min-height:0; display:flex; flex-direction:column; gap:3.2mm; margin-top:3.6mm}
+.pf{margin-top:3mm; display:flex; justify-content:space-between; align-items:center; color:var(--muted);
+  font-size:6.3pt; letter-spacing:.14em; text-transform:uppercase}
+.pf [lang=ar]{letter-spacing:0; font-size:7.5pt}
+.pf svg{width:2.6mm; height:2.6mm; color:var(--gold-l)}
+
+/* ---------- building blocks ---------- */
+.row{display:flex; gap:3.2mm; min-height:0}
+.col{display:flex; flex-direction:column; gap:3.2mm; min-height:0; flex:1}
+.grow{flex:1; min-height:0}
+.box{border:.3mm solid var(--line); border-radius:2.2mm; padding:2.4mm 3mm 2.8mm; display:flex; flex-direction:column; min-height:0}
+.box.tint{background:var(--sand); border-color:var(--sand2)}
+.bt{display:flex; justify-content:space-between; align-items:baseline; gap:3mm; color:var(--green);
+  margin-bottom:1.6mm; padding-bottom:1.1mm; border-bottom:.25mm solid var(--sand2)}
+.box.tint .bt{border-bottom-color:var(--gold-l)}
+.bt .en{font-weight:600; font-size:7.1pt; letter-spacing:.13em; text-transform:uppercase}
+.bt [lang=ar]{font-weight:600; font-size:9.4pt}
+.lab{white-space:nowrap; font-size:7.8pt}
+.lab [lang=ar]{color:var(--muted); font-size:8.8pt; margin-inline-start:1mm}
+.field{display:flex; align-items:flex-end; gap:2mm; min-height:6.2mm}
+.field .fl{flex:1; border-bottom:.25mm solid var(--line); height:4.6mm; min-width:6mm}
+.field .fl.s{flex:none; width:12mm}
+.cb,.cc{display:inline-block; width:3.3mm; height:3.3mm; border:.3mm solid var(--green2); border-radius:.7mm; flex:none; vertical-align:-.7mm}
+.cc{border-radius:50%}
+.opt{display:inline-flex; align-items:center; gap:1.2mm; margin-inline-end:3mm; white-space:nowrap}
+.lines{flex:1; min-height:0; display:flex; flex-direction:column; overflow:hidden}
+.ln{height:var(--lh); flex:none; border-bottom:.25mm solid var(--line); display:flex; align-items:flex-end; gap:2mm; padding-bottom:.6mm}
+.ln .n{color:var(--gold); font-size:7pt; font-weight:600; width:3mm}
+.ln .cb{margin-bottom:.4mm}
+.strip{display:flex; gap:5mm; align-items:flex-end; background:var(--sand); border-radius:2mm; padding:1.6mm 3.5mm 2.4mm}
+.strip .field{flex:1}
+.hint{color:var(--muted); font-size:7pt}
+.hint [lang=ar]{font-size:8pt}
+.note{font-size:7.6pt; color:var(--ink)}
+.note [lang=ar]{font-size:8.8pt}
+.dua{font-family:var(--ar-serif); font-size:17pt; color:var(--green); text-align:center; line-height:1.7}
+.dua-en{font-family:var(--en-serif); font-style:italic; font-size:11.5pt; text-align:center; color:var(--ink)}
+.src{text-align:center; color:var(--muted); font-size:6.8pt; letter-spacing:.1em; text-transform:uppercase; margin-top:.8mm}
+.src [lang=ar]{letter-spacing:0; font-size:8pt}
+
+/* grid "tables" */
+.gt{display:grid; flex:1; min-height:0}
+.gt > div{border-bottom:.25mm solid var(--line); padding:0 1.6mm; display:flex; align-items:center; min-width:0}
+.gt > .th{border-bottom:.3mm solid var(--gold-l); color:var(--green); font-weight:600; font-size:6.9pt;
+  flex-direction:column; align-items:flex-start; justify-content:flex-end; padding-bottom:1mm; line-height:1.2}
+.gt > .th [lang=ar]{font-size:8.2pt; font-weight:500}
+.gt > .th.c, .gt > .c{align-items:center; justify-content:center}
+.gt > .hl{background:var(--sand)}
+.gt .dname{font-size:7.6pt; font-weight:500; flex-direction:column; align-items:flex-start; justify-content:center; line-height:1.15}
+.gt .dname [lang=ar]{color:var(--muted); font-size:8.4pt; font-weight:400}
+.gt .dname.inl{flex-direction:row; align-items:center; justify-content:flex-start; gap:1.6mm}
+
+/* ---------- cover ---------- */
+.cover{background:#FBF8F1; padding:13mm 16mm 11mm; align-items:center}
+.cover-top{width:100%; display:flex; justify-content:space-between; color:var(--gold);
+  font-family:var(--en-serif); font-style:italic; font-size:13pt}
+.cover-top [lang=ar]{font-family:var(--ar-serif); font-style:normal; font-size:14pt}
+.arch-wrap{position:relative; height:calc(var(--ph) * .685); aspect-ratio:150/210; margin-top:5mm; color:var(--green)}
+.arch-wrap > svg{position:absolute; inset:0; width:100%; height:100%}
+.arch-text{position:absolute; left:6%; right:6%; top:47%; text-align:center}
+.c-ar{font-family:var(--ar-serif); font-weight:700; font-size:40pt; color:var(--green); line-height:1.15}
+.c-en{font-family:var(--en-serif); font-weight:600; font-size:41pt; color:var(--green); line-height:.92; margin-top:1mm}
+.c-orn{display:flex; align-items:center; justify-content:center; gap:2mm; color:var(--gold); margin:5mm auto 3mm; width:60%}
+.c-orn span{flex:1; border-top:.3mm solid var(--gold-l)}
+.c-orn svg{width:3.6mm; height:3.6mm}
+.c-year{font-size:9pt; letter-spacing:.32em; color:var(--gold); font-weight:500}
+.c-year [lang=ar]{display:block; letter-spacing:0; font-size:11pt; margin-top:1mm}
+.c-tag{margin-top:6mm; text-align:center; color:var(--green)}
+.c-tag .en{font-size:8pt; letter-spacing:.34em; text-transform:uppercase; font-weight:500}
+.c-tag [lang=ar]{display:block; font-family:var(--ar-serif); font-size:14pt; margin-top:1mm}
+.c-owner{margin-top:auto; width:72%; display:flex; align-items:flex-end; gap:3mm; color:var(--muted); font-size:8pt}
+.c-owner .fl{flex:1; border-bottom:.3mm solid var(--gold-l); height:5mm}
+.c-owner [lang=ar]{font-size:9.5pt}
+.c-stars{display:flex; gap:4mm; color:var(--gold-l); margin-top:6mm}
+.c-stars svg{width:3mm; height:3mm}
+
+/* ---------- how to use ---------- */
+.two{display:grid; grid-template-columns:1fr 1fr; gap:8mm}
+.steps{list-style:none; display:flex; flex-direction:column; gap:2.4mm}
+.steps li{display:flex; gap:2.4mm; font-size:8.6pt; line-height:1.4}
+.steps li b{flex:none; width:5mm; height:5mm; border-radius:50%; background:var(--green); color:#fff; font-size:7pt;
+  display:flex; align-items:center; justify-content:center; font-weight:600; margin-top:.2mm}
+[lang=ar].steps li{font-size:9.8pt; line-height:1.55}
+[lang=ar].steps li b{font-size:8.5pt}
+.h3{font-family:var(--en-serif); font-weight:600; font-size:14pt; color:var(--green); margin-bottom:2.4mm}
+[lang=ar] .h3{font-family:var(--ar-serif); font-weight:700; font-size:14pt}
+.tips{list-style:none; display:flex; flex-direction:column; gap:1.4mm; font-size:8.2pt}
+.tips li::before{content:""; display:inline-block; width:1.5mm; height:1.5mm; background:var(--gold); transform:rotate(45deg); margin-inline-end:2.2mm; vertical-align:.4mm}
+[lang=ar].tips li, [lang=ar] .tips li{font-size:9.4pt}
+.toc{display:grid; grid-template-columns:1fr 1fr; column-gap:8mm}
+.toc div{display:flex; justify-content:space-between; align-items:baseline; gap:3mm; padding:1.8mm 0; border-bottom:.25mm solid var(--line); font-size:8.4pt}
+.toc div [lang=ar]{color:var(--green); font-size:9.6pt}
+
+/* ---------- glance calendar ---------- */
+.cal{display:grid; grid-template-columns:repeat(6,1fr); grid-template-rows:repeat(5,1fr); gap:2mm; flex:1; min-height:0}
+.day{border:.3mm solid var(--line); border-radius:2mm; padding:1.6mm 2mm; display:flex; flex-direction:column; position:relative}
+.day.ten{background:var(--sand); border-color:var(--gold-l)}
+.day .dn{display:flex; justify-content:space-between; align-items:flex-start}
+.day .dn b{font-family:var(--en-serif); font-weight:600; font-size:19pt; color:var(--green); line-height:.9}
+.day .dn [lang=ar]{font-family:var(--ar-serif); font-size:13pt; color:var(--gold); line-height:1}
+.day .dd{margin-top:auto; border-bottom:.25mm solid var(--line); height:4mm; font-size:6pt; color:var(--muted)}
+.day .dc{display:flex; justify-content:space-between; margin-top:1.4mm; font-size:6.2pt; color:var(--muted)}
+.day .dc span{display:flex; align-items:center; gap:.8mm}
+.day .dc .cb{width:2.7mm; height:2.7mm}
+.day .star{position:absolute; top:1.6mm; left:50%; transform:translateX(-50%); width:3.2mm; height:3.2mm; color:var(--gold)}
+.legend{display:flex; gap:6mm; align-items:center; font-size:7.2pt; color:var(--muted); flex-wrap:wrap}
+.legend [lang=ar]{font-size:8.2pt}
+.legend .sw{display:inline-block; width:3.4mm; height:3.4mm; border-radius:.8mm; background:var(--sand); border:.3mm solid var(--gold-l); vertical-align:-.7mm; margin-inline-end:1.2mm}
+.legend svg{width:3.2mm; height:3.2mm; color:var(--gold); vertical-align:-.6mm; margin-inline-end:1mm}
+
+/* ---------- quran tracker ---------- */
+.qgrid{display:grid; grid-template-columns:1fr 1fr; column-gap:7mm; flex:1; min-height:0}
+.qcol{display:grid; grid-template-rows:repeat(15,1fr); min-height:0}
+.qrow{display:flex; align-items:center; gap:2.4mm; border-bottom:.25mm solid var(--sand2)}
+.qrow .ql{width:20mm; display:flex; flex-direction:column; line-height:1.1}
+.qrow .ql b{font-size:7.8pt; font-weight:600; color:var(--green)}
+.qrow .ql [lang=ar]{font-size:8.4pt; color:var(--muted); text-align:right}
+.qboxes{display:flex; gap:1.1mm; align-items:center}
+.qboxes i{display:block; width:5.2mm; height:5.2mm; border:.3mm solid var(--green2); border-radius:.8mm}
+.qboxes .sep{width:1.6mm}
+.qrow .done{margin-inline-start:auto; width:4.4mm; height:4.4mm; border-radius:50%; border:.3mm solid var(--gold); position:relative}
+
+/* ---------- good deeds ---------- */
+.deeds{display:grid; grid-template-columns:1fr 1fr; grid-auto-flow:column; grid-template-rows:repeat(15,1fr); column-gap:7mm; flex:1; min-height:0}
+.deed{display:flex; align-items:center; gap:2.6mm; border-bottom:.25mm solid var(--sand2); min-height:0}
+.deed .num{flex:none; width:6.4mm; height:6.4mm; border-radius:50%; border:.3mm solid var(--gold); color:var(--gold);
+  font-family:var(--en-serif); font-weight:600; font-size:10pt; display:flex; align-items:center; justify-content:center}
+.deed .tx{flex:1; display:flex; flex-direction:column; line-height:1.25; min-width:0}
+.deed .tx .en{font-size:7.9pt}
+.deed .tx [lang=ar]{font-size:9.2pt; color:var(--green); text-align:right}
+.deed .cb{width:4mm; height:4mm}
+
+/* ---------- fasting circles ---------- */
+.fast{display:grid; grid-template-columns:repeat(15,1fr); gap:1.8mm 1.4mm; justify-items:center}
+.fast i{display:flex; align-items:center; justify-content:center; width:8.4mm; height:8.4mm; border-radius:50%;
+  border:.3mm solid var(--green2); font-style:normal; font-size:7pt; color:var(--muted); font-weight:500}
+.fast i.ten{background:var(--sand); border-color:var(--gold)}
+.mini{display:flex; gap:1.6mm; align-items:center}
+.mini .cb{width:4.2mm; height:4.2mm}
+
+/* ---------- last ten ---------- */
+.night{font-family:var(--en-serif); font-weight:600; font-size:12pt; color:var(--green); flex-direction:row !important; gap:1.6mm; align-items:center !important}
+.night small{font-family:var(--ar-serif); font-size:10pt; color:var(--gold); font-weight:400}
+.night svg{width:3mm; height:3mm; color:var(--gold)}
+
+/* ---------- reflection ---------- */
+.closing{text-align:center; margin-top:1mm}
+.closing [lang=ar]{display:block; font-family:var(--ar-serif); font-size:22pt; color:var(--green); line-height:1.4}
+.closing .en{font-family:var(--en-serif); font-style:italic; font-size:12pt; color:var(--gold)}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="star8" viewBox="-10 -10 20 20">
+      <g fill="none" stroke="currentColor" stroke-width="1.3">
+        <rect x="-6.3" y="-6.3" width="12.6" height="12.6"/>
+        <rect x="-6.3" y="-6.3" width="12.6" height="12.6" transform="rotate(45)"/>
+        <circle r="2"/>
+      </g>
+    </symbol>
+    <symbol id="star8f" viewBox="-10 -10 20 20">
+      <polygon fill="currentColor" points="8.91,0 6.3,2.61 6.3,6.3 2.61,6.3 0,8.91 -2.61,6.3 -6.3,6.3 -6.3,2.61 -8.91,0 -6.3,-2.61 -6.3,-6.3 -2.61,-6.3 0,-8.91 2.61,-6.3 6.3,-6.3 6.3,-2.61"/>
+    </symbol>
+    <symbol id="crescent" viewBox="-11 -11 22 22">
+      <path fill="currentColor" d="M -1.076 -9.942 A 10 10 0 1 0 9.243 3.817 A 8.6 8.6 0 1 1 -1.076 -9.942 Z"/>
+    </symbol>
+    <symbol id="lantern" viewBox="0 0 30 66">
+      <g fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round" stroke-linecap="round">
+        <circle cx="15" cy="3" r="2.2"/>
+        <path d="M15 5.2 V8.5"/>
+        <path d="M7.6 16 Q15 5.5 22.4 16 Z"/>
+        <rect x="6.5" y="16" width="17" height="3" rx=".6"/>
+        <path d="M7.5 19 L4 26 L4 45 L7.5 52 L22.5 52 L26 45 L26 26 L22.5 19 Z"/>
+        <path d="M7.8 46 V29.5 Q7.8 27 9.6 25.4 Q11.4 27 11.4 29.5 V46 Z"/>
+        <path d="M13.2 46 V29.5 Q13.2 27 15 25.4 Q16.8 27 16.8 29.5 V46 Z"/>
+        <path d="M18.6 46 V29.5 Q18.6 27 20.4 25.4 Q22.2 27 22.2 29.5 V46 Z"/>
+        <rect x="7" y="52" width="16" height="3" rx=".6"/>
+        <path d="M10 55 L15 62 L20 55"/>
+        <circle cx="15" cy="64" r="1.2"/>
+      </g>
+    </symbol>
+    <symbol id="cup" viewBox="0 0 10 12">
+      <g fill="none" stroke="currentColor" stroke-width=".7" stroke-linejoin="round">
+        <path d="M1 1 H9 L8 11 H2 Z"/>
+        <path d="M1.6 4.2 Q3.3 3.4 5 4.2 T8.4 4.2" stroke-width=".5"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- ============ 1. COVER ============ -->
+<section class="page cover">
+  <div class="cover-top"><span>Ramadan Mubarak</span><span lang="ar">رمضان مبارك</span></div>
+  <div class="arch-wrap">
+    <svg viewBox="0 0 150 210" preserveAspectRatio="xMidYMid meet">
+      <path d="M0 210 L0 88.74 A90 90 0 0 1 75 0 A90 90 0 0 1 150 88.74 L150 210 Z" fill="#F3EBDD" stroke="#1F4D45" stroke-width=".9"/>
+      <path d="M5 205 L5 88.74 A85 85 0 0 1 75 5.07 A85 85 0 0 1 145 88.74 L145 205 Z" fill="none" stroke="#A9823A" stroke-width=".45"/>
+      <g stroke="#A9823A" stroke-width=".35">
+        <path d="M40 20 V34"/><path d="M110 20 V34"/><path d="M75 5.5 V27"/>
+      </g>
+      <use href="#lantern" x="29.5" y="32" width="21" height="46" color="#1F4D45"/>
+      <use href="#lantern" x="99.5" y="32" width="21" height="46" color="#1F4D45"/>
+      <use href="#crescent" x="62" y="26" width="26" height="26" color="#A9823A"/>
+      <use href="#star8f" x="79" y="27.5" width="5" height="5" color="#A9823A"/>
+      <g color="#DCC9A2">
+        <use href="#star8f" x="20" y="196" width="4" height="4"/><use href="#star8f" x="126" y="196" width="4" height="4"/>
+      </g>
+    </svg>
+    <div class="arch-text">
+      <div class="c-ar" lang="ar">مخطط رمضان</div>
+      <div class="c-en">Ramadan<br>Planner</div>
+      <div class="c-orn"><span></span><svg><use href="#star8"/></svg><span></span></div>
+      <div class="c-year">1448 AH · 2027 <span lang="ar">١٤٤٨هـ · ٢٠٢٧م</span></div>
+    </div>
+  </div>
+  <div class="c-tag"><span class="en">Worship · Quran · Family · Home</span><span lang="ar">عبادة · قرآن · أسرة · بيت</span></div>
+  <div class="c-owner"><span>This planner belongs to</span><span class="fl"></span><span lang="ar">هذا المخطط لـ</span></div>
+  <div class="c-stars" id="cstars"></div>
+</section>
+
+<!-- ============ 2. HOW TO USE ============ -->
+<section class="page" data-title-en="How to Use" data-title-ar="طريقة الاستخدام"
+  data-sub-en="Welcome — may this Ramadan be your best yet" data-sub-ar="أهلًا بك، جعله الله رمضانًا مباركًا">
+  <div class="body">
+    <div class="two">
+      <div>
+        <div class="h3">Your month, step by step</div>
+        <ol class="steps">
+          <li><b>1</b><span>Before Ramadan, fill in <em>My Ramadan Goals</em> and your du'a list.</span></li>
+          <li><b>2</b><span>Print the <em>Daily Page</em> 30 times — one for each day of the month.</span></li>
+          <li><b>3</b><span>On the <em>Quran Khatam Tracker</em>, colour one box for every quarter-hizb you read (8 boxes = 1 juz').</span></li>
+          <li><b>4</b><span>Plan each week's meals and shop from your list.</span></li>
+          <li><b>5</b><span>Track fasting, sadaqah and Zakat al-Fitr on the <em>Fasting &amp; Charity</em> page.</span></li>
+          <li><b>6</b><span>From the 21st night, switch to <em>The Last Ten Nights</em>.</span></li>
+          <li><b>7</b><span>Before Eid, work through the Eid checklist. After Ramadan, write your reflection.</span></li>
+        </ol>
+      </div>
+      <div lang="ar">
+        <div class="h3">شهرك خطوة بخطوة</div>
+        <ol class="steps" lang="ar">
+          <li><b>١</b><span>قبل رمضان، املأ صفحة «أهدافي في رمضان» وقائمة دعواتك.</span></li>
+          <li><b>٢</b><span>اطبع «الصفحة اليومية» ٣٠ مرة، صفحة لكل يوم من أيام الشهر.</span></li>
+          <li><b>٣</b><span>في «متابعة ختمة القرآن»، لوّن مربعًا عن كل ربع حزب تقرؤه (٨ مربعات = جزء واحد).</span></li>
+          <li><b>٤</b><span>خطّط وجبات كل أسبوع، وتسوّق من قائمتك.</span></li>
+          <li><b>٥</b><span>تابع صيامك وصدقاتك وزكاة الفطر في صفحة «الصيام والصدقة».</span></li>
+          <li><b>٦</b><span>ابتداءً من ليلة الحادي والعشرين، انتقل إلى صفحة «العشر الأواخر».</span></li>
+          <li><b>٧</b><span>قبل العيد، أنجز قائمة تجهيزات العيد، وبعد رمضان اكتب تأملاتك.</span></li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="two">
+      <div class="box tint">
+        <div class="bt"><span class="en">Printing tips</span><span lang="ar">نصائح الطباعة</span></div>
+        <ul class="tips">
+          <li>Print at 100% (“Actual size”).</li>
+          <li>Use the A4 or US Letter file to match your paper.</li>
+          <li>Reprint the Daily Page, Meal Planner and Iftar Planner as often as you need.</li>
+          <li>For personal use only — please don't share or resell.</li>
+        </ul>
+      </div>
+      <div class="box tint" lang="ar">
+        <div class="bt"><span lang="ar">نصائح الطباعة</span><span class="en" lang="en" style="direction:ltr">Printing tips</span></div>
+        <ul class="tips">
+          <li>اطبع بالحجم الفعلي (١٠٠٪).</li>
+          <li>اختر ملف A4 أو Letter حسب مقاس الورق.</li>
+          <li>أعد طباعة الصفحة اليومية ومخطط الوجبات ومخطط الإفطار كلما احتجت.</li>
+          <li>للاستخدام الشخصي فقط، يُرجى عدم مشاركته أو إعادة بيعه.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="box">
+      <div class="bt"><span class="en">What's inside</span><span lang="ar">محتويات المخطط</span></div>
+      <div class="toc" id="toc"></div>
+    </div>
+
+    <div class="note" style="text-align:center; color:var(--muted)">
+      Ramadan and Eid dates depend on the moon sighting — write them in on <em>Ramadan at a Glance</em>.<br>
+      <span lang="ar">تُحدَّد مواعيد رمضان والعيد برؤية الهلال، دوّنها في صفحة «رمضان في لمحة».</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3. AT A GLANCE ============ -->
+<section class="page" data-title-en="Ramadan at a Glance" data-title-ar="رمضان في لمحة"
+  data-sub-en="Write in the date for each day and tick as you go" data-sub-ar="دوّن تاريخ كل يوم، وضع علامة عند الإنجاز">
+  <div class="body">
+    <div class="strip">
+      <div class="field"><span class="lab">First day of Ramadan <span lang="ar">أول أيام رمضان</span></span><span class="fl"></span></div>
+      <div class="field"><span class="lab">Eid al-Fitr <span lang="ar">عيد الفطر</span></span><span class="fl"></span></div>
+    </div>
+    <div class="cal" id="cal"></div>
+    <div class="legend">
+      <span><i class="sw"></i>The last ten days <span lang="ar">العشر الأواخر</span></span>
+      <span><svg><use href="#star8f"/></svg>Odd nights (the night before the day) <span lang="ar">الليالي الوترية</span></span>
+    </div>
+    <div class="box tint">
+      <div class="dua" style="font-size:14pt; line-height:1.6" lang="ar">«تَحَرَّوْا لَيْلَةَ الْقَدْرِ فِي الْوِتْرِ مِنَ الْعَشْرِ الْأَوَاخِرِ مِنْ رَمَضَانَ»</div>
+      <div class="dua-en" style="font-size:10.5pt">“Seek Laylat al-Qadr in the odd nights of the last ten nights of Ramadan.”</div>
+      <div class="src">al-Bukhari · <span lang="ar">رواه البخاري</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4. GOALS ============ -->
+<section class="page" data-title-en="My Ramadan Goals" data-title-ar="أهدافي في رمضان"
+  data-sub-en="Fill this in before the month begins" data-sub-ar="املأ هذه الصفحة قبل دخول الشهر">
+  <div class="body">
+    <div class="field" style="min-height:7mm"><span class="lab">My intention for this Ramadan <span lang="ar">نيّتي في هذا الرمضان</span></span><span class="fl"></span></div>
+    <div class="row grow">
+      <div class="box grow">
+        <div class="bt"><span class="en">Worship</span><span lang="ar">العبادة</span></div>
+        <div class="lines"></div>
+      </div>
+      <div class="box grow">
+        <div class="bt"><span class="en">Quran</span><span lang="ar">القرآن</span></div>
+        <div class="field"><span class="lab">Khatmas <span lang="ar">عدد الختمات</span></span>
+          <span class="opt"><i class="cb"></i>1</span><span class="opt"><i class="cb"></i>2</span><span class="opt"><i class="cb"></i>3</span><span class="fl"></span></div>
+        <div class="field"><span class="lab">Pages a day <span lang="ar">صفحات يوميًا</span></span><span class="fl"></span></div>
+        <div class="field"><span class="lab">A surah to memorise <span lang="ar">سورة سأحفظها</span></span><span class="fl"></span></div>
+        <div class="lines"></div>
+      </div>
+    </div>
+    <div class="row grow">
+      <div class="box grow">
+        <div class="bt"><span class="en">Character &amp; habits</span><span lang="ar">الأخلاق والعادات</span></div>
+        <div class="field"><span class="lab">A habit I will drop <span lang="ar">عادة سأتركها</span></span><span class="fl"></span></div>
+        <div class="field"><span class="lab">A habit I will build <span lang="ar">عادة سأبنيها</span></span><span class="fl"></span></div>
+        <div class="lines"></div>
+      </div>
+      <div class="box grow">
+        <div class="bt"><span class="en">Family</span><span lang="ar">الأسرة</span></div>
+        <div class="field"><span class="lab">Our family goal <span lang="ar">هدف أسرتنا</span></span><span class="fl"></span></div>
+        <div class="field"><span class="lab">Relatives I will reconnect with <span lang="ar">أرحام سأصلهم</span></span><span class="fl"></span></div>
+        <div class="lines"></div>
+      </div>
+    </div>
+    <div class="box" style="flex:1.15; min-height:0">
+      <div class="bt"><span class="en">My du'a list</span><span lang="ar">قائمة دعواتي</span></div>
+      <div class="row grow" style="gap:7mm"><div class="lines" data-num="1"></div><div class="lines" data-num="auto"></div></div>
+    </div>
+    <div class="strip">
+      <div class="field"><span class="lab">Sadaqah goal <span lang="ar">هدف الصدقة</span></span><span class="fl"></span></div>
+      <div class="field"><span class="lab">Iftars I will give <span lang="ar">إفطار صائمين</span></span><span class="fl"></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5. DAILY PAGE ============ -->
+<section class="page" data-title-en="Daily Page" data-title-ar="الصفحة اليومية"
+  data-sub-en="Print 30 copies — one for each day" data-sub-ar="اطبعها ٣٠ مرة، صفحة لكل يوم">
+  <div class="body">
+    <div class="strip">
+      <div class="field" style="flex:.8"><span class="lab">Day <span lang="ar">اليوم</span></span><span class="fl s"></span><span class="lab">/ 30</span></div>
+      <div class="field"><span class="lab">Date <span lang="ar">التاريخ</span></span><span class="fl"></span></div>
+      <div class="field" style="flex:1.2"><span class="opt"><i class="cb"></i>Fasting today <span lang="ar" style="color:var(--muted)">صائم اليوم</span></span></div>
+    </div>
+    <div class="row grow">
+      <div class="col">
+        <div class="box">
+          <div class="bt"><span class="en">Prayers</span><span lang="ar">الصلوات</span></div>
+          <div class="gt" style="grid-template-columns:1.7fr .75fr .75fr; grid-template-rows:auto repeat(5,5.8mm); flex:none">
+            <div class="th">Prayer<span lang="ar">الصلاة</span></div><div class="th c">Prayed<span lang="ar">أدّيتها</span></div><div class="th c">Sunnah<span lang="ar">السنة</span></div>
+            <div class="dname inl">Fajr <span lang="ar">الفجر</span></div><div class="c"><i class="cb"></i></div><div class="c"><i class="cb"></i></div>
+            <div class="dname inl">Dhuhr <span lang="ar">الظهر</span></div><div class="c"><i class="cb"></i></div><div class="c"><i class="cb"></i></div>
+            <div class="dname inl">Asr <span lang="ar">العصر</span></div><div class="c"><i class="cb"></i></div><div class="c"></div>
+            <div class="dname inl">Maghrib <span lang="ar">المغرب</span></div><div class="c"><i class="cb"></i></div><div class="c"><i class="cb"></i></div>
+            <div class="dname inl">Isha <span lang="ar">العشاء</span></div><div class="c"><i class="cb"></i></div><div class="c"><i class="cb"></i></div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.6mm 2mm; margin-top:2.2mm">
+            <span class="opt"><i class="cb"></i>Duha <span lang="ar" style="color:var(--muted)">الضحى</span></span>
+            <span class="opt"><i class="cb"></i>Taraweeh <span lang="ar" style="color:var(--muted)">التراويح</span></span>
+            <span class="opt"><i class="cb"></i>Witr <span lang="ar" style="color:var(--muted)">الوتر</span></span>
+            <span class="opt"><i class="cb"></i>Qiyam <span lang="ar" style="color:var(--muted)">القيام</span></span>
+          </div>
+        </div>
+        <div class="box grow">
+          <div class="bt"><span class="en">Quran</span><span lang="ar">القرآن</span></div>
+          <div class="field"><span class="lab">From page <span lang="ar">من صفحة</span></span><span class="fl"></span><span class="lab">to <span lang="ar">إلى</span></span><span class="fl"></span></div>
+          <div class="field"><span class="lab">Pages today <span lang="ar">صفحات اليوم</span></span><span class="fl"></span><span class="lab">Juz' <span lang="ar">الجزء</span></span><span class="fl"></span></div>
+          <div class="hint" style="margin-top:1.6mm">An ayah that touched me · <span lang="ar">آية أثّرت فيّ</span></div>
+          <div class="lines"></div>
+        </div>
+        <div class="box">
+          <div class="bt"><span class="en">Dhikr &amp; water</span><span lang="ar">الأذكار والماء</span></div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.6mm 2mm">
+            <span class="opt"><i class="cb"></i>Morning <span lang="ar" style="color:var(--muted)">أذكار الصباح</span></span>
+            <span class="opt"><i class="cb"></i>Evening <span lang="ar" style="color:var(--muted)">أذكار المساء</span></span>
+            <span class="opt"><i class="cb"></i>Before sleep <span lang="ar" style="color:var(--muted)">أذكار النوم</span></span>
+            <span class="opt">Istighfar <span lang="ar" style="color:var(--muted)">استغفار</span><span class="fl" style="display:inline-block; width:9mm; border-bottom:.25mm solid var(--line); height:3.4mm"></span></span>
+          </div>
+          <div id="cups" style="display:flex; justify-content:space-between; color:var(--green2); margin-top:2.4mm"></div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="box">
+          <div class="bt"><span class="en">Top 3 today</span><span lang="ar">أهم ٣ مهام اليوم</span></div>
+          <div class="lines" data-n="3" data-cb="1" style="flex:none"></div>
+        </div>
+        <div class="box">
+          <div class="bt"><span class="en">Meals</span><span lang="ar">الوجبات</span></div>
+          <div class="field"><span class="lab">Suhoor <span lang="ar">السحور</span></span><span class="fl"></span></div>
+          <div class="lines" data-n="1" style="flex:none"></div>
+          <div class="field"><span class="lab">Iftar <span lang="ar">الإفطار</span></span><span class="fl"></span></div>
+          <div class="lines" data-n="1" style="flex:none"></div>
+        </div>
+        <div class="box">
+          <div class="bt"><span class="en">Good deed today</span><span lang="ar">عمل صالح اليوم</span></div>
+          <div class="lines" data-n="2" style="flex:none"></div>
+        </div>
+        <div class="box grow">
+          <div class="bt"><span class="en">Du'a of the day</span><span lang="ar">دعاء اليوم</span></div>
+          <div class="lines"></div>
+        </div>
+      </div>
+    </div>
+    <div class="row" style="flex:none; height:47mm">
+      <div class="box" style="flex:1">
+        <div class="bt"><span class="en">Grateful for</span><span lang="ar">أحمد الله على</span></div>
+        <div class="lines" data-num="1"></div>
+      </div>
+      <div class="box" style="flex:1.3">
+        <div class="bt"><span class="en">Today's reflection</span><span lang="ar">خاطرة اليوم</span></div>
+        <div class="lines"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6. QURAN KHATAM ============ -->
+<section class="page" data-title-en="Quran Khatam Tracker" data-title-ar="متابعة ختمة القرآن"
+  data-sub-en="Colour one box for each quarter-hizb · 8 boxes = 1 juz'" data-sub-ar="لوّن مربعًا عن كل ربع حزب · ٨ مربعات = جزء واحد">
+  <div class="body">
+    <div class="strip">
+      <div class="field" style="flex:1.1"><span class="lab">Khatma <span lang="ar">الختمة</span></span>
+        <span class="opt"><i class="cb"></i>1</span><span class="opt"><i class="cb"></i>2</span><span class="opt"><i class="cb"></i>3</span></div>
+      <div class="field"><span class="lab">Started <span lang="ar">بدأت</span></span><span class="fl"></span></div>
+      <div class="field"><span class="lab">Completed <span lang="ar">ختمت</span></span><span class="fl"></span></div>
+    </div>
+    <div class="qgrid" id="qgrid"></div>
+    <div class="box tint">
+      <div class="row" style="justify-content:space-between; align-items:center">
+        <div class="note"><b style="color:var(--green)">1 khatma in 30 days = about 20 pages a day</b> — 4 pages after each prayer.<br>2 khatmas = about 40 pages a day · 3 khatmas = about 60.</div>
+        <div class="note" lang="ar" style="text-align:right"><b style="color:var(--green)">ختمة في ٣٠ يومًا = نحو ٢٠ صفحة يوميًا</b>، أي ٤ صفحات بعد كل صلاة.<br>ختمتان = نحو ٤٠ صفحة يوميًا · ثلاث ختمات = نحو ٦٠ صفحة.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7. GOOD DEEDS ============ -->
+<section class="page" data-title-en="30 Good Deeds" data-title-ar="٣٠ عملًا صالحًا"
+  data-sub-en="One good deed a day — in any order you like" data-sub-ar="عمل صالح كل يوم، وبالترتيب الذي يناسبك">
+  <div class="body">
+    <div class="deeds" id="deeds"></div>
+  </div>
+</section>
+
+<!-- ============ 8. FASTING & CHARITY ============ -->
+<section class="page" data-title-en="Fasting &amp; Charity" data-title-ar="الصيام والصدقة"
+  data-sub-en="Track your fasts, make-up days and giving" data-sub-ar="تابع صيامك وأيام القضاء وصدقاتك">
+  <div class="body">
+    <div class="box">
+      <div class="bt"><span class="en">Fasting tracker</span><span lang="ar">متابعة الصيام</span></div>
+      <div class="fast" id="fast"></div>
+      <div class="legend" style="margin-top:2.4mm; justify-content:space-between">
+        <span>✓ Fasted <span lang="ar">صُمت</span> &nbsp;·&nbsp; ✗ Missed <span lang="ar">أفطرت</span></span>
+        <span class="mini"><span style="color:var(--ink)">Days to make up <span lang="ar" style="color:var(--muted)">أيام القضاء</span></span>
+          <i class="cb"></i><i class="cb"></i><i class="cb"></i><i class="cb"></i><i class="cb"></i><i class="cb"></i><i class="cb"></i><i class="cb"></i><i class="cb"></i><i class="cb"></i></span>
+      </div>
+    </div>
+    <div class="box grow">
+      <div class="bt"><span class="en">Sadaqah log</span><span lang="ar">سجل الصدقات</span></div>
+      <div class="gt" id="sadaqah" style="grid-template-columns:1fr 2.6fr 1fr .5fr"></div>
+    </div>
+    <div class="box tint">
+      <div class="bt"><span class="en">Zakat al-Fitr</span><span lang="ar">زكاة الفطر</span></div>
+      <div class="row">
+        <div class="col" style="gap:.6mm">
+          <div class="field"><span class="lab">Family members <span lang="ar">عدد أفراد الأسرة</span></span><span class="fl"></span></div>
+          <div class="field"><span class="lab">Per person <span lang="ar">عن كل فرد</span></span><span class="fl"></span></div>
+          <div class="field"><span class="lab">Total <span lang="ar">الإجمالي</span></span><span class="fl"></span></div>
+        </div>
+        <div class="col" style="gap:.6mm">
+          <div class="field"><span class="lab">Given to <span lang="ar">المستلم</span></span><span class="fl"></span></div>
+          <div class="field"><span class="lab">Date given <span lang="ar">تاريخ الإخراج</span></span><span class="fl"></span></div>
+          <div class="field"><span class="opt"><i class="cb"></i>Given before the Eid prayer <span lang="ar" style="color:var(--muted)">أُخرجت قبل صلاة العيد</span></span></div>
+        </div>
+      </div>
+      <div class="hint" style="margin-top:1.4mm">Per person: one sa' of staple food, or as your local authority advises · <span lang="ar">عن كل فرد: صاع من قوت البلد، أو حسب ما تفتي به الجهة المعتمدة في بلدك</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 9. MEAL PLANNER ============ -->
+<section class="page" data-title-en="Weekly Meal Planner" data-title-ar="مخطط الوجبات الأسبوعي"
+  data-sub-en="Print 4 copies — one for each week" data-sub-ar="اطبعها ٤ مرات، صفحة لكل أسبوع">
+  <div class="body">
+    <div class="strip">
+      <div class="field"><span class="lab">Week <span lang="ar">الأسبوع</span></span>
+        <span class="opt"><i class="cb"></i>1</span><span class="opt"><i class="cb"></i>2</span><span class="opt"><i class="cb"></i>3</span><span class="opt"><i class="cb"></i>4</span></div>
+      <div class="field"><span class="lab">Dates <span lang="ar">من – إلى</span></span><span class="fl"></span></div>
+    </div>
+    <div class="row grow">
+      <div class="box" style="flex:1.75">
+        <div class="bt"><span class="en">This week's meals</span><span lang="ar">وجبات الأسبوع</span></div>
+        <div class="gt" id="meals" style="grid-template-columns:20mm 1fr 1fr 1fr"></div>
+      </div>
+      <div class="box" style="flex:1">
+        <div class="bt"><span class="en">Shopping list</span><span lang="ar">قائمة المشتريات</span></div>
+        <div id="shop" class="col" style="gap:1.6mm"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 10. IFTAR HOSTING ============ -->
+<section class="page" data-title-en="Iftar Hosting Planner" data-title-ar="مخطط استضافة الإفطار"
+  data-sub-en="Plan a gathering without the last-minute rush" data-sub-ar="خطّط لعزيمتك بلا عجلة في آخر لحظة">
+  <div class="body">
+    <div class="strip">
+      <div class="field"><span class="lab">Date <span lang="ar">التاريخ</span></span><span class="fl"></span></div>
+      <div class="field" style="flex:.7"><span class="lab">Guests <span lang="ar">عدد الضيوف</span></span><span class="fl"></span></div>
+      <div class="field"><span class="lab">Occasion <span lang="ar">المناسبة</span></span><span class="fl"></span></div>
+    </div>
+    <div class="row grow">
+      <div class="col">
+        <div class="box" style="flex:1">
+          <div class="bt"><span class="en">Guest list</span><span lang="ar">قائمة الضيوف</span></div>
+          <div class="row grow" style="gap:5mm"><div class="lines" data-num="1"></div><div class="lines" data-num="auto"></div></div>
+        </div>
+        <div class="box" style="flex:1.35">
+          <div class="bt"><span class="en">Menu</span><span lang="ar">قائمة الطعام</span></div>
+          <div style="flex:1; display:flex; flex-direction:column; justify-content:space-evenly">
+          <div class="field"><span class="lab">Dates &amp; drinks <span lang="ar">التمر والمشروبات</span></span><span class="fl"></span></div>
+          <div class="field"><span class="lab">Soup <span lang="ar">الشوربة</span></span><span class="fl"></span></div>
+          <div class="field"><span class="lab">Starters <span lang="ar">المقبلات</span></span><span class="fl"></span></div>
+          <div class="field"><span class="lab">Main dishes <span lang="ar">الأطباق الرئيسية</span></span><span class="fl"></span></div>
+          <div class="lines" data-n="1" style="flex:none"></div>
+          <div class="field"><span class="lab">Desserts <span lang="ar">الحلويات</span></span><span class="fl"></span></div>
+          <div class="field"><span class="lab">Coffee &amp; tea <span lang="ar">القهوة والشاي</span></span><span class="fl"></span></div>
+                  </div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="box" style="flex:1">
+          <div class="bt"><span class="en">Shopping list</span><span lang="ar">المشتريات</span></div>
+          <div class="lines" data-cb="1"></div>
+        </div>
+        <div class="box" style="flex:1.35">
+          <div class="bt"><span class="en">Preparation plan</span><span lang="ar">خطة التحضير</span></div>
+          <div class="hint">The day before · <span lang="ar">قبل يوم</span></div><div class="lines" data-n="2" style="flex:none"></div>
+          <div class="hint" style="margin-top:1.2mm">Morning · <span lang="ar">الصباح</span></div><div class="lines" data-n="2" style="flex:none"></div>
+          <div class="hint" style="margin-top:1.2mm">2 hours before Maghrib · <span lang="ar">قبل المغرب بساعتين</span></div><div class="lines" data-n="2" style="flex:none"></div>
+          <div class="hint" style="margin-top:1.2mm">At Maghrib · <span lang="ar">عند الأذان</span></div><div class="lines"></div>
+        </div>
+      </div>
+    </div>
+    <div class="box tint">
+      <div class="bt"><span class="en">Du'a when breaking the fast</span><span lang="ar">دعاء الإفطار</span></div>
+      <div class="dua" lang="ar">ذَهَبَ الظَّمَأُ، وَابْتَلَّتِ الْعُرُوقُ، وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ</div>
+      <div class="dua-en">“The thirst is gone, the veins are moistened, and the reward is certain, if Allah wills.”</div>
+      <div class="src">Abu Dawud · <span lang="ar">رواه أبو داود</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 11. LAST TEN NIGHTS ============ -->
+<section class="page" data-title-en="The Last Ten Nights" data-title-ar="العشر الأواخر"
+  data-sub-en="Give your best in the odd nights — Laylat al-Qadr may be any of them" data-sub-ar="اجتهد في الليالي الوترية، فقد تكون إحداها ليلة القدر">
+  <div class="body">
+    <div class="box grow" style="flex:2.2">
+      <div class="gt" id="ten" style="grid-template-columns:22mm repeat(5,1fr) 2.2fr"></div>
+    </div>
+    <div class="box tint">
+      <div class="dua" lang="ar" style="font-size:19pt">اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي</div>
+      <div class="dua-en">“O Allah, You are the Pardoner and You love to pardon, so pardon me.”</div>
+      <div class="src">at-Tirmidhi · <span lang="ar">رواه الترمذي</span></div>
+    </div>
+    <div class="box grow">
+      <div class="bt"><span class="en">My du'as for these nights</span><span lang="ar">دعواتي في هذه الليالي</span></div>
+      <div class="row grow" style="gap:7mm"><div class="lines"></div><div class="lines"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 12. EID PREP ============ -->
+<section class="page" data-title-en="Eid Preparation" data-title-ar="تجهيزات العيد"
+  data-sub-en="Everything ready before the takbeer" data-sub-ar="كل شيء جاهز قبل التكبير">
+  <div class="body">
+    <div class="row grow">
+      <div class="box" style="flex:1.15">
+        <div class="bt"><span class="en">Checklist</span><span lang="ar">قائمة المهام</span></div>
+        <div class="gt" id="eidlist" style="grid-template-columns:6mm 1fr"></div>
+      </div>
+      <div class="box" style="flex:1">
+        <div class="bt"><span class="en">Eidiyah list</span><span lang="ar">قائمة العيدية</span></div>
+        <div class="gt" id="eidiyah" style="grid-template-columns:1fr 18mm 8mm"></div>
+      </div>
+    </div>
+    <div class="row" style="flex:.5">
+      <div class="box grow"><div class="bt"><span class="en">Eid day 1</span><span lang="ar">اليوم الأول</span></div><div class="lines"></div></div>
+      <div class="box grow"><div class="bt"><span class="en">Eid day 2</span><span lang="ar">اليوم الثاني</span></div><div class="lines"></div></div>
+      <div class="box grow"><div class="bt"><span class="en">Eid day 3</span><span lang="ar">اليوم الثالث</span></div><div class="lines"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 13. REFLECTION ============ -->
+<section class="page" data-title-en="Ramadan Reflection" data-title-ar="تأملات رمضان"
+  data-sub-en="Write this at the end of the month" data-sub-ar="اكتبها في نهاية الشهر">
+  <div class="body">
+    <div class="box grow"><div class="bt"><span class="en">What I achieved this Ramadan</span><span lang="ar">ما الذي أنجزته في رمضان؟</span></div><div class="lines"></div></div>
+    <div class="box grow"><div class="bt"><span class="en">When I felt closest to Allah</span><span lang="ar">متى شعرت بالقرب من الله؟</span></div><div class="lines"></div></div>
+    <div class="row grow">
+      <div class="box grow"><div class="bt"><span class="en">Habits I will keep</span><span lang="ar">عادات سأستمر عليها</span></div><div class="lines" data-num="1"></div></div>
+      <div class="box grow"><div class="bt"><span class="en">Next Ramadan, I will…</span><span lang="ar">في رمضان القادم سأ…</span></div><div class="lines"></div></div>
+    </div>
+    <div class="strip" style="align-items:center; padding:2.4mm 3.5mm">
+      <span class="lab" style="font-size:8.6pt; color:var(--green); font-weight:600">Six days of Shawwal <span lang="ar" style="color:var(--green)">صيام ست من شوال</span></span>
+      <span class="mini" style="margin-inline-start:auto; gap:3mm" id="shawwal"></span>
+    </div>
+    <div class="closing">
+      <span lang="ar">تقبّل الله منا ومنكم</span>
+      <span class="en">May Allah accept from us and from you</span>
+    </div>
+  </div>
+</section>
+
+<script>
+const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const lab = (en, ar) => `${en}<span lang="ar">${ar}</span>`;
+const params = new URLSearchParams(location.search);
+if (params.get('size') === 'letter') document.body.classList.add('letter');
+
+/* headers & footers */
+document.querySelectorAll('section.page[data-title-en]').forEach(p => {
+  const h = document.createElement('header');
+  h.innerHTML = `<div class="ph-row"><h1 class="t-en">${p.dataset.titleEn}</h1><h1 class="t-ar" lang="ar">${p.dataset.titleAr}</h1></div>
+    <div class="rule"><span></span><svg><use href="#star8"/></svg><span></span></div>
+    <div class="ph-sub"><span>${p.dataset.subEn}</span><span lang="ar">${p.dataset.subAr}</span></div>`;
+  p.prepend(h);
+  const f = document.createElement('footer'); f.className = 'pf';
+  f.innerHTML = `<span>Ramadan Planner · 1448 AH · 2027</span><svg><use href="#star8f"/></svg><span lang="ar">مخطط رمضان · ١٤٤٨هـ · ٢٠٢٧م</span>`;
+  p.append(f);
+});
+
+/* cover stars */
+document.getElementById('cstars').innerHTML = Array.from({length: 9}, (_, i) =>
+  `<svg${i % 2 ? ' style="width:2mm;height:2mm;margin-top:.5mm"' : ''}><use href="#star8f"/></svg>`).join('');
+
+/* contents */
+const toc = [
+  ['Ramadan at a Glance', 'رمضان في لمحة'], ['My Ramadan Goals', 'أهدافي في رمضان'],
+  ['Daily Page ×30', 'الصفحة اليومية ×٣٠'], ['Quran Khatam Tracker', 'متابعة ختمة القرآن'],
+  ['30 Good Deeds', '٣٠ عملًا صالحًا'], ['Fasting & Charity', 'الصيام والصدقة'],
+  ['Weekly Meal Planner ×4', 'مخطط الوجبات الأسبوعي ×٤'], ['Iftar Hosting Planner', 'مخطط استضافة الإفطار'],
+  ['The Last Ten Nights', 'العشر الأواخر'], ['Eid Preparation', 'تجهيزات العيد'],
+  ['Ramadan Reflection', 'تأملات رمضان']];
+document.getElementById('toc').innerHTML = toc.map(([e, a]) =>
+  `<div><span>${e.replace('&', '&amp;')}</span><span lang="ar">${a}</span></div>`).join('');
+
+/* at a glance */
+document.getElementById('cal').innerHTML = Array.from({length: 30}, (_, i) => {
+  const d = i + 1, ten = d >= 21, odd = ten && d % 2 === 1;
+  return `<div class="day${ten ? ' ten' : ''}">
+    ${odd ? '<svg class="star"><use href="#star8f"/></svg>' : ''}
+    <div class="dn"><b>${d}</b><span lang="ar">${AR(d)}</span></div>
+    <div class="dd">date · <span lang="ar">التاريخ</span></div>
+    <div class="dc"><span><i class="cb"></i>Fast <span lang="ar">صيام</span></span><span><i class="cb"></i>Quran <span lang="ar">ورد</span></span></div>
+  </div>`;
+}).join('');
+
+/* quran grid */
+const qrow = j => `<div class="qrow"><div class="ql"><b>Juz' ${j}</b><span lang="ar">الجزء ${AR(j)}</span></div>
+  <div class="qboxes"><i></i><i></i><i></i><i></i><span class="sep"></span><i></i><i></i><i></i><i></i></div><span class="done"></span></div>`;
+document.getElementById('qgrid').innerHTML =
+  `<div class="qcol">${Array.from({length: 15}, (_, i) => qrow(i + 1)).join('')}</div>
+   <div class="qcol">${Array.from({length: 15}, (_, i) => qrow(i + 16)).join('')}</div>`;
+
+/* good deeds */
+const deeds = [
+  ['Call a relative you haven\'t spoken to in a while', 'اتصل بقريب لم تكلّمه منذ مدة'],
+  ['Give iftar to someone who is fasting', 'فطّر صائمًا'],
+  ['Give charity in secret', 'تصدّق سرًّا'],
+  ['Smile at everyone you meet today', 'ابتسم في وجه كل من تلقاه اليوم'],
+  ['Pray two rak\'ahs of Duha', 'صلِّ ركعتي الضحى'],
+  ['Visit or call someone who is sick', 'زُر مريضًا أو اتصل به'],
+  ['Send dates or food to a neighbour', 'أهدِ جارك تمرًا أو طعامًا'],
+  ['Forgive someone who wronged you', 'اعفُ عمّن أساء إليك'],
+  ['Make du\'a for your parents', 'ادعُ لوالديك'],
+  ['Help prepare iftar at home', 'ساعد في تجهيز الإفطار'],
+  ['Read the tafsir of a short surah', 'اقرأ تفسير سورة قصيرة'],
+  ['Thank someone who serves you', 'اشكر من يقوم على خدمتك'],
+  ['Donate clothes you no longer wear', 'تبرّع بملابس لا تستخدمها'],
+  ['Teach a child a short du\'a', 'علّم طفلًا دعاءً قصيرًا'],
+  ['Avoid backbiting for the whole day', 'اجتنب الغيبة طوال اليوم'],
+  ['Give water to workers or passers-by', 'اسقِ العمال والمارّة ماءً'],
+  ['Reconnect with an old friend', 'تواصل مع صديق قديم'],
+  ['Go early to the mosque', 'بكّر إلى المسجد'],
+  ['Keep the morning and evening adhkar', 'حافظ على أذكار الصباح والمساء'],
+  ['Make du\'a for all Muslims', 'ادعُ للمسلمين جميعًا'],
+  ['Give through a trusted charity', 'تصدّق عبر جهة خيرية موثوقة'],
+  ['Visit or call your grandparents', 'زُر جدّك وجدّتك أو اتصل بهما'],
+  ['Clean and perfume the prayer area', 'نظّف مصلّى البيت وطيّبه'],
+  ['Write a kind note to someone at home', 'اكتب رسالة لطيفة لأحد أفراد أسرتك'],
+  ['Give up something you love for Allah', 'اترك شيئًا تحبه لله'],
+  ['Feed birds or animals', 'أطعم الطيور أو الحيوانات'],
+  ['Read a hadith together as a family', 'اقرأ حديثًا مع أسرتك'],
+  ['Say istighfar 100 times', 'استغفر الله ١٠٠ مرة'],
+  ['Prepare Eid gifts for the children', 'جهّز هدايا العيد للأطفال'],
+  ['Give Zakat al-Fitr for your family on time', 'أخرج زكاة الفطر عن أسرتك في وقتها']];
+document.getElementById('deeds').innerHTML = deeds.map(([e, a], i) =>
+  `<div class="deed"><span class="num">${i + 1}</span><div class="tx"><span class="en">${e}</span><span lang="ar">${a}</span></div><i class="cb"></i></div>`).join('');
+
+/* fasting circles */
+document.getElementById('fast').innerHTML = Array.from({length: 30}, (_, i) =>
+  `<i${i >= 20 ? ' class="ten"' : ''}>${i + 1}</i>`).join('');
+
+/* sadaqah table */
+{
+  const rows = 11;
+  let h = `<div class="th">Date<span lang="ar">التاريخ</span></div><div class="th">Given to<span lang="ar">الجهة أو الشخص</span></div><div class="th">Amount<span lang="ar">المبلغ</span></div><div class="th c">✓</div>`;
+  for (let i = 0; i < rows; i++) h += '<div></div><div></div><div></div><div class="c"><i class="cb"></i></div>';
+  h += `<div class="dname" style="grid-column:span 2; color:var(--green); font-weight:600">Total <span lang="ar">المجموع</span></div><div></div><div></div>`;
+  const el = document.getElementById('sadaqah');
+  el.style.gridTemplateRows = `auto repeat(${rows + 1}, 1fr)`; el.innerHTML = h;
+}
+
+/* meals */
+{
+  const days = [['Sunday', 'الأحد'], ['Monday', 'الاثنين'], ['Tuesday', 'الثلاثاء'], ['Wednesday', 'الأربعاء'],
+                ['Thursday', 'الخميس'], ['Friday', 'الجمعة'], ['Saturday', 'السبت']];
+  let h = `<div class="th">Day<span lang="ar">اليوم</span></div><div class="th">Suhoor<span lang="ar">السحور</span></div><div class="th">Iftar<span lang="ar">الإفطار</span></div><div class="th">Dinner<span lang="ar">العشاء</span></div>`;
+  days.forEach(([e, a]) => { h += `<div class="dname">${e}<span lang="ar">${a}</span></div><div></div><div></div><div></div>`; });
+  const el = document.getElementById('meals');
+  el.style.gridTemplateRows = 'auto repeat(7, 1fr)'; el.innerHTML = h;
+  el.querySelectorAll(':scope > div:not(.th):not(.dname)').forEach(c => c.style.borderLeft = '.25mm solid var(--sand2)');
+}
+{
+  const cats = [['Ramadan staples', 'أساسيات رمضان', 'dates · laban · sambusa sheets', 'تمر · لبن · رقائق سمبوسة'],
+    ['Fruit & veg', 'خضار وفواكه'], ['Meat & fish', 'لحوم وأسماك'], ['Dairy & bakery', 'ألبان ومخبوزات'],
+    ['Pantry', 'مواد تموينية'], ['Other', 'أخرى']];
+  document.getElementById('shop').innerHTML = cats.map(([e, a, he, ha]) =>
+    `<div class="col" style="gap:0; flex:${he ? 1.15 : 1}"><div class="hint" style="color:var(--green); font-weight:600; display:flex; justify-content:space-between"><span>${e}</span><span lang="ar">${a}</span></div>
+      ${he ? `<div class="hint" style="display:flex; justify-content:space-between; font-size:6.4pt"><span>${he}</span><span lang="ar" style="font-size:7.4pt">${ha}</span></div>` : ''}
+      <div class="lines" data-cb="1" style="--lh:6mm"></div></div>`).join('');
+}
+
+/* last ten nights */
+{
+  let h = `<div class="th">Night<span lang="ar">الليلة</span></div><div class="th c">Qiyam<span lang="ar">القيام</span></div><div class="th c">Quran<span lang="ar">القرآن</span></div><div class="th c">Du'a<span lang="ar">الدعاء</span></div><div class="th c">Sadaqah<span lang="ar">الصدقة</span></div><div class="th c">Dhikr<span lang="ar">الذكر</span></div><div class="th">Notes<span lang="ar">ملاحظات</span></div>`;
+  for (let n = 21; n <= 30; n++) {
+    const hl = n % 2 ? ' hl' : '';
+    h += `<div class="night${hl}">${n}<small lang="ar">${AR(n)}</small>${n % 2 ? '<svg><use href="#star8f"/></svg>' : ''}</div>`;
+    for (let k = 0; k < 5; k++) h += `<div class="c${hl}"><i class="cb"></i></div>`;
+    h += `<div class="${hl.trim()}"></div>`;
+  }
+  const el = document.getElementById('ten');
+  el.style.gridTemplateRows = 'auto repeat(10, 1fr)'; el.innerHTML = h;
+}
+
+/* eid checklist & eidiyah */
+{
+  const items = [['Pay Zakat al-Fitr', 'إخراج زكاة الفطر'], ['Eid clothes for the family', 'ملابس العيد للأسرة'],
+    ['Eidiyah envelopes & new notes', 'ظروف العيدية والنقود الجديدة'], ['Gifts for family & friends', 'هدايا الأهل والأصدقاء'],
+    ['Sweets, dates & coffee for guests', 'الحلويات والتمر والقهوة للضيوف'], ['Clean the house & burn bukhoor', 'تنظيف البيت وتبخيره'],
+    ['Decorate the house', 'تزيين البيت'], ['Eid prayer: place & time', 'صلاة العيد: المكان والوقت'],
+    ['Takbeer from the night of Eid', 'التكبير من ليلة العيد'], ['Eat dates before the Eid prayer', 'أكل تمرات قبل صلاة العيد'],
+    ['Eid greetings to send', 'رسائل تهنئة العيد'], ['Plan Eid visits', 'ترتيب زيارات العيد'],
+    ['', ''], ['', '']];
+  let h = '';
+  items.forEach(([e, a]) => { h += `<div class="c"><i class="cb"></i></div><div class="dname" style="flex-direction:row; justify-content:space-between; align-items:center; width:100%">${e ? `<span>${e}</span><span lang="ar">${a}</span>` : ''}</div>`; });
+  const el = document.getElementById('eidlist');
+  el.style.gridTemplateRows = `repeat(${items.length}, 1fr)`; el.innerHTML = h;
+  const rows = 13;
+  let g = `<div class="th">Name<span lang="ar">الاسم</span></div><div class="th">Amount<span lang="ar">المبلغ</span></div><div class="th c">✓</div>`;
+  for (let i = 0; i < rows; i++) g += '<div></div><div></div><div class="c"><i class="cb"></i></div>';
+  const e2 = document.getElementById('eidiyah');
+  e2.style.gridTemplateRows = `auto repeat(${rows}, 1fr)`; e2.innerHTML = g;
+}
+
+/* water cups & shawwal */
+document.getElementById('cups').innerHTML = Array.from({length: 8}, () =>
+  '<svg style="width:5.4mm;height:6.4mm"><use href="#cup"/></svg>').join('');
+document.getElementById('shawwal').innerHTML = Array.from({length: 6}, (_, i) =>
+  `<span style="display:inline-flex; align-items:center; gap:1mm; font-size:7pt; color:var(--muted)">${i + 1}<i class="cc" style="width:5.2mm;height:5.2mm"></i></span>`).join('');
+
+/* writing lines: fill each .lines with as many ruled lines as fit (or data-n) */
+function fillLines() {
+  document.querySelectorAll('.lines').forEach(el => {
+    el.innerHTML = '';
+    const probe = document.createElement('div'); probe.className = 'ln'; el.append(probe);
+    const lh = probe.getBoundingClientRect().height; probe.remove();
+    const n = el.dataset.n ? +el.dataset.n : Math.max(1, Math.floor((el.getBoundingClientRect().height + 0.5) / lh));
+    if (el.dataset.n) el.style.flex = 'none';
+    let start = 1;
+    if (el.dataset.num === 'auto') {               // second column continues the numbering of the first
+      const prev = el.previousElementSibling; start = (prev ? prev.children.length : 0) + 1;
+    }
+    for (let i = 0; i < n; i++) {
+      const d = document.createElement('div'); d.className = 'ln';
+      if (el.dataset.num) d.innerHTML = `<span class="n">${start + i}</span>`;
+      if (el.dataset.cb) d.innerHTML += '<i class="cb"></i>';
+      el.append(d);
+    }
+  });
+}
+
+document.fonts.ready.then(() => {
+  fillLines();
+  // report anything that overflows its page so the build can fail loudly
+  const problems = [];
+  document.querySelectorAll('section.page').forEach((p, i) => {
+    const pr = p.getBoundingClientRect();
+    p.querySelectorAll('*').forEach(el => {
+      const r = el.getBoundingClientRect();
+      if (r.width && (r.bottom > pr.bottom + 0.5 || r.right > pr.right + 0.5)) problems.push(`page ${i + 1}: <${el.tagName.toLowerCase()} class="${el.className.baseVal ?? el.className}">`);
+    });
+    p.querySelectorAll('.box, .lines, .gt').forEach(el => {
+      if (el.scrollHeight > el.clientHeight + 1) problems.push(`page ${i + 1}: content clipped in .${[...el.classList].join('.')}`);
+    });
+  });
+  window.__problems = problems;
+  window.__ready = true;
+});
+</script>
+</body>
+</html>
