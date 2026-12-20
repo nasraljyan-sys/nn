@@ -2,6 +2,11 @@
 
 **Date:** 20 December 2026 · **Prepared as:** an independent, sceptical investor's assessment · **النسخة العربية في النصف الثاني من هذا الملف**
 
+> **Reassessed after round two (20 December 2026).** This summary reflects the first round of research and version 1 of the financial model.
+> - **The final verdict is now in `20_Verdict_Reassessment.md`:** STOP the current model; PIVOT, narrowed and conditional, to a *corrected* 30-day paid test of a used-car buying service. Scores are now 28/100 (current model) and 46/100 (pivot).
+> - **Current financial figures:** `07_Financial_Model_3yr.xlsx` (version 2, six scenarios) and `19_Alternative_Models_AI_and_Lean_Operations.md`.
+> - **What each requirement maps to:** `14_Completion_Matrix.md`.
+
 > **How far to trust this document.** The research environment could search the web in Arabic and English but could not open pages while the research ran. All 393 sources were read at search-result level. At the end of the study, access to eight hosts was approved and the load-bearing claims that sit on those hosts were re-checked on the original pages; results are in `13_Verification_Log.md`. No customer or broker was interviewed. Official statistics are quoted as reported by the press. Every figure below is labelled in the detailed files as verified-in-snippet, reported, estimate, assumption or not found. Source IDs such as [B-S13] refer to `11_Source_Database.xlsx`. Before any number here goes into a pitch, re-read it on the original page.
 
 ---
@@ -205,16 +210,25 @@ The full plan is in `10_30Day_Validation_Plan.md`.
 | `00_Research_Environment_Report.md` | Which research tools were reviewed, installed, tested or rejected, and why |
 | `01_Comprehensive_Market_Research_Report_AR.md` | The full market research report in Arabic |
 | `02_International_Case_Studies.md` | International business-model case studies |
-| `03_Competitor_Database.xlsx` | 47 competitors, pricing benchmarks, closest rivals, defensibility |
+| `03_Competitor_Database.xlsx` | 46 competitor rows (+4 new in the Updates 2026-12-20 sheet), pricing benchmarks, closest rivals, defensibility |
 | `04_Customer_Pain_Evidence.xlsx` | 49 pain-point records, demonstrated payments, frequency and severity |
 | `05_Sector_Opportunity_Ranking.xlsx` | Editable sector scores and weights |
 | `06_TAM_SAM_SOM.xlsx` | Market sizing, bottom-up and top-down, with every assumption |
-| `07_Financial_Model_3yr.xlsx` | Editable three-year model with three scenarios |
+| `07_Financial_Model_3yr.xlsx` | Editable three-year model: version 2, six scenarios, revenue models, lean operations, AI costs |
 | `08_Liquidity_Strategy.md` | Riyadh-first operating model |
 | `09_Saudi_Regulatory_Assessment.md` | Regulation by sector, red flags, questions for a lawyer |
 | `10_30Day_Validation_Plan.md` | The SAR 3,000 paid-transaction test |
-| `11_Source_Database.xlsx` | All 393 sources with date, type and confidence |
-| `12_Executive_Summary_and_Verdict.md` | This file |
+| `11_Source_Database.xlsx` / `.csv` | All 695 sources (393 from round one) with date, type, how read and confidence |
+| `12_Executive_Summary_and_Verdict.md` | This file (round one) |
+| `13_Verification_Log.md` | Claims re-checked on live pages |
+| `14_Completion_Matrix.md` / `.xlsx` | Every requirement of the brief against the work done; skills and tools actually used |
+| `15_Assumption_and_Evidence_Register.xlsx` | Every model and sizing input with evidence class, source and the test that decides it |
+| `16_Category_Deep_Dive_All_Categories.md` | All categories, not only used cars |
+| `17_Historical_Data_and_App_Review.xlsx` | Template for Muwakkil's own records and app capabilities |
+| `18_Global_Request_Marketplaces_Round2.md` | 64 global cases, base rates, design rules |
+| `19_Alternative_Models_AI_and_Lean_Operations.md` | Revenue models, six scenarios, AI automation, lean operating modes |
+| `20_Verdict_Reassessment.md` | Final verdict after round two |
+| `Research_Notes/` | Raw notes of all 13 research threads |
 
 ---
 ---
@@ -224,6 +238,8 @@ The full plan is in `10_30Day_Validation_Plan.md`.
 # موكّل — الملخص التنفيذي والحكم النهائي
 
 **التاريخ:** 20 ديسمبر 2026 · **الصفة:** تقييم مستقل بعين مستثمر متشكك
+
+> **أُعيد التقييم بعد الجولة الثانية (20 ديسمبر 2026).** الحكم النهائي الآن في `20_Verdict_Reassessment.md`: إيقاف النموذج الحالي (STOP)، وتغيير المسار (PIVOT) بشكل أضيق ومشروط إلى اختبار مدفوع *مصحَّح* لمدة 30 يوماً. الدرجات الآن 28 من 100 للنموذج الحالي و46 للمسار البديل. ملخص عربي للجولة الثانية في القسم 16 من `01_Comprehensive_Market_Research_Report_AR.md`.
 
 > **حدود الثقة في هذه الوثيقة.** بيئة البحث أتاحت البحث في الإنترنت بالعربية والإنجليزية لكنها لم تسمح بفتح أي صفحة. المصادر الـ393 كلها قُرئت من نتائج البحث ومقتطفاتها فقط. لم تُجرَ أي مقابلة مع عميل أو وسيط. الإحصاءات الرسمية منقولة كما أوردتها الصحافة. أرقام المصادر مثل [B-S13] تحيل إلى ملف `11_Source_Database.xlsx`. قبل استخدام أي رقم في عرض استثماري يجب الرجوع إلى صفحته الأصلية.
 

@@ -4,6 +4,14 @@
 **Constraints set by the founder:** budget SAR 3,000 · founder time 8 hours a week (about 34 hours in total) · measure paid transactions, not downloads, registrations or stated interest.
 **What this plan does not do:** it adds no application features and changes nothing in the existing app. Everything runs on WhatsApp, a form, a spreadsheet and payment links.
 
+> **Correction (20 December 2026, round two).** Offer A below cannot pay for its own enquiries even if it reaches its pass lines.
+> - **Why:** it passes 50% of the fee to the supplying broker and buys three Mojaz reports for every deposit. At the pass-line conversion it can afford only −SAR 11 to +SAR 8 per enquiry at SAR 990.
+> - **Before running the test, apply the three corrections in `20_Verdict_Reassessment.md` §3:**
+>   1. pay the broker a fixed finder fee (start at SAR 200);
+>   2. buy a Mojaz report only for the car the customer chooses;
+>   3. add the economic pass rule: measured cost per qualified enquiry must be below what the offer can afford at the measured conversion.
+> - **Result:** corrected, Offer A can afford about SAR 56 per enquiry at the pass line.
+
 ---
 
 ## 1. What the test must decide

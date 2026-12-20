@@ -25,6 +25,16 @@ This file records what was inspected, what was installed, what was not, and why 
 - **Seven parallel research threads plus one follow-up round by the lead analyst**: customer pain and willingness to pay; international business-model case studies; Saudi/GCC competitors; Saudi regulation; market-sizing data; marketplace economics and liquidity; AI-sourcing and B2B alternatives.
 - **Spreadsheets** built with `openpyxl` and recalculated with LibreOffice to confirm zero formula errors.
 
+## Round two (20 December 2026)
+
+| Item | What happened |
+|---|---|
+| Research threads | Five more subagent threads: I goods categories, J real estate/B2B/vehicle import, K global cases, L financial benchmarks, M AI and lean operations. They shared a budget of 200 web searches, which ran out partway through threads I and J; the searches that could not run are listed as gaps in those notes. |
+| Page reading | Worked for some hosts after the founder's approval. 49 round-two sources were read as full pages (haraj.com.sa, apps.apple.com, rega.gov.sa, zatca.gov.sa and a few official price pages). The Bureau of Experts, SAMA rulebook, Ministry of Commerce and GASTAT hosts did not serve pages. |
+| Sources | 302 new sources; 695 in total (`11_Source_Database.xlsx` and `.csv`). |
+| Skills actually invoked | Only the Muwakkil skill and the spreadsheet (xlsx) skill. The four wshobson startup skills and the startup-idea-validator stayed installed but were **not run**; their methods were applied by hand (details in `14_Completion_Matrix.md` §3). |
+| Still not installed | Firecrawl (×2), Last30Days, GPT Researcher, Tavily: same reasons as above. No paid credits were used. |
+
 ## Security review notes
 
 - All eight repositories were cloned read-only into isolated directories outside the project and inspected before anything was copied in.

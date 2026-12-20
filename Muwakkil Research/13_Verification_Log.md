@@ -49,3 +49,33 @@ None of the checks contradicts a finding the verdict rests on. Three make it fir
 ## Not changed
 
 The spreadsheets were not edited after verification. The figures that changed (app ratings) appear only as text in `03_Competitor_Database.xlsx`; the values there are the search-level figures, and this log supersedes them.
+
+---
+
+## Round two (20 December 2026): new page reads and corrections
+
+**Page reads.** 49 round-two sources were read as full pages:
+
+| Thread | Pages read |
+|---|---|
+| I (goods) | 27 |
+| J (real estate and B2B) | 19 |
+| L (financial benchmarks) | 2 |
+| M (AI and lean operations) | 1 |
+
+They are marked "page" in the "How it was read" column of `11_Source_Database.xlsx`. They include Haraj search pages and posts, App Store listings and reviews for Deal, Aqar, Wasalt, Wasalt Business, Bayut, Speero, Soum and حراج التشليح, and REGA and ZATCA pages. New competitor facts from them are in `03_Competitor_Database.xlsx`, sheet "Updates 2026-12-20". That sheet, and this log, supersede the round-one figures for the same players.
+
+**Corrections made in round two**
+
+| # | What was wrong | Where | Correction |
+|---|---|---|---|
+| 13 | Scenario "broker-paid leads" charged gateway fees on rewards that never pass through Muwakkil | `07` v1 logic | Fee share set to 0 for that scenario; gateway formulas now apply only when money actually passes through Muwakkil |
+| 14 | LTV:CAC left out the operating cost of each request, which flattered the managed-agent scenario | `07` UnitEconomics | A per-request lifetime method (v2) was added beside the original one; both are shown (scenario 3: 1.47 on v1, 0.89 on v2) |
+| 15 | Acquisition cost per request was too low, and the best-case conversion was above published benchmarks | `07` Assumptions | Cost per request raised to SAR 80 / 50 / 150 (was 40 / 25 / 150) from Saudi CPC data [L-S30–S32]. Best-case request-to-deal cut from 18.75% to 12%, because the best US dealers convert about 9% of internet leads [L-S39] |
+| 16 | The plates row said "No broker licence found" | `07` CategoryEconomics | Changed to "legality UNKNOWN (lawyer question L7)", as files 09 and 16 say |
+| 17 | The rentals reward of SAR 900 is contradicted: 2.5% of a ≈SAR 19.9k average lease is ≈SAR 500 [J] | `06` Inputs | Flagged in `15_Assumption_and_Evidence_Register.xlsx` (Sizing row 31). The Riyadh rental pool is overstated by about 45%. SAM and SOM are unaffected because rentals were excluded from both |
+| 18 | "47 competitors" counted the Muwakkil row | README, 12, 01 | Now "46 competitor rows plus 4 new" |
+| 19 | Offer A in the 30-day plan cannot pay for its own enquiries even at its pass lines (50% of the fee to the broker; three Mojaz reports per deposit) | `10` §3 | Three corrections and an economic pass rule in `20_Verdict_Reassessment.md` §3, flagged at the top of file 10 |
+| 20 | Founder hours in CategoryEconomics were a typed number | `07` CategoryEconomics | Now linked to `LeanScenarios!C7` |
+
+**Effect on the verdict.** Corrections 13–15 make the current model look worse, not better. Correction 19 changes how the pivot must be tested. See `20_Verdict_Reassessment.md`.
