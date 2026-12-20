@@ -1,0 +1,50 @@
+# Phase 1 — Research environment report
+
+Date: 2026-12-20
+
+This file records what was inspected, what was installed, what was not, and why — so the limits of the research tooling are visible.
+
+## Summary
+
+| # | Tool / repository | Reviewed | Installed | Works here | Why |
+|---|---|---|---|---|---|
+| 1 | Find Skills — `vercel-labs/skills` | Yes | Already present (`find-skills` skill was already enabled on the account) | Partly | The skill is active. Its `npx skills find` catalogue lookup calls `skills.sh`, which this environment's network policy blocks, so no catalogue search could be run. |
+| 2 | Firecrawl plugin — `firecrawl/firecrawl-claude-plugin` | Yes | No | No | Needs a Firecrawl account/API key (none configured) and the hosts `mcp.firecrawl.dev` / `api.firecrawl.dev`, which are blocked. Paid credits beyond the free tier — not used without approval. |
+| 3 | Firecrawl Deep Research — `firecrawl/firecrawl-workflows` | Yes | No | No | The skill declares `FIRECRAWL_API_KEY` as *required*. Same blockers as #2. Redundant with the built-in deep-research capability. |
+| 4 | Startup Business Analyst — `wshobson/agents` | Yes | **Yes** (4 skills) | **Yes** | Pure instruction files, no code, no hooks, no network calls. Installed: `competitive-landscape`, `market-sizing-analysis`, `startup-financial-modeling`, `startup-metrics-framework`. |
+| 5 | Last30Days — `mvanhorn/last30days-skill` | Yes | No | No | Zero-key mode needs `reddit.com`, `hn.algolia.com` etc., all blocked here. It also registers a `Stop` hook that runs a Python script at the end of every turn; not appropriate to add unreviewed to this repo. Its extra sources (X, TikTok, Instagram) need paid/third-party keys. |
+| 6 | GPT Researcher — `assafelovic/gpt-researcher` | Yes | No | No | Requires `OPENAI_API_KEY` **and** `TAVILY_API_KEY`; every run consumes paid credits. Not used without approval. |
+| 7 | Startup Idea Validator — `usamadoescode/startup-idea-validator` | Yes | **Yes** | **Yes** | One instruction file, three reference files, one PDF-building script (`reportlab` only; no network, no shell, no `eval`). Its 7-category scoring rubric is applied in the executive summary. |
+| 8 | Tavily CLI — `tavily-ai/cli` | Yes | No | No | Needs a Tavily API key or browser OAuth login, and `api.tavily.com` is blocked. |
+| — | Existing **Muwakkil** skill | Yes | Preserved, loaded first | Yes | Read before any research; its "do not simply agree with me / separate facts from assumptions" rules govern this study. |
+
+## What the research actually ran on
+
+- **Built-in web search** — verified with live test queries in English and Arabic before the research started.
+- **Built-in page fetching — did not work.** Every attempt to open a source page was refused by this environment's network policy, including the official Saudi sites (REGA, SAMA, ZATCA, GASTAT, Ministry of Commerce), Haraj, the app stores and the press. **All 393 sources were therefore read at search-result level only** — the title and the short extract a search engine returns — never as full pages. Each research thread also reached a cap on the number of searches it could run.
+- **Seven parallel research threads plus one follow-up round by the lead analyst**: customer pain and willingness to pay; international business-model case studies; Saudi/GCC competitors; Saudi regulation; market-sizing data; marketplace economics and liquidity; AI-sourcing and B2B alternatives.
+- **Spreadsheets** built with `openpyxl` and recalculated with LibreOffice to confirm zero formula errors.
+
+## Security review notes
+
+- All eight repositories were cloned read-only into isolated directories outside the project and inspected before anything was copied in.
+- Nothing with install scripts, hooks, MCP servers or outbound network calls was installed.
+- No API keys were created, requested, or stored. No subscriptions or paid credits were used.
+
+## What you would gain by enabling the blocked tools
+
+| If you add… | You get… | Cost |
+|---|---|---|
+| A Firecrawl key + allow its hosts | Bulk scraping of app-store reviews and Haraj "wanted" posts for larger, countable samples | Free tier is limited; paid beyond it |
+| A Tavily key + allow its host | A second search index for cross-checking | Free tier ~1,000 credits/month |
+| Reddit access (Last30Days) | Recent r/saudiarabia threads at volume | Free, but needs the hook reviewed |
+
+## What the search-only limit means for you
+
+- Figures quoted from official bodies are as reported in press extracts. Re-read each on the original page before using it in a pitch or a legal decision.
+- No law or regulation was read in full. The regulatory assessment is a map of questions for a Saudi lawyer, not legal advice.
+- App-store ratings, pricing pages and competitor traction are as shown in search extracts and may be out of date.
+- No customer or broker was interviewed and the Muwakkil app's own data was not seen.
+- A request to allow the main official hosts in this environment's network settings has been raised at the end of the study, so that the load-bearing claims can be re-checked against the original pages if you approve it.
+
+Enabling the blocked tools would increase the *sample size* and the *depth* of public evidence; on what was found, it is unlikely to reverse the direction of the verdict. The decisive missing evidence is primary — real paid transactions in Riyadh — which no tool can supply. See the 30-day validation plan.
