@@ -10,7 +10,7 @@ Start with `12_Executive_Summary_and_Verdict.md` (English, then Arabic).
 
 ## Read this before relying on any number
 
-- The research could search the web in Arabic and English but **could not open any page**. All 393 sources were read at search-result level.
+- The research could search the web in Arabic and English but **could not open pages** while it ran. All 393 sources were read at search-result level. Afterwards, the claims that sit on REGA, ZATCA, Haraj and App Store pages were re-checked on the originals (`13_Verification_Log.md`).
 - No customer or broker was interviewed. The Muwakkil app's own data was not seen.
 - Every claim in the detailed files is labelled: verified in the search extract, reported, estimate, assumption, unverified recall, or not found.
 - The regulatory file is a research summary, not legal advice.
@@ -32,6 +32,7 @@ Start with `12_Executive_Summary_and_Verdict.md` (English, then Arabic).
 | 9 | `09_Saudi_Regulatory_Assessment.md` | Regulation by sector, red flags, 14 questions for a Saudi lawyer, compliance stack |
 | 10 | `10_30Day_Validation_Plan.md` | 30-day validation plan: budget, channels, thresholds, interview questions in Arabic, decision rules |
 | 11 | `11_Source_Database.xlsx` | All 393 sources with URL, date, how read, type and confidence |
+| 13 | `13_Verification_Log.md` | Claims re-checked on original pages after access was approved, with results |
 | 0 | `00_Research_Environment_Report.md` | Research tools reviewed, installed, tested or rejected, and why |
 
 ## How the pieces connect

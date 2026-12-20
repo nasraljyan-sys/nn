@@ -45,6 +45,6 @@ This file records what was inspected, what was installed, what was not, and why 
 - No law or regulation was read in full. The regulatory assessment is a map of questions for a Saudi lawyer, not legal advice.
 - App-store ratings, pricing pages and competitor traction are as shown in search extracts and may be out of date.
 - No customer or broker was interviewed and the Muwakkil app's own data was not seen.
-- A request to allow the main official hosts in this environment's network settings has been raised at the end of the study, so that the load-bearing claims can be re-checked against the original pages if you approve it.
+- At the end of the study you approved access to eight hosts (REGA, the Bureau of Experts, the SAMA rulebook, ZATCA, the Ministry of Commerce, GASTAT, Haraj and the App Store). Four of them served pages; the claims checked are listed in `13_Verification_Log.md`.
 
 Enabling the blocked tools would increase the *sample size* and the *depth* of public evidence; on what was found, it is unlikely to reverse the direction of the verdict. The decisive missing evidence is primary — real paid transactions in Riyadh — which no tool can supply. See the 30-day validation plan.

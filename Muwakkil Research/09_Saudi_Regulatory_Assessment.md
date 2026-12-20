@@ -59,6 +59,8 @@
 
 ---
 
+> **Update after verification (20 December 2026).** Once page access was approved, the Real Estate Brokerage Law (REGA's English translation), REGA's 14 April 2025 release on 71 licensed platforms and ZATCA's deemed-supplier guideline were read in full. They confirm the licence requirement for electronic brokerage, the SAR 200,000 fine ceiling, the platform count and the 1 January 2026 effective date of the VAT rule. They also settle one open point: Art. 14 makes 2.5% a **default** that the parties may change in writing; the cap applies only to a broker paid by several parties to one deal. See `13_Verification_Log.md`. Everything else below remains at search-result level.
+
 ## 2. The short answer
 
 1. **Real-estate brokerage is clearly regulated.** The Real Estate Brokerage Law says nobody may mediate a property deal for a commission, including through websites and social media, without a REGA licence, and REGA also licenses the platforms that carry such activity [D-S1][D-S2][D-S3][D-S6].
