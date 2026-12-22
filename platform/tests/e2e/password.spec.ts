@@ -8,6 +8,8 @@ test.describe('password reset', () => {
 
     await page.goto('/login');
     await page.getByRole('link', { name: ar.auth.login.forgot }).click();
+    // Wait for the new page: the sign-in page has an email field of its own.
+    await expect(page).toHaveURL(/\/forgot-password$/);
     await page.locator('input[name="email"]').fill(owner.email);
     await page.getByRole('button', { name: ar.auth.forgot.submit }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(ar.auth.checkEmail.resetTitle);
