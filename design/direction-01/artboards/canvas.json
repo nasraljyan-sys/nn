@@ -1,0 +1,72 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-22T12:00:00Z"
+ },
+ "title": "Clip Mode — التوجه البصري ٠١",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 2990,
+   "expand": "fill",
+   "is_interactive": true,
+   "title": "الصفحة الرئيسية"
+  },
+  "Clipper.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1290,
+   "expand": "fill",
+   "title": "لوحة الكليبر"
+  },
+  "Brand.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 1400,
+   "expand": "fill",
+   "title": "لوحة المعلن"
+  },
+  "Foundations.dc.html": {
+   "x": 0,
+   "y": 3180,
+   "w": 1440,
+   "h": 900,
+   "title": "أسس التوجه"
+  },
+  "Clipper-Mobile.dc.html": {
+   "x": 1520,
+   "y": 1450,
+   "w": 390,
+   "h": 2440,
+   "expand": "fill",
+   "title": "لوحة الكليبر · جوال"
+  },
+  "Main-Mobile.dc.html": {
+   "x": 1990,
+   "y": 1450,
+   "w": 390,
+   "h": 4840,
+   "expand": "fill",
+   "title": "الرئيسية · جوال"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Clipper.dc.html",
+  "Brand.dc.html",
+  "Foundations.dc.html",
+  "Clipper-Mobile.dc.html",
+  "Main-Mobile.dc.html"
+ ],
+ "notes": {},
+ "designSystems": []
+}
