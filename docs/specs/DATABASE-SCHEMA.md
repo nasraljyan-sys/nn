@@ -1,0 +1,256 @@
+# DATABASE-SCHEMA — مخطط قاعدة البيانات
+
+**الحالة: مقترح بانتظار الاعتماد.**
+مرتبط بـ: [SYSTEM-ARCHITECTURE](SYSTEM-ARCHITECTURE.md) · [BUSINESS-RULES](BUSINESS-RULES.md) · [SECURITY-PLAN](SECURITY-PLAN.md)
+
+PostgreSQL. الترحيلات ملفات SQL مرقّمة في `supabase/migrations/`.
+
+## 1. اصطلاحات
+
+- المفاتيح `uuid` تُولَّد في القاعدة. كل جدول فيه `created_at timestamptz` و`updated_at` حيث يلزم.
+- **المال عدد صحيح بالهللة** (`bigint`)، والعملة `SAR`. لا أرقام عشرية للمال في أي مكان.
+- المشاهدات `bigint`.
+- الحالات أنواع `enum`، وانتقالها يتم بدوال SQL فقط ([BUSINESS-RULES §2–3](BUSINESS-RULES.md)).
+- لا حذف فعلي للسجلات المالية والتدقيقية. بقية الجداول تُؤرشف بـ `archived_at`.
+- RLS مفعّل على **كل** جدول. الجدول بلا سياسة مغلق افتراضياً.
+- كل جدول يحمل `is_demo boolean default false` حيث يمكن أن تُعرض بياناته، لتمييز التجريبي.
+
+## 2. الهوية والأدوار
+
+```sql
+profiles            -- صف لكل مستخدم في auth.users
+  id uuid pk → auth.users, full_name text, phone text, locale text check in ('ar','en') default 'ar',
+  avatar_file_id uuid, status user_status ('active','suspended','deactivated')
+
+organizations
+  id, type org_type ('agency','brand'), name_ar text, name_en text,
+  commercial_reg text, vat_number text, billing_email text, status ('active','suspended')
+  -- صف واحد فقط من النوع agency (قيد فريد جزئي)
+
+memberships         -- من ينتمي لأي جهة وبأي دور
+  id, user_id → profiles, org_id → organizations, role member_role, permissions jsonb,
+  unique (user_id, org_id)
+  -- member_role: agency_owner, campaign_manager, reviewer, finance, community,
+  --              brand_owner, brand_member
+
+invitations
+  id, org_id, email citext, role member_role, token_hash text, expires_at, accepted_at, invited_by
+
+clipper_profiles
+  user_id pk → profiles, display_name text, country text, city text, bio text,
+  status clipper_status ('applied','approved','suspended','banned'),
+  tier text, approved_by, approved_at, suspension_reason text
+
+clipper_applications
+  id, user_id, answers jsonb, sample_links text[], status ('pending','approved','rejected'),
+  decided_by, decided_at, decision_note text
+
+social_accounts
+  id, clipper_id → clipper_profiles, platform platform_t, handle text, platform_user_id text,
+  verification verification_t ('unverified','manual','oauth'), verified_by, verified_at,
+  verification_code text, oauth_token_ref text,   -- مرجع لسر مشفّر، لا الرمز نفسه
+  unique (platform, lower(handle))                 -- الحساب الواحد لكليبر واحد
+  -- platform_t: tiktok, instagram, youtube, snapchat, x
+```
+
+`permissions` في عضوية المعلن مفاتيح منطقية: `request_campaign`, `review_clips`, `view_billing`, `manage_team`.
+
+## 3. الحملات
+
+```sql
+campaigns
+  id, org_id → organizations (brand), code text unique,  -- مثل CM-0001
+  title_ar, title_en, objective text, audience_note text, category text,
+  status campaign_status, status_reason text,
+  platforms platform_t[] not null,
+  pricing_model pricing_t ('cpm','fixed','hybrid'),
+  rate_per_1000 bigint, fixed_reward bigint,              -- هللة
+  min_views bigint default 0, clip_cap bigint, clipper_cap bigint,
+  rewards_budget bigint not null, fee_amount bigint not null, fee_model jsonb,
+  review_reserve_pct numeric(5,2) default 0, close_submissions_pct numeric(5,2),
+  earning_window_days int, hold_days int,
+  client_can_review boolean default false,
+  audience_rule jsonb,                                    -- شرط الجمهور إن وُجد
+  starts_at, ends_at, submissions_closed_at, completed_at, settled_at,
+  managed_by → profiles, created_by, current_terms_version int
+  -- campaign_status: draft, in_review, approved, active, paused, completed, cancelled, settled
+  check (rewards_budget > 0), check (rate_per_1000 is not null or fixed_reward is not null)
+
+campaign_terms_versions     -- تعليمات الحملة بإصدارات لا تُعدَّل
+  id, campaign_id, version int, body_ar text, body_en text, requirements jsonb,
+  change_note text, published_by, published_at, unique (campaign_id, version)
+
+campaign_assets             -- المحتوى الخام والمرفقات
+  id, campaign_id, file_id → files, kind ('raw','brief','brand','other'), title, visible_to_clippers boolean
+
+campaign_participants       -- انضمام الكليبر
+  id, campaign_id, clipper_id, status ('joined','left','removed'),
+  accepted_terms_version int not null, joined_at, unique (campaign_id, clipper_id)
+
+campaign_state_events       -- تاريخ الحالات
+  id, campaign_id, from_status, to_status, actor_id, reason text, at
+```
+
+## 4. المقاطع والمراجعة والمشاهدات
+
+```sql
+clips
+  id, campaign_id, clipper_id, social_account_id, platform platform_t,
+  url text, platform_video_id text not null, terms_version int not null,
+  status clip_status, submitted_at, published_at, decided_at,
+  approved_views bigint default 0, last_snapshot_at,
+  unique (platform, platform_video_id)           -- يمنع تسليم الرابط نفسه مرتين
+  -- clip_status: submitted, in_review, needs_changes, approved, rejected, suspended, reversed
+
+rejection_reasons           -- رموز قابلة للإعداد
+  code text pk, kind ('fixable','reject','fraud'), label_ar, label_en, active boolean
+
+clip_reviews                -- كل قرار، لا يُعدَّل
+  id, clip_id, reviewer_id, reviewer_side ('agency','brand'),
+  decision ('approve','request_changes','reject','suspend','reinstate'),
+  reason_code → rejection_reasons, note text not null when decision <> 'approve', at
+
+view_snapshots              -- السجل التاريخي للمشاهدات، لا يُعدَّل
+  id, clip_id, views bigint check (views >= 0),
+  source snapshot_source ('api','manual'), captured_at, recorded_by,
+  evidence_file_id → files,                       -- إلزامي عند manual
+  status ('recorded','approved','rejected'), approved_by, approved_at, note text
+  check (source = 'api' or evidence_file_id is not null)
+
+fraud_flags
+  id, clip_id, clipper_id, signal text, details jsonb, severity ('low','medium','high'),
+  status ('open','cleared','confirmed'), raised_by, resolved_by, resolved_at, resolution_note
+
+appeals
+  id, clip_id, clipper_id, body text, evidence_file_id,
+  status ('open','upheld','overturned','withdrawn'),
+  decided_by, decided_at, decision_note text,
+  check (decided_by is distinct from <المراجِع الأصلي>)   -- يُفرض داخل الدالة
+```
+
+## 5. المال
+
+```sql
+ledger_accounts
+  id, kind account_kind, org_id, campaign_id, clipper_id, currency default 'SAR',
+  allow_negative boolean default false,
+  unique (kind, coalesce(org_id), coalesce(campaign_id), coalesce(clipper_id))
+  -- account_kind: client_funding, campaign_budget, campaign_reserved,
+  --   clipper_pending, clipper_available, clipper_withdrawing,
+  --   agency_fees, vat_payable, client_refundable, payout_clearing,
+  --   external (allow_negative), adjustments (allow_negative)
+
+ledger_transactions         -- لا تُعدَّل ولا تُحذف
+  id, kind txn_kind, idempotency_key text unique not null,
+  campaign_id, clip_id, withdrawal_id, reverses_txn_id → ledger_transactions,
+  memo text, actor_id, is_simulated boolean not null, created_at
+  -- txn_kind: campaign_funded, reward_reserved, reserve_released, reward_accrued,
+  --   reward_released, reward_reversed, withdrawal_requested, withdrawal_paid,
+  --   withdrawal_rejected, campaign_settled, refund_paid, manual_adjustment
+
+ledger_entries              -- لا تُعدَّل ولا تُحذف
+  id, txn_id → ledger_transactions, account_id → ledger_accounts,
+  direction ('debit','credit'), amount bigint check (amount > 0)
+  -- قيد مؤجَّل: مجموع المدين = مجموع الدائن لكل txn_id
+
+ledger_balances             -- رصيد كل حساب، يُحدَّث في معاملة القيد نفسها
+  account_id pk, balance bigint not null, updated_at
+  -- check: balance >= 0 ما لم يكن allow_negative
+
+reward_accruals             -- ما احتُسب لكل مقطع
+  clip_id pk, reserved bigint default 0, accrued bigint default 0, released bigint default 0,
+  reversed bigint default 0, last_snapshot_id
+
+funding_records             -- تمويل الحملة من العميل
+  id, campaign_id, amount bigint, method ('simulated','bank_transfer','provider'),
+  provider_ref text, status ('pending','confirmed','failed'), confirmed_by, confirmed_at
+
+payout_methods
+  id, clipper_id, kind ('iban','simulated'), holder_name, iban_encrypted bytea, iban_last4, verified boolean
+
+withdrawals
+  id, clipper_id, amount bigint check (amount > 0), payout_method_id,
+  status ('requested','approved','paid','rejected','cancelled'),
+  prepared_by, approved_by, paid_at, provider_ref, rejection_note, is_simulated boolean
+
+invoices
+  id, org_id, campaign_id, number text unique, kind ('fee','budget','credit_note'),
+  subtotal bigint, vat bigint, vat_base text, total bigint, status ('draft','issued','paid','void'),
+  issued_at, pdf_file_id, is_simulated boolean
+invoice_lines
+  id, invoice_id, description_ar, description_en, amount bigint
+```
+
+**ثوابت يفرضها المخطط نفسه:**
+1. قيد لا يتوازن لا يُحفظ.
+2. رصيد حساب لا يهبط تحت الصفر.
+3. مفتاح عدم التكرار فريد، فالعملية المعادة لا تُنفَّذ مرتين.
+4. لا صلاحية `UPDATE` أو `DELETE` على جداول الدفتر لأي دور، ومشغّل (trigger) يرفضها احتياطاً.
+
+## 6. التشغيل
+
+```sql
+files
+  id, bucket text, path text, owner_user_id, org_id, campaign_id, mime, size_bytes,
+  sha256 text, purpose text, scan_status ('pending','clean','blocked'), delete_after
+
+notifications
+  id, user_id, kind text, title_ar, title_en, body_ar, body_en, link text, read_at, created_at
+notification_templates
+  key text pk, channel ('in_app','email'), subject_ar, subject_en, body_ar, body_en, active
+
+support_tickets
+  id, opened_by, org_id, campaign_id, clip_id, category, status ('open','pending','resolved','closed'),
+  assigned_to, first_response_at
+ticket_messages
+  id, ticket_id, author_id, body text, file_id, internal boolean, at
+
+learning_articles
+  id, slug unique, title_ar, title_en, body_ar, body_en, audience ('clipper','brand'), published boolean, sort int
+
+settings                    -- إعدادات النظام القابلة للضبط
+  key text pk, value jsonb, updated_by, updated_at
+
+audit_log                   -- لا يُعدَّل ولا يُحذف
+  id bigserial, at timestamptz, actor_id, actor_role, action text,
+  entity text, entity_id uuid, before jsonb, after jsonb, ip inet, user_agent text, request_id text
+
+jobs
+  id, kind text, payload jsonb, run_at, status ('queued','running','done','failed'),
+  attempts int, last_error text, idempotency_key text unique
+
+referrals                   -- يُنشأ فقط إن اعتُمد البرنامج
+  id, referrer_clipper_id, referred_clipper_id unique, status, created_at
+```
+
+## 7. جداول ملخّصة للقراءة السريعة
+
+`campaign_stats (campaign_id, approved_views, clips_submitted, clips_approved, clippers_count, spent, reserved, remaining)` و`clipper_stats (clipper_id, available, pending, paid_total, approved_views, clips_approved)`.
+تُحدَّث داخل دوال الأوامر نفسها. المصدر الوحيد للحقيقة يبقى الدفتر، وفحص دوري يقارن الملخص به.
+
+لوحة المتصدرين عرض (`view`) فوق `clipper_stats`، لا جدول مستقل.
+
+## 8. الفهارس الأساسية
+
+`campaigns(org_id, status)` · `campaigns(status, ends_at)` · `clips(campaign_id, status)` · `clips(clipper_id, submitted_at desc)` · `view_snapshots(clip_id, captured_at desc)` · `ledger_entries(account_id, id)` · `ledger_transactions(campaign_id)` · `withdrawals(status, created_at)` · `notifications(user_id, read_at)` · `audit_log(entity, entity_id, at desc)` · `jobs(status, run_at)`.
+
+## 9. سياسات الوصول (RLS) — القاعدة العامة
+
+دالتان مساعدتان: `auth_is_agency(roles[])` و`auth_brand_orgs()`.
+
+| الجدول | الوكالة | المعلن | الكليبر |
+|---|---|---|---|
+| `campaigns` | الكل | حملات جهته فقط | النشطة المفتوحة له + ما انضم إليه، **دون** `fee_amount` و`rewards_budget` الخام |
+| `campaign_assets` | الكل | جهته | ما وُسم مرئياً، بعد الانضمام |
+| `clips`, `clip_reviews`, `view_snapshots` | حسب الدور | مقاطع حملات جهته | مقاطعه فقط |
+| `ledger_*` | مالية ومالك فقط | لا شيء (يقرأ ملخص حملته) | لا شيء (يقرأ ملخصه) |
+| `withdrawals`, `payout_methods` | مالية ومالك | لا شيء | سجلاته فقط |
+| `invoices` | مالية ومالك | جهته مع `view_billing` | لا شيء |
+| `audit_log` | مالك فقط | لا شيء | لا شيء |
+| `social_accounts` | حسب الدور | المعرّف الظاهر فقط لمقاطع حملاته | حساباته |
+
+الأعمدة الحساسة تُحجب بعروض (`views`) مخصصة لكل جمهور بدل كشف الجدول كاملاً. الكتابة كلها عبر دوال الأوامر، فلا سياسة `INSERT/UPDATE` مباشرة للمستخدمين على الجداول الحرجة.
+
+## 10. البيانات الأولية
+
+رموز الرفض الافتراضية، قوالب الإشعارات، إعدادات النظام بقيمها المقترحة (كلها قابلة للتعديل)، وجهة الوكالة الوحيدة. بيانات العرض التجريبية في ملف بذر منفصل لا يُشغَّل في الإنتاج.
