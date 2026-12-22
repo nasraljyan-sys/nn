@@ -285,6 +285,17 @@ export async function buildWorld(db: Db, existingUsers: Partial<World['users']> 
        ('clipper-draft', 'مسودة', 'نص', 'clipper', false),
        ('brand-pub', 'للمعلن', 'نص', 'brand', true)`,
   );
+  for (const [kind, name] of [['campaign', 'inquiryCampaign'], ['contact', 'inquiryContact']] as const) {
+    label(
+      await id(
+        db,
+        `insert into public.inquiries (kind, full_name, email, details)
+         values ($1::public.inquiry_kind, 'زائر', $2, '{"goal":"x","message":"x"}') returning id`,
+        [kind, `${name}@example.test`],
+      ),
+      name,
+    );
+  }
   await db.query(`select internal.audit_write('test.event', 'world')`);
   await db.query(`insert into public.jobs (kind) values ('test')`);
   await db.query(`insert into public.session_activity (session_id, user_id) values ($1, $2)`, [randomUUID(), users.owner]);

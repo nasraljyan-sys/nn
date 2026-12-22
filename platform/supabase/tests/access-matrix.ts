@@ -49,6 +49,8 @@ export const matrix: Rule[] = [
   },
   { object: 'clipper_profiles', label: lab('user_id'), self: true, see: [[AGENCY, 'all']] },
   { object: 'clipper_applications', label: lab('user_id'), self: true, see: [[['owner', 'community'], 'all']] },
+  // Requests from the public site: read by the people who follow them up.
+  { object: 'inquiries', label: lab('id'), see: [[['owner', 'manager', 'community'], 'all']] },
   {
     object: 'social_accounts',
     label: lab('clipper_id'),
@@ -202,11 +204,14 @@ export const clipperCampaignForbiddenColumns = ['fee_amount', 'fee_model', 'rewa
 export const callable: Record<'anon' | 'authenticated' | 'service_role_only', string[]> = {
   anon: ['invite_preview', 'signup_options'],
   authenticated: [
+    'clipper_application_options',
     'cmd_accept_invite',
     'cmd_complete_signup',
     'cmd_invite_member',
     'cmd_remove_member',
     'cmd_revoke_invite',
+    'cmd_submit_clipper_application',
+    'cmd_update_inquiry',
     'cmd_update_member',
     'cmd_update_profile',
     'invite_preview',
@@ -214,5 +219,5 @@ export const callable: Record<'anon' | 'authenticated' | 'service_role_only', st
     'signup_options',
     'team_members',
   ],
-  service_role_only: ['cmd_rate_limit'],
+  service_role_only: ['cmd_rate_limit', 'cmd_submit_inquiry'],
 };

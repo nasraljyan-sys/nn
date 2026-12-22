@@ -12,3 +12,4 @@ playwright-report
 AGENTS.md
 supabase/.branches
 supabase/.temp
+/screenshots/

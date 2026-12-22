@@ -101,7 +101,7 @@ test.describe('sign-in and route protection', () => {
 
     await page.goto('/brand');
     await expect(page).toHaveURL(/\/login\?reason=expired$/);
-    await expect(page.getByRole('status')).toHaveText(ar.auth.login.expired);
+    await expect(page.locator('main').getByRole('status')).toHaveText(ar.auth.login.expired);
     expect((await context.cookies()).filter((cookie) => cookie.name.startsWith('sb-') && cookie.value !== '')).toEqual([]);
 
     // The address that ends idle sessions cannot be used to sign out an active one.

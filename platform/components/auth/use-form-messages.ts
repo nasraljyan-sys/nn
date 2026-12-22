@@ -3,7 +3,11 @@
 import { useTranslations } from 'next-intl';
 import type { ActionFailure } from '@/lib/errors';
 
-const fieldNames = ['email', 'password', 'full_name', 'org_name', 'phone', 'roles', 'code'] as const;
+const fieldNames = [
+  'email', 'password', 'full_name', 'org_name', 'phone', 'roles', 'code',
+  'goal', 'platforms', 'budget_range', 'content_url', 'message', 'subject', 'consent',
+  'display_name', 'country', 'city', 'bio', 'accounts', 'sample_links', 'age', 'terms',
+] as const;
 type FieldName = (typeof fieldNames)[number];
 
 /**

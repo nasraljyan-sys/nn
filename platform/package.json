@@ -23,7 +23,8 @@
     "db:seed": "node scripts/db.mjs seed",
     "db:types": "supabase gen types typescript --local --schema public > lib/supabase/database.types.ts",
     "env:local": "node scripts/local-env.mjs",
-    "owner:grant": "node scripts/owner.mjs"
+    "owner:grant": "node scripts/owner.mjs",
+    "screenshots": "SCREENSHOTS=1 playwright test tests/e2e/screenshots.spec.ts --trace off"
   },
   "dependencies": {
     "@fontsource/noto-sans-arabic": "^5.3.1",

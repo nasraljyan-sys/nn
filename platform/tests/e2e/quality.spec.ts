@@ -21,12 +21,22 @@ async function check(page: Page, path: string, locale: 'ar' | 'en'): Promise<voi
     expect(overflow, `${locale} ${path} at ${width}px scrolls sideways`).toBeLessThanOrEqual(0);
   }
 
-  const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
-  expect(
-    results.violations.map((violation) => `${violation.id}: ${violation.nodes.map((node) => node.target.join(' ')).join(', ')}`),
-    `${locale} ${path}`,
-  ).toEqual([]);
+  expect(await violations(page), `${locale} ${path}`).toEqual([]);
   expect(problems, `${locale} ${path}`).toEqual([]);
+}
+
+async function violations(page: Page): Promise<string[]> {
+  // A dialog fades in; colours measured half-way through would be reported as too faint.
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((animation) => animation.effect?.getComputedTiming().iterations !== Infinity)
+        .map((animation) => animation.finished.catch(() => null)),
+    ),
+  );
+  const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+  return results.violations.map((violation) => `${violation.id}: ${violation.nodes.map((node) => node.target.join(' ')).join(', ')}`);
 }
 
 const everyLocale = ['ar', 'en'] as const;
@@ -34,9 +44,40 @@ const everyLocale = ['ar', 'en'] as const;
 test.describe('quality of every screen', () => {
   for (const locale of everyLocale) {
     test(`public screens (${locale})`, async ({ page }) => {
-      for (const path of ['/', '/login', '/signup', '/signup/brand', '/signup/clipper', '/forgot-password', '/check-email', '/auth/confirm', '/invite/not-a-real-invitation']) {
+      for (const path of ['/login', '/signup', '/signup/brand', '/signup/clipper', '/forgot-password', '/check-email', '/auth/confirm', '/invite/not-a-real-invitation']) {
         await check(page, path, locale);
       }
+    });
+
+    test(`the public site (${locale})`, async ({ page }) => {
+      for (const path of ['/', '/how-it-works', '/advertisers', '/clippers', '/faq', '/contact', '/join/advertiser', '/join/clipper', '/terms', '/privacy']) {
+        await check(page, path, locale);
+      }
+      // Forms showing their errors, and the site's menu open on a phone.
+      await page.setViewportSize({ width: 1440, height: 800 });
+      for (const path of ['/join/advertiser', '/contact']) {
+        await page.goto(locale === 'en' ? `/en${path}` : path);
+        await page.locator('main form button[type="submit"]').click();
+        await expect(page.locator('[aria-invalid="true"]').first()).toBeVisible();
+        expect(await violations(page), `${locale} ${path} with errors`).toEqual([]);
+      }
+      await page.setViewportSize({ width: 360, height: 800 });
+      await page.goto(locale === 'en' ? '/en' : '/');
+      await page.locator('header button[aria-expanded]').click();
+      expect(await violations(page), `${locale} site menu open`).toEqual([]);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+    });
+
+    test(`the component gallery and the admin model (${locale})`, async ({ page }) => {
+      for (const path of ['/dev/components', '/dev/admin-model']) await check(page, path, locale);
+      // An open dialog, and a toast.
+      await page.setViewportSize({ width: 1440, height: 800 });
+      await page.goto(locale === 'en' ? '/en/dev/components' : '/dev/components');
+      await page.locator('main [aria-haspopup="dialog"]').first().click();
+      await expect(page.getByRole('dialog')).toBeVisible();
+      expect(await violations(page), `${locale} dialog open`).toEqual([]);
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('dialog')).toBeHidden();
     });
 
     test(`brand screens (${locale})`, async ({ page }) => {
@@ -47,7 +88,7 @@ test.describe('quality of every screen', () => {
         [owner.orgId, uniqueEmail('pending'), owner.id],
       );
       await signIn(page, owner.email);
-      for (const path of ['/brand', '/brand/team', '/account', '/mfa/setup']) await check(page, path, locale);
+      for (const path of ['/brand', '/brand/team', '/brand/campaigns', '/brand/reports', '/account', '/mfa/setup']) await check(page, path, locale);
       // With the editor open and the authenticator set-up showing its code.
       await page.goto(locale === 'en' ? '/en/brand/team' : '/brand/team');
       await page.getByRole('listitem').filter({ hasText: owner.email }).getByRole('button').first().click();
@@ -58,7 +99,12 @@ test.describe('quality of every screen', () => {
     test(`clipper and agency screens (${locale})`, async ({ page, browser }) => {
       const clipper = await makeClipper('applied');
       await signIn(page, clipper.email);
-      for (const path of ['/clipper', '/account']) await check(page, path, locale);
+      for (const path of ['/clipper', '/clipper/application', '/clipper/earnings', '/account']) await check(page, path, locale);
+      await page.setViewportSize({ width: 1440, height: 800 });
+      await page.goto(locale === 'en' ? '/en/clipper/application' : '/clipper/application');
+      await page.locator('main form button[type="submit"]').click();
+      await expect(page.locator('main').getByRole('alert').first()).toBeVisible();
+      expect(await violations(page), `${locale} application with errors`).toEqual([]);
 
       const context = await browser.newContext({ extraHTTPHeaders: { 'x-forwarded-for': '198.18.200.200' } });
       const admin = await context.newPage();
@@ -74,7 +120,17 @@ test.describe('quality of every screen', () => {
       await admin.goto('/mfa/setup');
       await setUpAuthenticator(admin);
       await expect(admin).toHaveURL(/\/admin$/);
-      for (const path of ['/admin', '/admin/team', '/account', '/mfa']) await check(admin, path, locale);
+      await stackPool().query(
+        `select public.cmd_submit_inquiry('campaign', 'سارة العتيبي', $1, '+966500000000', 'قهوة سديم',
+           '{"goal":"تعريف بالمتجر","platforms":["tiktok","x"],"budget_range":"5k_20k","content_url":"https://example.com/a-long-address/that-must-wrap"}'::jsonb, 'ar')`,
+        [uniqueEmail('lead')],
+      );
+      for (const path of ['/admin', '/admin/requests', '/admin/team', '/admin/campaigns', '/admin/settings', '/account', '/mfa']) await check(admin, path, locale);
+      await admin.setViewportSize({ width: 1440, height: 800 });
+      await admin.goto(locale === 'en' ? '/en/admin/requests' : '/admin/requests');
+      await admin.locator('main [aria-haspopup="dialog"]').first().click();
+      await expect(admin.getByRole('dialog')).toBeVisible();
+      expect(await violations(admin), `${locale} close-request dialog`).toEqual([]);
       await context.close();
     });
   }

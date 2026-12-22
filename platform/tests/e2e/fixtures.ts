@@ -54,6 +54,33 @@ export async function makeClipper(status: 'applied' | 'approved' = 'approved'): 
   return clipper;
 }
 
+/** The agency owner, signed in on `page` with the second step set up. */
+export async function agencyOwner(page: Page): Promise<{ email: string; secret: string }> {
+  const email = uniqueEmail('owner');
+  grantOwner(email);
+  // Set the password directly: choosing it through the emailed link is covered in mfa.spec.
+  await stackPool().query(`update auth.users set encrypted_password = extensions.crypt($2, extensions.gen_salt('bf')) where email = $1`, [email, PASSWORD]);
+  await signIn(page, email);
+  await expect(page).toHaveURL(/\/mfa\/setup$/);
+  const secret = await setUpAuthenticator(page);
+  await expect(page).toHaveURL(/\/admin$/);
+  return { email, secret };
+}
+
+/** A member of the agency with the given roles, signed in on `page` with the second step set up. */
+export async function agencyMember(page: Page, roles: string[]): Promise<Person> {
+  const member = await person('agency', 'فهد الفريق');
+  await stackPool().query(
+    `insert into public.memberships (user_id, org_id, roles) select $1, id, $2::public.member_role[] from public.organizations where type = 'agency'`,
+    [member.id, roles],
+  );
+  await signIn(page, member.email);
+  await expect(page).toHaveURL(/\/mfa\/setup$/);
+  await setUpAuthenticator(page);
+  await expect(page).toHaveURL(/\/admin$/);
+  return member;
+}
+
 /** Runs `npm run owner:grant` exactly as the person installing the system would. */
 export function grantOwner(email: string): string {
   return execFileSync('node', ['scripts/owner.mjs', email], { cwd: path.join(import.meta.dirname, '..', '..'), encoding: 'utf8' });

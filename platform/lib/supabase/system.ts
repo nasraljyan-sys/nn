@@ -9,6 +9,8 @@ import type { Database } from './database.types';
  * It is deliberately NOT exported as a general-purpose client. Each use is a named
  * function below, so adding one is a visible, reviewable change:
  *   - countAttempt: request limits, which must be counted before anyone is signed in.
+ *   - submitInquiry: a visitor's campaign request or message; visitors have no account,
+ *     and the public key may write nothing (migration 0013).
  * Scheduled jobs and payment webhooks will be added here in their modules.
  */
 function systemClient() {
@@ -32,4 +34,29 @@ export async function countAttempt(bucket: string, subject: string): Promise<Att
   }
   const result = data as { allowed: boolean; retry_after_seconds?: number };
   return { allowed: result.allowed, retryAfterSeconds: result.retry_after_seconds };
+}
+
+export interface InquiryInput {
+  kind: 'campaign' | 'contact';
+  fullName: string;
+  email: string;
+  phone: string | null;
+  orgName: string | null;
+  details: Record<string, string | string[]>;
+  locale: 'ar' | 'en';
+}
+
+/** Stores a validated request from the public site. Returns false when it could not be stored. */
+export async function submitInquiry(input: InquiryInput): Promise<boolean> {
+  const { error } = await systemClient().rpc('cmd_submit_inquiry', {
+    p_kind: input.kind,
+    p_full_name: input.fullName,
+    p_email: input.email,
+    p_phone: input.phone as string,
+    p_org_name: input.orgName as string,
+    p_details: input.details,
+    p_locale: input.locale,
+  });
+  if (error) console.error('inquiry not stored', error.message);
+  return !error;
 }

@@ -223,7 +223,17 @@ jobs
 
 referrals                   -- يُنشأ فقط إن اعتُمد البرنامج
   id, referrer_clipper_id, referred_clipper_id unique, status, created_at
+
+inquiries                   -- أُضيف في الوحدة ٣: طلبات الحملات ورسائل التواصل من الموقع العام
+  id, kind ('campaign','contact'), full_name, email citext, phone, org_name,
+  details jsonb,            -- مفاتيح معروفة فقط: goal, platforms, budget_range, content_url, subject, message
+  locale ('ar','en'), status ('new','in_progress','closed'),
+  handled_by, handled_at, note text, created_at, updated_at
 ```
+
+**`inquiries`** (إضافة الوحدة ٣، لم تكن في المواصفات المعتمدة): الزائر بلا حساب، فطلبه لا يُنسب لمستخدم. يكتبه الخادم وحده عبر `cmd_submit_inquiry` (لدور الخدمة فقط)، ويقرؤه ويتابعه `agency_owner` و`campaign_manager` و`community` عبر `cmd_update_inquiry`. لا يتحول الطلب إلى عميل أو حملة آلياً؛ المتابعة يدوية (D1).
+
+**إعدادات أُضيفت في الوحدة ٣:** `clipper_min_age` (18، قيمة مبدئية بانتظار قرارك) يظهر في إقرار طلب الانضمام ويُحفظ معه؛ و`rate_limits.inquiry` (5 في الساعة لكل عنوان).
 
 ## 7. جداول ملخّصة للقراءة السريعة
 

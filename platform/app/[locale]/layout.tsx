@@ -5,6 +5,7 @@ import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { directionOf, routing } from '@/lib/i18n/routing';
 import { EnvBanner } from '@/components/ui/env-banner';
+import { ToastProvider } from '@/components/ui/toast';
 
 // Fonts are served with the app, not from a third-party host (design system §2.2).
 import '@fontsource/zain/700.css';
@@ -49,7 +50,9 @@ export default async function LocaleLayout({
           {t('skipToContent')}
         </a>
         <EnvBanner />
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider>
+          <ToastProvider closeLabel={t('close')}>{children}</ToastProvider>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

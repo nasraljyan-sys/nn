@@ -1,20 +1,6 @@
 import type { Browser, Page } from '@playwright/test';
 import { createAccount } from '../support/stack';
-import { alertOf, ar, expect, followEmailLink, freshCode, grantOwner, makeBrandOwner, PASSWORD, setSetting, setUpAuthenticator, signIn, stackPool, test, uniqueEmail } from './fixtures';
-
-/** Signs in a fresh agency owner and returns their authenticator secret. */
-async function agencyOwner(page: Page): Promise<{ email: string; secret: string }> {
-  const email = uniqueEmail('owner');
-  grantOwner(email);
-  const { rows } = await stackPool().query('select id from auth.users where email = $1', [email]);
-  // Set the password directly: choosing it through the emailed link is covered in mfa.spec.
-  await stackPool().query(`update auth.users set encrypted_password = extensions.crypt($2, extensions.gen_salt('bf')) where id = $1`, [rows[0].id, PASSWORD]);
-  await signIn(page, email);
-  await expect(page).toHaveURL(/\/mfa\/setup$/);
-  const secret = await setUpAuthenticator(page);
-  await expect(page).toHaveURL(/\/admin$/);
-  return { email, secret };
-}
+import { agencyOwner, alertOf, ar, expect, followEmailLink, freshCode, makeBrandOwner, PASSWORD, setSetting, setUpAuthenticator, signIn, stackPool, test, uniqueEmail } from './fixtures';
 
 async function invite(page: Page, email: string, roles: string[], permissions: string[] = []): Promise<string> {
   await page.locator('form input[name="email"]').fill(email);
@@ -51,7 +37,7 @@ test.describe('teams and invitations', () => {
   test('the agency owner builds the team: invite, second step, change roles, remove', async ({ page, browser }) => {
     test.setTimeout(240_000);
     await agencyOwner(page);
-    await page.getByRole('link', { name: ar.panel.team }).click();
+    await page.getByRole('link', { name: ar.panel.admin.sections.team.nav }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(ar.team.agencyTitle);
 
     const reviewerEmail = uniqueEmail('reviewer');
@@ -144,7 +130,7 @@ test.describe('teams and invitations', () => {
     const wrong = await otherVisitor(browser, '198.51.100.20');
     await signIn(wrong, stranger.email);
     await wrong.goto(link);
-    await expect(wrong.getByRole('status')).toContainText(memberEmail);
+    await expect(wrong.locator('main').getByRole('status')).toContainText(memberEmail);
     await expect(wrong.locator('main form button[type="submit"]')).toHaveText(ar.auth.common.signOut);
 
     const member = await otherVisitor(browser, '198.51.100.21');

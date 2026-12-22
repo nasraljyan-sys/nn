@@ -3,16 +3,72 @@ import { getTranslations } from 'next-intl/server';
 import { Link } from '@/lib/i18n/navigation';
 import { signOutAction } from '@/lib/auth/actions';
 import { panelsOf, type Panel, type SessionContext } from '@/lib/auth/context';
+import { navOf, type NavItem } from '@/lib/panel/nav';
 import { buttonClass } from '@/components/ui/button';
+import { Disclosure } from '@/components/ui/disclosure';
+import { Icon } from '@/components/ui/icon';
 import { Logo } from '@/components/ui/logo';
 import { LanguageSwitch } from '@/components/ui/language-switch';
 
+export { Stage } from '@/components/ui/stage';
+export { Card } from '@/components/ui/card';
+
 const navLink =
-  'text-small inline-flex min-h-11 items-center rounded-control px-3 font-semibold text-muted hover:text-ink aria-[current=page]:bg-blue-100 aria-[current=page]:text-blue-700';
+  'text-small flex min-h-11 items-center gap-3 rounded-control px-3 font-semibold text-muted transition-colors duration-100 hover:bg-line-soft hover:text-ink aria-[current=page]:bg-blue-100 aria-[current=page]:text-blue-700';
+
+/** The list of a panel's sections, with the open one marked. */
+export async function PanelNavList({ panel, items, current }: { panel: Panel; items: NavItem[]; current: string | null }) {
+  const t = await getTranslations('panel');
+  // Section names are looked up by key; tests/unit/panel-nav.test.ts proves every key has its texts.
+  const sectionName = t as unknown as (key: string) => string;
+  return (
+    <ul className="grid grid-cols-2 gap-1 desk:grid-cols-1">
+      {items.map((item) => (
+        <li key={item.key}>
+          <Link
+            href={`/${panel}${item.key ? `/${item.key}` : ''}`}
+            aria-current={current === item.key ? 'page' : undefined}
+            className={navLink}
+          >
+            <Icon name={item.icon} />
+            <span className="min-w-0 flex-1">{sectionName(`${panel}.sections.${item.key || 'home'}.nav`)}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 /**
- * The frame shared by the three dashboards and the account page. Each dashboard fills it
- * with its own navigation as its modules are built; for now: overview, team, account.
+ * The layout shared by the dashboards (design system §3): from 1200px a 240px sidebar
+ * beside the content; below that, the same navigation behind a menu button at the top,
+ * laid out in two columns.
+ */
+export async function PanelFrame({ homeHref, nav, children }: { homeHref: string; nav: ReactNode; children: ReactNode }) {
+  const t = await getTranslations('panel');
+  const tc = await getTranslations('common');
+  return (
+    <div className="mx-auto w-full max-w-[1280px] desk:grid desk:grid-cols-[240px_minmax(0,1fr)] desk:items-start">
+      <aside className="gutter flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface py-3 desk:sticky desk:top-0 desk:max-h-dvh desk:flex-col desk:flex-nowrap desk:items-stretch desk:justify-start desk:gap-6 desk:overflow-y-auto desk:border-b-0 desk:bg-transparent desk:px-4 desk:py-6">
+        <Link href={homeHref} className="rounded-control desk:px-3">
+          <Logo label={tc('brand')} />
+        </Link>
+        <Disclosure openLabel={t('menuOpen')} closeLabel={t('menuClose')} showFrom="desk" panelClassName="block basis-full">
+          <nav aria-label={t('navLabel')} className="flex flex-col gap-4">
+            {nav}
+          </nav>
+        </Disclosure>
+      </aside>
+      <main id="main" className="gutter flex min-w-0 flex-col gap-6 py-6 desk:ps-4">
+        {children}
+      </main>
+    </div>
+  );
+}
+
+/**
+ * The frame of the three dashboards and the account page, for the signed-in person.
+ * `current` is the open section's key ('' for the panel's home, 'account' for the account page).
  */
 export async function PanelShell({
   context,
@@ -22,75 +78,82 @@ export async function PanelShell({
 }: {
   context: SessionContext;
   panel: Panel | 'account';
-  current: 'overview' | 'team' | 'account';
+  current: string;
   children: ReactNode;
 }) {
   const t = await getTranslations('panel');
-  const tc = await getTranslations('common');
   const panels = panelsOf(context);
   const home = panel === 'account' ? (panels[0] ?? null) : panel;
-  const hasTeam = home === 'admin' || home === 'brand';
+  const onAccount = panel === 'account';
 
   return (
-    <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-6 px-[clamp(16px,4vw,48px)] py-6">
-      <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        <Link href={home ? `/${home}` : '/account'} className="rounded-control">
-          <Logo label={tc('brand')} />
-        </Link>
-        <nav aria-label={t('navLabel')} className="flex flex-wrap items-center gap-1">
-          {home ? (
-            <Link href={`/${home}`} aria-current={current === 'overview' ? 'page' : undefined} className={navLink}>
-              {t(`${home}.nav`)}
-            </Link>
-          ) : null}
-          {hasTeam ? (
-            <Link href={`/${home}/team`} aria-current={current === 'team' ? 'page' : undefined} className={navLink}>
-              {t('team')}
-            </Link>
-          ) : null}
-          {panels
-            .filter((other) => other !== home)
-            .map((other) => (
-              <Link key={other} href={`/${other}`} className={navLink}>
-                {t(`${other}.nav`)}
+    <PanelFrame
+      homeHref={home ? `/${home}` : '/account'}
+      nav={
+        <>
+          {home ? <PanelNavList panel={home} items={navOf(home, context)} current={onAccount ? null : current} /> : null}
+          <ul className="grid grid-cols-2 gap-1 border-t border-line pt-4 desk:grid-cols-1">
+            {panels
+              .filter((other) => other !== home)
+              .map((other) => (
+                <li key={other}>
+                  <Link href={`/${other}`} className={navLink}>
+                    <Icon name="arrow" flip />
+                    <span className="min-w-0 flex-1">{t(`${other}.nav`)}</span>
+                  </Link>
+                </li>
+              ))}
+            <li>
+              <Link href="/account" aria-current={onAccount ? 'page' : undefined} className={navLink}>
+                <Icon name="user" />
+                <span className="min-w-0 flex-1">{t('account')}</span>
               </Link>
-            ))}
-          <Link href="/account" aria-current={current === 'account' ? 'page' : undefined} className={navLink}>
-            {t('account')}
-          </Link>
-        </nav>
-        <div className="flex flex-wrap items-center gap-2">
-          <LanguageSwitch />
-          <form action={signOutAction}>
-            <button type="submit" className={buttonClass('secondary')}>
-              {t('signOut')}
-            </button>
-          </form>
+            </li>
+          </ul>
+          <div className="flex flex-wrap items-center gap-2 border-t border-line pt-4">
+            <LanguageSwitch />
+            <form action={signOutAction}>
+              <button type="submit" className={buttonClass('secondary')}>
+                {t('signOut')}
+              </button>
+            </form>
+          </div>
+        </>
+      }
+    >
+      {children}
+    </PanelFrame>
+  );
+}
+
+/**
+ * The top of a dashboard page: where you are (eyebrow), the page's one `h1`, and at most
+ * one primary action opposite it.
+ */
+export function PageHeader({
+  eyebrow,
+  title,
+  lead,
+  chip,
+  action,
+}: {
+  eyebrow?: string;
+  title: string;
+  lead?: ReactNode;
+  chip?: ReactNode;
+  action?: ReactNode;
+}) {
+  return (
+    <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+      <div className="flex min-w-0 flex-col gap-1">
+        {eyebrow ? <p className="text-small font-semibold text-muted">{eyebrow}</p> : null}
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="t-h1">{title}</h1>
+          {chip}
         </div>
-      </header>
-      <main id="main" className="flex flex-col gap-6">
-        {children}
-      </main>
-    </div>
-  );
-}
-
-/** The screen's one blue stage: who you are here, and the state that matters most. */
-export function Stage({ eyebrow, title, children }: { eyebrow: string; title: string; children?: ReactNode }) {
-  return (
-    <section className="flex flex-col gap-3 rounded-stage bg-blue-600 p-[clamp(20px,4vw,40px)] text-surface">
-      <p className="text-small font-semibold text-blue-on">{eyebrow}</p>
-      <h1 className="font-display text-[clamp(28px,4vw,44px)] leading-[1.2] font-extrabold">{title}</h1>
-      {children}
-    </section>
-  );
-}
-
-export function Card({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="flex flex-col gap-4 rounded-card bg-surface p-6 shadow-card">
-      <h2 className="font-display text-2xl leading-[1.3] font-extrabold">{title}</h2>
-      {children}
-    </section>
+        {lead ? <div className="text-body max-w-[65ch] text-muted">{lead}</div> : null}
+      </div>
+      {action}
+    </header>
   );
 }

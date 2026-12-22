@@ -1,9 +1,12 @@
 import { getTranslations } from 'next-intl/server';
+import { Link } from '@/lib/i18n/navigation';
 import { requireClipper } from '@/lib/auth/guards';
 import { pageStart, type PageProps } from '@/lib/auth/page';
+import { myClipperApplication } from '@/lib/panel/data';
+import { buttonClass } from '@/components/ui/button';
+import { EmptyState } from '@/components/ui/empty-state';
 import { StatusChip, type ChipTone } from '@/components/ui/status-chip';
-import { ComingNext } from '@/components/panel/coming-next';
-import { PanelShell, Stage } from '@/components/panel/panel-shell';
+import { PageHeader, PanelShell, Stage } from '@/components/panel/panel-shell';
 
 const tones: Record<string, ChipTone> = { applied: 'wait', approved: 'ok', suspended: 'no', banned: 'no' };
 
@@ -12,17 +15,32 @@ export default async function ClipperHomePage(props: PageProps) {
   const context = await requireClipper('/clipper');
   const t = await getTranslations('panel');
   const status = context.clipper?.status ?? 'applied';
+  const { application } = status === 'applied' ? await myClipperApplication(context.user_id) : { application: null };
+  const applicationSent = application?.status === 'pending';
+
   return (
-    <PanelShell context={context} panel="clipper" current="overview">
-      <Stage eyebrow={t('clipper.eyebrow')} title={t('greeting', { name: context.full_name ?? '' })}>
-        <div className="flex flex-col gap-2">
-          <div>
-            <StatusChip tone={tones[status] ?? 'mute'}>{t(`clipper.status.${status}`)}</StatusChip>
-          </div>
-          <p className="text-body max-w-[60ch] text-blue-on">{t(`clipper.statusLead.${status}`)}</p>
+    <PanelShell context={context} panel="clipper" current="">
+      <PageHeader eyebrow={t('clipper.eyebrow')} title={t('clipper.home.title')} />
+      <Stage titleAs="h2" title={t('greeting', { name: context.full_name ?? '' })}>
+        <div>
+          <StatusChip tone={tones[status] ?? 'mute'}>
+            {status === 'applied' && !applicationSent ? t('clipper.sections.application.nav') : t(`clipper.status.${status}`)}
+          </StatusChip>
         </div>
+        <p className="text-body max-w-[60ch] text-blue-on">
+          {status === 'applied' && !applicationSent ? t('clipper.home.needApplication') : t(`clipper.statusLead.${status}`)}
+        </p>
+        {status === 'applied' ? (
+          <div>
+            <Link href="/clipper/application" className={buttonClass('on-stage')}>
+              {applicationSent ? t('clipper.home.editApplication') : t('clipper.home.completeApplication')}
+            </Link>
+          </div>
+        ) : null}
       </Stage>
-      <ComingNext panel="clipper" />
+      {status === 'approved' ? (
+        <EmptyState icon="megaphone" title={t('clipper.home.emptyTitle')} body={t('clipper.home.emptyBody')} />
+      ) : null}
     </PanelShell>
   );
 }

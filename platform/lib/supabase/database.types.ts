@@ -511,6 +511,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"inquiries": {
+                  Row: {
+                    "created_at": string,"details": NonNullable<Json>,"email": string,"full_name": string,"handled_at": string | null,"handled_by": string | null,"id": string,"kind": Database["public"]['Enums']["inquiry_kind"],"locale": string,"note": string | null,"org_name": string | null,"phone": string | null,"status": Database["public"]['Enums']["inquiry_status"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"details"?: NonNullable<Json>,"email": string,"full_name": string,"handled_at"?: string | null,"handled_by"?: string | null,"id"?: string,"kind": Database["public"]['Enums']["inquiry_kind"],"locale"?: string,"note"?: string | null,"org_name"?: string | null,"phone"?: string | null,"status"?: Database["public"]['Enums']["inquiry_status"],"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"details"?: NonNullable<Json>,"email"?: string,"full_name"?: string,"handled_at"?: string | null,"handled_by"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["inquiry_kind"],"locale"?: string,"note"?: string | null,"org_name"?: string | null,"phone"?: string | null,"status"?: Database["public"]['Enums']["inquiry_status"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "inquiries_handled_by_fkey"
+      columns: ["handled_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"invitations": {
                   Row: {
                     "accepted_at": string | null,"created_at": string,"email": string,"expires_at": string,"id": string,"invited_by": string,"org_id": string,"permissions": NonNullable<Json>,"roles": (Database["public"]['Enums']["member_role"])[],"token_hash": string
@@ -1215,7 +1235,10 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "cmd_accept_invite":
+            "clipper_application_options":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"cmd_accept_invite":
 { Args: { "p_full_name"?: string,"p_token": string }; Returns: Json
                            },
 "cmd_complete_signup":
@@ -1232,6 +1255,15 @@ isOneToOne: false
                            },
 "cmd_revoke_invite":
 { Args: { "p_invitation_id": string }; Returns: undefined
+                           },
+"cmd_submit_clipper_application":
+{ Args: { "p_accounts": Json,"p_age_confirmed": boolean,"p_bio": string,"p_city": string,"p_country": string,"p_display_name": string,"p_sample_links": (string)[],"p_terms_accepted": boolean }; Returns: string
+                           },
+"cmd_submit_inquiry":
+{ Args: { "p_details": Json,"p_email": string,"p_full_name": string,"p_kind": string,"p_locale"?: string,"p_org_name": string,"p_phone": string }; Returns: string
+                           },
+"cmd_update_inquiry":
+{ Args: { "p_id": string,"p_note"?: string,"p_status": string }; Returns: undefined
                            },
 "cmd_update_member":
 { Args: { "p_membership_id": string,"p_permissions"?: Json,"p_roles": (Database["public"]['Enums']["member_role"])[] }; Returns: undefined
@@ -1255,7 +1287,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "account_kind": "client_funding"|"campaign_budget"|"campaign_reserved"|"clipper_pending"|"clipper_available"|"clipper_withdrawing"|"agency_fees"|"vat_payable"|"client_refundable"|"payout_clearing"|"external"|"adjustments","appeal_status": "open"|"upheld"|"overturned"|"withdrawn","application_status": "pending"|"approved"|"rejected","article_audience": "clipper"|"brand","asset_kind": "raw"|"brief"|"brand"|"other","campaign_status": "draft"|"in_review"|"approved"|"active"|"paused"|"completed"|"cancelled"|"settled","clip_status": "submitted"|"in_review"|"needs_changes"|"approved"|"rejected"|"suspended"|"reversed","clipper_status": "applied"|"approved"|"suspended"|"banned","entry_direction": "debit"|"credit","flag_severity": "low"|"medium"|"high","flag_status": "open"|"cleared"|"confirmed","funding_method": "simulated"|"bank_transfer"|"provider","funding_status": "pending"|"confirmed"|"failed","invoice_kind": "fee"|"budget"|"credit_note","invoice_status": "draft"|"issued"|"paid"|"void","job_status": "queued"|"running"|"done"|"failed","member_role": "agency_owner"|"campaign_manager"|"reviewer"|"finance"|"community"|"brand_owner"|"brand_member","notification_channel": "in_app"|"email","org_status": "active"|"suspended","org_type": "agency"|"brand","participant_status": "joined"|"left"|"removed","payout_kind": "simulated"|"iban","platform_t": "tiktok"|"instagram"|"youtube"|"snapchat"|"x","pricing_t": "cpm"|"fixed"|"hybrid","reason_kind": "fixable"|"reject"|"fraud","review_decision": "approve"|"request_changes"|"reject"|"suspend"|"reinstate","review_side": "agency"|"brand","scan_status": "pending"|"clean"|"blocked","snapshot_source": "api"|"manual","snapshot_status": "recorded"|"approved"|"rejected","ticket_status": "open"|"pending"|"resolved"|"closed","txn_kind": "funding_recorded"|"campaign_funded"|"reward_reserved"|"reserve_released"|"reward_accrued"|"reward_released"|"reward_reversed"|"withdrawal_requested"|"withdrawal_paid"|"withdrawal_rejected"|"campaign_settled"|"refund_paid"|"manual_adjustment","user_status": "active"|"suspended"|"deactivated","verification_t": "unverified"|"manual"|"oauth","withdrawal_status": "requested"|"approved"|"paid"|"rejected"|"cancelled"
+            "account_kind": "client_funding"|"campaign_budget"|"campaign_reserved"|"clipper_pending"|"clipper_available"|"clipper_withdrawing"|"agency_fees"|"vat_payable"|"client_refundable"|"payout_clearing"|"external"|"adjustments","appeal_status": "open"|"upheld"|"overturned"|"withdrawn","application_status": "pending"|"approved"|"rejected","article_audience": "clipper"|"brand","asset_kind": "raw"|"brief"|"brand"|"other","campaign_status": "draft"|"in_review"|"approved"|"active"|"paused"|"completed"|"cancelled"|"settled","clip_status": "submitted"|"in_review"|"needs_changes"|"approved"|"rejected"|"suspended"|"reversed","clipper_status": "applied"|"approved"|"suspended"|"banned","entry_direction": "debit"|"credit","flag_severity": "low"|"medium"|"high","flag_status": "open"|"cleared"|"confirmed","funding_method": "simulated"|"bank_transfer"|"provider","funding_status": "pending"|"confirmed"|"failed","inquiry_kind": "campaign"|"contact","inquiry_status": "new"|"in_progress"|"closed","invoice_kind": "fee"|"budget"|"credit_note","invoice_status": "draft"|"issued"|"paid"|"void","job_status": "queued"|"running"|"done"|"failed","member_role": "agency_owner"|"campaign_manager"|"reviewer"|"finance"|"community"|"brand_owner"|"brand_member","notification_channel": "in_app"|"email","org_status": "active"|"suspended","org_type": "agency"|"brand","participant_status": "joined"|"left"|"removed","payout_kind": "simulated"|"iban","platform_t": "tiktok"|"instagram"|"youtube"|"snapchat"|"x","pricing_t": "cpm"|"fixed"|"hybrid","reason_kind": "fixable"|"reject"|"fraud","review_decision": "approve"|"request_changes"|"reject"|"suspend"|"reinstate","review_side": "agency"|"brand","scan_status": "pending"|"clean"|"blocked","snapshot_source": "api"|"manual","snapshot_status": "recorded"|"approved"|"rejected","ticket_status": "open"|"pending"|"resolved"|"closed","txn_kind": "funding_recorded"|"campaign_funded"|"reward_reserved"|"reserve_released"|"reward_accrued"|"reward_released"|"reward_reversed"|"withdrawal_requested"|"withdrawal_paid"|"withdrawal_rejected"|"campaign_settled"|"refund_paid"|"manual_adjustment","user_status": "active"|"suspended"|"deactivated","verification_t": "unverified"|"manual"|"oauth","withdrawal_status": "requested"|"approved"|"paid"|"rejected"|"cancelled"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -1371,7 +1403,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "account_kind": ["client_funding", "campaign_budget", "campaign_reserved", "clipper_pending", "clipper_available", "clipper_withdrawing", "agency_fees", "vat_payable", "client_refundable", "payout_clearing", "external", "adjustments"],"appeal_status": ["open", "upheld", "overturned", "withdrawn"],"application_status": ["pending", "approved", "rejected"],"article_audience": ["clipper", "brand"],"asset_kind": ["raw", "brief", "brand", "other"],"campaign_status": ["draft", "in_review", "approved", "active", "paused", "completed", "cancelled", "settled"],"clip_status": ["submitted", "in_review", "needs_changes", "approved", "rejected", "suspended", "reversed"],"clipper_status": ["applied", "approved", "suspended", "banned"],"entry_direction": ["debit", "credit"],"flag_severity": ["low", "medium", "high"],"flag_status": ["open", "cleared", "confirmed"],"funding_method": ["simulated", "bank_transfer", "provider"],"funding_status": ["pending", "confirmed", "failed"],"invoice_kind": ["fee", "budget", "credit_note"],"invoice_status": ["draft", "issued", "paid", "void"],"job_status": ["queued", "running", "done", "failed"],"member_role": ["agency_owner", "campaign_manager", "reviewer", "finance", "community", "brand_owner", "brand_member"],"notification_channel": ["in_app", "email"],"org_status": ["active", "suspended"],"org_type": ["agency", "brand"],"participant_status": ["joined", "left", "removed"],"payout_kind": ["simulated", "iban"],"platform_t": ["tiktok", "instagram", "youtube", "snapchat", "x"],"pricing_t": ["cpm", "fixed", "hybrid"],"reason_kind": ["fixable", "reject", "fraud"],"review_decision": ["approve", "request_changes", "reject", "suspend", "reinstate"],"review_side": ["agency", "brand"],"scan_status": ["pending", "clean", "blocked"],"snapshot_source": ["api", "manual"],"snapshot_status": ["recorded", "approved", "rejected"],"ticket_status": ["open", "pending", "resolved", "closed"],"txn_kind": ["funding_recorded", "campaign_funded", "reward_reserved", "reserve_released", "reward_accrued", "reward_released", "reward_reversed", "withdrawal_requested", "withdrawal_paid", "withdrawal_rejected", "campaign_settled", "refund_paid", "manual_adjustment"],"user_status": ["active", "suspended", "deactivated"],"verification_t": ["unverified", "manual", "oauth"],"withdrawal_status": ["requested", "approved", "paid", "rejected", "cancelled"]
+            "account_kind": ["client_funding", "campaign_budget", "campaign_reserved", "clipper_pending", "clipper_available", "clipper_withdrawing", "agency_fees", "vat_payable", "client_refundable", "payout_clearing", "external", "adjustments"],"appeal_status": ["open", "upheld", "overturned", "withdrawn"],"application_status": ["pending", "approved", "rejected"],"article_audience": ["clipper", "brand"],"asset_kind": ["raw", "brief", "brand", "other"],"campaign_status": ["draft", "in_review", "approved", "active", "paused", "completed", "cancelled", "settled"],"clip_status": ["submitted", "in_review", "needs_changes", "approved", "rejected", "suspended", "reversed"],"clipper_status": ["applied", "approved", "suspended", "banned"],"entry_direction": ["debit", "credit"],"flag_severity": ["low", "medium", "high"],"flag_status": ["open", "cleared", "confirmed"],"funding_method": ["simulated", "bank_transfer", "provider"],"funding_status": ["pending", "confirmed", "failed"],"inquiry_kind": ["campaign", "contact"],"inquiry_status": ["new", "in_progress", "closed"],"invoice_kind": ["fee", "budget", "credit_note"],"invoice_status": ["draft", "issued", "paid", "void"],"job_status": ["queued", "running", "done", "failed"],"member_role": ["agency_owner", "campaign_manager", "reviewer", "finance", "community", "brand_owner", "brand_member"],"notification_channel": ["in_app", "email"],"org_status": ["active", "suspended"],"org_type": ["agency", "brand"],"participant_status": ["joined", "left", "removed"],"payout_kind": ["simulated", "iban"],"platform_t": ["tiktok", "instagram", "youtube", "snapchat", "x"],"pricing_t": ["cpm", "fixed", "hybrid"],"reason_kind": ["fixable", "reject", "fraud"],"review_decision": ["approve", "request_changes", "reject", "suspend", "reinstate"],"review_side": ["agency", "brand"],"scan_status": ["pending", "clean", "blocked"],"snapshot_source": ["api", "manual"],"snapshot_status": ["recorded", "approved", "rejected"],"ticket_status": ["open", "pending", "resolved", "closed"],"txn_kind": ["funding_recorded", "campaign_funded", "reward_reserved", "reserve_released", "reward_accrued", "reward_released", "reward_reversed", "withdrawal_requested", "withdrawal_paid", "withdrawal_rejected", "campaign_settled", "refund_paid", "manual_adjustment"],"user_status": ["active", "suspended", "deactivated"],"verification_t": ["unverified", "manual", "oauth"],"withdrawal_status": ["requested", "approved", "paid", "rejected", "cancelled"]
           }
         }
 } as const

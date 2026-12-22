@@ -25,10 +25,10 @@ test.describe('sign-up', () => {
     await followEmailLink(page, email, started);
 
     await expect(page).toHaveURL(/\/brand$/);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(ar.panel.greeting.replace('{name}', 'سارة العتيبي'));
+    await expect(page.getByRole('heading', { name: ar.panel.greeting.replace('{name}', 'سارة العتيبي') })).toBeVisible();
     await expect(page.getByText(ar.roles.brand_owner)).toBeVisible();
 
-    await page.getByRole('link', { name: ar.panel.team }).click();
+    await page.getByRole('link', { name: ar.panel.brand.sections.team.nav }).click();
     await expect(page.getByText(email)).toBeVisible();
     await expect(page.getByText(`· ${ar.team.you}`)).toBeVisible();
 
@@ -49,7 +49,7 @@ test.describe('sign-up', () => {
     expect(problems).toEqual([]);
   });
 
-  test('a clipper applies in English, sees the application under review, and no other dashboard', async ({ page }) => {
+  test('a clipper signs up in English, is asked to complete the application, and has no other dashboard', async ({ page }) => {
     const email = uniqueEmail('new-clipper');
     const started = Date.now();
     await page.goto('/en/signup/clipper');
@@ -62,7 +62,8 @@ test.describe('sign-up', () => {
 
     await followEmailLink(page, email, started);
     await expect(page).toHaveURL(/\/en\/clipper$/);
-    await expect(page.getByText(en.panel.clipper.status.applied)).toBeVisible();
+    await expect(page.getByText(en.panel.clipper.home.needApplication)).toBeVisible();
+    await expect(page.getByRole('link', { name: en.panel.clipper.home.completeApplication })).toHaveAttribute('href', '/en/clipper/application');
 
     for (const other of ['/en/brand', '/en/admin', '/en/admin/team', '/en/brand/team']) {
       const response = await page.goto(other);
