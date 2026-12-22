@@ -3,7 +3,9 @@
 **الحالة: مقترح بانتظار الاعتماد.**
 مرتبط بـ: [SYSTEM-ARCHITECTURE](SYSTEM-ARCHITECTURE.md) · [BUSINESS-RULES](BUSINESS-RULES.md) · [SECURITY-PLAN](SECURITY-PLAN.md)
 
-PostgreSQL. الترحيلات ملفات SQL مرقّمة في `supabase/migrations/`.
+PostgreSQL. الترحيلات ملفات SQL مرقّمة في `platform/supabase/migrations/`.
+
+**الترحيلات هي المرجع النهائي.** هذه الوثيقة تشرح المخطط؛ عند أي اختلاف في تفصيل عمود، الترحيل هو الصحيح. التعديلات التي أُدخلت أثناء تنفيذ الوحدة ١ مذكورة في [تقريرها](../reports/MODULE-01-REPORT.md).
 
 ## 1. اصطلاحات
 
@@ -28,7 +30,7 @@ organizations
   -- صف واحد فقط من النوع agency (قيد فريد جزئي)
 
 memberships         -- من ينتمي لأي جهة وبأي دور
-  id, user_id → profiles, org_id → organizations, role member_role, permissions jsonb,
+  id, user_id → profiles, org_id → organizations, roles member_role[], permissions jsonb,   -- عدة أدوار للشخص (BR-1.1)
   unique (user_id, org_id)
   -- member_role: agency_owner, campaign_manager, reviewer, finance, community,
   --              brand_owner, brand_member

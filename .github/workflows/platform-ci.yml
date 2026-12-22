@@ -1,0 +1,54 @@
+# Checks for the Clip Mode platform (the new system under platform/).
+# Runs the same gate as `npm run verify`: types, lint, conventions, unit tests,
+# database tests against a real PostgreSQL, and a production build.
+# It deploys nothing.
+name: Platform checks
+
+on:
+  push:
+    branches: ["claude/sharp-newton-sby8nt"]
+    paths: ["platform/**", ".github/workflows/platform-ci.yml"]
+  pull_request:
+    paths: ["platform/**", ".github/workflows/platform-ci.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: platform-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: platform
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          # Throwaway database inside the CI runner: no password, nothing to leak.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://postgres@127.0.0.1:5432/postgres
+      NEXT_PUBLIC_APP_ENV: development
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: platform/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run check:conventions
+      - run: npm run test
+      - run: npm run test:db
+      - run: npm run build

@@ -1,0 +1,38 @@
+{
+  "meta": {
+    "title": "Clip Mode",
+    "description": "A Saudi agency for short-clip campaigns. Paid on verified views."
+  },
+  "common": {
+    "brand": "Clip Mode",
+    "skipToContent": "Skip to content",
+    "demoData": "Demo data",
+    "simulated": "Simulated",
+    "currency": "SAR",
+    "switchLanguage": "العربية",
+    "switchLanguageLabel": "Switch to Arabic"
+  },
+  "envBanner": {
+    "development": "Development environment — demo data",
+    "staging": "Test environment — demo data"
+  },
+  "foundation": {
+    "eyebrow": "Under construction",
+    "title": "The system is being built",
+    "lead": "This page checks the technical foundation. The site and dashboards arrive in the next modules.",
+    "stageLabel": "Example of a number with its source",
+    "stageUnit": "approved views",
+    "stageSource": "Illustrative figure, not from a real campaign",
+    "sampleAmountLabel": "Example amount",
+    "checksTitle": "What this page verifies",
+    "checkFonts": "Zain for headings and numbers, Noto Sans Arabic for text, both served with the app.",
+    "checkDirection": "Direction follows the language: right-to-left in Arabic, left-to-right in English.",
+    "checkNumbers": "Numerals are Latin and tabular; amounts are stored in halalas and shown with two decimals.",
+    "checkTokens": "Colours and radii come from the design-system tokens only."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "lead": "The link you opened does not lead to a page.",
+    "home": "Back to the start"
+  }
+}

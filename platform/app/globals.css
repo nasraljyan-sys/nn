@@ -1,0 +1,85 @@
+/* Clip Mode design tokens — docs/specs/DESIGN-SYSTEM.md §2.
+   Components use these tokens only; no colour or radius value is written inside a component. */
+@import 'tailwindcss';
+
+@theme {
+  /* The default Tailwind palette is removed on purpose: only Clip Mode colours exist. */
+  --color-*: initial;
+
+  --color-blue-600: #1f4bff; /* the stage, the primary button, chart columns */
+  --color-blue-700: #1437c8; /* links, blue text on light, pressed state */
+  --color-blue-300: #a9bcff; /* reserved amounts, secondary columns */
+  --color-blue-100: #eaf0ff; /* active item background, info chip */
+  --color-blue-on: #dce5ff; /* secondary text on the blue stage */
+  --color-ink: #0c1430;
+  --color-muted: #4a556b;
+  --color-paper: #f5f7fb;
+  --color-surface: #ffffff;
+  --color-line: #e3e8f2;
+  --color-line-soft: #eef1f6;
+  --color-focus: #ffb627; /* focus ring only */
+
+  --color-ok-bg: #e3f6ec;
+  --color-ok-fg: #0b6b43;
+  --color-wait-bg: #fff3d6;
+  --color-wait-fg: #8a5a00;
+  --color-no-bg: #fde8e6;
+  --color-no-fg: #b42318;
+  --color-info-bg: #eaf0ff;
+  --color-info-fg: #1437c8;
+  --color-mute-bg: #eef1f6;
+  --color-mute-fg: #4a556b;
+
+  --font-display: 'Zain', 'Noto Sans Arabic', system-ui, sans-serif;
+  --font-sans: 'Noto Sans Arabic', system-ui, sans-serif;
+
+  --radius-chip: 10px;
+  --radius-control: 14px;
+  --radius-card: 20px;
+  --radius-stage: 32px;
+
+  --shadow-card: 0 1px 2px rgb(12 20 48 / 0.04), 0 8px 24px rgb(12 20 48 / 0.05);
+
+  --text-label: 13px;
+  --text-label--line-height: 1.4;
+  --text-small: 14px;
+  --text-small--line-height: 1.6;
+  --text-body: 16px;
+  --text-body--line-height: 1.75;
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.75;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Numbers and amounts: Latin digits, fixed width, always left-to-right — even inside
+   Arabic text (design system §2.2). `isolate` keeps them from reordering their neighbours. */
+@utility num {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  unicode-bidi: isolate;
+}

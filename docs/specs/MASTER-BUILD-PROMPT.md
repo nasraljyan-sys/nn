@@ -28,7 +28,7 @@ Clip Mode **وكالة تديرها جهة واحدة**، لا سوق مفتوح
 
 ## ٣. التقنيات
 
-Next.js (App Router) · TypeScript صارم · PostgreSQL عبر Supabase (قاعدة، دخول، تخزين) · Tailwind CSS · Zod · next-intl · Vitest · pgTAP · Playwright.
+Next.js (App Router) · TypeScript صارم · PostgreSQL عبر Supabase (قاعدة، دخول، تخزين) · Tailwind CSS · Zod · next-intl · Vitest (للوحدة ولقاعدة البيانات) · Playwright.
 
 لا تضف مكتبة إلا لحاجة محددة، واذكر سببها في رسالة الإيداع.
 
