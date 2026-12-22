@@ -238,7 +238,9 @@ referrals                   -- يُنشأ فقط إن اعتُمد البرنا�
 
 ## 9. سياسات الوصول (RLS) — القاعدة العامة
 
-دالتان مساعدتان: `auth_is_agency(roles[])` و`auth_brand_orgs()`.
+الدوال المساعدة في مخطط `authz` غير المكشوف للواجهة: `uid()` (المستدعي إن كان حسابه نشطاً، وجلسته غير خاملة، وأتمّ الخطوة الثانية إن كانت مفعّلة)، `is_agency()`، `has_agency_role(...)`، `is_owner()`، `brand_orgs()`، `brand_orgs_with(permission)`، `clipper_id()`، وغيرها. كل السياسات تمر بـ `uid()`.
+
+المرجع الدقيق لمن يرى ماذا هو `platform/supabase/tests/access-matrix.ts`: سطر لكل جدول وعرض، يُختبر لـ 17 شخصية.
 
 | الجدول | الوكالة | المعلن | الكليبر |
 |---|---|---|---|
@@ -251,7 +253,11 @@ referrals                   -- يُنشأ فقط إن اعتُمد البرنا�
 | `audit_log` | مالك فقط | لا شيء | لا شيء |
 | `social_accounts` | حسب الدور | المعرّف الظاهر فقط لمقاطع حملاته | حساباته |
 
-الأعمدة الحساسة تُحجب بعروض (`views`) مخصصة لكل جمهور بدل كشف الجدول كاملاً. الكتابة كلها عبر دوال الأوامر، فلا سياسة `INSERT/UPDATE` مباشرة للمستخدمين على الجداول الحرجة.
+الأعمدة الحساسة تُحجب بعروض (`views`) مخصصة لكل جمهور بدل كشف الجدول كاملاً: الكليبر يقرأ `clipper_campaigns` و`clipper_campaign_terms` ولا يقرأ جدول `campaigns`. ثلاثة أعمدة لا تُمنح لأحد: `invitations.token_hash`، `social_accounts.oauth_token_ref`، `payout_methods.iban_encrypted`. جدول `profiles` لا يقرؤه إلا صاحبه وفريق الوكالة؛ أعضاء الفريق يظهرون عبر الدالة `team_members(org)`.
+
+**جدولان أضافتهما الوحدة ٢** بلا أي صلاحية قراءة: `session_activity` (آخر نشاط لكل جلسة، لفرض مهلة الخمول) و`rate_limit_events` (عدّ المحاولات؛ الموضوع مجزَّأ).
+
+**إعدادات أضافتها:** `rate_limits`، `invite_ttl_days`، `reauth_window_minutes`، `session_idle_minutes_agency`، `session_idle_minutes_other`، `clipper_signup`. الكتابة كلها عبر دوال الأوامر، فلا سياسة `INSERT/UPDATE` مباشرة للمستخدمين على الجداول الحرجة.
 
 ## 10. البيانات الأولية
 

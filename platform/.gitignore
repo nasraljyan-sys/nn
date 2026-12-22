@@ -9,3 +9,6 @@ next-env.d.ts
 coverage
 test-results
 playwright-report
+AGENTS.md
+supabase/.branches
+supabase/.temp

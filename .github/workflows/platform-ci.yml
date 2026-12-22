@@ -1,7 +1,11 @@
 # Checks for the Clip Mode platform (the new system under platform/).
-# Runs the same gate as `npm run verify`: types, lint, conventions, unit tests,
-# database tests against a real PostgreSQL, and a production build.
-# It deploys nothing.
+# Two jobs, the same two gates a developer runs locally:
+#   verify — `npm run verify`: types, lint, conventions, unit tests, database tests against
+#            a plain PostgreSQL, and a production build.
+#   stack  — `npm run verify:stack`: the local Supabase stack (real auth service and Data
+#            API), the access matrix called directly with real sessions, and the browser
+#            journeys against the production build.
+# It deploys nothing and uses no secrets: the stack's keys are the CLI's local defaults.
 name: Platform checks
 
 on:
@@ -52,3 +56,42 @@ jobs:
       - run: npm run test
       - run: npm run test:db
       - run: npm run build
+
+  stack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: platform
+    env:
+      NEXT_PUBLIC_APP_ENV: development
+      NEXT_TELEMETRY_DISABLED: "1"
+      DO_NOT_TRACK: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: platform/package-lock.json
+      - run: npm ci
+      - name: Start the local Supabase stack
+        run: npx supabase start
+      - name: Write .env.local from the running stack
+        run: npm run env:local
+      - name: Install the test browser
+        run: npx playwright install --with-deps chromium
+      - name: Access matrix through the real auth service and Data API
+        run: npm run test:stack
+      - run: npm run build
+      - name: Browser journeys
+        run: npm run test:e2e
+      - name: Keep the browser report when a journey fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            platform/playwright-report
+            platform/test-results
+          retention-days: 7

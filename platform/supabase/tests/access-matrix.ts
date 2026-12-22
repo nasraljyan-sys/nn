@@ -1,0 +1,218 @@
+// THE ACCESS MATRIX — who sees which rows, for every table and view in `public`.
+//
+// This file is the single place where read access is specified (TEST-PLAN §4).
+// The test next to it runs every line against the database for every persona, and fails
+// when a table exists that is not listed here. To change who can read something:
+// change the policy in a migration AND the line here; one without the other fails.
+//
+// Reading a line:   object      the table or view
+//                   label       an SQL expression naming each row after its owner
+//                   see         who sees which labels ('all' = every row in the test world)
+// Anyone not named in `see` gets no rows. `anon` is never named: it is refused everywhere.
+// `closed` objects are refused to everyone; only functions inside the database touch them.
+import { AGENCY, BRAND_A, CLIPPERS, type Persona } from './world';
+
+export type Visible = readonly string[] | 'all';
+export interface Rule {
+  object: string;
+  label?: string;
+  see?: Array<[who: Persona | readonly Persona[], rows: Visible]>;
+  /** Everyone sees their own row (label = persona name). */
+  self?: boolean;
+  closed?: boolean;
+}
+
+// The outer table is always aliased `o`; a bare column name means a column of that table.
+const lab = (column: string) =>
+  `(select l.label from test_world.labels l where l.id = ${column.includes('.') ? column : `o.${column}`})`;
+const ROW = `'row'`;
+const invoiceLabel = (org: string, status: string) => `${lab(org)} || ':' || ${status}::text`;
+
+export const matrix: Rule[] = [
+  // ── Identity ─────────────────────────────────────────────────────────────
+  { object: 'profiles', label: lab('id'), self: true, see: [[AGENCY, 'all']] },
+  { object: 'organizations', label: lab('id'), see: [[AGENCY, 'all'], [BRAND_A, ['A']], ['ownerB', ['B']]] },
+  {
+    object: 'memberships',
+    label: `${lab('org_id')} || ':' || ${lab('user_id')}`,
+    see: [
+      [AGENCY, 'all'],
+      ['owner_aal1', ['agency:owner']],
+      [BRAND_A, ['A:billingA', 'A:memberA', 'A:ownerA', 'A:suspendedA', 'A:teamA']],
+      ['ownerB', ['B:ownerB']],
+    ],
+  },
+  {
+    object: 'invitations',
+    label: lab('org_id'),
+    see: [['owner', 'all'], ['manager', ['A', 'B']], [['ownerA', 'teamA'], ['A']], ['ownerB', ['B']]],
+  },
+  { object: 'clipper_profiles', label: lab('user_id'), self: true, see: [[AGENCY, 'all']] },
+  { object: 'clipper_applications', label: lab('user_id'), self: true, see: [[['owner', 'community'], 'all']] },
+  {
+    object: 'social_accounts',
+    label: lab('clipper_id'),
+    self: true,
+    see: [[['owner', 'manager', 'reviewer', 'community'], 'all']],
+  },
+
+  // ── Campaigns ────────────────────────────────────────────────────────────
+  { object: 'files', label: lab('id'), see: [[AGENCY, 'all'], [BRAND_A, ['fA', 'fA2']], ['ownerB', ['fB', 'fB2']]] },
+  // Clippers are deliberately absent: the table holds the agency fee and the raw budget.
+  { object: 'campaigns', label: lab('id'), see: [[AGENCY, 'all'], [BRAND_A, ['A', 'draftA']], ['ownerB', ['B']]] },
+  { object: 'campaign_terms_versions', label: lab('campaign_id'), see: [[AGENCY, 'all'], [BRAND_A, ['A']], ['ownerB', ['B']]] },
+  {
+    object: 'campaign_assets',
+    label: `${lab('campaign_id')} || case when visible_to_clippers then ':open' else ':hidden' end`,
+    see: [
+      [AGENCY, 'all'],
+      [BRAND_A, ['A:hidden', 'A:open']],
+      ['ownerB', ['B:hidden', 'B:open']],
+      ['clipperX', ['A:open']],
+      ['clipperY', ['B:open']],
+    ],
+  },
+  {
+    object: 'campaign_participants',
+    label: `${lab('campaign_id')} || ':' || ${lab('clipper_id')}`,
+    see: [
+      [AGENCY, 'all'],
+      [BRAND_A, ['A:clipperX']],
+      ['ownerB', ['B:clipperY']],
+      ['clipperX', ['A:clipperX']],
+      ['clipperY', ['B:clipperY']],
+    ],
+  },
+  { object: 'campaign_state_events', label: lab('campaign_id'), see: [[AGENCY, 'all'], [BRAND_A, ['A']], ['ownerB', ['B']]] },
+  // Campaign A is active; campaign B is paused and only its participant (clipperY) keeps seeing it.
+  { object: 'clipper_campaigns', label: lab('id'), see: [['clipperX', ['A']], ['clipperY', ['A', 'B']]] },
+  { object: 'clipper_campaign_terms', label: lab('campaign_id'), see: [['clipperX', ['A']], ['clipperY', ['A', 'B']]] },
+
+  // ── Clips, review, views ─────────────────────────────────────────────────
+  {
+    object: 'clips',
+    label: lab('id'),
+    see: [[AGENCY, 'all'], [BRAND_A, ['X']], ['ownerB', ['Y']], ['clipperX', ['X']], ['clipperY', ['Y']]],
+  },
+  {
+    object: 'rejection_reasons',
+    label: ROW,
+    see: [[[...AGENCY, ...BRAND_A, ...CLIPPERS, 'ownerB', 'owner_aal1', 'outsider', 'suspendedA'], ['row']]],
+  },
+  {
+    object: 'clip_reviews',
+    label: lab('clip_id'),
+    see: [[AGENCY, 'all'], [BRAND_A, ['X']], ['ownerB', ['Y']], ['clipperX', ['X']], ['clipperY', ['Y']]],
+  },
+  {
+    object: 'view_snapshots',
+    label: lab('clip_id'),
+    see: [[AGENCY, 'all'], [BRAND_A, ['X']], ['ownerB', ['Y']], ['clipperX', ['X']], ['clipperY', ['Y']]],
+  },
+  { object: 'fraud_flags', label: lab('clip_id'), see: [[['owner', 'manager', 'reviewer'], 'all']] },
+  { object: 'appeals', label: lab('clipper_id'), self: true, see: [[['owner', 'manager', 'reviewer', 'community'], 'all']] },
+
+  // ── Money ────────────────────────────────────────────────────────────────
+  {
+    object: 'reward_accruals',
+    label: lab('clip_id'),
+    see: [
+      [['owner', 'finance', 'manager'], 'all'],
+      [BRAND_A, ['X']],
+      ['ownerB', ['Y']],
+      ['clipperX', ['X']],
+      ['clipperY', ['Y']],
+    ],
+  },
+  {
+    object: 'funding_records',
+    label: lab('campaign_id'),
+    see: [[['owner', 'finance', 'manager'], 'all'], [['ownerA', 'billingA'], ['A']], ['ownerB', ['B']]],
+  },
+  { object: 'payout_methods', label: lab('clipper_id'), self: true, see: [[['owner', 'finance'], 'all']] },
+  { object: 'withdrawals', label: lab('clipper_id'), self: true, see: [[['owner', 'finance'], 'all']] },
+  { object: 'ledger_accounts', label: ROW, see: [[['owner', 'finance'], ['row']]] },
+  { object: 'ledger_balances', label: ROW, see: [[['owner', 'finance'], ['row']]] },
+  { object: 'ledger_transactions', label: ROW, see: [[['owner', 'finance'], ['row']]] },
+  { object: 'ledger_entries', label: ROW, see: [[['owner', 'finance'], ['row']]] },
+  {
+    object: 'invoices',
+    label: invoiceLabel('org_id', 'status'),
+    see: [[['owner', 'finance'], 'all'], [['ownerA', 'billingA'], ['A:issued']], ['ownerB', ['B:issued']]],
+  },
+  {
+    object: 'invoice_lines',
+    label: `(select ${invoiceLabel('i.org_id', 'i.status')} from public.invoices i where i.id = invoice_id)`,
+    see: [[['owner', 'finance'], 'all'], [['ownerA', 'billingA'], ['A:issued']], ['ownerB', ['B:issued']]],
+  },
+  { object: 'campaign_stats', label: lab('campaign_id'), see: [[AGENCY, 'all'], [BRAND_A, ['A']], ['ownerB', ['B']]] },
+  {
+    object: 'clipper_stats',
+    label: lab('clipper_id'),
+    self: true,
+    see: [[['owner', 'finance', 'manager', 'community'], 'all']],
+  },
+
+  // ── Operations ───────────────────────────────────────────────────────────
+  { object: 'settings', label: ROW, see: [[AGENCY, ['row']]] },
+  { object: 'notifications', label: lab('user_id'), self: true },
+  { object: 'notification_templates', label: ROW, see: [[['owner', 'community'], ['row']]] },
+  {
+    object: 'support_tickets',
+    label: lab('opened_by'),
+    self: true,
+    see: [[['owner', 'community', 'manager'], 'all'], ['reviewer', ['clipperX']]],   // assigned to the reviewer
+  },
+  {
+    object: 'ticket_messages',
+    label: `(select ${lab('t.opened_by')} from public.support_tickets t where t.id = ticket_id)
+            || case when internal then ':internal' else ':public' end`,
+    see: [
+      [['owner', 'community', 'manager'], 'all'],
+      ['reviewer', ['clipperX:internal', 'clipperX:public']],
+      ['clipperX', ['clipperX:public']],
+      ['ownerA', ['ownerA:public']],
+    ],
+  },
+  {
+    object: 'learning_articles',
+    label: 'slug',
+    see: [[AGENCY, 'all'], [CLIPPERS, ['clipper-pub']], [[...BRAND_A, 'ownerB'], ['brand-pub']]],
+  },
+  { object: 'audit_log', label: ROW, see: [['owner', ['row']]] },
+  { object: 'referrals', label: lab('referrer_clipper_id'), self: true, see: [[['owner', 'community'], 'all']] },
+
+  // ── Never reachable through the API ──────────────────────────────────────
+  { object: 'jobs', closed: true },
+  { object: 'session_activity', closed: true },
+  { object: 'rate_limit_events', closed: true },
+];
+
+/** Columns that hold secrets or references to secrets: unreadable by any API role. */
+export const hiddenColumns: Array<[table: string, column: string]> = [
+  ['invitations', 'token_hash'],
+  ['social_accounts', 'oauth_token_ref'],
+  ['payout_methods', 'iban_encrypted'],
+];
+
+/** Columns a clipper must never be offered about a campaign (TEST-PLAN §4). */
+export const clipperCampaignForbiddenColumns = ['fee_amount', 'fee_model', 'rewards_budget', 'requested_budget', 'review_reserve_pct', 'status_reason', 'managed_by', 'created_by', 'org_id'];
+
+/** Functions callable through the API, per role. Everything else in `public` is refused. */
+export const callable: Record<'anon' | 'authenticated' | 'service_role_only', string[]> = {
+  anon: ['invite_preview', 'signup_options'],
+  authenticated: [
+    'cmd_accept_invite',
+    'cmd_complete_signup',
+    'cmd_invite_member',
+    'cmd_remove_member',
+    'cmd_revoke_invite',
+    'cmd_update_member',
+    'cmd_update_profile',
+    'invite_preview',
+    'session_context',
+    'signup_options',
+    'team_members',
+  ],
+  service_role_only: ['cmd_rate_limit'],
+};

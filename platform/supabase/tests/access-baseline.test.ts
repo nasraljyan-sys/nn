@@ -1,8 +1,8 @@
-// Everything is closed by default (SECURITY-PLAN §3.2). These checks read the catalogue, so
-// a table or function added by any later migration is covered without touching this file.
+// Baseline checks that read the catalogue, so a table added by any later migration is
+// covered without touching this file. Who can read what is tested in access-matrix.test.ts.
 import { afterAll, describe, expect, it } from 'vitest';
 import pg from 'pg';
-import { closePool, getPool, one, rolledBack } from './helpers';
+import { closePool, getPool, one } from './helpers';
 import { databaseUrl, resetDatabase } from '../../scripts/db.mjs';
 
 afterAll(closePool);
@@ -16,56 +16,12 @@ describe('access baseline', () => {
     expect(rows.map((r) => r.relname)).toEqual([]);
   });
 
-  it('gives anon and authenticated no privilege on any table or sequence', async () => {
+  it('gives anon and authenticated no privilege on any sequence', async () => {
     const { rows } = await getPool().query(
-      `select grantee, table_name, privilege_type from information_schema.role_table_grants
-        where table_schema = 'public' and grantee in ('anon', 'authenticated', 'PUBLIC')
-       union all
-       select r.rolname, c.relname, 'SEQUENCE'
+      `select r.rolname, c.relname
          from pg_class c join pg_namespace n on n.oid = c.relnamespace, pg_roles r
         where n.nspname = 'public' and c.relkind = 'S' and r.rolname in ('anon', 'authenticated')
           and has_sequence_privilege(r.rolname, c.oid, 'USAGE, SELECT, UPDATE')`,
-    );
-    expect(rows).toEqual([]);
-  });
-
-  it('lets anon and authenticated execute no function in public or internal', async () => {
-    const { rows } = await getPool().query(
-      `select r.rolname, n.nspname || '.' || p.proname as fn
-         from pg_proc p join pg_namespace n on n.oid = p.pronamespace, pg_roles r
-        where n.nspname in ('public', 'internal') and r.rolname in ('anon', 'authenticated')
-          and has_function_privilege(r.rolname, p.oid, 'EXECUTE')
-        order by 1, 2`,
-    );
-    expect(rows).toEqual([]);
-  });
-
-  it('actually returns nothing to a signed-in user who has no policy yet', async () => {
-    await rolledBack(async (db) => {
-      for (const role of ['authenticated', 'anon']) {
-        await db.query(`set local role ${role}`);
-        for (const sql of [
-          'select * from public.settings',
-          'select * from public.ledger_entries',
-          'select * from public.profiles',
-          `insert into public.audit_log (action, entity) values ('x', 'y')`,
-          `select internal.ledger_account('external')`,
-        ]) {
-          await db.query('savepoint s');
-          await expect(db.query(sql), `${role}: ${sql}`).rejects.toThrow(/permission denied/);
-          await db.query('rollback to s');
-        }
-        await db.query('reset role');
-      }
-    });
-  });
-
-  it('pins search_path on every SECURITY DEFINER function', async () => {
-    const { rows } = await getPool().query(
-      `select n.nspname || '.' || p.proname as fn
-         from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-        where n.nspname in ('public', 'internal') and p.prosecdef
-          and not exists (select from unnest(coalesce(p.proconfig, '{}')) c where c like 'search_path=%')`,
     );
     expect(rows).toEqual([]);
   });

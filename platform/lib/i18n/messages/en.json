@@ -9,8 +9,7 @@
     "demoData": "Demo data",
     "simulated": "Simulated",
     "currency": "SAR",
-    "switchLanguage": "العربية",
-    "switchLanguageLabel": "Switch to Arabic"
+    "switchLanguage": "العربية"
   },
   "envBanner": {
     "development": "Development environment — demo data",
@@ -28,11 +27,303 @@
     "checkFonts": "Zain for headings and numbers, Noto Sans Arabic for text, both served with the app.",
     "checkDirection": "Direction follows the language: right-to-left in Arabic, left-to-right in English.",
     "checkNumbers": "Numerals are Latin and tabular; amounts are stored in halalas and shown with two decimals.",
-    "checkTokens": "Colours and radii come from the design-system tokens only."
+    "checkTokens": "Colours and radii come from the design-system tokens only.",
+    "signIn": "Sign in",
+    "signUp": "Create an account"
   },
   "notFound": {
     "title": "Page not found",
     "lead": "The link you opened does not lead to a page.",
     "home": "Back to the start"
+  },
+  "auth": {
+    "common": {
+      "pending": "Sending…",
+      "email": "Email",
+      "password": "Password",
+      "passwordHint": "At least 12 characters. A short phrase you remember beats complicated symbols.",
+      "fullName": "Full name",
+      "haveAccount": "Already have an account?",
+      "signIn": "Sign in",
+      "backToSignIn": "Back to sign in",
+      "signOut": "Sign out"
+    },
+    "login": {
+      "stageTitle": "Welcome back",
+      "stageLead": "Your campaigns, clips and numbers in one place.",
+      "title": "Sign in",
+      "forgot": "Forgot your password?",
+      "noAccount": "No account yet?",
+      "signUp": "Create an account",
+      "expired": "Your session ended after a long pause. Sign in again.",
+      "submit": "Sign in"
+    },
+    "signup": {
+      "stageTitle": "Start with Clip Mode",
+      "stageLead": "An agency that runs short-clip campaigns and pays on verified views.",
+      "title": "Create an account",
+      "lead": "Choose what describes you.",
+      "brandTitle": "Advertiser or brand",
+      "brandLead": "You have long content and want it to travel as short clips.",
+      "clipperTitle": "Clipper",
+      "clipperLead": "You cut clips, post them, and get paid on their verified views.",
+      "haveAccount": "Already have an account?",
+      "signIn": "Sign in"
+    },
+    "signupBrand": {
+      "stageTitle": "An advertiser account",
+      "stageLead": "After confirming your email you enter your dashboard and invite your team.",
+      "title": "New advertiser account",
+      "lead": "You become the account owner and add colleagues later.",
+      "orgName": "Brand or organisation name",
+      "orgNameHint": "As you want it shown on your campaigns. You can change it later.",
+      "submit": "Create the account"
+    },
+    "signupClipper": {
+      "stageTitle": "Join the clipper network",
+      "stageLead": "The agency team reviews your application before you join any campaign.",
+      "title": "Clipper application",
+      "lead": "Create your account first, then we review your application.",
+      "submit": "Submit the application",
+      "closed": "Joining is by invitation only for now. If you received one, open its link."
+    },
+    "forgot": {
+      "stageTitle": "Let's get you back in",
+      "stageLead": "We email you a link to choose a new password.",
+      "title": "Reset your password",
+      "lead": "Enter your account's email.",
+      "submit": "Send the link"
+    },
+    "checkEmail": {
+      "stageTitle": "Check your inbox",
+      "stageLead": "The link works once and for a limited time.",
+      "signupTitle": "We sent you a confirmation link",
+      "signupLead": "Open the message and follow the link to activate your account. If you already have an account with this email, just sign in.",
+      "resetTitle": "If the email is registered, the link is on its way",
+      "resetLead": "Open the message and follow the link to choose a new password.",
+      "spam": "Nothing after a few minutes? Check your spam folder, then try again."
+    },
+    "reset": {
+      "stageTitle": "A new password",
+      "stageLead": "After the change, your sessions on other devices are closed.",
+      "title": "Choose a new password",
+      "lead": "You will use it to sign in from now on.",
+      "password": "New password",
+      "submit": "Save the password"
+    },
+    "confirm": {
+      "stageTitle": "One step left",
+      "stageLead": "We make sure it was you who opened the link.",
+      "signupTitle": "Confirm your email",
+      "signupLead": "Press the button to activate your account and sign in.",
+      "signupSubmit": "Activate my account",
+      "recoveryTitle": "Reset your password",
+      "recoveryLead": "Press the button to choose a new password.",
+      "recoverySubmit": "Continue",
+      "emailChangeTitle": "Confirm your new email",
+      "emailChangeLead": "Press the button to use this email for your account.",
+      "emailChangeSubmit": "Use this email",
+      "invalidTitle": "This link does not work",
+      "invalidLead": "The link is incomplete, expired or already used. Ask for a new one from the sign-in page."
+    },
+    "invite": {
+      "stageTitle": "You have been invited",
+      "stageLead": "The invitation is tied to your email and works once.",
+      "title": "Invitation to join {org}",
+      "leadAgency": "You were invited to the {org} team. Agency team accounts require two-step verification.",
+      "leadBrand": "You were invited to the {org} team.",
+      "invalidTitle": "This invitation does not work",
+      "invalidLead": "The invitation expired, was withdrawn or was already used. Ask the person who invited you for a new one.",
+      "createAccount": "Create my account and join",
+      "wrongAccount": "The invitation was sent to {invited}, and you are signed in as {current}. Sign out, then open the link with the right account.",
+      "accept": "Join {org}"
+    },
+    "welcome": {
+      "stageTitle": "Let's finish your account",
+      "stageLead": "Your email is confirmed. We just need to know who you are.",
+      "title": "Finish signing up",
+      "lead": "Choose the kind of account and enter your name.",
+      "submit": "Finish"
+    },
+    "mfa": {
+      "stageTitle": "Two-step verification",
+      "stageLead": "Your password alone is not enough to open your account.",
+      "title": "Enter your verification code",
+      "lead": "Open your authenticator app and enter the 6-digit code.",
+      "againTitle": "Confirm it is you",
+      "againLead": "This change is sensitive. Enter a fresh code from your authenticator app to continue.",
+      "code": "Verification code",
+      "submit": "Verify",
+      "setupTitle": "Turn on two-step verification",
+      "setupLead": "It protects your account even if someone learns your password.",
+      "setupLeadStaff": "Mandatory for every agency team account. The admin dashboard stays closed until it is on.",
+      "step1": "Install an authenticator app on your phone (such as Google Authenticator, Microsoft Authenticator or 1Password).",
+      "step2": "Press “Start setup” and scan the square code with the app.",
+      "step3": "Enter the code the app shows to confirm the setup.",
+      "start": "Start setup",
+      "qrAlt": "Square code to scan with the authenticator app",
+      "secretLabel": "Or type this key into the app by hand",
+      "confirm": "Confirm and turn on"
+    },
+    "suspended": {
+      "stageTitle": "Account on hold",
+      "stageLead": "Your data is kept; nothing was deleted.",
+      "title": "Your account is currently on hold",
+      "lead": "The account cannot be used right now. Contact the Clip Mode team to learn why and what is needed."
+    }
+  },
+  "errors": {
+    "VALIDATION_FAILED": "Something in the form is wrong. Check the fields and send again.",
+    "UNAUTHENTICATED": "Your session ended or you are not signed in. Sign in and try again.",
+    "FORBIDDEN": "Your permissions do not allow this. Ask the account owner.",
+    "NOT_FOUND": "This item does not exist or you cannot access it.",
+    "RATE_LIMITED": "Too many attempts. Wait {minutes} min, then try again.",
+    "INTERNAL": "We could not complete this on our side. Try again shortly.",
+    "INVALID_CREDENTIALS": "The email or password is not right. Check them, or reset your password.",
+    "WEAK_PASSWORD": "The password is too short or too common. Choose at least 12 characters.",
+    "SAME_PASSWORD": "This is your current password. Choose a different one.",
+    "EMAIL_NOT_CONFIRMED": "Your email is not confirmed yet. Open the confirmation link we sent you.",
+    "SIGNUP_CLOSED": "Sign-up through this door is closed for now. Joining is by invitation only.",
+    "INVALID_CODE": "The code is wrong or expired. Enter the code your app shows right now.",
+    "LINK_INVALID": "The link expired or was already used. Ask for a new one.",
+    "REAUTH_REQUIRED": "This change needs you to confirm your identity again. Confirm it, then retry.",
+    "INVITE_INVALID": "The invitation expired, was withdrawn or was used. Ask for a new one.",
+    "INVITE_EMAIL_MISMATCH": "The invitation was sent to another email. Sign in with the invited account.",
+    "ALREADY_MEMBER": "This person is already on the team.",
+    "LAST_OWNER": "A team cannot be left without an owner. Appoint another owner first.",
+    "ROLE_ORG_MISMATCH": "This role does not fit this team. Choose a role from the list.",
+    "CLIPPER_CANNOT_BE_STAFF": "This email belongs to a clipper, and nobody can be both a clipper and agency staff. Use another email.",
+    "STAFF_CANNOT_BE_CLIPPER": "Agency team members cannot register as clippers."
+  },
+  "fieldErrors": {
+    "email": "Enter a valid email such as name@example.com",
+    "password": "The password needs at least 12 characters.",
+    "full_name": "Enter your name (up to 120 characters).",
+    "org_name": "Enter the brand or organisation name (up to 160 characters).",
+    "phone": "Use digits only; it may start with + as in +966 5X XXX XXXX",
+    "roles": "Choose at least one role.",
+    "code": "The code is 6 digits."
+  },
+  "panel": {
+    "navLabel": "Main navigation",
+    "team": "Team",
+    "account": "My account",
+    "signOut": "Sign out",
+    "greeting": "Hello {name}",
+    "yourRoles": "Your roles",
+    "nextTitle": "What works now and what comes next",
+    "admin": {
+      "nav": "Admin",
+      "eyebrow": "Admin dashboard",
+      "next": "Working now: secure sign-in, the agency team and its roles, and your account. Campaigns, review and finance are built in the next modules and appear here as each is completed."
+    },
+    "brand": {
+      "nav": "Advertiser",
+      "eyebrow": "Advertiser dashboard · {org}",
+      "next": "Working now: secure sign-in, your team and its permissions, and your account. Requesting campaigns, following clips and invoices are built in the next modules and appear here as each is completed."
+    },
+    "clipper": {
+      "nav": "Clipper",
+      "eyebrow": "Clipper dashboard",
+      "next": "Working now: secure sign-in and your account. Campaigns, clip submission and earnings are built in the next modules and appear here as each is completed.",
+      "status": {
+        "applied": "Application under review",
+        "approved": "Accepted into the network",
+        "suspended": "Temporarily on hold",
+        "banned": "Banned"
+      },
+      "statusLead": {
+        "applied": "The agency team is reviewing your application. The decision will show here.",
+        "approved": "You can join campaigns when they open.",
+        "suspended": "You cannot join new campaigns right now. Contact the agency.",
+        "banned": "Your network account is closed. Contact the agency if you think this is a mistake."
+      }
+    }
+  },
+  "roles": {
+    "agency_owner": "Agency owner",
+    "campaign_manager": "Campaign manager",
+    "reviewer": "Reviewer",
+    "finance": "Finance",
+    "community": "Community & support",
+    "brand_owner": "Account owner",
+    "brand_member": "Member"
+  },
+  "permissions": {
+    "request_campaign": {
+      "label": "Request campaigns",
+      "hint": "Creates and edits campaign requests."
+    },
+    "review_clips": {
+      "label": "Review clips",
+      "hint": "Gives the brand's opinion on submitted clips."
+    },
+    "view_billing": {
+      "label": "Invoices and payments",
+      "hint": "Sees invoices and the funding record."
+    },
+    "manage_team": {
+      "label": "Invite members",
+      "hint": "Invites new members with no more permissions than their own."
+    }
+  },
+  "team": {
+    "agencyEyebrow": "Admin dashboard",
+    "agencyTitle": "Agency team",
+    "agencyLeadOwner": "You invite members and set their roles. Every change is recorded.",
+    "agencyLead": "Team members and their roles. Changes are made by the agency owner.",
+    "brandEyebrow": "Advertiser dashboard · {org}",
+    "brandTitle": "Your team",
+    "brandLeadOwner": "Invite colleagues and decide what each one sees and does.",
+    "brandLead": "Team members and their permissions.",
+    "membersTitle": "Members",
+    "reauthNote": "Changing the agency team requires confirming your identity within the last 15 minutes.",
+    "reauthLink": "Confirm your identity now",
+    "you": "you",
+    "inviteTitle": "Invite a member",
+    "inviteLead": "An invitation is created with a link that works once, for a limited time, and only for this email's owner.",
+    "inviteSubmit": "Create the invitation",
+    "inviteReady": "The invitation for <address>{email}</address> is ready.",
+    "inviteLinkLabel": "Invitation link — shown only now",
+    "inviteLinkHint": "Copy it and send it to the invited person yourself. Automatic emailing arrives with the notifications module.",
+    "roleLegend": "Role",
+    "permissionLegend": "Permissions",
+    "pendingTitle": "Invitations not yet accepted",
+    "pendingEmpty": "No pending invitations.",
+    "expires": "expires {date}",
+    "revoke": "Withdraw the invitation",
+    "edit": "Edit",
+    "editLabel": "Edit {name}",
+    "saved": "Change saved.",
+    "save": "Save",
+    "close": "Close",
+    "remove": "Remove from the team",
+    "removeQuestion": "Remove {name} from the team? They lose access at once.",
+    "removeYes": "Remove {name}",
+    "cancel": "Cancel"
+  },
+  "account": {
+    "eyebrow": "My account",
+    "profileTitle": "Your details",
+    "saved": "Your details are saved.",
+    "phone": "Mobile number (optional)",
+    "phoneHint": "Used only to reach you when needed.",
+    "language": "Interface language",
+    "languageAr": "العربية",
+    "languageEn": "English",
+    "save": "Save",
+    "securityTitle": "Security",
+    "mfa": "Two-step verification",
+    "mfaOn": "On",
+    "mfaOff": "Off",
+    "mfaLead": "A code from your authenticator app is asked for after your password at every sign-in.",
+    "mfaLeadStaff": "Mandatory for agency team accounts and cannot be turned off.",
+    "mfaEnable": "Turn on two-step verification",
+    "mfaDisable": "Turn off two-step verification",
+    "mfaDisableQuestion": "Turn off two-step verification? Your account will be protected by the password alone.",
+    "mfaDisableYes": "Turn it off",
+    "cancel": "Cancel",
+    "passwordLead": "After the change, your sessions on other devices are closed.",
+    "passwordChange": "Change the password"
   }
 }

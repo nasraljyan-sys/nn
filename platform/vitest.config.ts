@@ -27,6 +27,19 @@ export default defineConfig({
           testTimeout: 30_000,
         },
       },
+      {
+        // Against the real local Supabase stack: `npx supabase start` first.
+        extends: true,
+        test: {
+          name: 'stack',
+          include: ['tests/stack/**/*.test.ts'],
+          environment: 'node',
+          globalSetup: ['tests/stack/global-setup.ts'],
+          fileParallelism: false,
+          testTimeout: 30_000,
+          hookTimeout: 120_000,
+        },
+      },
     ],
   },
 });

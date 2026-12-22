@@ -5,5 +5,5 @@ import nextTypescript from 'eslint-config-next/typescript';
 export default defineConfig([
   ...nextVitals,
   ...nextTypescript,
-  globalIgnores(['.next/**', 'out/**', 'next-env.d.ts', 'coverage/**']),
+  globalIgnores(['.next/**', 'out/**', 'next-env.d.ts', 'coverage/**', 'lib/supabase/database.types.ts', 'test-results/**', 'playwright-report/**']),
 ]);

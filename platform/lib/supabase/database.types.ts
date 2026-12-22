@@ -1,0 +1,1377 @@
+
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+
+export type Database = {
+  
+  "public": {
+          Tables: {
+            "appeals": {
+                  Row: {
+                    "body": string,"clip_id": string,"clipper_id": string,"created_at": string,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"evidence_file_id": string | null,"id": string,"status": Database["public"]['Enums']["appeal_status"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"clip_id": string,"clipper_id": string,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"evidence_file_id"?: string | null,"id"?: string,"status"?: Database["public"]['Enums']["appeal_status"]
+                  }
+                  Update: {
+                    "body"?: string,"clip_id"?: string,"clipper_id"?: string,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"evidence_file_id"?: string | null,"id"?: string,"status"?: Database["public"]['Enums']["appeal_status"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "appeals_clip_id_fkey"
+      columns: ["clip_id"]
+isOneToOne: false
+      referencedRelation: "clips"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "appeals_clipper_id_fkey"
+      columns: ["clipper_id"]
+isOneToOne: false
+      referencedRelation: "clipper_profiles"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "appeals_decided_by_fkey"
+      columns: ["decided_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "appeals_evidence_file_id_fkey"
+      columns: ["evidence_file_id"]
+isOneToOne: false
+      referencedRelation: "files"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"audit_log": {
+                  Row: {
+                    "action": string,"actor_id": string | null,"actor_role": string | null,"after": Json | null,"at": string,"before": Json | null,"entity": string,"entity_id": string | null,"id": number,"ip": unknown,"request_id": string | null,"user_agent": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"actor_id"?: string | null,"actor_role"?: string | null,"after"?: Json | null,"at"?: string,"before"?: Json | null,"entity": string,"entity_id"?: string | null,"id"?: never,"ip"?: unknown,"request_id"?: string | null,"user_agent"?: string | null
+                  }
+                  Update: {
+                    "action"?: string,"actor_id"?: string | null,"actor_role"?: string | null,"after"?: Json | null,"at"?: string,"before"?: Json | null,"entity"?: string,"entity_id"?: string | null,"id"?: never,"ip"?: unknown,"request_id"?: string | null,"user_agent"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"campaign_assets": {
+                  Row: {
+                    "campaign_id": string,"created_at": string,"file_id": string,"id": string,"kind": Database["public"]['Enums']["asset_kind"],"title": string | null,"visible_to_clippers": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "campaign_id": string,"created_at"?: string,"file_id": string,"id"?: string,"kind": Database["public"]['Enums']["asset_kind"],"title"?: string | null,"visible_to_clippers"?: boolean
+                  }
+                  Update: {
+                    "campaign_id"?: string,"created_at"?: string,"file_id"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["asset_kind"],"title"?: string | null,"visible_to_clippers"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "campaign_assets_campaign_id_fkey"
+      columns: ["campaign_id"]
+isOneToOne: false
+      referencedRelation: "campaigns"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "campaign_assets_campaign_id_fkey"
+      columns: ["campaign_id"]
+isOneToOne: false
+      referencedRelation: "clipper_campaigns"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "campaign_assets_file_id_fkey"
+      columns: ["file_id"]
+isOneToOne: false
+      referencedRelation: "files"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"campaign_participants": {
+                  Row: {
+                    "accepted_terms_version": number,"campaign_id": string,"clipper_id": string,"id": string,"joined_at": string,"status": Database["public"]['Enums']["participant_status"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accepted_terms_version": number,"campaign_id": string,"clipper_id": string,"id"?: string,"joined_at"?: string,"status"?: Database["public"]['Enums']["participant_status"]
+                  }
+                  Update: {
+                    "accepted_terms_version"?: number,"campaign_id"?: string,"clipper_id"?: string,"id"?: string,"joined_at"?: string,"status"?: Database["public"]['Enums']["participant_status"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "campaign_participants_campaign_id_fkey"
+      columns: ["campaign_id"]
+isOneToOne: false
+      referencedRelation: "campaigns"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "campaign_participants_campaign_id_fkey"
+      columns: ["campaign_id"]
+isOneToOne: false
+      referencedRelation: "clipper_campaigns"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "campaign_participants_clipper_id_fkey"
+      columns: ["clipper_id"]
+isOneToOne: false
+      referencedRelation: "clipper_profiles"
+      referencedColumns: ["user_id"]
+    }
+                  ]
+                },"campaign_state_events": {
+                  Row: {
+                    "actor_id": string | null,"at": string,"campaign_id": string,"from_status": Database["public"]['Enums']["campaign_status"] | null,"id": string,"reason": string | null,"to_status": Database["public"]['Enums']["campaign_status"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_id"?: string | null,"at"?: string,"campaign_id": string,"from_status"?: Database["public"]['Enums']["campaign_status"] | null,"id"?: string,"reason"?: string | null,"to_status": Database["public"]['Enums']["campaign_status"]
+                  }
+                  Update: {
+                    "actor_id"?: string | null,"at"?: string,"campaign_id"?: string,"from_status"?: Database["public"]['Enums']["campaign_status"] | null,"id"?: string,"reason"?: string | null,"to_status"?: Database["public"]['Enums']["campaign_status"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "campaign_state_events_actor_id_fkey"
+      columns: ["actor_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "campaign_state_events_campaign_id_fkey"
+      columns: ["campaign_id"]
+isOneToOne: false
+      referencedRelation: "campaigns"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "campaign_state_events_campaign_id_fkey"
+      columns: ["campaign_id"]
+isOneToOne: false
+      referencedRelation: "clipper_campaigns"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"campaign_stats": {
+                  Row: {
+                    "approved_views": number,"campaign_id": string,"clippers_count": number,"clips_approved": number,"clips_submitted": number,"remaining": number,"reserved": number,"spent": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "approved_views"?: number,"campaign_id": string,"clippers_count"?: number,"clips_approved"?: number,"clips_submitted"?: number,"remaining"?: number,"reserved"?: number,"spent"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "approved_views"?: number,"campaign_id"?: string,"clippers_count"?: number,"clips_approved"?: number,"clips_submitted"?: number,"remaining"?: number,"reserved"?: number,"spent"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "campaign_stats_campaign_id_fkey"
+      columns: ["campaign_id"]
+isOneToOne: true
+      referencedRelation: "campaigns"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "campaign_stats_campaign_id_fkey"
+      columns: ["campaign_id"]
+isOneToOne: true
+      referencedRelation: "clipper_campaigns"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"campaign_terms_versions": {
+                  Row: {
+                    "body_ar": string,"body_en": string | null,"campaign_id": string,"change_note": string | null,"id": string,"published_at": string,"published_by": string | null,"requirements": NonNullable<Json>,"terms": NonNullable<Json>,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body_ar": string,"body_en"?: string | null,"campaign_id": string,"change_note"?: string | null,"id"?: string,"published_at"?: string,"published_by"?: string | null,"requirements"?: NonNullable<Json>,"terms"?: NonNullable<Json>,"version": number
+                  }
+                  Update: {
+                    "body_ar"?: string,"body_en"?: string | null,"campaign_id"?: string,"change_note"?: string | null,"id"?: string,"published_at"?: string,"published_by"?: string | null,"requirements"?: NonNullable<Json>,"terms"?: NonNullable<Json>,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "campaign_terms_versions_campaign_id_fkey"
+      columns: ["campaign_id"]
+isOneToOne: false
+      referencedRelation: "campaigns"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "campaign_terms_versions_campaign_id_fkey"
+      columns: ["campaign_id"]
+isOneToOne: false
+      referencedRelation: "clipper_campaigns"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "campaign_terms_versions_published_by_fkey"
+      columns: ["published_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"campaigns": {
+                  Row: {
+                    "audience_note": string | null,"audience_rule": Json | null,"category": string | null,"client_can_review": boolean,"clip_cap": number | null,"clipper_cap": number | null,"close_submissions_pct": number | null,"code": string,"completed_at": string | null,"completion_reason": string | null,"created_at": string,"created_by": string | null,"current_terms_version": number | null,"earning_window_days": number | null,"ends_at": string | null,"fee_amount": number | null,"fee_model": Json | null,"fixed_reward": number | null,"hold_days": number | null,"id": string,"is_demo": boolean,"managed_by": string | null,"min_views": number,"objective": string | null,"org_id": string,"platforms": (Database["public"]['Enums']["platform_t"])[],"pricing_model": Database["public"]['Enums']["pricing_t"] | null,"rate_per_1000": number | null,"requested_budget": number | null,"review_reserve_pct": number | null,"rewards_budget": number | null,"settled_at": string | null,"starts_at": string | null,"status": Database["public"]['Enums']["campaign_status"],"status_reason": string | null,"submissions_closed_at": string | null,"title_ar": string,"title_en": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "audience_note"?: string | null,"audience_rule"?: Json | null,"category"?: string | null,"client_can_review"?: boolean,"clip_cap"?: number | null,"clipper_cap"?: number | null,"close_submissions_pct"?: number | null,"code"?: string,"completed_at"?: string | null,"completion_reason"?: string | null,"created_at"?: string,"created_by"?: string | null,"current_terms_version"?: number | null,"earning_window_days"?: number | null,"ends_at"?: string | null,"fee_amount"?: number | null,"fee_model"?: Json | null,"fixed_reward"?: number | null,"hold_days"?: number | null,"id"?: string,"is_demo"?: boolean,"managed_by"?: string | null,"min_views"?: number,"objective"?: string | null,"org_id": string,"platforms": (Database["public"]['Enums']["platform_t"])[],"pricing_model"?: Database["public"]['Enums']["pricing_t"] | null,"rate_per_1000"?: number | null,"requested_budget"?: number | null,"review_reserve_pct"?: number | null,"rewards_budget"?: number | null,"settled_at"?: string | null,"starts_at"?: string | null,"status"?: Database["public"]['Enums']["campaign_status"],"status_reason"?: string | null,"submissions_closed_at"?: string | null,"title_ar": string,"title_en"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "audience_note"?: string | null,"audience_rule"?: Json | null,"category"?: string | null,"client_can_review"?: boolean,"clip_cap"?: number | null,"clipper_cap"?: number | null,"close_submissions_pct"?: number | null,"code"?: string,"completed_at"?: string | null,"completion_reason"?: string | null,"created_at"?: string,"created_by"?: string | null,"current_terms_version"?: number | null,"earning_window_days"?: number | null,"ends_at"?: string | null,"fee_amount"?: number | null,"fee_model"?: Json | null,"fixed_reward"?: number | null,"hold_days"?: number | null,"id"?: string,"is_demo"?: boolean,"managed_by"?: string | null,"min_views"?: number,"objective"?: string | null,"org_id"?: string,"platforms"?: (Database["public"]['Enums']["platform_t"])[],"pricing_model"?: Database["public"]['Enums']["pricing_t"] | null,"rate_per_1000"?: number | null,"requested_budget"?: number | null,"review_reserve_pct"?: number | null,"rewards_budget"?: number | null,"settled_at"?: string | null,"starts_at"?: string | null,"status"?: Database["public"]['Enums']["campaign_status"],"status_reason"?: string | null,"submissions_closed_at"?: string | null,"title_ar"?: string,"title_en"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "campaigns_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "campaigns_managed_by_fkey"
+      columns: ["managed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "campaigns_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"clip_reviews": {
+                  Row: {
+                    "at": string,"clip_id": string,"decision": Database["public"]['Enums']["review_decision"],"id": string,"note": string | null,"reason_code": string | null,"reviewer_id": string,"reviewer_side": Database["public"]['Enums']["review_side"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "at"?: string,"clip_id": string,"decision": Database["public"]['Enums']["review_decision"],"id"?: string,"note"?: string | null,"reason_code"?: string | null,"reviewer_id": string,"reviewer_side": Database["public"]['Enums']["review_side"]
+                  }
+                  Update: {
+                    "at"?: string,"clip_id"?: string,"decision"?: Database["public"]['Enums']["review_decision"],"id"?: string,"note"?: string | null,"reason_code"?: string | null,"reviewer_id"?: string,"reviewer_side"?: Database["public"]['Enums']["review_side"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "clip_reviews_clip_id_fkey"
+      columns: ["clip_id"]
+isOneToOne: false
+      referencedRelation: "clips"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "clip_reviews_reason_code_fkey"
+      columns: ["reason_code"]
+isOneToOne: false
+      referencedRelation: "rejection_reasons"
+      referencedColumns: ["code"]
+    },{
+      foreignKeyName: "clip_reviews_reviewer_id_fkey"
+      columns: ["reviewer_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"clipper_applications": {
+                  Row: {
+                    "answers": NonNullable<Json>,"created_at": string,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"id": string,"sample_links": (string)[],"status": Database["public"]['Enums']["application_status"],"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "answers"?: NonNullable<Json>,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"id"?: string,"sample_links"?: (string)[],"status"?: Database["public"]['Enums']["application_status"],"user_id": string
+                  }
+                  Update: {
+                    "answers"?: NonNullable<Json>,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"id"?: string,"sample_links"?: (string)[],"status"?: Database["public"]['Enums']["application_status"],"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "clipper_applications_decided_by_fkey"
+      columns: ["decided_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "clipper_applications_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "clipper_profiles"
+      referencedColumns: ["user_id"]
+    }
+                  ]
+                },"clipper_profiles": {
+                  Row: {
+                    "approved_at": string | null,"approved_by": string | null,"bio": string | null,"city": string | null,"country": string | null,"created_at": string,"display_name": string,"status": Database["public"]['Enums']["clipper_status"],"suspension_reason": string | null,"tier": string | null,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "approved_at"?: string | null,"approved_by"?: string | null,"bio"?: string | null,"city"?: string | null,"country"?: string | null,"created_at"?: string,"display_name": string,"status"?: Database["public"]['Enums']["clipper_status"],"suspension_reason"?: string | null,"tier"?: string | null,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "approved_at"?: string | null,"approved_by"?: string | null,"bio"?: string | null,"city"?: string | null,"country"?: string | null,"created_at"?: string,"display_name"?: string,"status"?: Database["public"]['Enums']["clipper_status"],"suspension_reason"?: string | null,"tier"?: string | null,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "clipper_profiles_approved_by_fkey"
+      columns: ["approved_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "clipper_profiles_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"clipper_stats": {
+                  Row: {
+                    "approved_views": number,"available": number,"clipper_id": string,"clips_approved": number,"paid_total": number,"pending": number,"updated_at": string,"withdrawing": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "approved_views"?: number,"available"?: number,"clipper_id": string,"clips_approved"?: number,"paid_total"?: number,"pending"?: number,"updated_at"?: string,"withdrawing"?: number
+                  }
+                  Update: {
+                    "approved_views"?: number,"available"?: number,"clipper_id"?: string,"clips_approved"?: number,"paid_total"?: number,"pending"?: number,"updated_at"?: string,"withdrawing"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "clipper_stats_clipper_id_fkey"
+      columns: ["clipper_id"]
+isOneToOne: true
+      referencedRelation: "clipper_profiles"
+      referencedColumns: ["user_id"]
+    }
+                  ]
+                },"clips": {
+                  Row: {
+                    "approved_views": number,"campaign_id": string,"clipper_id": string,"created_at": string,"decided_at": string | null,"fix_deadline": string | null,"id": string,"is_demo": boolean,"last_snapshot_at": string | null,"platform": Database["public"]['Enums']["platform_t"],"platform_video_id": string,"published_at": string | null,"social_account_id": string,"status": Database["public"]['Enums']["clip_status"],"submitted_at": string,"terms_version": number,"updated_at": string,"url": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "approved_views"?: number,"campaign_id": string,"clipper_id": string,"created_at"?: string,"decided_at"?: string | null,"fix_deadline"?: string | null,"id"?: string,"is_demo"?: boolean,"last_snapshot_at"?: string | null,"platform": Database["public"]['Enums']["platform_t"],"platform_video_id": string,"published_at"?: string | null,"social_account_id": string,"status"?: Database["public"]['Enums']["clip_status"],"submitted_at"?: string,"terms_version": number,"updated_at"?: string,"url": string
+                  }
+                  Update: {
+                    "approved_views"?: number,"campaign_id"?: string,"clipper_id"?: string,"created_at"?: string,"decided_at"?: string | null,"fix_deadline"?: string | null,"id"?: string,"is_demo"?: boolean,"last_snapshot_at"?: string | null,"platform"?: Database["public"]['Enums']["platform_t"],"platform_video_id"?: string,"published_at"?: string | null,"social_account_id"?: string,"status"?: Database["public"]['Enums']["clip_status"],"submitted_at"?: string,"terms_version"?: number,"updated_at"?: string,"url"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "clips_campaign_id_fkey"
+      columns: ["campaign_id"]
+isOneToOne: false
+      referencedRelation: "campaigns"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "clips_campaign_id_fkey"
+      columns: ["campaign_id"]
+isOneToOne: false
+      referencedRelation: "clipper_campaigns"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "clips_campaign_id_terms_version_fkey"
+      columns: ["campaign_id","terms_version"]
+isOneToOne: false
+      referencedRelation: "campaign_terms_versions"
+      referencedColumns: ["campaign_id","version"]
+    },{
+      foreignKeyName: "clips_campaign_id_terms_version_fkey"
+      columns: ["campaign_id","terms_version"]
+isOneToOne: false
+      referencedRelation: "clipper_campaign_terms"
+      referencedColumns: ["campaign_id","version"]
+    },{
+      foreignKeyName: "clips_clipper_id_fkey"
+      columns: ["clipper_id"]
+isOneToOne: false
+      referencedRelation: "clipper_profiles"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "clips_social_account_id_fkey"
+      columns: ["social_account_id"]
+isOneToOne: false
+      referencedRelation: "social_accounts"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"files": {
+                  Row: {
+                    "bucket": string,"campaign_id": string | null,"created_at": string,"delete_after": string | null,"id": string,"mime": string,"org_id": string | null,"owner_user_id": string | null,"path": string,"purpose": string,"scan_status": Database["public"]['Enums']["scan_status"],"sha256": string | null,"size_bytes": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "bucket": string,"campaign_id"?: string | null,"created_at"?: string,"delete_after"?: string | null,"id"?: string,"mime": string,"org_id"?: string | null,"owner_user_id"?: string | null,"path": string,"purpose": string,"scan_status"?: Database["public"]['Enums']["scan_status"],"sha256"?: string | null,"size_bytes": number
+                  }
+                  Update: {
+                    "bucket"?: string,"campaign_id"?: string | null,"created_at"?: string,"delete_after"?: string | null,"id"?: string,"mime"?: string,"org_id"?: string | null,"owner_user_id"?: string | null,"path"?: string,"purpose"?: string,"scan_status"?: Database["public"]['Enums']["scan_status"],"sha256"?: string | null,"size_bytes"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "files_campaign_fk"
+      columns: ["campaign_id"]
+isOneToOne: false
+      referencedRelation: "campaigns"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "files_campaign_fk"
+      columns: ["campaign_id"]
+isOneToOne: false
+      referencedRelation: "clipper_campaigns"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "files_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "files_owner_user_id_fkey"
+      columns: ["owner_user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"fraud_flags": {
+                  Row: {
+                    "clip_id": string | null,"clipper_id": string,"created_at": string,"details": NonNullable<Json>,"id": string,"raised_by": string | null,"resolution_note": string | null,"resolved_at": string | null,"resolved_by": string | null,"severity": Database["public"]['Enums']["flag_severity"],"signal": string,"status": Database["public"]['Enums']["flag_status"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "clip_id"?: string | null,"clipper_id": string,"created_at"?: string,"details"?: NonNullable<Json>,"id"?: string,"raised_by"?: string | null,"resolution_note"?: string | null,"resolved_at"?: string | null,"resolved_by"?: string | null,"severity"?: Database["public"]['Enums']["flag_severity"],"signal": string,"status"?: Database["public"]['Enums']["flag_status"]
+                  }
+                  Update: {
+                    "clip_id"?: string | null,"clipper_id"?: string,"created_at"?: string,"details"?: NonNullable<Json>,"id"?: string,"raised_by"?: string | null,"resolution_note"?: string | null,"resolved_at"?: string | null,"resolved_by"?: string | null,"severity"?: Database["public"]['Enums']["flag_severity"],"signal"?: string,"status"?: Database["public"]['Enums']["flag_status"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "fraud_flags_clip_id_fkey"
+      columns: ["clip_id"]
+isOneToOne: false
+      referencedRelation: "clips"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fraud_flags_clipper_id_fkey"
+      columns: ["clipper_id"]
+isOneToOne: false
+      referencedRelation: "clipper_profiles"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "fraud_flags_raised_by_fkey"
+      columns: ["raised_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fraud_flags_resolved_by_fkey"
+      columns: ["resolved_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"funding_records": {
+                  Row: {
+                    "amount": number,"campaign_id": string,"confirmed_at": string | null,"confirmed_by": string | null,"created_at": string,"id": string,"is_demo": boolean,"is_simulated": boolean,"method": Database["public"]['Enums']["funding_method"],"provider_ref": string | null,"recorded_by": string | null,"status": Database["public"]['Enums']["funding_status"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"campaign_id": string,"confirmed_at"?: string | null,"confirmed_by"?: string | null,"created_at"?: string,"id"?: string,"is_demo"?: boolean,"is_simulated"?: boolean,"method"?: Database["public"]['Enums']["funding_method"],"provider_ref"?: string | null,"recorded_by"?: string | null,"status"?: Database["public"]['Enums']["funding_status"]
+                  }
+                  Update: {
+                    "amount"?: number,"campaign_id"?: string,"confirmed_at"?: string | null,"confirmed_by"?: string | null,"created_at"?: string,"id"?: string,"is_demo"?: boolean,"is_simulated"?: boolean,"method"?: Database["public"]['Enums']["funding_method"],"provider_ref"?: string | null,"recorded_by"?: string | null,"status"?: Database["public"]['Enums']["funding_status"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "funding_records_campaign_id_fkey"
+      columns: ["campaign_id"]
+isOneToOne: false
+      referencedRelation: "campaigns"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "funding_records_campaign_id_fkey"
+      columns: ["campaign_id"]
+isOneToOne: false
+      referencedRelation: "clipper_campaigns"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "funding_records_confirmed_by_fkey"
+      columns: ["confirmed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "funding_records_recorded_by_fkey"
+      columns: ["recorded_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"invitations": {
+                  Row: {
+                    "accepted_at": string | null,"created_at": string,"email": string,"expires_at": string,"id": string,"invited_by": string,"org_id": string,"permissions": NonNullable<Json>,"roles": (Database["public"]['Enums']["member_role"])[],"token_hash": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accepted_at"?: string | null,"created_at"?: string,"email": string,"expires_at": string,"id"?: string,"invited_by": string,"org_id": string,"permissions"?: NonNullable<Json>,"roles": (Database["public"]['Enums']["member_role"])[],"token_hash": string
+                  }
+                  Update: {
+                    "accepted_at"?: string | null,"created_at"?: string,"email"?: string,"expires_at"?: string,"id"?: string,"invited_by"?: string,"org_id"?: string,"permissions"?: NonNullable<Json>,"roles"?: (Database["public"]['Enums']["member_role"])[],"token_hash"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "invitations_invited_by_fkey"
+      columns: ["invited_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "invitations_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"invoice_lines": {
+                  Row: {
+                    "amount": number,"description_ar": string,"description_en": string | null,"id": string,"invoice_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"description_ar": string,"description_en"?: string | null,"id"?: string,"invoice_id": string
+                  }
+                  Update: {
+                    "amount"?: number,"description_ar"?: string,"description_en"?: string | null,"id"?: string,"invoice_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "invoice_lines_invoice_id_fkey"
+      columns: ["invoice_id"]
+isOneToOne: false
+      referencedRelation: "invoices"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"invoices": {
+                  Row: {
+                    "campaign_id": string | null,"created_at": string,"id": string,"is_demo": boolean,"is_simulated": boolean,"is_tax_invoice": boolean,"issued_at": string | null,"kind": Database["public"]['Enums']["invoice_kind"],"number": string,"org_id": string,"pdf_file_id": string | null,"status": Database["public"]['Enums']["invoice_status"],"subtotal": number,"total": number,"vat": number,"vat_base": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "campaign_id"?: string | null,"created_at"?: string,"id"?: string,"is_demo"?: boolean,"is_simulated"?: boolean,"is_tax_invoice"?: boolean,"issued_at"?: string | null,"kind": Database["public"]['Enums']["invoice_kind"],"number": string,"org_id": string,"pdf_file_id"?: string | null,"status"?: Database["public"]['Enums']["invoice_status"],"subtotal": number,"total": number,"vat"?: number,"vat_base"?: string | null
+                  }
+                  Update: {
+                    "campaign_id"?: string | null,"created_at"?: string,"id"?: string,"is_demo"?: boolean,"is_simulated"?: boolean,"is_tax_invoice"?: boolean,"issued_at"?: string | null,"kind"?: Database["public"]['Enums']["invoice_kind"],"number"?: string,"org_id"?: string,"pdf_file_id"?: string | null,"status"?: Database["public"]['Enums']["invoice_status"],"subtotal"?: number,"total"?: number,"vat"?: number,"vat_base"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "invoices_campaign_id_fkey"
+      columns: ["campaign_id"]
+isOneToOne: false
+      referencedRelation: "campaigns"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "invoices_campaign_id_fkey"
+      columns: ["campaign_id"]
+isOneToOne: false
+      referencedRelation: "clipper_campaigns"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "invoices_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "invoices_pdf_file_id_fkey"
+      columns: ["pdf_file_id"]
+isOneToOne: false
+      referencedRelation: "files"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"jobs": {
+                  Row: {
+                    "attempts": number,"created_at": string,"id": string,"idempotency_key": string | null,"kind": string,"last_error": string | null,"payload": NonNullable<Json>,"run_at": string,"status": Database["public"]['Enums']["job_status"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attempts"?: number,"created_at"?: string,"id"?: string,"idempotency_key"?: string | null,"kind": string,"last_error"?: string | null,"payload"?: NonNullable<Json>,"run_at"?: string,"status"?: Database["public"]['Enums']["job_status"],"updated_at"?: string
+                  }
+                  Update: {
+                    "attempts"?: number,"created_at"?: string,"id"?: string,"idempotency_key"?: string | null,"kind"?: string,"last_error"?: string | null,"payload"?: NonNullable<Json>,"run_at"?: string,"status"?: Database["public"]['Enums']["job_status"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"learning_articles": {
+                  Row: {
+                    "audience": Database["public"]['Enums']["article_audience"],"body_ar": string,"body_en": string | null,"created_at": string,"id": string,"published": boolean,"slug": string,"sort": number,"title_ar": string,"title_en": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "audience": Database["public"]['Enums']["article_audience"],"body_ar": string,"body_en"?: string | null,"created_at"?: string,"id"?: string,"published"?: boolean,"slug": string,"sort"?: number,"title_ar": string,"title_en"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "audience"?: Database["public"]['Enums']["article_audience"],"body_ar"?: string,"body_en"?: string | null,"created_at"?: string,"id"?: string,"published"?: boolean,"slug"?: string,"sort"?: number,"title_ar"?: string,"title_en"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"ledger_accounts": {
+                  Row: {
+                    "allow_negative": boolean,"campaign_id": string | null,"clipper_id": string | null,"created_at": string,"currency": string,"id": string,"kind": Database["public"]['Enums']["account_kind"],"org_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "allow_negative"?: boolean,"campaign_id"?: string | null,"clipper_id"?: string | null,"created_at"?: string,"currency"?: string,"id"?: string,"kind": Database["public"]['Enums']["account_kind"],"org_id"?: string | null
+                  }
+                  Update: {
+                    "allow_negative"?: boolean,"campaign_id"?: string | null,"clipper_id"?: string | null,"created_at"?: string,"currency"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["account_kind"],"org_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ledger_accounts_campaign_id_fkey"
+      columns: ["campaign_id"]
+isOneToOne: false
+      referencedRelation: "campaigns"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ledger_accounts_campaign_id_fkey"
+      columns: ["campaign_id"]
+isOneToOne: false
+      referencedRelation: "clipper_campaigns"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ledger_accounts_clipper_id_fkey"
+      columns: ["clipper_id"]
+isOneToOne: false
+      referencedRelation: "clipper_profiles"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "ledger_accounts_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ledger_balances": {
+                  Row: {
+                    "account_id": string,"allow_negative": boolean,"balance": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "account_id": string,"allow_negative": boolean,"balance"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "account_id"?: string,"allow_negative"?: boolean,"balance"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ledger_balances_account_id_fkey"
+      columns: ["account_id"]
+isOneToOne: true
+      referencedRelation: "ledger_accounts"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ledger_entries": {
+                  Row: {
+                    "account_id": string,"amount": number,"direction": Database["public"]['Enums']["entry_direction"],"id": number,"txn_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "account_id": string,"amount": number,"direction": Database["public"]['Enums']["entry_direction"],"id"?: never,"txn_id": string
+                  }
+                  Update: {
+                    "account_id"?: string,"amount"?: number,"direction"?: Database["public"]['Enums']["entry_direction"],"id"?: never,"txn_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ledger_entries_account_id_fkey"
+      columns: ["account_id"]
+isOneToOne: false
+      referencedRelation: "ledger_accounts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ledger_entries_txn_id_fkey"
+      columns: ["txn_id"]
+isOneToOne: false
+      referencedRelation: "ledger_transactions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ledger_transactions": {
+                  Row: {
+                    "actor_id": string | null,"campaign_id": string | null,"clip_id": string | null,"created_at": string,"id": string,"idempotency_key": string,"is_simulated": boolean,"kind": Database["public"]['Enums']["txn_kind"],"memo": string | null,"request_hash": string,"reverses_txn_id": string | null,"withdrawal_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_id"?: string | null,"campaign_id"?: string | null,"clip_id"?: string | null,"created_at"?: string,"id"?: string,"idempotency_key": string,"is_simulated": boolean,"kind": Database["public"]['Enums']["txn_kind"],"memo"?: string | null,"request_hash": string,"reverses_txn_id"?: string | null,"withdrawal_id"?: string | null
+                  }
+                  Update: {
+                    "actor_id"?: string | null,"campaign_id"?: string | null,"clip_id"?: string | null,"created_at"?: string,"id"?: string,"idempotency_key"?: string,"is_simulated"?: boolean,"kind"?: Database["public"]['Enums']["txn_kind"],"memo"?: string | null,"request_hash"?: string,"reverses_txn_id"?: string | null,"withdrawal_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ledger_transactions_actor_id_fkey"
+      columns: ["actor_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ledger_transactions_campaign_id_fkey"
+      columns: ["campaign_id"]
+isOneToOne: false
+      referencedRelation: "campaigns"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ledger_transactions_campaign_id_fkey"
+      columns: ["campaign_id"]
+isOneToOne: false
+      referencedRelation: "clipper_campaigns"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ledger_transactions_clip_id_fkey"
+      columns: ["clip_id"]
+isOneToOne: false
+      referencedRelation: "clips"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ledger_transactions_reverses_txn_id_fkey"
+      columns: ["reverses_txn_id"]
+isOneToOne: false
+      referencedRelation: "ledger_transactions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ledger_transactions_withdrawal_fk"
+      columns: ["withdrawal_id"]
+isOneToOne: false
+      referencedRelation: "withdrawals"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"memberships": {
+                  Row: {
+                    "created_at": string,"id": string,"org_id": string,"permissions": NonNullable<Json>,"roles": (Database["public"]['Enums']["member_role"])[],"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"org_id": string,"permissions"?: NonNullable<Json>,"roles": (Database["public"]['Enums']["member_role"])[],"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"org_id"?: string,"permissions"?: NonNullable<Json>,"roles"?: (Database["public"]['Enums']["member_role"])[],"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "memberships_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "memberships_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"notification_templates": {
+                  Row: {
+                    "active": boolean,"body_ar": string,"body_en": string | null,"channel": Database["public"]['Enums']["notification_channel"],"key": string,"subject_ar": string,"subject_en": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"body_ar": string,"body_en"?: string | null,"channel"?: Database["public"]['Enums']["notification_channel"],"key": string,"subject_ar": string,"subject_en"?: string | null
+                  }
+                  Update: {
+                    "active"?: boolean,"body_ar"?: string,"body_en"?: string | null,"channel"?: Database["public"]['Enums']["notification_channel"],"key"?: string,"subject_ar"?: string,"subject_en"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"notifications": {
+                  Row: {
+                    "body_ar": string | null,"body_en": string | null,"created_at": string,"id": string,"kind": string,"link": string | null,"read_at": string | null,"title_ar": string,"title_en": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body_ar"?: string | null,"body_en"?: string | null,"created_at"?: string,"id"?: string,"kind": string,"link"?: string | null,"read_at"?: string | null,"title_ar": string,"title_en"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "body_ar"?: string | null,"body_en"?: string | null,"created_at"?: string,"id"?: string,"kind"?: string,"link"?: string | null,"read_at"?: string | null,"title_ar"?: string,"title_en"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notifications_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"organizations": {
+                  Row: {
+                    "billing_email": string | null,"commercial_reg": string | null,"created_at": string,"id": string,"is_demo": boolean,"name_ar": string,"name_en": string | null,"status": Database["public"]['Enums']["org_status"],"type": Database["public"]['Enums']["org_type"],"updated_at": string,"vat_number": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "billing_email"?: string | null,"commercial_reg"?: string | null,"created_at"?: string,"id"?: string,"is_demo"?: boolean,"name_ar": string,"name_en"?: string | null,"status"?: Database["public"]['Enums']["org_status"],"type": Database["public"]['Enums']["org_type"],"updated_at"?: string,"vat_number"?: string | null
+                  }
+                  Update: {
+                    "billing_email"?: string | null,"commercial_reg"?: string | null,"created_at"?: string,"id"?: string,"is_demo"?: boolean,"name_ar"?: string,"name_en"?: string | null,"status"?: Database["public"]['Enums']["org_status"],"type"?: Database["public"]['Enums']["org_type"],"updated_at"?: string,"vat_number"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"payout_methods": {
+                  Row: {
+                    "archived_at": string | null,"clipper_id": string,"created_at": string,"holder_name": string,"iban_encrypted": string | null,"iban_last4": string | null,"id": string,"kind": Database["public"]['Enums']["payout_kind"],"verified": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"clipper_id": string,"created_at"?: string,"holder_name": string,"iban_encrypted"?: string | null,"iban_last4"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["payout_kind"],"verified"?: boolean
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"clipper_id"?: string,"created_at"?: string,"holder_name"?: string,"iban_encrypted"?: string | null,"iban_last4"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["payout_kind"],"verified"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "payout_methods_clipper_id_fkey"
+      columns: ["clipper_id"]
+isOneToOne: false
+      referencedRelation: "clipper_profiles"
+      referencedColumns: ["user_id"]
+    }
+                  ]
+                },"profiles": {
+                  Row: {
+                    "avatar_file_id": string | null,"created_at": string,"full_name": string,"id": string,"is_demo": boolean,"locale": string,"phone": string | null,"status": Database["public"]['Enums']["user_status"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "avatar_file_id"?: string | null,"created_at"?: string,"full_name": string,"id": string,"is_demo"?: boolean,"locale"?: string,"phone"?: string | null,"status"?: Database["public"]['Enums']["user_status"],"updated_at"?: string
+                  }
+                  Update: {
+                    "avatar_file_id"?: string | null,"created_at"?: string,"full_name"?: string,"id"?: string,"is_demo"?: boolean,"locale"?: string,"phone"?: string | null,"status"?: Database["public"]['Enums']["user_status"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "profiles_avatar_file_fk"
+      columns: ["avatar_file_id"]
+isOneToOne: false
+      referencedRelation: "files"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"rate_limit_events": {
+                  Row: {
+                    "at": string,"bucket": string,"id": number,"subject_hash": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "at"?: string,"bucket": string,"id"?: never,"subject_hash": string
+                  }
+                  Update: {
+                    "at"?: string,"bucket"?: string,"id"?: never,"subject_hash"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"referrals": {
+                  Row: {
+                    "created_at": string,"id": string,"referred_clipper_id": string,"referrer_clipper_id": string,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"referred_clipper_id": string,"referrer_clipper_id": string,"status"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"referred_clipper_id"?: string,"referrer_clipper_id"?: string,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "referrals_referred_clipper_id_fkey"
+      columns: ["referred_clipper_id"]
+isOneToOne: true
+      referencedRelation: "clipper_profiles"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "referrals_referrer_clipper_id_fkey"
+      columns: ["referrer_clipper_id"]
+isOneToOne: false
+      referencedRelation: "clipper_profiles"
+      referencedColumns: ["user_id"]
+    }
+                  ]
+                },"rejection_reasons": {
+                  Row: {
+                    "active": boolean,"code": string,"kind": Database["public"]['Enums']["reason_kind"],"label_ar": string,"label_en": string,"sort": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"code": string,"kind": Database["public"]['Enums']["reason_kind"],"label_ar": string,"label_en": string,"sort"?: number
+                  }
+                  Update: {
+                    "active"?: boolean,"code"?: string,"kind"?: Database["public"]['Enums']["reason_kind"],"label_ar"?: string,"label_en"?: string,"sort"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"reward_accruals": {
+                  Row: {
+                    "accrued": number,"clip_id": string,"last_snapshot_id": string | null,"released": number,"reserved": number,"reversed": number,"uncovered": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accrued"?: number,"clip_id": string,"last_snapshot_id"?: string | null,"released"?: number,"reserved"?: number,"reversed"?: number,"uncovered"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "accrued"?: number,"clip_id"?: string,"last_snapshot_id"?: string | null,"released"?: number,"reserved"?: number,"reversed"?: number,"uncovered"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reward_accruals_clip_id_fkey"
+      columns: ["clip_id"]
+isOneToOne: true
+      referencedRelation: "clips"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reward_accruals_last_snapshot_id_fkey"
+      columns: ["last_snapshot_id"]
+isOneToOne: false
+      referencedRelation: "view_snapshots"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"session_activity": {
+                  Row: {
+                    "created_at": string,"last_seen_at": string,"session_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"last_seen_at"?: string,"session_id": string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"last_seen_at"?: string,"session_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"settings": {
+                  Row: {
+                    "key": string,"updated_at": string,"updated_by": string | null,"value": NonNullable<Json>
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "key": string,"updated_at"?: string,"updated_by"?: string | null,"value": NonNullable<Json>
+                  }
+                  Update: {
+                    "key"?: string,"updated_at"?: string,"updated_by"?: string | null,"value"?: NonNullable<Json>
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "settings_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"social_accounts": {
+                  Row: {
+                    "clipper_id": string,"created_at": string,"handle": string,"id": string,"oauth_token_ref": string | null,"platform": Database["public"]['Enums']["platform_t"],"platform_user_id": string | null,"updated_at": string,"verification": Database["public"]['Enums']["verification_t"],"verification_code": string | null,"verified_at": string | null,"verified_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "clipper_id": string,"created_at"?: string,"handle": string,"id"?: string,"oauth_token_ref"?: string | null,"platform": Database["public"]['Enums']["platform_t"],"platform_user_id"?: string | null,"updated_at"?: string,"verification"?: Database["public"]['Enums']["verification_t"],"verification_code"?: string | null,"verified_at"?: string | null,"verified_by"?: string | null
+                  }
+                  Update: {
+                    "clipper_id"?: string,"created_at"?: string,"handle"?: string,"id"?: string,"oauth_token_ref"?: string | null,"platform"?: Database["public"]['Enums']["platform_t"],"platform_user_id"?: string | null,"updated_at"?: string,"verification"?: Database["public"]['Enums']["verification_t"],"verification_code"?: string | null,"verified_at"?: string | null,"verified_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "social_accounts_clipper_id_fkey"
+      columns: ["clipper_id"]
+isOneToOne: false
+      referencedRelation: "clipper_profiles"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "social_accounts_verified_by_fkey"
+      columns: ["verified_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"support_tickets": {
+                  Row: {
+                    "assigned_to": string | null,"campaign_id": string | null,"category": string,"clip_id": string | null,"created_at": string,"first_response_at": string | null,"id": string,"opened_by": string,"org_id": string | null,"status": Database["public"]['Enums']["ticket_status"],"subject": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "assigned_to"?: string | null,"campaign_id"?: string | null,"category": string,"clip_id"?: string | null,"created_at"?: string,"first_response_at"?: string | null,"id"?: string,"opened_by": string,"org_id"?: string | null,"status"?: Database["public"]['Enums']["ticket_status"],"subject": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "assigned_to"?: string | null,"campaign_id"?: string | null,"category"?: string,"clip_id"?: string | null,"created_at"?: string,"first_response_at"?: string | null,"id"?: string,"opened_by"?: string,"org_id"?: string | null,"status"?: Database["public"]['Enums']["ticket_status"],"subject"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "support_tickets_assigned_to_fkey"
+      columns: ["assigned_to"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "support_tickets_campaign_id_fkey"
+      columns: ["campaign_id"]
+isOneToOne: false
+      referencedRelation: "campaigns"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "support_tickets_campaign_id_fkey"
+      columns: ["campaign_id"]
+isOneToOne: false
+      referencedRelation: "clipper_campaigns"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "support_tickets_clip_id_fkey"
+      columns: ["clip_id"]
+isOneToOne: false
+      referencedRelation: "clips"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "support_tickets_opened_by_fkey"
+      columns: ["opened_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "support_tickets_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ticket_messages": {
+                  Row: {
+                    "at": string,"author_id": string,"body": string,"file_id": string | null,"id": string,"internal": boolean,"ticket_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "at"?: string,"author_id": string,"body": string,"file_id"?: string | null,"id"?: string,"internal"?: boolean,"ticket_id": string
+                  }
+                  Update: {
+                    "at"?: string,"author_id"?: string,"body"?: string,"file_id"?: string | null,"id"?: string,"internal"?: boolean,"ticket_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ticket_messages_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ticket_messages_file_id_fkey"
+      columns: ["file_id"]
+isOneToOne: false
+      referencedRelation: "files"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ticket_messages_ticket_id_fkey"
+      columns: ["ticket_id"]
+isOneToOne: false
+      referencedRelation: "support_tickets"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"view_snapshots": {
+                  Row: {
+                    "approved_at": string | null,"approved_by": string | null,"captured_at": string,"clip_id": string,"created_at": string,"evidence_file_id": string | null,"id": string,"note": string | null,"recorded_by": string | null,"source": Database["public"]['Enums']["snapshot_source"],"status": Database["public"]['Enums']["snapshot_status"],"views": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "approved_at"?: string | null,"approved_by"?: string | null,"captured_at": string,"clip_id": string,"created_at"?: string,"evidence_file_id"?: string | null,"id"?: string,"note"?: string | null,"recorded_by"?: string | null,"source": Database["public"]['Enums']["snapshot_source"],"status"?: Database["public"]['Enums']["snapshot_status"],"views": number
+                  }
+                  Update: {
+                    "approved_at"?: string | null,"approved_by"?: string | null,"captured_at"?: string,"clip_id"?: string,"created_at"?: string,"evidence_file_id"?: string | null,"id"?: string,"note"?: string | null,"recorded_by"?: string | null,"source"?: Database["public"]['Enums']["snapshot_source"],"status"?: Database["public"]['Enums']["snapshot_status"],"views"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "view_snapshots_approved_by_fkey"
+      columns: ["approved_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "view_snapshots_clip_id_fkey"
+      columns: ["clip_id"]
+isOneToOne: false
+      referencedRelation: "clips"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "view_snapshots_evidence_file_id_fkey"
+      columns: ["evidence_file_id"]
+isOneToOne: false
+      referencedRelation: "files"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "view_snapshots_recorded_by_fkey"
+      columns: ["recorded_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"withdrawals": {
+                  Row: {
+                    "amount": number,"approved_at": string | null,"approved_by": string | null,"clipper_id": string,"created_at": string,"id": string,"is_demo": boolean,"is_simulated": boolean,"paid_at": string | null,"paid_by": string | null,"payout_method_id": string,"prepared_by": string | null,"provider_ref": string | null,"rejection_note": string | null,"status": Database["public"]['Enums']["withdrawal_status"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"approved_at"?: string | null,"approved_by"?: string | null,"clipper_id": string,"created_at"?: string,"id"?: string,"is_demo"?: boolean,"is_simulated"?: boolean,"paid_at"?: string | null,"paid_by"?: string | null,"payout_method_id": string,"prepared_by"?: string | null,"provider_ref"?: string | null,"rejection_note"?: string | null,"status"?: Database["public"]['Enums']["withdrawal_status"],"updated_at"?: string
+                  }
+                  Update: {
+                    "amount"?: number,"approved_at"?: string | null,"approved_by"?: string | null,"clipper_id"?: string,"created_at"?: string,"id"?: string,"is_demo"?: boolean,"is_simulated"?: boolean,"paid_at"?: string | null,"paid_by"?: string | null,"payout_method_id"?: string,"prepared_by"?: string | null,"provider_ref"?: string | null,"rejection_note"?: string | null,"status"?: Database["public"]['Enums']["withdrawal_status"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "withdrawals_approved_by_fkey"
+      columns: ["approved_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "withdrawals_clipper_id_fkey"
+      columns: ["clipper_id"]
+isOneToOne: false
+      referencedRelation: "clipper_profiles"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "withdrawals_paid_by_fkey"
+      columns: ["paid_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "withdrawals_payout_method_id_fkey"
+      columns: ["payout_method_id"]
+isOneToOne: false
+      referencedRelation: "payout_methods"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "withdrawals_prepared_by_fkey"
+      columns: ["prepared_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                }
+          }
+          Views: {
+            "clipper_campaign_terms": {
+                  Row: {
+                    "body_ar": string,"body_en": string | null,"campaign_id": string,"change_note": string | null,"published_at": string,"requirements": NonNullable<Json>,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                           "body_ar"?: string | null,"body_en"?: string | null,"campaign_id"?: string | null,"change_note"?: string | null,"published_at"?: string | null,"requirements"?: Json | null,"version"?: number | null
+                         }
+                        Update: {
+                           "body_ar"?: string | null,"body_en"?: string | null,"campaign_id"?: string | null,"change_note"?: string | null,"published_at"?: string | null,"requirements"?: Json | null,"version"?: number | null
+                         }
+                        Relationships: [
+                    {
+      foreignKeyName: "campaign_terms_versions_campaign_id_fkey"
+      columns: ["campaign_id"]
+isOneToOne: false
+      referencedRelation: "campaigns"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "campaign_terms_versions_campaign_id_fkey"
+      columns: ["campaign_id"]
+isOneToOne: false
+      referencedRelation: "clipper_campaigns"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"clipper_campaigns": {
+                  Row: {
+                    "audience_note": string | null,"audience_rule": Json | null,"brand_name_ar": string,"brand_name_en": string | null,"category": string | null,"clip_cap": number | null,"clipper_cap": number | null,"code": string,"current_terms_version": number | null,"earning_window_days": number | null,"ends_at": string | null,"fixed_reward": number | null,"hold_days": number | null,"id": string,"is_demo": boolean,"joined": boolean,"min_views": number,"objective": string | null,"platforms": (Database["public"]['Enums']["platform_t"])[],"pricing_model": Database["public"]['Enums']["pricing_t"] | null,"rate_per_1000": number | null,"starts_at": string | null,"status": Database["public"]['Enums']["campaign_status"],"submissions_closed_at": string | null,"title_ar": string,"title_en": string | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    
+                  ]
+                }
+          }
+          Functions: {
+            "cmd_accept_invite":
+{ Args: { "p_full_name"?: string,"p_token": string }; Returns: Json
+                           },
+"cmd_complete_signup":
+{ Args: { "p_full_name": string,"p_kind": string,"p_locale"?: string,"p_org_name"?: string }; Returns: Json
+                           },
+"cmd_invite_member":
+{ Args: { "p_email": string,"p_org_id": string,"p_permissions"?: Json,"p_roles": (Database["public"]['Enums']["member_role"])[] }; Returns: Json
+                           },
+"cmd_rate_limit":
+{ Args: { "p_bucket": string,"p_subject": string }; Returns: Json
+                           },
+"cmd_remove_member":
+{ Args: { "p_membership_id": string }; Returns: undefined
+                           },
+"cmd_revoke_invite":
+{ Args: { "p_invitation_id": string }; Returns: undefined
+                           },
+"cmd_update_member":
+{ Args: { "p_membership_id": string,"p_permissions"?: Json,"p_roles": (Database["public"]['Enums']["member_role"])[] }; Returns: undefined
+                           },
+"cmd_update_profile":
+{ Args: { "p_full_name": string,"p_locale": string,"p_phone"?: string }; Returns: Json
+                           },
+"invite_preview":
+{ Args: { "p_token": string }; Returns: Json
+                           },
+"session_context":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"signup_options":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"team_members":
+{ Args: { "p_org_id": string }; Returns: {
+              "email": string,"full_name": string,"joined_at": string,"membership_id": string,"permissions": Json,"roles": (Database["public"]['Enums']["member_role"])[],"user_id": string
+            }[]
+                           }
+          }
+          Enums: {
+            "account_kind": "client_funding"|"campaign_budget"|"campaign_reserved"|"clipper_pending"|"clipper_available"|"clipper_withdrawing"|"agency_fees"|"vat_payable"|"client_refundable"|"payout_clearing"|"external"|"adjustments","appeal_status": "open"|"upheld"|"overturned"|"withdrawn","application_status": "pending"|"approved"|"rejected","article_audience": "clipper"|"brand","asset_kind": "raw"|"brief"|"brand"|"other","campaign_status": "draft"|"in_review"|"approved"|"active"|"paused"|"completed"|"cancelled"|"settled","clip_status": "submitted"|"in_review"|"needs_changes"|"approved"|"rejected"|"suspended"|"reversed","clipper_status": "applied"|"approved"|"suspended"|"banned","entry_direction": "debit"|"credit","flag_severity": "low"|"medium"|"high","flag_status": "open"|"cleared"|"confirmed","funding_method": "simulated"|"bank_transfer"|"provider","funding_status": "pending"|"confirmed"|"failed","invoice_kind": "fee"|"budget"|"credit_note","invoice_status": "draft"|"issued"|"paid"|"void","job_status": "queued"|"running"|"done"|"failed","member_role": "agency_owner"|"campaign_manager"|"reviewer"|"finance"|"community"|"brand_owner"|"brand_member","notification_channel": "in_app"|"email","org_status": "active"|"suspended","org_type": "agency"|"brand","participant_status": "joined"|"left"|"removed","payout_kind": "simulated"|"iban","platform_t": "tiktok"|"instagram"|"youtube"|"snapchat"|"x","pricing_t": "cpm"|"fixed"|"hybrid","reason_kind": "fixable"|"reject"|"fraud","review_decision": "approve"|"request_changes"|"reject"|"suspend"|"reinstate","review_side": "agency"|"brand","scan_status": "pending"|"clean"|"blocked","snapshot_source": "api"|"manual","snapshot_status": "recorded"|"approved"|"rejected","ticket_status": "open"|"pending"|"resolved"|"closed","txn_kind": "funding_recorded"|"campaign_funded"|"reward_reserved"|"reserve_released"|"reward_accrued"|"reward_released"|"reward_reversed"|"withdrawal_requested"|"withdrawal_paid"|"withdrawal_rejected"|"campaign_settled"|"refund_paid"|"manual_adjustment","user_status": "active"|"suspended"|"deactivated","verification_t": "unverified"|"manual"|"oauth","withdrawal_status": "requested"|"approved"|"paid"|"rejected"|"cancelled"
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        }
+}
+
+type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+  ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never = never
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+  ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+  : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+  ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+  : never
+
+export const Constants = {
+  "public": {
+          Enums: {
+            "account_kind": ["client_funding", "campaign_budget", "campaign_reserved", "clipper_pending", "clipper_available", "clipper_withdrawing", "agency_fees", "vat_payable", "client_refundable", "payout_clearing", "external", "adjustments"],"appeal_status": ["open", "upheld", "overturned", "withdrawn"],"application_status": ["pending", "approved", "rejected"],"article_audience": ["clipper", "brand"],"asset_kind": ["raw", "brief", "brand", "other"],"campaign_status": ["draft", "in_review", "approved", "active", "paused", "completed", "cancelled", "settled"],"clip_status": ["submitted", "in_review", "needs_changes", "approved", "rejected", "suspended", "reversed"],"clipper_status": ["applied", "approved", "suspended", "banned"],"entry_direction": ["debit", "credit"],"flag_severity": ["low", "medium", "high"],"flag_status": ["open", "cleared", "confirmed"],"funding_method": ["simulated", "bank_transfer", "provider"],"funding_status": ["pending", "confirmed", "failed"],"invoice_kind": ["fee", "budget", "credit_note"],"invoice_status": ["draft", "issued", "paid", "void"],"job_status": ["queued", "running", "done", "failed"],"member_role": ["agency_owner", "campaign_manager", "reviewer", "finance", "community", "brand_owner", "brand_member"],"notification_channel": ["in_app", "email"],"org_status": ["active", "suspended"],"org_type": ["agency", "brand"],"participant_status": ["joined", "left", "removed"],"payout_kind": ["simulated", "iban"],"platform_t": ["tiktok", "instagram", "youtube", "snapchat", "x"],"pricing_t": ["cpm", "fixed", "hybrid"],"reason_kind": ["fixable", "reject", "fraud"],"review_decision": ["approve", "request_changes", "reject", "suspend", "reinstate"],"review_side": ["agency", "brand"],"scan_status": ["pending", "clean", "blocked"],"snapshot_source": ["api", "manual"],"snapshot_status": ["recorded", "approved", "rejected"],"ticket_status": ["open", "pending", "resolved", "closed"],"txn_kind": ["funding_recorded", "campaign_funded", "reward_reserved", "reserve_released", "reward_accrued", "reward_released", "reward_reversed", "withdrawal_requested", "withdrawal_paid", "withdrawal_rejected", "campaign_settled", "refund_paid", "manual_adjustment"],"user_status": ["active", "suspended", "deactivated"],"verification_t": ["unverified", "manual", "oauth"],"withdrawal_status": ["requested", "approved", "paid", "rejected", "cancelled"]
+          }
+        }
+} as const

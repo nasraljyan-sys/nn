@@ -15,13 +15,21 @@
     "check:conventions": "node scripts/check-conventions.mjs",
     "test": "vitest run --project unit",
     "test:db": "vitest run --project db",
+    "test:stack": "vitest run --project stack",
+    "test:e2e": "playwright test",
+    "verify": "npm run typecheck && npm run lint && npm run check:conventions && npm run test && npm run test:db && npm run build",
+    "verify:stack": "npm run test:stack && npm run build && npm run test:e2e",
     "db:reset": "node scripts/db.mjs reset",
     "db:seed": "node scripts/db.mjs seed",
-    "verify": "npm run typecheck && npm run lint && npm run check:conventions && npm run test && npm run test:db && npm run build"
+    "db:types": "supabase gen types typescript --local --schema public > lib/supabase/database.types.ts",
+    "env:local": "node scripts/local-env.mjs",
+    "owner:grant": "node scripts/owner.mjs"
   },
   "dependencies": {
     "@fontsource/noto-sans-arabic": "^5.3.1",
     "@fontsource/zain": "^5.3.1",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.121.0",
     "next": "^16.5.3",
     "next-intl": "^4.17.4",
     "react": "^19.3.1",
@@ -29,6 +37,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.63.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.12",
     "@types/pg": "^8.23.1",
@@ -37,6 +47,8 @@
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.3",
     "pg": "^8.23.1",
+    "playwright-core": "1.63.0",
+    "supabase": "^3.7.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"

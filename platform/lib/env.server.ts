@@ -1,0 +1,35 @@
+import 'server-only';
+import { z } from 'zod';
+
+/**
+ * Server-side configuration. Read lazily, so a missing variable fails the request that
+ * needs it with a clear message instead of failing the build.
+ *
+ * None of these may ever get a NEXT_PUBLIC_ prefix. The browser never talks to Supabase
+ * directly: every call goes through this server (SECURITY-PLAN §3.6).
+ */
+const schema = z.object({
+  /** Public address of this application; used in the links sent by email. */
+  APP_ORIGIN: z.url(),
+  SUPABASE_URL: z.url(),
+  /** The publishable (anon) key. It identifies the project; access is decided by RLS. */
+  SUPABASE_PUBLISHABLE_KEY: z.string().min(20),
+  /** The secret (service) key. Used only by lib/supabase/system.ts. */
+  SUPABASE_SECRET_KEY: z.string().min(20),
+});
+
+export type ServerEnv = z.infer<typeof schema>;
+
+let cached: ServerEnv | undefined;
+
+export function serverEnv(): ServerEnv {
+  if (!cached) {
+    const parsed = schema.safeParse(process.env);
+    if (!parsed.success) {
+      const missing = parsed.error.issues.map((issue) => issue.path.join('.')).join(', ');
+      throw new Error(`Server configuration is incomplete: ${missing}. See platform/.env.example.`);
+    }
+    cached = parsed.data;
+  }
+  return cached;
+}

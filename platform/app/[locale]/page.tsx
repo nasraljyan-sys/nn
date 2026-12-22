@@ -1,7 +1,9 @@
 import { hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
+import { Link } from '@/lib/i18n/navigation';
 import { routing } from '@/lib/i18n/routing';
+import { buttonClass } from '@/components/ui/button';
 import { formatAmount, formatCount } from '@/lib/money';
 import { Logo } from '@/components/ui/logo';
 import { StatusChip } from '@/components/ui/status-chip';
@@ -24,7 +26,15 @@ export default async function FoundationPage({ params }: { params: Promise<{ loc
     <div className="mx-auto flex w-full max-w-[1080px] flex-col gap-8 px-[clamp(16px,4vw,48px)] py-8">
       <header className="flex items-center justify-between gap-4">
         <Logo label={t('common.brand')} />
-        <LanguageSwitch />
+        <div className="flex flex-wrap items-center gap-2">
+          <Link href="/login" className={buttonClass('secondary')}>
+            {t('foundation.signIn')}
+          </Link>
+          <Link href="/signup" className={buttonClass('primary')}>
+            {t('foundation.signUp')}
+          </Link>
+          <LanguageSwitch />
+        </div>
       </header>
 
       <main id="main" className="flex flex-col gap-8">
