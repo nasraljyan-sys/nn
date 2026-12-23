@@ -270,7 +270,7 @@ declare
   v_org uuid;
 begin
   select c.org_id into v_org from public.campaigns c where c.id = p_campaign;
-  if not found or not (authz.has_agency_role('finance', 'campaign_manager') or authz.brand_campaign_with(p_campaign, 'view_billing')) then
+  if not found or not internal.can_see_funding(p_campaign) then
     return null;
   end if;
   return jsonb_build_object(
@@ -378,79 +378,11 @@ begin
   update public.funding_records
      set status = 'confirmed', confirmed_by = authz.uid(), confirmed_at = now()
    where campaign_id = p_campaign and status = 'pending';
-  perform internal.audit_write('funding.confirmed', 'campaigns', p_campaign, null, v_due || jsonb_build_object('txn_id', v_txn));
+  perform internal.audit_write('funding.confirmed', 'campaigns', p_campaign, null,
+    v_due || jsonb_build_object('txn_id', v_txn, 'simulated', v_simulated));
   perform internal.notify_agency(array['campaign_manager']::public.member_role[], 'campaign.funded',
     'اكتمل تمويل الحملة: ' || v_row.code, 'Campaign funded: ' || v_row.code, internal.campaign_link('admin', p_campaign));
   return jsonb_build_object('funded', true, 'txn_id', v_txn) || v_due;
 end $$;
 
--- ── Who may call what ──────────────────────────────────────────────────────
-revoke all on all functions in schema public   from public, anon, authenticated;
-revoke all on all functions in schema internal from public, anon, authenticated;
-revoke all on all functions in schema authz    from public, anon;
-
-grant execute on function
-  authz.clipper_active_in_campaign(uuid), authz.clipper_file(uuid), authz.can_upload_asset(text)
-to authenticated, service_role;
-
-grant execute on function
-  public.session_context(),
-  public.cmd_complete_signup(text, text, text, text),
-  public.cmd_update_profile(text, text, text),
-  public.cmd_invite_member(uuid, text, public.member_role[], jsonb),
-  public.cmd_revoke_invite(uuid),
-  public.cmd_accept_invite(text, text),
-  public.cmd_update_member(uuid, public.member_role[], jsonb),
-  public.cmd_remove_member(uuid),
-  public.team_members(uuid),
-  public.cmd_update_inquiry(uuid, text, text),
-  public.cmd_submit_clipper_application(text, text, text, text, jsonb, text[], boolean, boolean),
-  public.clipper_application_options(),
-  -- campaign content
-  public.cmd_campaign_prepare_upload(uuid, text, bigint),
-  public.cmd_campaign_add_asset(uuid, text, public.asset_kind, text),
-  public.cmd_campaign_add_link(uuid, text, public.asset_kind, text),
-  public.cmd_campaign_remove_asset(uuid),
-  public.cmd_campaign_set_asset_visibility(uuid, boolean),
-  public.campaign_content(uuid),
-  -- campaign lifecycle
-  public.cmd_campaign_create_draft(uuid, text, text, text, text, text, public.platform_t[], bigint),
-  public.cmd_campaign_update_draft(uuid, text, text, text, text, text, public.platform_t[], bigint),
-  public.cmd_campaign_submit(uuid),
-  public.cmd_campaign_return(uuid, text),
-  public.cmd_campaign_set_terms(uuid, jsonb),
-  public.cmd_campaign_publish_terms(uuid, text, text, jsonb, text, jsonb),
-  public.cmd_campaign_approve(uuid),
-  public.cmd_campaign_activate(uuid),
-  public.cmd_campaign_pause(uuid, text),
-  public.cmd_campaign_resume(uuid),
-  public.cmd_campaign_request_pause(uuid, text),
-  public.cmd_campaign_dismiss_pause_request(uuid),
-  public.cmd_campaign_complete(uuid),
-  public.cmd_campaign_cancel(uuid, text),
-  public.cmd_campaign_settle(uuid),
-  public.cmd_campaign_join(uuid, int),
-  public.cmd_campaign_leave(uuid),
-  public.cmd_campaign_remove_participant(uuid, uuid, text),
-  public.campaign_timeline(uuid),
-  public.campaign_participants_list(uuid),
-  -- clients, clippers, funding
-  public.cmd_client_create(text, text, text, text, text),
-  public.cmd_client_update(uuid, text, text, text, text, text),
-  public.cmd_client_set_status(uuid, public.org_status, text),
-  public.cmd_clipper_decide_application(uuid, text, text),
-  public.cmd_clipper_suspend(uuid, text),
-  public.cmd_clipper_reinstate(uuid),
-  public.clipper_applications_list(public.application_status),
-  public.campaign_funding(uuid),
-  public.cmd_funding_record(uuid, bigint, public.funding_method, text, text),
-  public.cmd_funding_confirm(uuid)
-to authenticated;
-grant execute on function public.invite_preview(text), public.signup_options() to anon, authenticated;
-grant execute on function
-  public.cmd_rate_limit(text, text),
-  public.cmd_submit_inquiry(text, text, text, text, text, jsonb, text),
-  public.cmd_file_attest(text, text, text, bigint),
-  public.cmd_file_release(text, text),
-  public.cmd_run_due_campaigns()
-to service_role;
+-- Who may call what: the complete list is at the end of the last migration (0017).

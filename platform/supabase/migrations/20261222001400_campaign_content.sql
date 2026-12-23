@@ -4,19 +4,26 @@
 -- long video already lives. Files follow SECURITY-PLAN §3.5:
 --   * the bucket is private; a file is reached only through a signed link that expires;
 --   * the stored name is random — nothing a person typed is part of the path;
+--   * the bucket takes a new object only at a path the database handed out to that same
+--     person a few minutes earlier (an upload ticket), and never more per campaign than
+--     the content limit, so nothing can be stored that was not asked for first;
 --   * a file is registered only after the application server has read its first bytes and
 --     confirmed what it is (`cmd_file_attest`, callable by the server alone), so calling
 --     the database directly cannot register a file whose content was never looked at;
---   * size limits per kind of file are settings.
+--   * size limits per kind of file are settings, and the bucket itself refuses anything
+--     larger than the largest of them;
+--   * opening a file is recorded (`cmd_file_open`, SECURITY-PLAN §3.7).
 -- There is no virus scan yet: `files.scan_status` stays 'pending' (a known gap, listed in
 -- SECURITY-PLAN). Files are downloaded, never displayed from the application's own address.
 
 insert into public.settings (key, value) values
-  ('upload_limits_mb', '{"video": 1024, "image": 20, "document": 20}');
+  ('upload_limits_mb', '{"video": 1024, "image": 20, "document": 20}'),
+  ('campaign_content_max_items', '50');   -- files and links together, per campaign
 
-insert into storage.buckets (id, name, public, allowed_mime_types)
-values ('campaign-assets', 'campaign-assets', false,
-        array['video/mp4', 'video/quicktime', 'image/jpeg', 'image/png', 'image/webp', 'application/pdf'])
+-- The accepted types and the size limit are put on the bucket further down
+-- (internal.upload_bucket_sync), from the same place the commands read them.
+insert into storage.buckets (id, name, public)
+values ('campaign-assets', 'campaign-assets', false)
 on conflict (id) do nothing;
 
 -- ── Tables ─────────────────────────────────────────────────────────────────
@@ -39,6 +46,28 @@ create table internal.upload_checks (
   primary key (bucket, path)
 );
 
+-- An upload ticket: a path in the bucket `campaign-assets` that `cmd_campaign_prepare_upload`
+-- handed out, to whom, and until when. The bucket's insert policy asks for one, so a path
+-- that was never prepared, or was prepared for someone else, cannot be written to. What the
+-- person declared about the file is kept beside it.
+--   * `expires_at` is how long the path can be claimed: the storage service asks the policy
+--     when it makes a signed upload link (or takes a direct upload), not when the link is used.
+--   * A link made in time stays usable for as long as the storage service honours it
+--     (internal.upload_link_lifetime), so a ticket keeps its place in the campaign's count
+--     for that long after it expired, unless the file arrived or the ticket was used.
+-- A ticket goes away when the file is attached or released, and old ones when the next
+-- upload to the same campaign is prepared.
+create table internal.upload_tickets (
+  path        text primary key,
+  campaign_id uuid not null references public.campaigns (id) on delete cascade,
+  user_id     uuid not null references public.profiles (id) on delete cascade,
+  mime        text not null,
+  size_bytes  bigint not null check (size_bytes > 0),
+  created_at  timestamptz not null default now(),
+  expires_at  timestamptz not null
+);
+create index upload_tickets_campaign on internal.upload_tickets (campaign_id);
+
 -- A client asks for a running campaign to be paused; the campaign manager decides (BR-2.11).
 alter table public.campaigns
   add column pause_requested_at timestamptz,
@@ -51,6 +80,12 @@ language sql stable security definer set search_path = '' as $$
   select s.value from public.settings s where s.key = p_key
 $$;
 
+-- The file types a campaign accepts (SECURITY-PLAN §3.5). The bucket's own list is set from here.
+create function internal.upload_types() returns text[]
+language sql immutable set search_path = '' as $$
+  select array['video/mp4', 'video/quicktime', 'image/jpeg', 'image/png', 'image/webp', 'application/pdf']
+$$;
+
 -- 'video' | 'image' | 'document' for an accepted type, null for anything else.
 create function internal.upload_class(p_mime text) returns text
 language sql immutable set search_path = '' as $$
@@ -61,10 +96,46 @@ language sql immutable set search_path = '' as $$
   end
 $$;
 
+-- The size limit of one class of file ('video' | 'image' | 'document'), in megabytes.
+create function internal.upload_limit_mb(p_class text) returns bigint
+language sql stable security definer set search_path = '' as $$
+  select coalesce((internal.setting_json('upload_limits_mb') ->> p_class)::bigint, 20)
+$$;
+
 create function internal.upload_limit_bytes(p_mime text) returns bigint
 language sql stable security definer set search_path = '' as $$
-  select (coalesce((internal.setting_json('upload_limits_mb') ->> internal.upload_class(p_mime))::bigint, 20)) * 1024 * 1024
+  select internal.upload_limit_mb(internal.upload_class(p_mime)) * 1024 * 1024
 $$;
+
+-- How many content items — files and links together — one campaign may hold.
+create function internal.content_max_items() returns int
+language sql stable security definer set search_path = '' as $$
+  select internal.setting_int('campaign_content_max_items', 50)
+$$;
+
+-- How long the storage service honours a signed upload link after making it. It is the
+-- service's own figure, not ours to set; tests/stack/storage.test.ts reads it off a real
+-- link and fails if the service ever hands out a longer one.
+create function internal.upload_link_lifetime() returns interval
+language sql immutable set search_path = '' as $$
+  select interval '2 hours'
+$$;
+
+-- The storage service enforces a bucket's own type list and size limit on every upload,
+-- signed or not, before anything of ours sees the file. The bucket therefore carries the
+-- accepted types and the largest of the size limits; which class a file really belongs to,
+-- and so which of the limits applies to it, is settled when the server looks inside the
+-- file (cmd_file_attest). A trigger on `settings` (migration 0017) calls this again
+-- whenever the limits change.
+create function internal.upload_bucket_sync() returns void
+language sql security definer set search_path = '' as $$
+  update storage.buckets
+     set allowed_mime_types = internal.upload_types(),
+         file_size_limit = greatest(internal.upload_limit_mb('video'), internal.upload_limit_mb('image'),
+                                    internal.upload_limit_mb('document')) * 1024 * 1024
+   where id = 'campaign-assets'
+$$;
+select internal.upload_bucket_sync();
 
 -- On whose side does the caller act on this campaign?
 --   'agency' : the owner or a campaign manager (also when working on the client's behalf, D3)
@@ -157,7 +228,9 @@ language sql stable security definer set search_path = '' as $$
 $$;
 
 -- May the caller upload to this path? Used by the storage policy, so it answers and never raises.
--- A path is "<campaign id>/<random id>".
+-- A path is "<campaign id>/<random id>", and it must be one that cmd_campaign_prepare_upload
+-- gave this same person and that has not expired — on top of the right to add content to
+-- the campaign, which is asked again here because it may have been taken away since.
 create function authz.can_upload_asset(p_name text) returns boolean
 language plpgsql stable security definer set search_path = '' as $$
 declare
@@ -165,6 +238,10 @@ declare
   v_status public.campaign_status;
 begin
   if p_name is null or p_name !~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then
+    return false;
+  end if;
+  if not exists (select 1 from internal.upload_tickets t
+                  where t.path = p_name and t.user_id = authz.uid() and t.expires_at > now()) then
     return false;
   end if;
   select c.org_id, c.status into v_org, v_status
@@ -190,8 +267,10 @@ create policy campaign_assets_read on public.campaign_assets for select to authe
   or (visible_to_clippers and authz.clipper_active_in_campaign(campaign_id))
 );
 
--- The bucket itself. Uploading needs the right to add content to that campaign; reading
--- follows the `files` table, so a signed link can be made only by someone who may see the file.
+-- The bucket itself. Uploading needs a prepared path and the right to add content to that
+-- campaign; reading follows the `files` table, so a signed link can be made only by someone
+-- who may see the file. Nobody but the server changes or deletes an object: there is no
+-- policy for either.
 create policy campaign_assets_upload on storage.objects for insert to authenticated
   with check (bucket_id = 'campaign-assets' and authz.can_upload_asset(name));
 create policy campaign_assets_download on storage.objects for select to authenticated
@@ -200,14 +279,24 @@ create policy campaign_assets_download on storage.objects for select to authenti
 
 -- ── Commands ───────────────────────────────────────────────────────────────
 -- Step 1 of an upload: may this person add this kind of file to this campaign? Returns the
--- random path to upload to. The application then asks storage for a signed upload link.
+-- random path to upload to, and writes the ticket that lets this person, and nobody else,
+-- put one object there. The application then asks storage for a signed upload link, which
+-- it must do before `expires_at`.
+--
+-- A campaign never holds more than the content limit: its items (files and links), the
+-- objects in its folder that are not attached to anything, and the tickets that may still
+-- turn into an object are counted together. One at a time per campaign, so two requests
+-- cannot both take the last place.
 create function public.cmd_campaign_prepare_upload(p_campaign uuid, p_mime text, p_size bigint) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare
   v_side text := internal.campaign_actor(p_campaign);
   v_status public.campaign_status;
+  v_path text := p_campaign::text || '/' || gen_random_uuid()::text;
+  v_expires timestamptz := now() + interval '15 minutes';
+  v_taken bigint;
 begin
-  select c.status into v_status from public.campaigns c where c.id = p_campaign;
+  select c.status into v_status from public.campaigns c where c.id = p_campaign for update;
   if not internal.campaign_takes_content(v_status) then
     perform internal.fail('INVALID_STATE');
   end if;
@@ -217,13 +306,29 @@ begin
   if p_size is null or p_size < 1 or p_size > internal.upload_limit_bytes(p_mime) then
     perform internal.fail('FILE_TOO_LARGE');
   end if;
-  if (select count(*) from public.campaign_assets a where a.campaign_id = p_campaign) >= 50 then
+
+  delete from internal.upload_tickets t
+   where t.campaign_id = p_campaign and t.expires_at <= now() - internal.upload_link_lifetime();
+  select (select count(*) from public.campaign_assets a where a.campaign_id = p_campaign)
+       + (select count(*) from storage.objects o
+           where o.bucket_id = 'campaign-assets' and o.name like p_campaign::text || '/%'
+             and not exists (select 1 from public.files f where f.bucket = o.bucket_id and f.path = o.name))
+       + (select count(*) from internal.upload_tickets t
+           where t.campaign_id = p_campaign
+             and not exists (select 1 from storage.objects o
+                              where o.bucket_id = 'campaign-assets' and o.name = t.path))
+    into v_taken;
+  if v_taken >= internal.content_max_items() then
     perform internal.fail('TOO_MANY_FILES');
   end if;
+
+  insert into internal.upload_tickets (path, campaign_id, user_id, mime, size_bytes, expires_at)
+  values (v_path, p_campaign, authz.uid(), p_mime, p_size, v_expires);
   return jsonb_build_object(
     'bucket', 'campaign-assets',
-    'path', p_campaign::text || '/' || gen_random_uuid()::text,
-    'max_bytes', internal.upload_limit_bytes(p_mime));
+    'path', v_path,
+    'max_bytes', internal.upload_limit_bytes(p_mime),
+    'expires_at', v_expires);
 end $$;
 
 -- Step 2, the application server only: "I read the start of this file; it is a <mime> of
@@ -254,7 +359,10 @@ language sql immutable set search_path = '' as $$
   select p_kind = 'raw' and (p_side = 'agency' or p_status in ('draft', 'in_review'))
 $$;
 
--- Step 3: the person who uploaded the file attaches it to the campaign.
+-- Step 3: the person who uploaded the file attaches it to the campaign. The server's check
+-- and the upload ticket are both used up here. The ticket may have expired by now (a long
+-- upload); what matters is that the object exists and belongs to the caller, and an object
+-- can only have come to exist at a path that was this person's ticket.
 create function public.cmd_campaign_add_asset(p_campaign uuid, p_path text, p_kind public.asset_kind, p_title text)
 returns uuid
 language plpgsql security definer set search_path = '' as $$
@@ -262,6 +370,7 @@ declare
   v_side text := internal.campaign_actor(p_campaign);
   v_campaign public.campaigns;
   v_check internal.upload_checks;
+  v_title text;
   v_file uuid;
   v_asset uuid;
 begin
@@ -278,19 +387,22 @@ begin
   if not found then
     perform internal.fail('UPLOAD_NOT_FOUND');   -- nobody has looked inside this file
   end if;
-  if (select count(*) from public.campaign_assets a where a.campaign_id = p_campaign) >= 50 then
+  delete from internal.upload_tickets t where t.path = p_path;
+  if (select count(*) from public.campaign_assets a where a.campaign_id = p_campaign) >= internal.content_max_items() then
     perform internal.fail('TOO_MANY_FILES');
   end if;
 
+  v_title := internal.clean_text(p_title, 160);
   insert into public.files (bucket, path, owner_user_id, org_id, campaign_id, mime, size_bytes, purpose)
   values ('campaign-assets', p_path, authz.uid(), v_campaign.org_id, p_campaign, v_check.mime, v_check.size_bytes, 'campaign_asset')
   returning id into v_file;
   insert into public.campaign_assets (campaign_id, file_id, kind, title, visible_to_clippers, added_by, created_at)
-  values (p_campaign, v_file, p_kind, internal.clean_text(p_title, 160),
+  values (p_campaign, v_file, p_kind, v_title,
           internal.asset_starts_visible(p_kind, v_side, v_campaign.status), authz.uid(), clock_timestamp())
   returning id into v_asset;
   perform internal.audit_write('campaign.asset_added', 'campaign_assets', v_asset, null,
-    jsonb_build_object('campaign_id', p_campaign, 'kind', p_kind, 'mime', v_check.mime, 'size_bytes', v_check.size_bytes, 'side', v_side));
+    jsonb_build_object('campaign_id', p_campaign, 'kind', p_kind, 'title', v_title, 'mime', v_check.mime,
+                       'size_bytes', v_check.size_bytes, 'side', v_side));
   return v_asset;
 end $$;
 
@@ -302,6 +414,7 @@ declare
   v_side text := internal.campaign_actor(p_campaign);
   v_status public.campaign_status;
   v_url text := btrim(coalesce(p_url, ''));
+  v_title text;
   v_asset uuid;
 begin
   select c.status into v_status from public.campaigns c where c.id = p_campaign for update;
@@ -311,15 +424,16 @@ begin
   if p_kind is null or not internal.is_http_url(v_url) then
     perform internal.fail('VALIDATION_FAILED');
   end if;
-  if (select count(*) from public.campaign_assets a where a.campaign_id = p_campaign) >= 50 then
+  if (select count(*) from public.campaign_assets a where a.campaign_id = p_campaign) >= internal.content_max_items() then
     perform internal.fail('TOO_MANY_FILES');
   end if;
+  v_title := internal.clean_text(p_title, 160);
   insert into public.campaign_assets (campaign_id, url, kind, title, visible_to_clippers, added_by, created_at)
-  values (p_campaign, v_url, p_kind, internal.clean_text(p_title, 160),
+  values (p_campaign, v_url, p_kind, v_title,
           internal.asset_starts_visible(p_kind, v_side, v_status), authz.uid(), clock_timestamp())
   returning id into v_asset;
   perform internal.audit_write('campaign.asset_added', 'campaign_assets', v_asset, null,
-    jsonb_build_object('campaign_id', p_campaign, 'kind', p_kind, 'link', true, 'side', v_side));
+    jsonb_build_object('campaign_id', p_campaign, 'kind', p_kind, 'title', v_title, 'link', true, 'side', v_side));
   return v_asset;
 end $$;
 
@@ -356,28 +470,39 @@ begin
               else jsonb_build_object('bucket', v_file.bucket, 'path', v_file.path) end;
 end $$;
 
--- The agency decides what clippers see.
+-- The agency decides what clippers see, for as long as the campaign takes content. Asking
+-- for what is already so changes nothing and records nothing.
 create function public.cmd_campaign_set_asset_visibility(p_asset uuid, p_visible boolean) returns void
 language plpgsql security definer set search_path = '' as $$
 declare
-  v_campaign uuid;
+  v_asset public.campaign_assets;
+  v_status public.campaign_status;
 begin
-  select a.campaign_id into v_campaign from public.campaign_assets a where a.id = p_asset;
+  select * into v_asset from public.campaign_assets a where a.id = p_asset;
   if not found then
     if authz.uid() is null then
       perform internal.fail('UNAUTHENTICATED');
     end if;
     perform internal.fail('NOT_FOUND');
   end if;
-  if internal.campaign_actor(v_campaign) <> 'agency' then
+  if internal.campaign_actor(v_asset.campaign_id) <> 'agency' then
     perform internal.fail('FORBIDDEN');
+  end if;
+  select c.status into v_status from public.campaigns c where c.id = v_asset.campaign_id for update;
+  if not internal.campaign_takes_content(v_status) then
+    perform internal.fail('INVALID_STATE');
   end if;
   if p_visible is null then
     perform internal.fail('VALIDATION_FAILED');
   end if;
-  update public.campaign_assets set visible_to_clippers = p_visible where id = p_asset;
+  update public.campaign_assets set visible_to_clippers = p_visible
+   where id = p_asset and visible_to_clippers is distinct from p_visible;
+  if not found then
+    return;
+  end if;
   perform internal.audit_write('campaign.asset_visibility', 'campaign_assets', p_asset, null,
-    jsonb_build_object('campaign_id', v_campaign, 'visible_to_clippers', p_visible));
+    jsonb_build_object('campaign_id', v_asset.campaign_id, 'kind', v_asset.kind, 'title', v_asset.title,
+                       'visible_to_clippers', p_visible));
 end $$;
 
 -- The application server asks before deleting an object from storage: true when no record
@@ -389,7 +514,73 @@ begin
     return false;
   end if;
   delete from internal.upload_checks u where u.bucket = p_bucket and u.path = p_path;
+  if p_bucket = 'campaign-assets' then
+    delete from internal.upload_tickets t where t.path = p_path;
+  end if;
   return true;
+end $$;
+
+-- For the server's clean-up: objects in the bucket that no record points at — an upload
+-- that was never attached, or an item whose object could not be deleted when it was
+-- removed. Oldest first, at most 200 a call. Whatever is asked, nothing younger than an
+-- hour is listed, so a file that is being attached right now is never taken for a stray.
+-- The server asks cmd_file_release for each before deleting it.
+create function public.upload_orphans(p_older_than interval default interval '1 day')
+returns table (bucket text, path text)
+language sql stable security definer set search_path = '' as $$
+  select o.bucket_id, o.name
+    from storage.objects o
+   where o.bucket_id = 'campaign-assets'
+     and o.created_at < now() - greatest(coalesce(p_older_than, interval '1 day'), interval '1 hour')
+     and not exists (select 1 from public.files f where f.bucket = o.bucket_id and f.path = o.name)
+   order by o.created_at, o.name
+   limit 200
+$$;
+
+-- What the upload form needs to know before it asks: the accepted types, the size limit of
+-- each class in megabytes, and how many items a campaign holds. For any signed-in person.
+create function public.upload_rules() returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object(
+    'types', to_jsonb(internal.upload_types()),
+    'limits_mb', jsonb_build_object(
+      'video', internal.upload_limit_mb('video'),
+      'image', internal.upload_limit_mb('image'),
+      'document', internal.upload_limit_mb('document')),
+    'max_items', internal.content_max_items())
+   where authz.uid() is not null
+$$;
+
+-- Opening a file. Answers whoever may read the `files` row — the same rule as the
+-- files_read policy above, written again here because this function reads past the policy —
+-- and records that they asked (SECURITY-PLAN §3.7: every access to a raw file). The
+-- application then asks storage for a short-lived download link with the person's own
+-- session, so the bucket's policy is asked once more.
+create function public.cmd_file_open(p_file uuid) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_file public.files;
+  v_title text;
+begin
+  if authz.uid() is null then
+    perform internal.fail('UNAUTHENTICATED');
+  end if;
+  select f.* into v_file
+    from public.files f
+   where f.id = p_file
+     and (f.owner_user_id = authz.uid()
+          or authz.is_agency()
+          or f.org_id = any (authz.brand_orgs())
+          or authz.clipper_file(f.id));
+  if not found then
+    perform internal.fail('NOT_FOUND');
+  end if;
+  select a.title into v_title from public.campaign_assets a where a.file_id = v_file.id;
+  perform internal.audit_write('file.opened', 'files', v_file.id, null,
+    jsonb_build_object('campaign_id', v_file.campaign_id, 'purpose', v_file.purpose));
+  return jsonb_build_object(
+    'bucket', v_file.bucket, 'path', v_file.path, 'mime', v_file.mime, 'size_bytes', v_file.size_bytes,
+    'title', v_title, 'campaign_id', v_file.campaign_id);
 end $$;
 
 -- A campaign's content with who added it, for the agency and the client (the client sees

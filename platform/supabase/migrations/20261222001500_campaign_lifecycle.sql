@@ -282,7 +282,11 @@ end $$;
 -- agency's settings when left empty.
 --   p_terms: { pricing_model, rate_per_1000, fixed_reward, min_views, clip_cap, clipper_cap,
 --              rewards_budget, fee_model, review_reserve_pct, close_submissions_pct,
---              earning_window_days, hold_days, client_can_review, starts_at, ends_at }
+--              earning_window_days, hold_days, client_can_review, starts_at, ends_at,
+--              audience_rule }
+-- `audience_rule` is the audience condition in words (BR-4.7), at most 500 characters; left
+-- out or empty, the campaign has none. It is kept as a JSON string in campaigns.audience_rule,
+-- which is how clippers read it from clipper_campaigns. Checking it is Module 6's work.
 create function public.cmd_campaign_set_terms(p_campaign uuid, p_terms jsonb) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare
@@ -303,15 +307,18 @@ declare
   v_min bigint;
   v_clip_cap bigint;
   v_clipper_cap bigint;
+  v_audience text;
 begin
   if v_row.status <> 'in_review' then
     perform internal.fail('INVALID_STATE');
   end if;
   begin
     if jsonb_typeof(t) <> 'object' or (t ->> 'pricing_model') is null
-       or (t ->> 'pricing_model') not in ('cpm', 'fixed', 'hybrid') then
+       or (t ->> 'pricing_model') not in ('cpm', 'fixed', 'hybrid')
+       or jsonb_typeof(t -> 'audience_rule') not in ('string', 'null') then
       perform internal.fail('VALIDATION_FAILED');
     end if;
+    v_audience := internal.clean_text(t ->> 'audience_rule', 500);
     v_model := (t ->> 'pricing_model')::public.pricing_t;
     v_rate := case when v_model in ('cpm', 'hybrid') then internal.clean_amount((t ->> 'rate_per_1000')::bigint, true) end;
     v_fixed := case when v_model in ('fixed', 'hybrid') then internal.clean_amount((t ->> 'fixed_reward')::bigint, true) end;
@@ -360,13 +367,15 @@ begin
          client_can_review = coalesce((t ->> 'client_can_review')::boolean, false),
          starts_at = v_starts,
          ends_at = v_ends,
+         audience_rule = to_jsonb(v_audience),
          managed_by = coalesce(managed_by, authz.uid())
    where id = p_campaign;
   perform internal.audit_write('campaign.terms_set', 'campaigns', p_campaign,
     jsonb_build_object('rewards_budget', v_row.rewards_budget, 'fee_amount', v_row.fee_amount, 'rate_per_1000', v_row.rate_per_1000,
                        'fixed_reward', v_row.fixed_reward, 'pricing_model', v_row.pricing_model),
     jsonb_build_object('rewards_budget', v_budget, 'fee_amount', v_fee, 'fee_model', v_fee_model, 'rate_per_1000', v_rate,
-                       'fixed_reward', v_fixed, 'pricing_model', v_model, 'starts_at', v_starts, 'ends_at', v_ends));
+                       'fixed_reward', v_fixed, 'pricing_model', v_model, 'starts_at', v_starts, 'ends_at', v_ends,
+                       'audience_rule', v_audience));
   return jsonb_build_object('fee_amount', v_fee);
 end $$;
 
@@ -465,6 +474,11 @@ begin
 end $$;
 
 -- BR-2.3  in_review → approved: the commercial terms are complete and become fixed.
+-- The instructions may have been published before the prices were final, so the current
+-- version's snapshot of the terms is brought up to what is being approved. Nobody can have
+-- accepted a version yet — a campaign is joined only once it runs — so the version a clipper
+-- accepts always carries the approved prices. It is the one change a version ever sees, and
+-- the table allows it only here, while the campaign is still in review (migration 0017).
 create function public.cmd_campaign_approve(p_campaign uuid) returns void
 language plpgsql security definer set search_path = '' as $$
 declare
@@ -488,6 +502,9 @@ begin
     perform internal.fail('CAMPAIGN_ENDED');
   end if;
   update public.campaigns set managed_by = coalesce(managed_by, authz.uid()) where id = p_campaign;
+  update public.campaign_terms_versions v
+     set terms = internal.campaign_terms_snapshot(p_campaign)
+   where v.campaign_id = p_campaign and v.version = v_row.current_terms_version;
   perform internal.campaign_transition(p_campaign, 'approved');
   perform internal.notify_brand(v_row.org_id, 'campaign.approved',
     'اعتُمدت الحملة: ' || v_row.code, 'Campaign approved: ' || v_row.code, internal.campaign_link('brand', p_campaign));
@@ -791,7 +808,8 @@ begin
   end if;
   perform internal.campaign_transition(p_campaign, 'cancelled', v_reason);
   if v_refunded > 0 then
-    perform internal.audit_write('campaign.funding_refunded', 'campaigns', p_campaign, null, jsonb_build_object('amount', v_refunded));
+    perform internal.audit_write('campaign.funding_refunded', 'campaigns', p_campaign, null,
+      jsonb_build_object('amount', v_refunded, 'simulated', internal.ledger_is_simulated()));
   end if;
   if v_side = 'agency' then
     perform internal.notify_brand(v_row.org_id, 'campaign.cancelled',
@@ -974,14 +992,16 @@ begin
   perform internal.audit_write('campaign.left', 'campaign_participants', null, null, jsonb_build_object('campaign_id', p_campaign));
 end $$;
 
--- The campaign manager takes a clipper out of a campaign; they cannot join it again.
+-- The campaign manager takes a clipper out of a campaign; they cannot join it again. The
+-- reason is kept on the participation (column added in migration 0017), where the clipper
+-- reads it on their own row.
 create function public.cmd_campaign_remove_participant(p_campaign uuid, p_clipper uuid, p_reason text) returns void
 language plpgsql security definer set search_path = '' as $$
 declare
   v_row public.campaigns := internal.campaign_for_manager(p_campaign);
   v_reason text := internal.required_reason(p_reason);
 begin
-  update public.campaign_participants set status = 'removed'
+  update public.campaign_participants set status = 'removed', removal_reason = v_reason
    where campaign_id = p_campaign and clipper_id = p_clipper and status <> 'removed';
   if not found then
     perform internal.fail('NOT_FOUND');
@@ -997,22 +1017,122 @@ begin
 end $$;
 
 -- ── Reading, where plain row access is not enough ──────────────────────────
--- The campaign's history with the name of whoever acted and on whose side, so the client
--- sees what the agency did on their behalf, and by whom (journey R5).
-create function public.campaign_timeline(p_campaign uuid)
-returns table (at timestamptz, from_status public.campaign_status, to_status public.campaign_status,
-               reason text, actor_name text, actor_side text)
+-- Which campaign an audit row is about (as text), for the kinds of row a campaign's history
+-- is built from. The index that finds a campaign's rows is made on this same function
+-- (migration 0017), so the two cannot drift apart.
+create function internal.audit_campaign(p_entity text, p_entity_id uuid, p_before jsonb, p_after jsonb) returns text
+language sql immutable set search_path = '' as $$
+  select case
+    when p_entity = 'campaigns' then p_entity_id::text
+    when p_entity in ('campaign_assets', 'campaign_participants', 'funding_records')
+      then coalesce(p_after ->> 'campaign_id', p_before ->> 'campaign_id')
+  end
+$$;
+
+-- Who is shown a campaign's money: finance, the campaign manager, and the client's people
+-- who may see billing. One rule for campaign_funding() and for the amounts in the timeline.
+create function internal.can_see_funding(p_campaign uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
-  select e.at, e.from_status, e.to_status, e.reason, p.full_name,
-         case when e.actor_id is null then 'system'
+  select authz.has_agency_role('finance', 'campaign_manager') or authz.brand_campaign_with(p_campaign, 'view_billing')
+$$;
+
+-- The campaign's history, oldest first, with the name of whoever acted and on whose side,
+-- so the client sees what the agency did on their behalf, and by whom (journey R5). For the
+-- agency and the campaign's client; anyone else gets no rows.
+--
+-- It is read from the audit log, where every command leaves a row — changes of state too
+-- (internal.campaign_transition writes one beside each state event) — in the order the rows
+-- were written. `kind` says what happened, and which of the other columns are filled:
+--   created                  to_status 'draft', on_behalf (the agency started it for the client)
+--   state                    from_status, to_status, reason
+--   draft_updated            —
+--   content_added / content_removed / content_shown / content_hidden
+--                            subject (the item's title, may be null), content_kind
+--   terms_set                — (the figures are on the campaign itself)
+--   instructions_published   terms_version, reason (the note written with the change)
+--   pause_requested          reason
+--   pause_request_dismissed  reason (what the request said)
+--   submissions_closed       — (the set share of the budget was reached, BR-2.13)
+--   funding_recorded         amount, simulated
+--   funding_confirmed        amount (rewards + fee + VAT), simulated
+--   funding_refunded         amount, simulated
+--   participant_removed      reason; subject (the clipper's display name) for the agency only
+--   settled                  — (a campaign cancelled while running, settled; it stays cancelled)
+-- `amount` is filled only for a caller who may see campaign_funding(). `actor_side` is
+-- 'agency', 'brand' or 'system', as it stood when the step was taken: it is written with
+-- the audit row, so it does not change when someone later leaves the agency.
+create function public.campaign_timeline(p_campaign uuid)
+returns table (
+  at timestamptz, kind text, from_status public.campaign_status, to_status public.campaign_status,
+  reason text, actor_name text, actor_side text, on_behalf boolean, subject text,
+  content_kind public.asset_kind, terms_version int, amount bigint, simulated boolean
+)
+language sql stable security definer set search_path = '' as $$
+  with caller as (
+    select authz.is_agency() as agency,
+           authz.is_agency() or authz.brand_campaign(p_campaign) as allowed,
+           internal.can_see_funding(p_campaign) as money
+  ),
+  steps as (
+    select a.id, a.at, a.actor_id, a.actor_role, a.before as b, a.after as f,
+           case
+             when a.action = 'campaign.created' then 'created'
+             when a.action = 'campaign.draft_updated' then 'draft_updated'
+             when a.action = 'campaign.asset_added' then 'content_added'
+             when a.action = 'campaign.asset_removed' then 'content_removed'
+             when a.action = 'campaign.asset_visibility' then
+               case when (a.after ->> 'visible_to_clippers')::boolean then 'content_shown' else 'content_hidden' end
+             when a.action = 'campaign.terms_set' then 'terms_set'
+             when a.action = 'campaign.terms_published' then 'instructions_published'
+             when a.action = 'campaign.pause_requested' then 'pause_requested'
+             when a.action = 'campaign.pause_request_dismissed' then 'pause_request_dismissed'
+             when a.action = 'campaign.submissions_closed' then 'submissions_closed'
+             when a.action = 'campaign.funding_refunded' then 'funding_refunded'
+             when a.action = 'funding.recorded' then 'funding_recorded'
+             when a.action = 'funding.confirmed' then 'funding_confirmed'
+             when a.action = 'campaign.participant_removed' then 'participant_removed'
+             -- A change of state: campaign.<new state>, with the state it left in `before`.
+             when a.entity = 'campaigns' and a.before ? 'status' and a.after ? 'status' then 'state'
+             when a.action = 'campaign.settled' then 'settled'
+           end as kind
+      from public.audit_log a
+     where internal.audit_campaign(a.entity, a.entity_id, a.before, a.after) = p_campaign::text
+  )
+  select s.at,
+         s.kind,
+         case when s.kind = 'state' then (s.b ->> 'status')::public.campaign_status end,
+         case s.kind when 'state' then (s.f ->> 'status')::public.campaign_status
+                     when 'created' then 'draft'::public.campaign_status end,
+         case s.kind when 'state' then s.f ->> 'reason'
+                     when 'instructions_published' then s.f ->> 'note'
+                     when 'pause_requested' then s.f ->> 'reason'
+                     when 'pause_request_dismissed' then s.b ->> 'reason'
+                     when 'participant_removed' then s.f ->> 'reason' end,
+         p.full_name,
+         case when s.actor_id is null then 'system'
+              when s.actor_role in ('agency', 'brand') then s.actor_role
               when exists (select 1 from public.memberships m
-                            where m.user_id = e.actor_id and m.org_id = authz.agency_org()) then 'agency'
-              else 'brand' end
-    from public.campaign_state_events e
-    left join public.profiles p on p.id = e.actor_id
-   where e.campaign_id = p_campaign
-     and (authz.is_agency() or authz.brand_campaign(p_campaign))
-   order by e.at, e.id
+                            where m.user_id = s.actor_id and m.org_id = authz.agency_org()) then 'agency'
+              else 'brand' end,
+         case when s.kind = 'created' then (s.f ->> 'on_behalf')::boolean end,
+         case when s.kind in ('content_added', 'content_removed', 'content_shown', 'content_hidden')
+                then coalesce(s.f ->> 'title', s.b ->> 'title')
+              when s.kind = 'participant_removed' and c.agency
+                then (select k.display_name from public.clipper_profiles k where k.user_id::text = s.f ->> 'clipper_id') end,
+         case when s.kind in ('content_added', 'content_removed', 'content_shown', 'content_hidden')
+                then coalesce(s.f ->> 'kind', s.b ->> 'kind')::public.asset_kind end,
+         case when s.kind = 'instructions_published' then (s.f ->> 'version')::int end,
+         case when c.money then
+           case s.kind when 'funding_recorded' then (s.f ->> 'amount')::bigint
+                       when 'funding_confirmed' then (s.f ->> 'total')::bigint
+                       when 'funding_refunded' then (s.f ->> 'amount')::bigint end end,
+         case when s.kind in ('funding_recorded', 'funding_confirmed', 'funding_refunded')
+                then (s.f ->> 'simulated')::boolean end
+    from steps s
+    cross join caller c
+    left join public.profiles p on p.id = s.actor_id
+   where c.allowed and s.kind is not null
+   order by s.id
 $$;
 
 -- Who is in a campaign, for the agency: name, state, accepted version.

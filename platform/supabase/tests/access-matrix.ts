@@ -246,6 +246,7 @@ export const callable: Record<'anon' | 'authenticated' | 'service_role_only', st
     'cmd_clipper_reinstate',
     'cmd_clipper_suspend',
     'cmd_complete_signup',
+    'cmd_file_open',
     'cmd_funding_confirm',
     'cmd_funding_record',
     'cmd_invite_member',
@@ -259,6 +260,14 @@ export const callable: Record<'anon' | 'authenticated' | 'service_role_only', st
     'session_context',
     'signup_options',
     'team_members',
+    'upload_rules',
   ],
-  service_role_only: ['cmd_file_attest', 'cmd_file_release', 'cmd_rate_limit', 'cmd_run_due_campaigns', 'cmd_submit_inquiry'],
+  service_role_only: [
+    'cmd_file_attest',
+    'cmd_file_release',
+    'cmd_rate_limit',
+    'cmd_run_due_campaigns',
+    'cmd_submit_inquiry',
+    'upload_orphans',
+  ],
 };

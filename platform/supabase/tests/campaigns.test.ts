@@ -1,4 +1,4 @@
-// Campaigns (migrations 0014–0016): content, the lifecycle of BUSINESS-RULES §2, joining (§8),
+// Campaigns (migrations 0014–0017): content, the lifecycle of BUSINESS-RULES §2, joining (§8),
 // clients, clipper decisions and funding. Every command is called as a signed-in person,
 // the way the application calls it; test names carry the rule they prove.
 import { afterAll, describe, expect, it } from 'vitest';
@@ -161,7 +161,9 @@ describe('BR-2 · starting a campaign', () => {
         db, 'select created_by, managed_by, status::text, org_id from public.campaigns where id = $1', [onBehalf]);
       expect(row).toEqual({ created_by: world.users.manager, managed_by: world.users.manager, status: 'draft', org_id: world.orgs.A });
       const timeline = await readAs<{ actor_side: string; to_status: string }>(db, world, 'ownerA', 'select * from public.campaign_timeline($1)', [onBehalf]);
-      expect(timeline).toMatchObject([{ actor_side: 'agency', to_status: 'draft', actor_name: 'manager' }]);
+      expect(timeline).toMatchObject([{ kind: 'created', on_behalf: true, actor_side: 'agency', to_status: 'draft', actor_name: 'manager' }]);
+      const own = await readAs(db, world, 'ownerA', 'select * from public.campaign_timeline($1)', [(byOwner as { value: string }).value]);
+      expect(own).toMatchObject([{ kind: 'created', on_behalf: false, actor_side: 'brand', to_status: 'draft', actor_name: 'ownerA' }]);
 
       for (const who of ['reviewer', 'finance', 'community'] as const) {
         expect(await call(db, world, who, CREATE, draftParams(world.orgs.A))).toEqual(fails('FORBIDDEN'));
@@ -220,7 +222,7 @@ describe('BR-2 · starting a campaign', () => {
       expect(told.n).toBe(1);
       // The client reads the note in the campaign's history, and may send the campaign again.
       const timeline = await readAs<{ reason: string | null }>(db, world, 'ownerA', 'select * from public.campaign_timeline($1)', [campaign]);
-      expect(timeline.at(-1)).toMatchObject({ from_status: 'in_review', to_status: 'draft', reason: 'نحتاج رابط الحلقة كاملة', actor_side: 'agency' });
+      expect(timeline.at(-1)).toMatchObject({ kind: 'state', from_status: 'in_review', to_status: 'draft', reason: 'نحتاج رابط الحلقة كاملة', actor_side: 'agency' });
       await run(db, world, 'ownerA', 'public.cmd_campaign_submit($1)', [campaign]);
     });
   });
@@ -307,6 +309,66 @@ describe('BR-2 · commercial terms and approval', () => {
         { label: 'owner', kind: 'campaign.awaiting_funding' },
         { label: 'ownerA', kind: 'campaign.approved' },
       ]);
+    });
+  });
+
+  it('BR-2.3 gives the approved version of the instructions the approved prices, even when it was published first', async () => {
+    await inWorld(async (db, world) => {
+      const campaign = await inReview(db, world);
+      const setTerms = (over: Record<string, unknown>) =>
+        run(db, world, 'manager', 'public.cmd_campaign_set_terms($1, $2::jsonb)', [campaign, JSON.stringify(baseTerms(over))]);
+      await setTerms({ rate_per_1000: 300 });
+      await run(db, world, 'manager', PUBLISH, [campaign, instructions, null, '{"disclosure": true}', null, null]);
+      await setTerms({ rate_per_1000: 650, clip_cap: 40_000 }); // the prices change after the instructions were published
+      const version = () => one<Record<string, unknown>>(db,
+        `select terms ->> 'rate_per_1000' as rate, terms ->> 'clip_cap' as cap, terms ->> 'fee_amount' as fee, body_ar, requirements
+           from public.campaign_terms_versions where campaign_id = $1 and version = 1`, [campaign]);
+      expect(await version()).toMatchObject({ rate: '300', cap: '50000' });
+
+      // Nothing else about a version changes, in review or ever; a version is not deleted either.
+      const refused = async (sql: string) => {
+        await db.query('savepoint version');
+        await expect(db.query(sql, [campaign]), sql).rejects.toThrow('IMMUTABLE_RECORD');
+        await db.query('rollback to savepoint version');
+      };
+      for (const change of [`body_ar = 'تعليمات أخرى تماماً'`, `requirements = '{"disclosure": false}'`, 'version = 7',
+                            `terms = '{}', change_note = 'تعديل'`, `published_at = now() - interval '1 day'`]) {
+        await refused(`update public.campaign_terms_versions set ${change} where campaign_id = $1`);
+      }
+      await refused('delete from public.campaign_terms_versions where campaign_id = $1');
+
+      await run(db, world, 'manager', 'public.cmd_campaign_approve($1)', [campaign]);
+      expect(await version()).toEqual({ rate: '650', cap: '40000', fee: '300000', body_ar: instructions, requirements: { disclosure: true } });
+      // Once approved, the snapshot is as fixed as the rest of the version.
+      await refused(`update public.campaign_terms_versions set terms = '{"rate_per_1000": 1}' where campaign_id = $1`);
+      expect(await version()).toMatchObject({ rate: '650' });
+    });
+  });
+
+  it('BR-4.7 keeps the audience condition with the terms, in words, and shows it to clippers', async () => {
+    await inWorld(async (db, world) => {
+      const campaign = await inReview(db, world);
+      const setTerms = (over: Record<string, unknown>) =>
+        call(db, world, 'manager', 'public.cmd_campaign_set_terms($1, $2::jsonb)', [campaign, JSON.stringify(baseTerms(over))]);
+      const stored = () => one<{ rule: unknown; type: string | null }>(db,
+        'select audience_rule as rule, jsonb_typeof(audience_rule) as type from public.campaigns where id = $1', [campaign]);
+      expect(await setTerms({ audience_rule: 'س'.repeat(501) })).toEqual(fails('VALIDATION_FAILED'));
+      expect(await setTerms({ audience_rule: { country: 'SA' } })).toEqual(fails('VALIDATION_FAILED')); // words, not a structure
+      expect(await setTerms({ audience_rule: 50 })).toEqual(fails('VALIDATION_FAILED'));
+      expect(await setTerms({ audience_rule: '  نصف المشاهدات على الأقل من السعودية  ' })).toEqual(OK);
+      expect(await stored()).toEqual({ rule: 'نصف المشاهدات على الأقل من السعودية', type: 'string' });
+      expect(await setTerms({ audience_rule: 'س'.repeat(500) })).toEqual(OK);
+      // Leaving it out, or empty, means the campaign has none.
+      expect(await setTerms({})).toEqual(OK);
+      expect(await stored()).toEqual({ rule: null, type: null });
+      expect(await setTerms({ audience_rule: 'شرط' })).toEqual(OK);
+      expect(await setTerms({ audience_rule: '   ' })).toEqual(OK);
+      expect(await stored()).toEqual({ rule: null, type: null });
+      expect(await setTerms({ audience_rule: null })).toEqual(OK);
+
+      const running = await active(db, world, { audience_rule: 'نصف المشاهدات على الأقل من السعودية' });
+      const shown = await readAs(db, world, 'clipperX', 'select audience_rule from public.clipper_campaigns where id = $1', [running]);
+      expect(shown).toEqual([{ audience_rule: 'نصف المشاهدات على الأقل من السعودية' }]);
     });
   });
 
@@ -474,6 +536,9 @@ describe('BR-2 · funding and running', () => {
       expect(await call(db, world, 'clipperX', 'public.cmd_campaign_join($1, 1)', [campaign])).toEqual(OK);
       const shown = await readAs<{ budget_remaining_pct: number }>(db, world, 'clipperX', 'select budget_remaining_pct from public.clipper_campaigns where id = $1', [campaign]);
       expect(shown).toEqual([{ budget_remaining_pct: 10 }]);
+      // The client reads in the campaign's history that it happened, and that nobody did it by hand.
+      const history = await readAs(db, world, 'ownerA', 'select * from public.campaign_timeline($1)', [campaign]);
+      expect(history.at(-1)).toMatchObject({ kind: 'submissions_closed', actor_side: 'system', actor_name: null });
     });
   });
 });
@@ -509,6 +574,15 @@ describe('BR-2 · ending a campaign', () => {
       // A cancelled campaign cannot be funded or activated again.
       expect(await call(db, world, 'finance', 'public.cmd_funding_confirm($1)', [funded])).toEqual(fails('INVALID_STATE'));
       expect(await call(db, world, 'manager', 'public.cmd_campaign_activate($1)', [funded])).toEqual(fails('INVALID_STATE'));
+      // The history ends with the cancellation and the money coming back; the amount is for those who see billing.
+      const ending = (who: keyof World['users']) =>
+        readAs<Record<string, unknown>>(db, world, who, 'select kind, to_status::text, reason, amount, simulated, actor_name, actor_side from public.campaign_timeline($1)', [funded])
+          .then((rows) => rows.slice(-2));
+      expect(await ending('billingA')).toEqual([
+        { kind: 'state', to_status: 'cancelled', reason: 'أُجّل الإطلاق', amount: null, simulated: null, actor_name: 'ownerA', actor_side: 'brand' },
+        { kind: 'funding_refunded', to_status: null, reason: null, amount: 2_645_000, simulated: true, actor_name: 'ownerA', actor_side: 'brand' },
+      ]);
+      expect((await ending('memberA'))[1]).toMatchObject({ kind: 'funding_refunded', amount: null, simulated: true });
     });
   });
 
@@ -545,6 +619,12 @@ describe('BR-2 · ending a campaign', () => {
       expect(await status(db, campaign)).toBe('cancelled'); // it never completed
       expect(await call(db, world, 'finance', 'public.cmd_campaign_settle($1)', [campaign])).toEqual(fails('INVALID_STATE'));
       expect(await reconcile(db)).toEqual([]);
+      // No change of state went with that settlement; the history says it happened all the same.
+      const history = await readAs(db, world, 'ownerA', 'select * from public.campaign_timeline($1)', [campaign]);
+      expect(history.slice(-2)).toMatchObject([
+        { kind: 'state', from_status: 'active', to_status: 'cancelled', actor_name: 'owner', actor_side: 'agency' },
+        { kind: 'settled', from_status: null, to_status: null, actor_name: 'finance', actor_side: 'agency' },
+      ]);
     });
   });
 
@@ -660,6 +740,109 @@ describe('BR-2.14 · the state machine itself', () => {
         'campaign.created', 'campaign.in_review', 'campaign.terms_set', 'campaign.terms_published', 'campaign.approved',
         'campaign.active', 'campaign.paused', 'campaign.active', 'campaign.completed', 'campaign.settled',
       ]);
+    });
+  });
+});
+
+describe('the campaign history (journey R5)', () => {
+  const UPDATE = `public.cmd_campaign_update_draft($1, $2, $3, $4, $5, $6, $7::public.platform_t[], $8)`;
+  type Step = Record<string, unknown>;
+
+  it('shows the client and the agency every step in order, with who took it and on whose side', async () => {
+    await inWorld(async (db, world) => {
+      const campaign = await newDraft(db, world, 'manager'); // the agency starts it for the client
+      await run(db, world, 'ownerA', UPDATE, [campaign, ...draftParams(world.orgs.A).slice(1)]);
+      await run(db, world, 'ownerA', `public.cmd_campaign_add_link($1, 'https://example.test/episode-12', 'raw', 'الحلقة ١٢')`, [campaign]);
+      const brief = await run<string>(db, world, 'manager', `public.cmd_campaign_add_link($1, 'https://example.test/brief', 'brief', 'ملخص الحملة')`, [campaign]);
+      await run(db, world, 'manager', 'public.cmd_campaign_set_asset_visibility($1, true)', [brief]);
+      await run(db, world, 'manager', 'public.cmd_campaign_set_asset_visibility($1, false)', [brief]);
+      await run(db, world, 'manager', 'public.cmd_campaign_remove_asset($1)', [brief]);
+      await run(db, world, 'ownerA', 'public.cmd_campaign_submit($1)', [campaign]);
+      await run(db, world, 'manager', 'public.cmd_campaign_set_terms($1, $2::jsonb)', [campaign, JSON.stringify(baseTerms())]);
+      await run(db, world, 'manager', PUBLISH, [campaign, instructions, null, '{}', null, null]);
+      await run(db, world, 'manager', 'public.cmd_campaign_approve($1)', [campaign]);
+      const paid = await fund(db, world, campaign);
+      await run(db, world, 'manager', 'public.cmd_campaign_activate($1)', [campaign]);
+      await run(db, world, 'ownerA', 'public.cmd_campaign_request_pause($1, $2)', [campaign, 'نراجع المحتوى مع الضيف']);
+      await run(db, world, 'manager', 'public.cmd_campaign_dismiss_pause_request($1)', [campaign]);
+      await run(db, world, 'clipperX', 'public.cmd_campaign_join($1, 1)', [campaign]); // joining is not the client's business
+      await run(db, world, 'manager', 'public.cmd_campaign_remove_participant($1, $2, $3)', [campaign, world.users.clipperX, 'نشر محتوى من خارج المصادر']);
+      await run(db, world, 'manager', PUBLISH, [campaign, instructions, null, '{}', 'توضيح طريقة ذكر الراعي', null]);
+
+      const history = (who: keyof World['users']) =>
+        readAs<Step>(db, world, who, 'select * from public.campaign_timeline($1)', [campaign]);
+      const blank = {
+        from_status: null, to_status: null, reason: null, on_behalf: null, subject: null,
+        content_kind: null, terms_version: null, amount: null, simulated: null,
+      };
+      const by = (name: string, side: string) => ({ actor_name: name, actor_side: side });
+      const total = paid.total;
+      const expected: Step[] = [
+        { ...blank, kind: 'created', to_status: 'draft', on_behalf: true, ...by('manager', 'agency') },
+        { ...blank, kind: 'draft_updated', ...by('ownerA', 'brand') },
+        { ...blank, kind: 'content_added', subject: 'الحلقة ١٢', content_kind: 'raw', ...by('ownerA', 'brand') },
+        { ...blank, kind: 'content_added', subject: 'ملخص الحملة', content_kind: 'brief', ...by('manager', 'agency') },
+        { ...blank, kind: 'content_shown', subject: 'ملخص الحملة', content_kind: 'brief', ...by('manager', 'agency') },
+        { ...blank, kind: 'content_hidden', subject: 'ملخص الحملة', content_kind: 'brief', ...by('manager', 'agency') },
+        { ...blank, kind: 'content_removed', subject: 'ملخص الحملة', content_kind: 'brief', ...by('manager', 'agency') },
+        { ...blank, kind: 'state', from_status: 'draft', to_status: 'in_review', ...by('ownerA', 'brand') },
+        { ...blank, kind: 'terms_set', ...by('manager', 'agency') },
+        { ...blank, kind: 'instructions_published', terms_version: 1, ...by('manager', 'agency') },
+        { ...blank, kind: 'state', from_status: 'in_review', to_status: 'approved', ...by('manager', 'agency') },
+        { ...blank, kind: 'funding_recorded', amount: total, simulated: true, ...by('finance', 'agency') },
+        { ...blank, kind: 'funding_confirmed', amount: total, simulated: true, ...by('finance', 'agency') },
+        { ...blank, kind: 'state', from_status: 'approved', to_status: 'active', ...by('manager', 'agency') },
+        { ...blank, kind: 'pause_requested', reason: 'نراجع المحتوى مع الضيف', ...by('ownerA', 'brand') },
+        { ...blank, kind: 'pause_request_dismissed', reason: 'نراجع المحتوى مع الضيف', ...by('manager', 'agency') },
+        { ...blank, kind: 'participant_removed', reason: 'نشر محتوى من خارج المصادر', ...by('manager', 'agency') },
+        { ...blank, kind: 'instructions_published', terms_version: 2, reason: 'توضيح طريقة ذكر الراعي', ...by('manager', 'agency') },
+      ];
+      const strip = (rows: Step[]) =>
+        rows.map((row) => Object.fromEntries(Object.entries(row).filter(([column]) => column !== 'at')));
+
+      // The client's owner sees it all, money included, but not which clipper was removed.
+      const seenByOwner = await history('ownerA');
+      expect(strip(seenByOwner)).toEqual(expected);
+      const times = seenByOwner.map((r) => (r.at as Date).getTime());
+      expect(times).toEqual([...times].sort((a, b) => a - b)); // oldest first
+      expect(new Set(times).size).toBe(times.length); // each step has its own moment, also within one transaction
+      expect(strip(await history('billingA'))).toEqual(expected);
+      // Amounts are for those who may see the campaign's funding (campaign_funding()), on either side.
+      const withoutMoney = expected.map((step) => ({ ...step, amount: null }));
+      expect(strip(await history('memberA'))).toEqual(withoutMoney);
+      expect(strip(await history('teamA'))).toEqual(withoutMoney);
+      // The agency also reads who the clipper was.
+      const named = (rows: Step[]) => rows.map((step) => (step.kind === 'participant_removed' ? { ...step, subject: 'clipperX' } : step));
+      for (const who of ['owner', 'manager', 'finance'] as const) expect(strip(await history(who)), who).toEqual(named(expected));
+      for (const who of ['reviewer', 'community'] as const) expect(strip(await history(who)), who).toEqual(named(withoutMoney));
+      // Nobody else reads a campaign's history.
+      for (const who of ['ownerB', 'clipperX', 'clipperY', 'applicantZ', 'suspendedA', 'outsider'] as const) {
+        expect(await history(who), who).toEqual([]);
+      }
+      expect(await call(db, world, null, 'public.campaign_timeline($1)', [campaign])).toEqual(fails(/permission denied/));
+      // Another campaign's steps are not mixed in.
+      const other = await newDraft(db, world);
+      expect(strip(await history('ownerA'))).toEqual(expected);
+      expect((await readAs(db, world, 'ownerA', 'select * from public.campaign_timeline($1)', [other])).length).toBe(1);
+
+      // The side is the one the person stood on when they acted: it is written with the step
+      // (audit_log.actor_role), so it stays true after they have left the agency.
+      const roles = await db.query(
+        `select distinct actor_role from public.audit_log where internal.audit_campaign(entity, entity_id, before, after) = $1 order by 1`, [campaign]);
+      expect(roles.rows.map((r) => r.actor_role)).toEqual(['agency', 'brand', 'clipper']);
+      await db.query('delete from public.memberships where id = $1', [world.memberships.manager]);
+      expect(strip(await history('ownerA'))).toEqual(expected);
+    });
+  });
+
+  it('finds a campaign’s steps through the index made for it', async () => {
+    await inWorld(async (db, world) => {
+      const campaign = await newDraft(db, world);
+      await db.query('set local enable_seqscan = off');
+      const plan = await db.query(
+        `explain (format json) select id from public.audit_log a
+          where internal.audit_campaign(a.entity, a.entity_id, a.before, a.after) = $1::uuid::text order by a.id`, [campaign]);
+      expect(JSON.stringify(plan.rows[0])).toContain('audit_log_campaign');
     });
   });
 });
@@ -812,6 +995,11 @@ describe('BR-8 · clippers and campaigns', () => {
       expect(await remove('manager', '')).toEqual(fails('REASON_REQUIRED'));
       expect(await remove('manager', 'نشر محتوى من خارج المصادر')).toEqual(OK);
       expect(await call(db, world, 'clipperX', 'public.cmd_campaign_join($1, 1)', [campaign])).toEqual(fails('FORBIDDEN'));
+      // The clipper reads why on their own participation; another clipper sees only their own.
+      const participation = (who: keyof World['users']) =>
+        readAs(db, world, who, 'select status::text, removal_reason from public.campaign_participants where campaign_id = $1', [campaign]);
+      expect(await participation('clipperX')).toEqual([{ status: 'removed', removal_reason: 'نشر محتوى من خارج المصادر' }]);
+      expect(await participation('clipperY')).toEqual([{ status: 'joined', removal_reason: null }]);
       const list = await readAs<{ display_name: string; status: string }>(db, world, 'manager', 'select display_name, status::text from public.campaign_participants_list($1)', [campaign]);
       expect(list).toEqual([{ display_name: 'clipperY', status: 'joined' }, { display_name: 'clipperX', status: 'removed' }]); // X came back later
       expect(await readAs(db, world, 'ownerA', 'select * from public.campaign_participants_list($1)', [campaign])).toEqual([]);
@@ -860,6 +1048,8 @@ describe('campaign content', () => {
       expect(await show('ownerA', false)).toEqual(fails('FORBIDDEN'));
       expect(await show('reviewer', false)).toEqual(fails('FORBIDDEN'));
       expect(await show('manager', false)).toEqual(OK);
+      expect(await call(db, world, 'manager', 'public.cmd_campaign_set_asset_visibility($1, null)', [(raw as { value: string }).value])).toEqual(fails('VALIDATION_FAILED'));
+      expect(await call(db, world, 'manager', 'public.cmd_campaign_set_asset_visibility($1, true)', [randomUUID()])).toEqual(fails('NOT_FOUND'));
     });
   });
 
@@ -872,8 +1062,12 @@ describe('campaign content', () => {
         (await readAs<{ url: string }>(db, world, who, 'select url from public.campaign_assets where campaign_id = $1 order by created_at', [campaign])).map((r) => r.url);
       expect(await urls('clipperX')).toEqual(['https://example.test/episode-12']);
       expect(await urls('clipperY')).toEqual([]); // approved, but not in this campaign
+      const visibilityRows = async () =>
+        (await one<{ n: number }>(db, `select count(*)::int as n from public.audit_log where action = 'campaign.asset_visibility' and entity_id = $1`, [late])).n;
       await run(db, world, 'manager', 'public.cmd_campaign_set_asset_visibility($1, true)', [late]);
       expect(await urls('clipperX')).toEqual(['https://example.test/episode-12', 'https://example.test/bonus']);
+      await run(db, world, 'manager', 'public.cmd_campaign_set_asset_visibility($1, true)', [late]); // already shown: nothing to record
+      expect(await visibilityRows()).toBe(1);
       // What the agency itself adds as raw content is shown straight away.
       await run(db, world, 'manager', 'public.cmd_campaign_add_link($1, $2, $3, $4)', [campaign, 'https://example.test/agency', 'raw', null]);
       expect((await urls('clipperX')).length).toBe(3);
@@ -881,6 +1075,12 @@ describe('campaign content', () => {
       await run(db, world, 'manager', 'public.cmd_campaign_complete($1)', [campaign]);
       expect(await urls('clipperX')).toEqual([]);
       expect((await urls('ownerA')).length).toBe(3);
+      // … and what clippers were shown is no longer changed.
+      for (const visible of [false, true]) {
+        expect(await call(db, world, 'manager', 'public.cmd_campaign_set_asset_visibility($1, $2)', [late, visible])).toEqual(fails('INVALID_STATE'));
+      }
+      expect(await call(db, world, 'ownerA', 'public.cmd_campaign_set_asset_visibility($1, false)', [late])).toEqual(fails('FORBIDDEN'));
+      expect(await visibilityRows()).toBe(1);
     });
   });
 
@@ -888,7 +1088,7 @@ describe('campaign content', () => {
     await inWorld(async (db, world) => {
       const campaign = await newDraft(db, world);
       const prepare = (who: Who, mime: string, size: number) =>
-        call<{ bucket: string; path: string; max_bytes: number }>(db, world, who, 'public.cmd_campaign_prepare_upload($1, $2, $3)', [campaign, mime, size]);
+        call<{ bucket: string; path: string; max_bytes: number; expires_at: string }>(db, world, who, 'public.cmd_campaign_prepare_upload($1, $2, $3)', [campaign, mime, size]);
       for (const mime of ['text/html', 'application/x-msdownload', 'image/svg+xml', 'video/x-matroska', '']) {
         expect(await prepare('ownerA', mime, 1000)).toEqual(fails('FILE_TYPE_NOT_ALLOWED'));
       }
@@ -906,6 +1106,12 @@ describe('campaign content', () => {
       expect(slot.value).toMatchObject({ bucket: 'campaign-assets', max_bytes: 1024 * 1024 });
       expect(slot.value.path).toMatch(new RegExp(`^${campaign}/[0-9a-f-]{36}$`)); // nothing a person typed is in the path
       const path = slot.value.path;
+      // The path is this person's for a quarter of an hour: a ticket says so, with what they declared.
+      const ticket = (p = path) => db.query('select user_id, campaign_id, mime, size_bytes::int as size_bytes from internal.upload_tickets where path = $1', [p]);
+      expect((await ticket()).rows).toEqual([{ user_id: world.users.ownerA, campaign_id: campaign, mime: 'video/mp4', size_bytes: 500_000 }]);
+      const minutesLeft = (new Date(slot.value.expires_at).getTime() - Date.now()) / 60_000;
+      expect(minutesLeft).toBeGreaterThan(14);
+      expect(minutesLeft).toBeLessThan(16);
 
       const add = (who: Who, p = path) => call<string>(db, world, who, `public.cmd_campaign_add_asset($1, $2, 'raw', $3)`, [campaign, p, 'episode-12.mp4']);
       expect(await add('ownerA')).toEqual(fails('UPLOAD_NOT_FOUND')); // nothing was uploaded
@@ -927,9 +1133,12 @@ describe('campaign content', () => {
       expect(await add('manager')).toEqual(fails('UPLOAD_NOT_FOUND')); // someone else's upload
       const other = await newDraft(db, world, 'ownerA');
       expect(await call(db, world, 'ownerA', `public.cmd_campaign_add_asset($1, $2, 'raw', null)`, [other, path])).toEqual(fails('UPLOAD_NOT_FOUND')); // another campaign's path
+      // A long upload may finish after the ticket has expired; the file is still its uploader's to attach.
+      await db.query(`update internal.upload_tickets set expires_at = now() - interval '1 hour' where path = $1`, [path]);
       const asset = await add('ownerA');
       expect(asset).toEqual(OK);
       expect(await add('ownerA')).toEqual(fails('UPLOAD_NOT_FOUND')); // a check is used once
+      expect((await ticket()).rows).toEqual([]); // … and so is the ticket
 
       const [row] = await readAs<Record<string, unknown>>(db, world, 'ownerA', 'select title, mime, size_bytes, added_by_side, url from public.campaign_content($1)', [campaign]);
       expect(row).toEqual({ title: 'episode-12.mp4', mime: 'video/mp4', size_bytes: 480_123, added_by_side: 'brand', url: null }); // type and size as the server found them
@@ -942,10 +1151,16 @@ describe('campaign content', () => {
       expect(removed).toEqual({ ok: true, value: { bucket: 'campaign-assets', path } });
       expect((await one<{ free: boolean }>(db, `select public.cmd_file_release('campaign-assets', $1) as free`, [path])).free).toBe(true);
       expect((await one<{ n: number }>(db, 'select count(*)::int as n from public.files where path = $1', [path])).n).toBe(0);
+      // Releasing a path that was prepared and never used takes its ticket with it.
+      const unused = await prepare('ownerA', 'image/png', 1000);
+      if (!unused.ok) throw new Error(unused.code);
+      expect((await ticket(unused.value.path)).rows.length).toBe(1);
+      expect((await one<{ free: boolean }>(db, `select public.cmd_file_release('campaign-assets', $1) as free`, [unused.value.path])).free).toBe(true);
+      expect((await ticket(unused.value.path)).rows).toEqual([]);
     });
   });
 
-  it('lets the bucket take uploads only into a campaign the person may add content to, and hand out only files they may see', async () => {
+  it('lets the bucket take an upload only at a path prepared for that same person, and hand out only files they may see', async () => {
     await inWorld(async (db, world) => {
       const campaign = await active(db, world);
       await run(db, world, 'clipperX', 'public.cmd_campaign_join($1, 1)', [campaign]);
@@ -963,19 +1178,45 @@ describe('campaign content', () => {
           return /row-level security/.test((error as Error).message) ? 'refused' : (error as Error).message;
         }
       };
-      const mine = `${campaign}/${randomUUID()}`;
+      const prepared = async (who: keyof World['users']) =>
+        (await run<{ path: string }>(db, world, who, `public.cmd_campaign_prepare_upload($1, 'video/mp4', 1000)`, [campaign])).path;
+      /** A ticket written past the command, to ask the policy about paths the command would never hand out. */
+      const ticketFor = (who: keyof World['users'], path: string) =>
+        db.query(
+          `insert into internal.upload_tickets (path, campaign_id, user_id, mime, size_bytes, expires_at)
+           values ($1, $2, $3, 'video/mp4', 1000, now() + interval '15 minutes')`, [path, path.split('/')[0], world.users[who]]);
+
+      const mine = await prepared('ownerA');
+      expect(await upload('manager', mine)).toBe('refused'); // prepared for someone else, even someone who may add content
+      expect(await upload('ownerA', mine, 'private')).toBe('refused'); // good for this bucket only
       expect(await upload('ownerA', mine)).toBe('stored');
-      expect(await upload('manager', `${campaign}/${randomUUID()}`)).toBe('stored');
-      expect(await upload('memberA', `${campaign}/${randomUUID()}`)).toBe('refused'); // no right to request campaigns
-      expect(await upload('ownerB', `${campaign}/${randomUUID()}`)).toBe('refused'); // another client
-      expect(await upload('clipperX', `${campaign}/${randomUUID()}`)).toBe('refused');
-      expect(await upload('reviewer', `${campaign}/${randomUUID()}`)).toBe('refused');
-      expect(await upload('ownerA', `${campaign}/notes.html`)).toBe('refused'); // not a generated name
-      expect(await upload('ownerA', `${campaign}/${randomUUID()}/x`)).toBe('refused');
+      expect(await upload('manager', await prepared('manager'))).toBe('stored');
+      expect(await upload('ownerA', `${campaign}/${randomUUID()}`)).toBe('refused'); // never prepared
+      // A prepared path is claimed within a quarter of an hour, or not at all.
+      const late = await prepared('ownerA');
+      await db.query(`update internal.upload_tickets set expires_at = now() - interval '1 second' where path = $1`, [late]);
+      expect(await upload('ownerA', late)).toBe('refused');
+
+      // A ticket does not stand in for the right to add content: both are asked.
+      for (const who of ['memberA', 'ownerB', 'clipperX', 'reviewer'] as const) {
+        const path = `${campaign}/${randomUUID()}`;
+        await ticketFor(who, path);
+        expect(await upload(who, path), who).toBe('refused');
+      }
+      // … nor for the shape of the name, or for the campaign being the person's own.
+      for (const name of [`${campaign}/notes.html`, `${campaign}/${randomUUID()}/x`, `${world.campaigns.B}/${randomUUID()}`]) {
+        await ticketFor('ownerA', name);
+        expect(await upload('ownerA', name), name).toBe('refused');
+      }
       expect(await upload('ownerA', `${randomUUID()}/${randomUUID()}`)).toBe('refused'); // no such campaign
-      expect(await upload('ownerA', mine.replace(campaign, world.campaigns.B))).toBe('refused');
+      // A right taken away after the path was prepared is gone for the upload too.
+      await db.query(`update public.memberships set permissions = '{"request_campaign": true}' where id = $1`, [world.memberships.memberA]);
+      const members = await prepared('memberA');
+      await db.query(`update public.memberships set permissions = '{}' where id = $1`, [world.memberships.memberA]);
+      expect(await upload('memberA', members)).toBe('refused');
+      const last = await prepared('ownerA');
       await run(db, world, 'manager', 'public.cmd_campaign_complete($1)', [campaign]);
-      expect(await upload('ownerA', `${campaign}/${randomUUID()}`)).toBe('refused'); // the campaign is over
+      expect(await upload('ownerA', last)).toBe('refused'); // the campaign is over
 
       // Reading: the world's campaign A has one file shown to clippers (fA) and one kept from them (fA2).
       for (const label of ['fA', 'fA2', 'fB']) {
@@ -992,6 +1233,184 @@ describe('campaign content', () => {
       expect(await sees('clipperX')).toEqual(['fA']);
       expect(await sees('clipperY')).toEqual(['fB']);
       expect(await sees('applicantZ')).toEqual([]);
+    });
+  });
+
+  it('never lets a campaign hold more than the content limit, counting what is still on its way', async () => {
+    await inWorld(async (db, world) => {
+      await db.query(`update public.settings set value = '3' where key = 'campaign_content_max_items'`); // a setting, not a constant
+      const campaign = await newDraft(db, world);
+      const prepare = async (who: Who = 'ownerA') => {
+        const slot = await call<{ path: string }>(db, world, who, `public.cmd_campaign_prepare_upload($1, 'image/png', 1000)`, [campaign]);
+        return slot.ok ? slot.value.path : slot.code;
+      };
+      const link = (n: number) => call(db, world, 'ownerA', `public.cmd_campaign_add_link($1, $2, 'raw', null)`, [campaign, `https://example.test/${n}`]);
+      const expire = (path: string, ago: string) =>
+        db.query(`update internal.upload_tickets set expires_at = now() - $2::interval where path = $1`, [path, ago]);
+      const tickets = async () => (await one<{ n: number }>(db, 'select count(*)::int as n from internal.upload_tickets where campaign_id = $1', [campaign])).n;
+
+      expect(await link(1)).toEqual(OK);
+      const first = await prepare();
+      const second = await prepare('manager'); // whoever asks, the count is the campaign's
+      expect(await prepare()).toBe('TOO_MANY_FILES'); // one item and two paths on their way
+      // An upload link made from a ticket outlives it, so an expired ticket keeps its place for as long as the link …
+      await expire(first, '119 minutes');
+      expect(await prepare()).toBe('TOO_MANY_FILES');
+      // … and gives it up after that.
+      await expire(first, '121 minutes');
+      const third = await prepare();
+      expect(third).toMatch(new RegExp(`^${campaign}/`));
+      expect(await tickets()).toBe(2); // the dead one was cleared away
+
+      // A file that arrived counts whether attached or not, and not twice with its ticket.
+      await db.query(`insert into storage.objects (bucket_id, name, owner_id) values ('campaign-assets', $1, $2)`, [second, world.users.manager]);
+      expect(await prepare()).toBe('TOO_MANY_FILES');
+      await db.query(`select public.cmd_file_attest('campaign-assets', $1, 'image/png', 900)`, [second]);
+      await run(db, world, 'manager', `public.cmd_campaign_add_asset($1, $2, 'brand', null)`, [campaign, second]);
+      expect(await prepare()).toBe('TOO_MANY_FILES'); // a link, a file, and a path on its way
+      // Another campaign's files are not this one's.
+      const other = await newDraft(db, world);
+      expect(await call(db, world, 'ownerA', `public.cmd_campaign_prepare_upload($1, 'image/png', 1000)`, [other])).toEqual(OK);
+
+      // A path given back frees its place; a link takes a place too.
+      await db.query(`select public.cmd_file_release('campaign-assets', $1)`, [third]);
+      const fourth = await prepare();
+      expect(fourth).toMatch(new RegExp(`^${campaign}/`));
+      expect(await link(2)).toEqual(OK); // links count items, not what is on its way
+      expect(await link(3)).toEqual(fails('TOO_MANY_FILES'));
+      // The file that was on its way arrives to a full campaign, and is not attached.
+      await db.query(`insert into storage.objects (bucket_id, name, owner_id) values ('campaign-assets', $1, $2)`, [fourth, world.users.ownerA]);
+      await db.query(`select public.cmd_file_attest('campaign-assets', $1, 'image/png', 900)`, [fourth]);
+      expect(await call(db, world, 'ownerA', `public.cmd_campaign_add_asset($1, $2, 'brand', null)`, [campaign, fourth])).toEqual(fails('TOO_MANY_FILES'));
+    });
+  });
+
+  it('puts the accepted types and the largest size limit on the bucket itself, and keeps them in step with the setting', async () => {
+    await inWorld(async (db) => {
+      const MB = 1024 * 1024;
+      const types = ['video/mp4', 'video/quicktime', 'image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
+      const bucket = () => one<{ size_limit: number; allowed_mime_types: string[]; public: boolean }>(db,
+        `select file_size_limit::float8 as size_limit, allowed_mime_types, public from storage.buckets where id = 'campaign-assets'`);
+      expect(await bucket()).toEqual({ size_limit: 1024 * MB, allowed_mime_types: types, public: false });
+      // Every type the bucket takes belongs to a class, and every class has a limit.
+      const classes = await db.query(`select internal.upload_class(t) as class, internal.upload_limit_bytes(t)::float8 as bytes from unnest(internal.upload_types()) t`);
+      expect(classes.rows.map((r) => r.class)).toEqual(['video', 'video', 'image', 'image', 'image', 'document']);
+      expect(classes.rows.map((r) => r.bytes)).toEqual([1024 * MB, 1024 * MB, 20 * MB, 20 * MB, 20 * MB, 20 * MB]);
+
+      await db.query(`update public.settings set value = '{"video": 200, "image": 5, "document": 300}' where key = 'upload_limits_mb'`);
+      expect((await bucket()).size_limit).toBe(300 * MB);
+      await db.query(`update public.settings set value = '"x"' where key = 'hold_days'`); // another setting leaves it alone
+      expect((await bucket()).size_limit).toBe(300 * MB);
+      // Without the setting every class falls back to 20 MB, and so does the bucket.
+      await db.query(`delete from public.settings where key = 'upload_limits_mb'`);
+      expect((await bucket()).size_limit).toBe(20 * MB);
+      await db.query(`insert into public.settings (key, value) values ('upload_limits_mb', '{"video": 64, "image": 2, "document": 2}')`);
+      expect((await bucket()).size_limit).toBe(64 * MB);
+      // A value that is not a number of megabytes is not stored at all.
+      await db.query('savepoint limits');
+      await expect(db.query(`update public.settings set value = '{"video": "big"}' where key = 'upload_limits_mb'`)).rejects.toThrow(/invalid input syntax/);
+      await db.query('rollback to savepoint limits');
+      expect((await bucket()).size_limit).toBe(64 * MB);
+    });
+  });
+
+  it('lists for the server the stored objects that no record points at, once they are old enough', async () => {
+    await inWorld(async (db, world) => {
+      const folder = world.campaigns.A;
+      await db.query(`insert into storage.buckets (id, name) values ('other', 'other')`);
+      const put = (name: string, age: string, bucket = 'campaign-assets') =>
+        db.query(`insert into storage.objects (bucket_id, name, created_at) values ($1, $2, now() - $3::interval)`, [bucket, name, age]);
+      await put(`${folder}/stray-old`, '3 days');
+      await put(`${folder}/stray`, '2 hours');
+      await put(`${folder}/arriving`, '30 minutes');
+      await put(`${folder}/elsewhere`, '3 days', 'other');
+      // An object that a record points at, however old, is not a stray.
+      await db.query(`update public.files f set bucket = 'campaign-assets' from test_world.labels l where l.id = f.id and l.label = 'fA'`);
+      await db.query(
+        `insert into storage.objects (bucket_id, name, created_at)
+         select 'campaign-assets', f.path, now() - interval '9 days' from public.files f join test_world.labels l on l.id = f.id where l.label = 'fA'`);
+
+      const strays = async (older: string) =>
+        (await db.query(`select bucket, path from public.upload_orphans(${older})`)).rows.map((r) => `${r.bucket}:${r.path.split('/')[1]}`);
+      expect(await strays(`interval '1 day'`)).toEqual(['campaign-assets:stray-old']);
+      expect(await strays('')).toEqual(['campaign-assets:stray-old']); // a day, unless told otherwise
+      expect(await strays(`interval '90 minutes'`)).toEqual(['campaign-assets:stray-old', 'campaign-assets:stray']); // oldest first
+      // Whatever is asked, a file that may be on its way to being attached is left alone.
+      expect(await strays(`interval '1 second'`)).toEqual(['campaign-assets:stray-old', 'campaign-assets:stray']);
+      expect(await strays('null')).toEqual(['campaign-assets:stray-old']);
+
+      // The list is the server's alone.
+      for (const who of ['owner', 'manager', 'ownerA', 'clipperX'] as const) {
+        expect(await call(db, world, who, 'public.upload_orphans()'), who).toEqual(fails(/permission denied/));
+      }
+    });
+  });
+
+  it('tells any signed-in person what may be uploaded: the types, the size limits and how many items', async () => {
+    await inWorld(async (db, world) => {
+      const rules = (who: Who) => call<Record<string, unknown> | null>(db, world, who, 'public.upload_rules()');
+      const expected = {
+        types: ['video/mp4', 'video/quicktime', 'image/jpeg', 'image/png', 'image/webp', 'application/pdf'],
+        limits_mb: { video: 1024, image: 20, document: 20 },
+        max_items: 50,
+      };
+      for (const who of ['manager', 'memberA', 'ownerB', 'clipperX', 'applicantZ'] as const) {
+        expect(await rules(who), who).toEqual({ ok: true, value: expected });
+      }
+      await db.query(`update public.settings set value = '{"video": 512, "image": 10, "document": 15}' where key = 'upload_limits_mb'`);
+      await db.query(`update public.settings set value = '30' where key = 'campaign_content_max_items'`);
+      expect(await rules('ownerA')).toEqual({ ok: true, value: { ...expected, limits_mb: { video: 512, image: 10, document: 15 }, max_items: 30 } });
+      // Not for a visitor, nor for a session that is not good for anything else.
+      expect(await rules(null)).toEqual(fails(/permission denied/));
+      expect(await rules('suspendedA')).toEqual({ ok: true, value: null });
+      expect(await rules('outsider')).toEqual({ ok: true, value: null });
+    });
+  });
+
+  it('opens a file only for someone who may read its record, and writes down that they did (SECURITY-PLAN §3.7)', async () => {
+    await inWorld(async (db, world) => {
+      const files = (await db.query(`select f.id, l.label from public.files f join test_world.labels l on l.id = f.id order by l.label, f.id`)).rows as Array<{ id: string; label: string }>;
+      expect(files.map((f) => f.label)).toEqual(['ev', 'ev', 'fA', 'fA2', 'fB', 'fB2']);
+      const openings = async () => (await one<{ n: number }>(db, `select count(*)::int as n from public.audit_log where action = 'file.opened'`)).n;
+
+      // The rule is the one that guards the `files` table: for every person and every file, the two agree.
+      let opened = 0;
+      for (const who of Object.keys(world.users) as Array<keyof World['users']>) {
+        const readable = new Set((await readAs<{ id: string }>(db, world, who, 'select id from public.files')).map((r) => r.id));
+        for (const file of files) {
+          const result = await call(db, world, who, 'public.cmd_file_open($1)', [file.id]);
+          if (readable.has(file.id)) {
+            expect(result, `${who} ${file.label}`).toEqual(OK);
+            opened += 1;
+          } else {
+            const refusal = who === 'suspendedA' || who === 'outsider' ? 'UNAUTHENTICATED' : 'NOT_FOUND';
+            expect(result, `${who} ${file.label}`).toEqual(fails(refusal));
+          }
+        }
+      }
+      // 5 staff × 6 files, brand A × 2 (four people), brand B × 2, each clipper's one shown file.
+      expect(opened).toBe(30 + 8 + 2 + 2);
+      expect(await openings()).toBe(opened); // one row for each time a file was opened, none for a refusal
+
+      const fA = files.find((f) => f.label === 'fA')!;
+      const fA2 = files.find((f) => f.label === 'fA2')!;
+      await db.query(`update public.campaign_assets set title = 'الحلقة الأولى' where file_id = $1`, [fA.id]);
+      const answer = await run<Record<string, unknown>>(db, world, 'clipperX', 'public.cmd_file_open($1)', [fA.id]);
+      expect(answer).toEqual({
+        bucket: 'private', path: expect.stringMatching(/^fA\//), mime: 'video/mp4', size_bytes: 1000,
+        title: 'الحلقة الأولى', campaign_id: world.campaigns.A,
+      });
+      const row = await one<Record<string, unknown>>(db,
+        `select actor_id, actor_role, entity, entity_id, after from public.audit_log where action = 'file.opened' order by id desc limit 1`);
+      expect(row).toEqual({
+        actor_id: world.users.clipperX, actor_role: 'clipper', entity: 'files', entity_id: fA.id,
+        after: { campaign_id: world.campaigns.A, purpose: 'test' },
+      });
+      // What the agency hides from clippers is not opened by one, and a file that is not there is just not found.
+      expect(await call(db, world, 'clipperX', 'public.cmd_file_open($1)', [fA2.id])).toEqual(fails('NOT_FOUND'));
+      expect(await call(db, world, 'manager', 'public.cmd_file_open($1)', [randomUUID()])).toEqual(fails('NOT_FOUND'));
+      expect(await call(db, world, null, 'public.cmd_file_open($1)', [fA.id])).toEqual(fails(/permission denied/));
+      expect(await openings()).toBe(opened + 1);
     });
   });
 });
@@ -1124,11 +1543,23 @@ describe('clients', () => {
       expect(await set('ownerA', 'suspended', 'سبب وجيه')).toEqual(fails('NOT_FOUND'));
       expect(await set('manager', 'suspended', null)).toEqual(fails('REASON_REQUIRED'));
       expect((await readAs(db, world, 'ownerA', 'select id from public.campaigns')).length).toBeGreaterThan(0);
+      const context = (who: Who) => run<Record<string, unknown>>(db, world, who, 'public.session_context()');
+      const accountA = { org_id: world.orgs.A, name_ar: 'العلامة أ', name_en: null };
+      expect(await context('ownerA')).toMatchObject({ brands: [expect.objectContaining(accountA)], suspended_brands: [] });
       expect(await set('manager', 'suspended', 'فواتير متأخرة')).toEqual(OK);
       expect(await readAs(db, world, 'ownerA', 'select id from public.campaigns')).toEqual([]);
       expect(await call(db, world, 'ownerA', CREATE, draftParams(world.orgs.A))).toEqual(fails('NOT_FOUND'));
+      // The application can tell "your client account is suspended" from "you have no account":
+      // the suspended account is named, with nothing else about it.
+      for (const who of ['ownerA', 'memberA'] as const) {
+        expect(await context(who), who).toMatchObject({ brands: [], suspended_brands: [accountA] });
+      }
+      expect(await context('ownerB')).toMatchObject({ brands: [expect.objectContaining({ org_id: world.orgs.B })], suspended_brands: [] });
+      expect(await context('manager')).toMatchObject({ brands: [], suspended_brands: [] });
+      expect(await context('clipperX')).toMatchObject({ suspended_brands: [] });
       expect(await set('manager', 'active', null)).toEqual(OK);
       expect((await readAs(db, world, 'ownerA', 'select id from public.campaigns')).length).toBeGreaterThan(0);
+      expect(await context('ownerA')).toMatchObject({ brands: [expect.objectContaining(accountA)], suspended_brands: [] });
     });
   });
 });

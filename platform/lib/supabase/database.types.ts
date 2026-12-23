@@ -97,14 +97,14 @@ isOneToOne: true
                   ]
                 },"campaign_participants": {
                   Row: {
-                    "accepted_terms_version": number,"campaign_id": string,"clipper_id": string,"id": string,"joined_at": string,"status": Database["public"]['Enums']["participant_status"]
+                    "accepted_terms_version": number,"campaign_id": string,"clipper_id": string,"id": string,"joined_at": string,"removal_reason": string | null,"status": Database["public"]['Enums']["participant_status"]
                   }
                   ComputedFields: never
                   Insert: {
-                    "accepted_terms_version": number,"campaign_id": string,"clipper_id": string,"id"?: string,"joined_at"?: string,"status"?: Database["public"]['Enums']["participant_status"]
+                    "accepted_terms_version": number,"campaign_id": string,"clipper_id": string,"id"?: string,"joined_at"?: string,"removal_reason"?: string | null,"status"?: Database["public"]['Enums']["participant_status"]
                   }
                   Update: {
-                    "accepted_terms_version"?: number,"campaign_id"?: string,"clipper_id"?: string,"id"?: string,"joined_at"?: string,"status"?: Database["public"]['Enums']["participant_status"]
+                    "accepted_terms_version"?: number,"campaign_id"?: string,"clipper_id"?: string,"id"?: string,"joined_at"?: string,"removal_reason"?: string | null,"status"?: Database["public"]['Enums']["participant_status"]
                   }
                   Relationships: [
                     {
@@ -1262,7 +1262,7 @@ isOneToOne: false
                            },
 "campaign_timeline":
 { Args: { "p_campaign": string }; Returns: {
-              "actor_name": string,"actor_side": string,"at": string,"from_status": Database["public"]['Enums']["campaign_status"],"reason": string,"to_status": Database["public"]['Enums']["campaign_status"]
+              "actor_name": string,"actor_side": string,"amount": number,"at": string,"content_kind": Database["public"]['Enums']["asset_kind"],"from_status": Database["public"]['Enums']["campaign_status"],"kind": string,"on_behalf": boolean,"reason": string,"simulated": boolean,"subject": string,"terms_version": number,"to_status": Database["public"]['Enums']["campaign_status"]
             }[]
                            },
 "clipper_application_options":
@@ -1369,6 +1369,9 @@ isOneToOne: false
 "cmd_file_attest":
 { Args: { "p_bucket": string,"p_mime": string,"p_path": string,"p_size": number }; Returns: undefined
                            },
+"cmd_file_open":
+{ Args: { "p_file": string }; Returns: Json
+                           },
 "cmd_file_release":
 { Args: { "p_bucket": string,"p_path": string }; Returns: boolean
                            },
@@ -1421,6 +1424,14 @@ isOneToOne: false
 { Args: { "p_org_id": string }; Returns: {
               "email": string,"full_name": string,"joined_at": string,"membership_id": string,"permissions": Json,"roles": (Database["public"]['Enums']["member_role"])[],"user_id": string
             }[]
+                           },
+"upload_orphans":
+{ Args: { "p_older_than"?: string }; Returns: {
+              "bucket": string,"path": string
+            }[]
+                           },
+"upload_rules":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            }
           }
           Enums: {
