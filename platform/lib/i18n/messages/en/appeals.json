@@ -1,0 +1,67 @@
+{
+  "status": {
+    "open": "Awaiting a decision",
+    "upheld": "Decision stands",
+    "overturned": "Appeal accepted",
+    "withdrawn": "Withdrawn"
+  },
+  "mine": {
+    "title": "Appeal",
+    "lead": "A campaign manager who took no part in the first decision reads your appeal.",
+    "until": "Last moment to appeal",
+    "over": "The time to appeal this decision has ended.",
+    "body": "Why do you think the decision is wrong?",
+    "bodyHint": "Say what supports it. One appeal is taken for each decision.",
+    "submit": "Send the appeal",
+    "sending": "Sending the appeal…",
+    "sentOn": "Sent {when}",
+    "decidedOn": "Decided {when}",
+    "answer": "The agency’s answer",
+    "withdraw": "Withdraw the appeal",
+    "withdrawAsk": "Withdraw your appeal? You can send another while the time has not ended.",
+    "withdrawing": "Withdrawing…",
+    "toAppeal": "Appeal"
+  },
+  "admin": {
+    "title": "Appeals",
+    "lead": "An appeal is decided by a campaign manager who did not take the decision it is against.",
+    "stage": "{count, plural, =0 {No appeals await a decision} one {1 appeal awaits a decision} other {{shown} appeals await a decision}}",
+    "stageLead": "A campaign is not settled while an appeal is open on it.",
+    "filter": "Show",
+    "show": {
+      "open": "Open",
+      "decided": "Decided",
+      "withdrawn": "Withdrawn",
+      "all": "All"
+    },
+    "against": {
+      "rejected": "Against the rejection of the clip",
+      "reversed": "Against the reversal of the reward"
+    },
+    "says": "What the clipper wrote",
+    "original": "The first decision",
+    "originalBy": "<name></name> · {when}",
+    "originalSystem": "Closed by the system when the time to fix ran out · {when}",
+    "answer": "The decision on the appeal",
+    "owed": "The campaign could not cover this amount; the agency owes it:",
+    "settled": "The campaign is settled: accepting records what the agency owes and moves no amount.",
+    "own": "You took part in the first decision, so somebody else decides the appeal.",
+    "readOnly": "A campaign manager decides the appeal.",
+    "open": "Open the clip",
+    "accept": "Accept the appeal",
+    "acceptTitle": "Accept the appeal",
+    "acceptBody": "The clip becomes accepted, and its reward is counted by the campaign’s terms and what is left of its budget.",
+    "keep": "Keep the decision",
+    "keepTitle": "Keep the first decision",
+    "keepBody": "The clip stays as it is, and the same decision cannot be appealed again.",
+    "reason": "Reason for the decision",
+    "reasonHint": "The clipper reads it.",
+    "sending": "Saving…",
+    "cancel": "Cancel",
+    "empty": {
+      "open": "No open appeals",
+      "other": "No appeals here",
+      "body": "An appeal appears here when a clipper sends one against a rejection or a reversal."
+    }
+  }
+}

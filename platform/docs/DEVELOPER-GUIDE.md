@@ -274,8 +274,9 @@ with a free-form path.
   `plannedMetadata(panel)` for sections not built yet. The helper first checks that the
   person may open the section, because a title also reaches the "not found" page: without the
   check, that page would name something the person may not see.
-- **No `style` attribute** — the Content-Security-Policy forbids it. Computed values go
-  through `ScopedRules` or SVG attributes.
+- **No `style` attribute** — the Content-Security-Policy forbids it. Computed values are
+  SVG attributes (`ClipColumns`, `BudgetBar`). A `<style nonce>` is no way out: it is refused
+  when the page is reached by a link inside the app, since the nonce is then another one.
 - **Logical CSS only** (`ms-`, `pe-`, `start-`, `text-start`); no colour outside the design
   tokens; breakpoints `md` (48rem) and `desk` (75rem). Targets are at least 44px.
 - Numbers, amounts, dates, handles, links and emails are left-to-right inside right-to-left
@@ -329,6 +330,9 @@ with a free-form path.
   and its proof belong to it.
 - Tests: `supabase/tests/reward-scene.ts` for the database, `tests/support/reward-world.ts`
   (`earningClip`, `enterReading`, `approvedReading`, `runRewardsTask`) for everything else.
+- What each side reads of its results is in `lib/results/` (readers of `0023`, narrowed) and shown
+  with `components/results/`. Never tell a clipper or a client about a flag, or who decided.
+- `shownBrand(context)` names the organisation a person is looking at; `requireBrand` uses it.
 
 ## 5. Texts
 

@@ -10,6 +10,7 @@ import ar_adminModel from './ar/adminModel.json';
 import ar_adminReview from './ar/adminReview.json';
 import ar_adminRewards from './ar/adminRewards.json';
 import ar_adminViews from './ar/adminViews.json';
+import ar_appeals from './ar/appeals.json';
 import ar_application from './ar/application.json';
 import ar_auth from './ar/auth.json';
 import ar_brandCampaigns from './ar/brandCampaigns.json';
@@ -31,6 +32,7 @@ import ar_panel from './ar/panel.json';
 import ar_permissions from './ar/permissions.json';
 import ar_platforms from './ar/platforms.json';
 import ar_requests from './ar/requests.json';
+import ar_results from './ar/results.json';
 import ar_rewardParts from './ar/rewardParts.json';
 import ar_rewards from './ar/rewards.json';
 import ar_roles from './ar/roles.json';
@@ -48,6 +50,7 @@ import en_adminModel from './en/adminModel.json';
 import en_adminReview from './en/adminReview.json';
 import en_adminRewards from './en/adminRewards.json';
 import en_adminViews from './en/adminViews.json';
+import en_appeals from './en/appeals.json';
 import en_application from './en/application.json';
 import en_auth from './en/auth.json';
 import en_brandCampaigns from './en/brandCampaigns.json';
@@ -69,6 +72,7 @@ import en_panel from './en/panel.json';
 import en_permissions from './en/permissions.json';
 import en_platforms from './en/platforms.json';
 import en_requests from './en/requests.json';
+import en_results from './en/results.json';
 import en_rewardParts from './en/rewardParts.json';
 import en_rewards from './en/rewards.json';
 import en_roles from './en/roles.json';
@@ -89,6 +93,7 @@ export const messages = {
     adminReview: ar_adminReview,
     adminRewards: ar_adminRewards,
     adminViews: ar_adminViews,
+    appeals: ar_appeals,
     application: ar_application,
     auth: ar_auth,
     brandCampaigns: ar_brandCampaigns,
@@ -110,6 +115,7 @@ export const messages = {
     permissions: ar_permissions,
     platforms: ar_platforms,
     requests: ar_requests,
+    results: ar_results,
     rewardParts: ar_rewardParts,
     rewards: ar_rewards,
     roles: ar_roles,
@@ -129,6 +135,7 @@ export const messages = {
     adminReview: en_adminReview,
     adminRewards: en_adminRewards,
     adminViews: en_adminViews,
+    appeals: en_appeals,
     application: en_application,
     auth: en_auth,
     brandCampaigns: en_brandCampaigns,
@@ -150,6 +157,7 @@ export const messages = {
     permissions: en_permissions,
     platforms: en_platforms,
     requests: en_requests,
+    results: en_results,
     rewardParts: en_rewardParts,
     rewards: en_rewards,
     roles: en_roles,

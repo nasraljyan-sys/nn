@@ -61,7 +61,7 @@ test.describe('sign-in and route protection', () => {
     const clipper = await makeClipper();
     await signIn(clipperPage, clipper.email);
     await expect(clipperPage).toHaveURL(/\/clipper$/);
-    await expect(clipperPage.getByText(ar.panel.clipper.status.approved)).toBeVisible();
+    await expect(clipperPage.getByText(ar.results.home.available)).toBeVisible();
     for (const other of ['/admin', '/brand', '/brand/team']) {
       const response = await clipperPage.goto(other);
       expect(response?.status(), other).toBe(404);

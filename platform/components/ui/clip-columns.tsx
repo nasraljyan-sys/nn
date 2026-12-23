@@ -1,5 +1,3 @@
-import { ScopedRules, scopeOf } from './scoped-rules';
-
 export interface ClipColumn {
   /** What the column stands for, read by screen readers and shown under it when `showLabels`. */
   label: string;
@@ -40,13 +38,10 @@ export function ClipColumns({
   reviewLabel?: string;
 }) {
   const max = Math.max(1, ...columns.map((column) => column.value));
-  // Heights come from data, and the page's security policy allows no style attributes,
-  // so they are written as rules for this chart alone.
-  const scope = scopeOf(columns.map((column) => column.value));
-  const rules = columns.map(
-    (column, index) =>
-      `[data-chart="${scope}"] > :nth-child(${index + 1}) > [data-bar]{height:${Math.max(3, (column.value / max) * 82).toFixed(2)}%;animation-delay:${index * 30}ms}`,
-  );
+  // Heights come from data, and the page's security policy allows no style attributes; a
+  // style element fails too when the page is reached from another one, whose nonce it does not
+  // carry. The height of an `svg` is an attribute, so each bar is an empty one.
+  const height = (value: number) => `${Math.max(3, (value / max) * 82).toFixed(2)}%`;
   const onStage = tone === 'on-stage';
   const fill = (column: ClipColumn) => {
     if (column.state === 'review') {
@@ -63,12 +58,11 @@ export function ClipColumns({
         <span className={`text-label ${onStage ? 'text-blue-on' : 'text-muted'}`}>{unit}</span>
       </figcaption>
 
-      <ScopedRules rules={rules} />
-      <div aria-hidden="true" data-chart={scope} className="flex h-44 items-end gap-[clamp(3px,1vw,10px)]">
+      <div aria-hidden="true" className="flex h-44 items-end gap-[clamp(3px,1vw,10px)]">
         {columns.map((column, index) => (
           <div key={index} className="flex h-full max-w-[72px] min-w-0 flex-1 flex-col items-center justify-end gap-1">
             <span className={`num text-label leading-none font-bold ${onStage ? 'text-surface' : 'text-ink'}`}>{column.display}</span>
-            <span data-bar className={`w-full origin-bottom animate-rise rounded-t-[6px] ${fill(column)}`} />
+            <svg width="100%" height={height(column.value)} className={`block origin-bottom animate-rise rounded-t-[6px] ${fill(column)}`} />
             {showLabels ? <span className={`num text-label leading-none ${onStage ? 'text-blue-on' : 'text-muted'}`}>{column.label}</span> : null}
           </div>
         ))}

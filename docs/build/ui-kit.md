@@ -1,5 +1,9 @@
 # Clip Mode — UI kit for dashboard screens
 
+> **Module 7 correction:** `ScopedRules` / `scopeOf` no longer exist. A `<style nonce>` is refused when a page is
+> opened by in-app navigation, so computed sizes are now SVG attributes (`components/ui/clip-columns.tsx`). Ignore
+> every mention of `ScopedRules` below.
+
 A reference for people who build dashboard screens in parallel (Module 4 and later) and must
 produce screens that look and behave like the existing ones without re-reading every component.
 

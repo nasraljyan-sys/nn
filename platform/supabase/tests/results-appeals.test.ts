@@ -55,7 +55,7 @@ describe('results', () => {
       const read = (who: string, org = campaign.org) => run<Record<string, number>>(db, who, 'public.brand_performance($1, $2)', [org, campaign.id]);
       const result = await read(campaign.owner);
       expect(result).toMatchObject({ campaigns: 1, views: { views: 8000, clips: 2, source: 'manual' }, spent: 12_000, reserved: 0, remaining: 88_000, budget: 100_000, cost_per_1000: 1500 });
-      expect(result.spent + result.reserved + result.remaining).toBe(result.budget);
+      expect(result.spent! + result.reserved! + result.remaining!).toBe(result.budget);
       expect(result).toMatchObject({ platforms: [{ platform: 'tiktok', figure: { views: 8000 } }], top: [{ clip_id: clip }, { clip_id: second }] });
       const other = await rewardCampaign(db);
       expect(await read(other.owner)).toBeNull();

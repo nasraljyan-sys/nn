@@ -8,8 +8,9 @@ import { buttonClass } from '@/components/ui/button';
 import { Stage } from '@/components/ui/stage';
 
 /** Where the clip stands, in the clipper's words, and what they can do about it. */
-export async function ClipStage({ detail, view, locale }: { detail: ClipperClipDetail; view: ClipperClipView; locale: Locale }) {
+export async function ClipStage({ detail, view, canAppeal = false, locale }: { detail: ClipperClipDetail; view: ClipperClipView; canAppeal?: boolean; locale: Locale }) {
   const t = await getTranslations('clipperClips.page.stage');
+  const ta = await getTranslations('appeals.mine');
   const { clip, rounds } = detail;
   const last = rounds.at(-1);
   return (
@@ -36,6 +37,13 @@ export async function ClipStage({ detail, view, locale }: { detail: ClipperClipD
             </a>
           </div>
         </>
+      ) : null}
+      {canAppeal ? (
+        <div>
+          <a href="#appeal" className={buttonClass('on-stage')}>
+            {ta('toAppeal')}
+          </a>
+        </div>
       ) : null}
     </Stage>
   );

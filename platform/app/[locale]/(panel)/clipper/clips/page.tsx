@@ -6,6 +6,7 @@ import { myClipperProfile } from '@/lib/campaigns/people-data';
 import { clipCounts, myClips, submitChoices } from '@/lib/clips/data';
 import { clipShows } from '@/lib/clips/vocabulary';
 import { formatDate } from '@/lib/format';
+import { clipFigures } from '@/lib/results/data';
 import { Link } from '@/lib/i18n/navigation';
 import { formatCount } from '@/lib/money';
 import { myClipperApplication } from '@/lib/panel/data';
@@ -20,13 +21,13 @@ import { Handle } from '@/components/clips/handle';
 import { ClipStatusChip } from '@/components/clips/status-chips';
 import { TimeLeft } from '@/components/clips/time-left';
 import { FilterLinks } from '@/components/campaigns/filter-links';
-import { LaterNote } from '@/components/campaigns/later-note';
 import { LocalText } from '@/components/campaigns/long-text';
 import { Pager } from '@/components/campaigns/pager';
 import { buttonClass } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Icon } from '@/components/ui/icon';
+import { ClipOutcome } from '@/components/results/clip-outcome';
 import { PageHeader, PanelShell, Stage } from '@/components/panel/panel-shell';
 
 export const generateMetadata = panelMetadata({ panel: 'clipper', section: 'clips' }, ({ t }) => t('clipperClips.list.title'));
@@ -60,6 +61,7 @@ export default async function ClipperClipsPage(props: PageProps) {
     campaignId ? clipperCampaignName(campaignId) : null,
     standing === 'suspended' ? myClipperProfile() : null,
   ]);
+  const figures = await clipFigures('clipper', clips.rows);
   const { total = 0, needs_changes: fixes = 0, waiting = 0, approved: accepted = 0 } = counts ?? {};
   const choices = approved && total === 0 ? await submitChoices() : null;
   const ts = await getTranslations('clips.show');
@@ -140,7 +142,7 @@ export default async function ClipperClipsPage(props: PageProps) {
                         ) : null}
                       </>
                     }
-                    chips={<ClipStatusChip status={clip.status} />}
+                    chips={<ClipOutcome status={<ClipStatusChip status={clip.status} />} result={figures.get(clip.clip_id)} locale={locale} />}
                   />
                 ))}
               </ul>
@@ -160,7 +162,6 @@ export default async function ClipperClipsPage(props: PageProps) {
           <Pager pathname="/clipper/clips" query={{ show, campaign: campaignId }} page={page} hasPrevious={clips.hasPrevious} hasNext={clips.hasNext} />
         </>
       )}
-      {approved ? <LaterNote items={['views', 'earnings']} /> : null}
     </PanelShell>
   );
 }

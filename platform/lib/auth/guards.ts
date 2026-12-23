@@ -3,6 +3,7 @@ import { notFound, redirect as plainRedirect } from 'next/navigation';
 import { getLocale } from 'next-intl/server';
 import { redirect } from '@/lib/i18n/navigation';
 import { getSessionState, suspendedBrandsOf, type AgencyRole, type BrandMembership, type BrandPermission, type SessionContext } from './context';
+import { shownBrand } from './brand-choice';
 import { brandCan } from './permissions';
 
 /**
@@ -54,7 +55,7 @@ export async function requireBrand(
   permission?: BrandPermission,
 ): Promise<{ context: SessionContext; brand: BrandMembership }> {
   const context = await requireUser(nextPath);
-  const [brand] = context.brands;
+  const brand = await shownBrand(context);
   if (!brand) {
     if (suspendedBrandsOf(context).length > 0) return go('/account/suspended');
     notFound();

@@ -6,6 +6,7 @@ import { opinionTone } from '@/lib/clips/tones';
 import type { BrandClip, ReasonCode } from '@/lib/clips/types';
 import { formatDate } from '@/lib/format';
 import type { Locale } from '@/lib/i18n/routing';
+import type { ClipFigure } from '@/lib/results/narrow';
 import { ClipRow } from '@/components/clips/clip-row';
 import { DecisionDialog } from '@/components/clips/decision-dialog';
 import { Handle } from '@/components/clips/handle';
@@ -13,10 +14,11 @@ import { reasonOptions } from '@/components/clips/reason-options';
 import { ClipStatusChip } from '@/components/clips/status-chips';
 import { CommandButton } from '@/components/campaigns/command-button';
 import { LocalText } from '@/components/campaigns/long-text';
+import { ClipOutcome } from '@/components/results/clip-outcome';
 import { StatusChip } from '@/components/ui/status-chip';
 
 /** One clip as the client reads it, with the two opinions while one may still be given (BR-3.7). */
-export async function BrandClipRow({ clip, brand, codes, locale }: { clip: BrandClip; brand: Pick<BrandMembership, 'roles' | 'permissions'>; codes: ReasonCode[]; locale: Locale }) {
+export async function BrandClipRow({ clip, result, brand, codes, locale }: { clip: BrandClip; result?: ClipFigure; brand: Pick<BrandMembership, 'roles' | 'permissions'>; codes: ReasonCode[]; locale: Locale }) {
   const t = await getTranslations('brandClips.list');
   const tp = await getTranslations('campaignParts');
   const reason = clip.status === 'rejected' ? codes.find(({ code }) => code === clip.reason_code) : undefined;
@@ -39,10 +41,16 @@ export async function BrandClipRow({ clip, brand, codes, locale }: { clip: Brand
         </>
       }
       chips={
-        <>
-          <ClipStatusChip status={clip.status} />
-          {clip.client_can_review ? <StatusChip tone={opinionTone[opinion]}>{t(`opinion.${opinion}`)}</StatusChip> : null}
-        </>
+        <ClipOutcome
+          status={
+            <>
+              <ClipStatusChip status={clip.status} />
+              {clip.client_can_review ? <StatusChip tone={opinionTone[opinion]}>{t(`opinion.${opinion}`)}</StatusChip> : null}
+            </>
+          }
+          result={result}
+          locale={locale}
+        />
       }
       actions={
         offers.length > 0 ? (

@@ -206,6 +206,30 @@ test.describe('quality of every screen', () => {
       await finance.context().close();
     });
 
+    test(`results and appeals (${locale})`, async ({ page, browser }) => {
+      test.setTimeout(240_000);
+      const { clipId, campaignId, orgId, people } = await earningClip();
+      await approvedReading(clipId, 212_000);
+      const { clipId: second } = await earningClip('approved', { world: { campaignId, orgId, people } as never, platform: 'youtube' });
+      await approvedReading(second, 61_200);
+      const { clipId: rejected } = await clipAt('rejected', { world: { campaignId, orgId, people } as never });
+      await signIn(page, people.clipper.email);
+      await check(page, `/clipper/clips/${rejected}`, locale);
+      await as(people.clipper, 'cmd_appeal_open', { p_clip: rejected, p_body: 'المقطع من الحلقة المعتمدة نفسها.' });
+      for (const path of ['/clipper', '/clipper/earnings', '/clipper/clips', `/clipper/clips/${clipId}`, `/clipper/clips/${rejected}`]) await check(page, path, locale);
+      const { page: client } = await visitor(browser);
+      await signIn(client, people.client.email);
+      for (const path of ['/brand', '/brand/clips', `/brand/campaigns/${campaignId}`, '/brand/team']) await check(client, path, locale);
+      await client.context().close();
+      const { page: manager } = await visitor(browser);
+      await agencyMember(manager, ['campaign_manager']);
+      await check(manager, '/admin/appeals', locale);
+      await press(manager.locator('main [aria-haspopup="dialog"]').first());
+      await expect(manager.getByRole('dialog')).toBeVisible();
+      expect(await violations(manager), `${locale} appeal dialog`).toEqual([]);
+      await manager.context().close();
+    });
+
     test(`clipper and agency screens (${locale})`, async ({ page, browser }) => {
       const clipper = await makeClipper('applied');
       await signIn(page, clipper.email);

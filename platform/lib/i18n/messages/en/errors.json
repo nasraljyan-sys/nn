@@ -70,5 +70,7 @@
   "CLIP_SUSPENDED": "This clip is on hold for a check; no reading can be approved for it until it is decided.",
   "FLAG_REQUIRED": "Open a flag on the clip first, then put it on hold.",
   "FLAGS_OPEN": "The clip still has an open flag. Decide every flag first.",
-  "INVALID_STATE_not_suspended": "Put the clip on hold first, then confirm the flag."
+  "INVALID_STATE_not_suspended": "Put the clip on hold first, then confirm the flag.",
+  "APPEAL_WINDOW_CLOSED": "The time to appeal this decision has ended.",
+  "APPEAL_EXISTS": "You have already sent an appeal against this decision."
 }

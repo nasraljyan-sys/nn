@@ -9,6 +9,7 @@ export function BudgetBar({
   spent,
   reserved,
   total,
+  remaining = Math.max(0, total - spent - reserved),
   labels,
   currency,
   tone = 'on-surface',
@@ -17,6 +18,8 @@ export function BudgetBar({
   spent: Halalas;
   reserved: Halalas;
   total: Halalas;
+  /** Given where the ledger says what is left; otherwise whatever the other two leave. */
+  remaining?: Halalas;
   labels: { spent: string; reserved: string; remaining: string };
   currency: string;
   tone?: 'on-stage' | 'on-surface';
@@ -24,7 +27,6 @@ export function BudgetBar({
   compact?: boolean;
 }) {
   const safeTotal = Math.max(1, total);
-  const remaining = Math.max(0, total - spent - reserved);
   const share = (value: number) => Math.min(100, Math.max(0, (value / safeTotal) * 100));
   const spentShare = share(spent);
   const reservedShare = Math.min(100 - spentShare, share(reserved));

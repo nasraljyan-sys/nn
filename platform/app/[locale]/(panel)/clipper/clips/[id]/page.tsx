@@ -4,8 +4,10 @@ import { requireClipper } from '@/lib/auth/guards';
 import { pageStart, type PageProps } from '@/lib/auth/page';
 import { clipDetail, clipTitle } from '@/lib/clips/data';
 import { clipperClipView } from '@/lib/clips/offers';
+import { clipResults } from '@/lib/results/data';
 import { namedIn, panelMetadata } from '@/lib/panel/metadata';
 import { isUuid } from '@/lib/validation/campaigns';
+import { MyAppeal } from '@/components/appeals/my-appeal';
 import { ClipStage } from '@/components/clipper-clips/clip-stage';
 import { ResubmitForm } from '@/components/clipper-clips/resubmit-form';
 import { ClipFacts } from '@/components/clips/clip-facts';
@@ -16,8 +18,8 @@ import { ClipStatusChip } from '@/components/clips/status-chips';
 import { TimeLeft } from '@/components/clips/time-left';
 import { BackLink } from '@/components/campaigns/back-link';
 import { DoneAlert } from '@/components/campaigns/done-alert';
-import { LaterNote } from '@/components/campaigns/later-note';
 import { FreeText, LocalText } from '@/components/campaigns/long-text';
+import { ClipResultsCard } from '@/components/results/clip-results-card';
 import { Card } from '@/components/ui/card';
 import { DemoChip } from '@/components/ui/chips';
 import { PageHeader, PanelShell } from '@/components/panel/panel-shell';
@@ -33,10 +35,12 @@ export default async function ClipperClipPage(props: PageProps<{ id: string }>) 
   const id = params.id;
   const context = await requireClipper(`/clipper/clips/${id}`);
   if (!isUuid(id)) notFound();
-  const detail = await clipDetail(id);
-  if (detail?.audience !== 'clipper') notFound();
+  const [detail, results] = await Promise.all([clipDetail(id), clipResults(id)]);
+  if (detail?.audience !== 'clipper' || !results) notFound();
   const { clip, campaign, account, rounds } = detail;
   const view = clipperClipView(detail, new Date());
+  // Before a clip is accepted there is nothing to count; after a reversal the figures still say what was.
+  const earned = view === 'approved' || view === 'suspended' || view === 'reversed' || results.readings.length > 0;
   const asked = rounds.findLast((round) => round.decision === 'request_changes');
   const t = await getTranslations('clipperClips.page');
   const tp = await getTranslations('platforms');
@@ -55,7 +59,7 @@ export default async function ClipperClipPage(props: PageProps<{ id: string }>) 
         action={<BackLink href="/clipper/clips" label={t('back')} />}
       />
       <DoneAlert done={query('done')} messages={{ submitted: t('done.submitted') }} />
-      <ClipStage detail={detail} view={view} locale={locale} />
+      <ClipStage detail={detail} view={view} canAppeal={results.can_appeal} locale={locale} />
       {view === 'fix' ? (
         <section id="fix" className="scroll-mt-24">
           <Card title={t('fix.title')} lead={t('fix.lead')}>
@@ -78,6 +82,7 @@ export default async function ClipperClipPage(props: PageProps<{ id: string }>) 
           </Card>
         </section>
       ) : null}
+      {earned ? <ClipResultsCard results={results} locale={locale} /> : null}
       <Card title={t('clip')}>
         <ClipLink url={clip.url} platform={clip.platform} />
         <ClipFacts clip={clip} campaign={campaign} account={account} campaignHref={`/clipper/campaigns/${campaign.id}`} locale={locale} />
@@ -85,10 +90,10 @@ export default async function ClipperClipPage(props: PageProps<{ id: string }>) 
       <Card title={t('rounds.title')}>
         <ClipRounds rounds={rounds} audience="clipper" locale={locale} empty={t('rounds.empty')} />
       </Card>
+      <MyAppeal clipId={clip.id} results={results} locale={locale} />
       <Card title={t('instructions')}>
         <ClipInstructions instructions={detail.instructions} locale={locale} />
       </Card>
-      <LaterNote items={view === 'approved' ? ['views', 'earnings'] : view === 'rejected' || view === 'expired' ? ['appeal'] : []} />
     </PanelShell>
   );
 }

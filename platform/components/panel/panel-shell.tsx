@@ -4,6 +4,7 @@ import { Link } from '@/lib/i18n/navigation';
 import { signOutAction } from '@/lib/auth/actions';
 import { panelsOf, type Panel, type SessionContext } from '@/lib/auth/context';
 import { navOf, type NavItem } from '@/lib/panel/nav';
+import { BrandSwitch } from '@/components/panel/brand-switch';
 import { buttonClass } from '@/components/ui/button';
 import { Disclosure } from '@/components/ui/disclosure';
 import { Icon } from '@/components/ui/icon';
@@ -91,6 +92,7 @@ export async function PanelShell({
       homeHref={home ? `/${home}` : '/account'}
       nav={
         <>
+          {home === 'brand' && context.brands.length > 1 ? <BrandSwitch context={context} /> : null}
           {home ? <PanelNavList panel={home} items={navOf(home, context)} current={onAccount ? null : current} /> : null}
           <ul className="grid grid-cols-2 gap-1 border-t border-line pt-4 desk:grid-cols-1">
             {panels

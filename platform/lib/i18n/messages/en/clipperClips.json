@@ -103,11 +103,11 @@
       },
       "approved": {
         "title": "Your clip was accepted",
-        "body": "No view reading yet."
+        "body": "Your reward is counted from approved views. They are below, with their source."
       },
       "rejected": {
         "title": "Your clip was rejected",
-        "body": "The reason and the explanation are under Decisions below."
+        "body": "The reason and the explanation are under Decisions below. If you think it is wrong, appeal it."
       },
       "expired": {
         "title": "The clip was closed",
@@ -119,7 +119,7 @@
       },
       "reversed": {
         "title": "The clip’s acceptance was reversed",
-        "body": "This clip no longer counts among the accepted ones."
+        "body": "This clip no longer counts among the accepted ones, and what was counted for it went back to the campaign’s budget. The reason is under Decisions below."
       }
     },
     "fix": {

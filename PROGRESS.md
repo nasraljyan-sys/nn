@@ -4,7 +4,7 @@
 
 ## الخلاصة بالعربية
 
-- **أين نحن:** المرحلة ٤ (التنفيذ)، مستمرة دون اعتمادات وسيطة. الوحدات ١ إلى ٣ معتمدة. **الوحدات ٤ و٥ و٦ أُغلقت ببواباتها ولم تعتمدها أنت بعد.** التالية: الوحدة ٧ (لوحتا المعلن والكليبر).
+- **أين نحن:** المرحلة ٤ (التنفيذ)، مستمرة دون اعتمادات وسيطة. الوحدات ١ إلى ٣ معتمدة. **الوحدات ٤ إلى ٧ أُغلقت ببواباتها ولم تعتمدها أنت بعد.** التالية: الوحدة ٨ (لوحة الإدارة).
 - **الملاحظات الأمنية الثلاث أُصلحت**، ولكل منها اختبار فشل قبل الإصلاح ونجح بعده.
 - **كل المبالغ محاكاة، والنظام غير منشور، ولا ربط حقيقياً بأي منصة أو مزود دفع.**
 - **قرارات مؤقتة تنتظر مراجعتك:** القسم ٦. **أسئلة مفتوحة:** القسم ٨، وأقربها أثراً: هل يجوز أن يكون الشخص نفسه عضواً في فريق عميل وكليبراً؟
@@ -17,13 +17,14 @@
 | 4 campaigns | Closed by its gate; not yet approved | `MODULE-04-REPORT.md` |
 | 5 clip review | Closed by its gate; not yet approved | `MODULE-05-REPORT.md` |
 | 6 views and rewards | Closed by its gate; not yet approved | `MODULE-06-REPORT.md` |
-| 7–12 | Not started | — |
+| 7 clipper and client dashboards, appeals | Closed by its gate; not yet approved | `MODULE-07-REPORT.md` |
+| 8–12 | Not started | — |
 
 Branch: `claude/sharp-newton-sby8nt` (the only branch to push to; no pull request unless asked).
 
 ## 2. Last full gates
 
-Module 6's final tree, 23 Dec 2026: `npm run verify` exit 0 (783 unit, 1,061 database, build); `npm run test:stack` 1,821 of 1,822, the one being an outdated error text in a test, corrected and re-run alone; `npm run test:e2e` 71 passed (6 on-request screenshots skipped).
+Module 7's final tree, 23 Dec 2026: `npm run verify` exit 0 (792 unit, 1,070 database, build); `npm run test:stack` 1,828 of 1,828; `npm run test:e2e` 74 of 76 (6 on-request screenshots skipped), the two expecting texts of the old home pages, corrected and re-run alone.
 
 ## 6. Provisional decisions — need the owner's confirmation
 
@@ -127,6 +128,16 @@ Taken to keep the work moving (D12). Each is easy to change and none is recorded
 93. The client is told when 70% and 90% of the rewards budget is used.
 94. The same signal raised again on a clip is the same flag; the second person's note goes to the audit record.
 
+**Module 7, dashboards and appeals**
+95. An appeal is text only (10 to 2,000 characters); there is no evidence file, although the specification names one.
+96. One appeal for each decision. A withdrawn one does not count, so another may be sent while the time lasts. A clip closed because the time to fix ran out may be appealed too.
+97. Whoever took the first decision, or confirmed the flag behind a reversal, never judges the appeal, even where the agency has switched off the two-person rule (BR-1.2).
+98. An accepted appeal pays from what the campaign has left. What it cannot cover, and everything on a settled campaign, is recorded as owed by the agency (`appeals.owed`); Module 9 must pay it, once.
+99. A clipper whose reward waits past its date reads that checks are not complete, not that there is a flag.
+100. Every active member of a client reads the views and what was spent, as they already read the campaign and its budget; invoices and funding keep their own permission.
+101. The client's owner edits the organisation's details; the choice between several organisations is kept in a cookie (`cm_org`) that gives no right.
+102. Charts show one column per clip, not per day as in the approved picture, because readings are not taken daily.
+
 **Working method**
 39. The working papers of the module in progress are kept in `docs/build/` so that work can resume from GitHub. A module's folder is removed when the module closes.
 40. A module's own migrations may be corrected in place until its report is committed; migrations of closed modules are never edited (developer guide).
@@ -154,6 +165,8 @@ Taken to keep the work moving (D12). Each is easy to change and none is recorded
 
 - **Module 6:** after a reversal with a shortfall, the clip's reward card still shows the missing part as "available" (cannot happen until withdrawals exist: Module 9 must settle it). The moment of a reading is chosen by whoever enters it; only the second person's look at the proof checks it. The release task runs from the scheduler, or when an agency campaign page is opened.
 
+- **Module 7:** a client's overview works out its figures on every visit, not measured on thousands of clips. No «paid this month» until Module 9.
+
 ## 8. Questions still open from earlier reports
 
 - A staging Supabase project and a mail provider, or continue locally for now.
@@ -167,8 +180,9 @@ Taken to keep the work moving (D12). Each is easy to change and none is recorded
 
 ## 9. Exact next step
 
-1. **Module 7** (client and clipper dashboards): the clipper's earnings and views, the client's views and spending, the two home pages, the client's own organisation details, the switcher between clients. The remaining `LaterNote` marks on clipper and client pages show where.
-2. Modules 8 to 12 in the roadmap's order, the same way. Still in force: no real payments, no real platform or provider connection, no deployment, no paid tools (`CLAUDE.md` §3).
+1. **Module 8** (admin): the operations room (`/admin`), a page for each clipper, the settings of BUSINESS-RULES §11 (each must change behaviour in a test), roles, and the audit viewer. Journeys r4 and r5.
+2. Module 9 must also pay `appeals.owed` once, handle a reversal with a shortfall, and carry the simulated flag per transaction.
+3. Modules 9 to 12 in the roadmap's order, the same way. Still in force: no real payments, no real platform or provider connection, no deployment, no paid tools (`CLAUDE.md` §3).
 
 ## 10. Resuming the environment
 

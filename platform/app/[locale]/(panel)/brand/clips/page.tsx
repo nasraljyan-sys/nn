@@ -8,12 +8,12 @@ import { brandShows } from '@/lib/clips/vocabulary';
 import { Link } from '@/lib/i18n/navigation';
 import { formatCount } from '@/lib/money';
 import { panelMetadata } from '@/lib/panel/metadata';
+import { clipFigures } from '@/lib/results/data';
 import { isUuid, pageParam } from '@/lib/validation/campaigns';
 import { clipShowParam } from '@/lib/validation/clips';
 import { BrandClipRow } from '@/components/brand-clips/clip-row';
 import { CampaignLine } from '@/components/clips/campaign-line';
 import { FilterLinks } from '@/components/campaigns/filter-links';
-import { LaterNote } from '@/components/campaigns/later-note';
 import { LocalText } from '@/components/campaigns/long-text';
 import { Pager } from '@/components/campaigns/pager';
 import { buttonClass } from '@/components/ui/button';
@@ -44,6 +44,7 @@ export default async function BrandClipsPage(props: PageProps) {
     clipCounts({ side: 'brand', orgId: brand.org_id, campaignId }),
     reasonCodes(),
   ]);
+  const figures = await clipFigures('brand', clips.rows);
   const { total = 0, approved = 0, awaiting_opinion: awaiting = 0 } = counts ?? {};
   const asks = mayReview && awaiting > 0;
   const stage = asks ? 'awaiting' : total > 0 ? 'accepted' : 'none';
@@ -84,7 +85,7 @@ export default async function BrandClipsPage(props: PageProps) {
               {!mayReview && clips.rows.some((clip) => clip.client_can_review) ? <p className="text-small text-muted">{t('noPermission')}</p> : null}
               <ul aria-label={t('title')} className="flex min-w-0 flex-col">
                 {clips.rows.map((clip) => (
-                  <BrandClipRow key={clip.clip_id} clip={clip} brand={brand} codes={codes} locale={locale} />
+                  <BrandClipRow key={clip.clip_id} clip={clip} result={figures.get(clip.clip_id)} brand={brand} codes={codes} locale={locale} />
                 ))}
               </ul>
             </Card>
@@ -103,7 +104,6 @@ export default async function BrandClipsPage(props: PageProps) {
           <Pager pathname="/brand/clips" query={{ show, campaign: campaignId }} page={page} hasPrevious={clips.hasPrevious} hasNext={clips.hasNext} />
         </>
       )}
-      <LaterNote items={['views']} />
     </PanelShell>
   );
 }

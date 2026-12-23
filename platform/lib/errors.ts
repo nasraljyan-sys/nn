@@ -70,6 +70,9 @@ export const errorCodes = [
   'CLIP_SUSPENDED',
   'FLAG_REQUIRED',
   'FLAGS_OPEN',
+  // Appeals (Module 7).
+  'APPEAL_WINDOW_CLOSED',
+  'APPEAL_EXISTS',
 ] as const;
 export type ErrorCode = (typeof errorCodes)[number];
 
@@ -163,7 +166,7 @@ function secondsOf(details: string | null | undefined): number | undefined {
 }
 
 /** The fields only the database can judge, and names when it refuses them: whether a pasted address is a profile, whether a reading's moment fits its clip. */
-const judgedFields: readonly string[] = ['platform', 'handle', 'views', 'captured_at'];
+const judgedFields: readonly string[] = ['platform', 'handle', 'views', 'captured_at', 'body'];
 
 /** The part of a refusal that comes from the command itself. */
 export type Refusal = Pick<ActionFailure, 'code' | 'detail' | 'retryAfterSeconds' | 'fields'>;

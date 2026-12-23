@@ -13,7 +13,6 @@ import { CampaignCard } from '@/components/clipper-campaigns/campaign-card';
 import { StandingNotice } from '@/components/clipper-campaigns/standing-notice';
 import { standingKindOf } from '@/components/clipper-campaigns/view';
 import { FilterLinks } from '@/components/campaigns/filter-links';
-import { LaterNote } from '@/components/campaigns/later-note';
 import { Pager } from '@/components/campaigns/pager';
 import { buttonClass } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -98,7 +97,6 @@ export default async function ClipperCampaignsPage(props: PageProps) {
           <Pager pathname="/clipper/campaigns" query={{ platform }} page={page} hasPrevious={campaigns.hasPrevious} hasNext={campaigns.hasNext} />
         </>
       ) : null}
-      {standing === 'approved' ? <LaterNote items={['earnings']} /> : null}
     </PanelShell>
   );
 }

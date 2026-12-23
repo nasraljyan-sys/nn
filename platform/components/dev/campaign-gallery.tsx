@@ -370,7 +370,7 @@ export async function CampaignGallery({ locale, campaignId }: { locale: Locale; 
         </Card>
       </div>
       <Card title={t('LaterNote')}>
-        <LaterNote items={['clips', 'views', 'earnings', 'invoices', 'report', 'refund', 'clipper_detail', 'top_up', 'funding_correction']} />
+        <LaterNote items={['clips', 'invoices', 'report', 'refund', 'clipper_detail', 'top_up', 'funding_correction']} />
       </Card>
 
       <Card title={t('DraftFormCreate')}>

@@ -79,5 +79,6 @@
   "proof": "Attach the proof: a screenshot or a screen recording that shows the view count.",
   "signal": "Choose the kind of flag from the list.",
   "severity": "Choose the severity from the list.",
-  "outcome": "Choose the decision: cleared or confirmed."
+  "outcome": "Choose the decision: cleared or confirmed.",
+  "body": "Write why you appeal, in 10 to 2,000 characters."
 }

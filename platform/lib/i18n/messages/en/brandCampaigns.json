@@ -1,7 +1,7 @@
 {
   "home": {
     "stageLead": "{count, plural, one {You have # campaign.} other {You have # campaigns.}} The campaigns page shows where each one stands and what is waiting for you.",
-    "again": "Request another campaign"
+    "noneNow": "No current campaigns. Past ones are on the Campaigns page."
   },
   "list": {
     "title": "Campaigns",
@@ -94,7 +94,8 @@
       "funding": "Funding",
       "pause": "Request a pause",
       "cancel": "Cancel",
-      "activity": "History"
+      "activity": "History",
+      "performance": "Performance"
     },
     "notes": {
       "returned": "The agency's note on your request",

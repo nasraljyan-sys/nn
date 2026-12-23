@@ -77,7 +77,7 @@ describe('the cards of the client’s campaign page', () => {
   const all = { terms: true, instructions: true, funding: true };
   const none = { terms: false, instructions: false, funding: false };
   const cards = (status: CampaignStatus, brand: Member, has = all, changes: Partial<CampaignRow> = {}) =>
-    sectionsOf({ status, offers: brandOffers({ campaign: row(status, changes), brand }), has });
+    sectionsOf({ status, offers: brandOffers({ campaign: row(status, changes), brand }), has: { performance: false, ...has } });
 
   it('follow the state of the campaign', () => {
     expect(cards('draft', BO, none)).toEqual(['request', 'content', 'send', 'cancel', 'activity']);

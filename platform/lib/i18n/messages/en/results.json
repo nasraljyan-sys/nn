@@ -1,0 +1,114 @@
+{
+  "source": {
+    "mixed": "Some entered by hand with proof, some from the platform"
+  },
+  "views": {
+    "latest": "Latest reading {when}",
+    "of": "{count, plural, one {From 1 clip} other {From {shown} clips}}",
+    "approved": "approved views"
+  },
+  "chart": {
+    "unit": "Approved views, in thousands",
+    "unitOnes": "Approved views",
+    "clip": "Clip",
+    "views": "Approved views"
+  },
+  "reward": {
+    "status": {
+      "held": "Pending",
+      "released": "Available",
+      "reversed": "Reversed"
+    }
+  },
+  "home": {
+    "available": "Available to withdraw",
+    "pending": "Pending",
+    "reserved": "Reserved for readings not approved yet",
+    "toEarnings": "Rewards log",
+    "chart": "Your latest clips",
+    "attention": "Needs you",
+    "fix": "{count, plural, one {1 clip needs a change} other {{shown} clips need a change}}",
+    "fixAction": "Open",
+    "lead": "{count, plural, =0 {Nothing is waiting for you now.} one {1 clip needs you.} other {{shown} clips need you.}}",
+    "recent": "My latest clips",
+    "all": "All",
+    "submit": "Submit a clip",
+    "campaigns": "Campaigns open to you",
+    "noCampaigns": "No campaign is open now. They appear here when they open."
+  },
+  "earnings": {
+    "title": "Earnings",
+    "lead": "What was counted for you from approved views, and when it becomes available.",
+    "stageNote": "Withdrawing is built in a later module. Every amount is simulated: no real transfer.",
+    "stageNoteReal": "Withdrawing is built in a later module.",
+    "balances": "Where your money stands",
+    "pending": "Pending",
+    "pendingNote": "Next due date: {date}",
+    "reserved": "Reserved",
+    "reservedNote": "For readings not approved yet. It may change.",
+    "withdrawing": "Being withdrawn",
+    "reversed": "Reversed",
+    "reversedNote": "Went back to the campaign’s budget. The reason is on the clip’s page.",
+    "views": "Your approved views",
+    "log": "Rewards log",
+    "filter": "State",
+    "show": {
+      "all": "All",
+      "held": "Pending",
+      "released": "Available",
+      "reversed": "Reversed"
+    },
+    "fixed": "Fixed reward for the accepted clip",
+    "upTo": "Counted at",
+    "releaseOn": "Due {date}",
+    "releasePast": "Past its due date. It becomes available once checks are complete.",
+    "releasedOn": "Available since {date}",
+    "empty": "No rewards yet",
+    "emptyBody": "The reward of each accepted clip appears here once a reading of its views is approved.",
+    "none": "No rewards here",
+    "noneBody": "Choose another state, or show the whole log.",
+    "showAll": "Show all"
+  },
+  "clip": {
+    "title": "Views and reward",
+    "none": "No approved reading yet. The agency reads the views and approves them; they appear here with their source.",
+    "windowOpen": "Views count until",
+    "windowOver": "The time views count for has ended",
+    "held": "Pending",
+    "released": "Made available",
+    "reserved": "Reserved",
+    "reversed": "Reversed",
+    "uncovered": "Not counted: the budget ran out",
+    "history": "Approved readings",
+    "late": "Outside the counted time",
+    "toEarnings": "Rewards log"
+  },
+  "performance": {
+    "title": "Performance",
+    "lead": "Every figure comes from an approved reading, with its source and time.",
+    "spentLabel": "Spent from the rewards budget",
+    "of": "of",
+    "cost": "Actual cost per 1,000",
+    "noCost": "Appears after the first approved reading",
+    "accepted": "Accepted clips",
+    "acceptedOf": "{approved} of {total}",
+    "byPlatform": "By platform",
+    "top": "Most viewed clips",
+    "topList": "Their links",
+    "none": "No approved readings yet. Views appear here once the agency approves them.",
+    "openClips": "Open the clips"
+  },
+  "brandHome": {
+    "awaiting": "Waiting for your opinion",
+    "awaitingBody": "{count, plural, one {You can give your opinion on 1 clip before the agency decides.} other {You can give your opinion on {shown} clips before the agency decides.}}",
+    "awaitingAction": "Show them",
+    "campaigns": "Your campaigns",
+    "all": "All campaigns",
+    "ran": "{count, plural, one {1 campaign has started} other {{shown} campaigns have started}}"
+  },
+  "account": {
+    "title": "Organisation details",
+    "lead": "The agency sees them on all your campaigns. Every change is recorded.",
+    "switch": "Organisation shown"
+  }
+}

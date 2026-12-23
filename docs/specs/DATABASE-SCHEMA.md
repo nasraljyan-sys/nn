@@ -127,6 +127,8 @@ fraud_flags
 
 appeals
   id, clip_id, clipper_id, body text, evidence_file_id,
+  review_id,                                      -- القرار المعترَض عليه (الوحدة ٧)
+  owed bigint,                                    -- ما لم تغطه الحملة ويبقى على الوكالة
   status ('open','upheld','overturned','withdrawn'),
   decided_by, decided_at, decision_note text,
   check (decided_by is distinct from <المراجِع الأصلي>)   -- يُفرض داخل الدالة

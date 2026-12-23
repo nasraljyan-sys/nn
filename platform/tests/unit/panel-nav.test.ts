@@ -30,7 +30,7 @@ describe('dashboard navigation', () => {
   it('treats only unbuilt sections as planned', () => {
     expect(plannedSection('admin', 'ledger')).toBeTruthy();
     expect(plannedSection('brand', 'reports')).toBeTruthy();
-    expect(plannedSection('clipper', 'earnings')).toBeTruthy();
+    expect(plannedSection('clipper', 'withdrawals')).toBeTruthy();
     expect(plannedSection('admin', 'team')).toBeNull();
     expect(plannedSection('admin', 'requests')).toBeNull();
     expect(plannedSection('admin', 'nothing')).toBeNull();
@@ -47,6 +47,12 @@ describe('dashboard navigation', () => {
     expect(plannedSection('clipper', 'campaigns')).toBeNull();
     expect(plannedKeys('brand')).not.toContain('campaigns');
     expect(plannedKeys('clipper')).not.toContain('campaigns');
+  });
+
+  it('counts the sections of the dashboards module as built', () => {
+    expect(plannedSection('clipper', 'earnings')).toBeNull();
+    expect(plannedSection('admin', 'appeals')).toBeNull();
+    for (const panel of panels) expect(allSections(panel).filter((item) => item.module <= 7 && !item.built), panel).toEqual([]);
   });
 
   it('shows the agency sections by role', () => {

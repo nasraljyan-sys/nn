@@ -5,6 +5,7 @@ import { pageStart, type PageProps } from '@/lib/auth/page';
 import { brandCampaign, campaignContent, campaignFunding, campaignName, campaignTimeline, campaignVersions, timelineLatest, uploadRules } from '@/lib/campaigns/data';
 import { clipCounts } from '@/lib/clips/data';
 import { brandOffers } from '@/lib/campaigns/offers';
+import { brandPerformance } from '@/lib/results/data';
 import { namedIn, panelMetadata } from '@/lib/panel/metadata';
 import { isUuid, pageParam } from '@/lib/validation/campaigns';
 import { ActionsSection } from '@/components/brand-campaigns/actions-section';
@@ -26,6 +27,7 @@ import { LocalText } from '@/components/campaigns/long-text';
 import { Pager } from '@/components/campaigns/pager';
 import { SectionNav } from '@/components/campaigns/section-nav';
 import { CampaignStatusChip } from '@/components/campaigns/status-chips';
+import { PerformanceCard } from '@/components/results/performance-card';
 import { buttonClass } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { DemoChip } from '@/components/ui/chips';
@@ -48,7 +50,7 @@ export default async function BrandCampaignPage(props: PageProps<{ id: string }>
   const { campaign, stats } = found;
 
   const offers = brandOffers({ campaign, brand });
-  const [content, versions, timeline, returned, cancelled, rules, funding, clips] = await Promise.all([
+  const [content, versions, timeline, returned, cancelled, rules, funding, clips, performance] = await Promise.all([
     campaignContent(id),
     campaignVersions(id),
     campaignTimeline(id, pageParam(query('activity') ?? undefined)),
@@ -57,6 +59,7 @@ export default async function BrandCampaignPage(props: PageProps<{ id: string }>
     offers.includes('add_content') ? uploadRules() : null,
     offers.includes('see_funding') ? campaignFunding(id) : null,
     stats !== null ? clipCounts({ side: 'brand', orgId: brand.org_id, campaignId: id }) : null,
+    stats !== null ? brandPerformance(brand.org_id, id) : null,
   ]);
 
   // An amount was due only once the terms were approved, not while they were being proposed.
@@ -64,7 +67,7 @@ export default async function BrandCampaignPage(props: PageProps<{ id: string }>
   const sections = sectionsOf({
     status: campaign.status,
     offers,
-    has: { terms: campaign.pricing_model !== null, instructions: versions.length > 0, funding: agreed && funding !== null && funding.due !== null },
+    has: { performance: performance !== null, terms: campaign.pricing_model !== null, instructions: versions.length > 0, funding: agreed && funding !== null && funding.due !== null },
   });
   const shows = (section: SectionName) => sections.includes(section);
   // The row of figures is made when the campaign is activated: with it, the campaign ran.
@@ -105,6 +108,11 @@ export default async function BrandCampaignPage(props: PageProps<{ id: string }>
       />
       <StateNotes campaign={campaign} returned={returned} locale={locale} />
       <SectionNav label={t('nav.label')} sections={sections.map((id) => ({ id, label: t(`nav.${id}`) }))} />
+      {performance !== null && shows('performance') ? (
+        <section id="performance" className="scroll-mt-24">
+          <PerformanceCard performance={performance} counts={clips} locale={locale} />
+        </section>
+      ) : null}
       <RequestSection campaign={campaign} canEdit={offers.includes('edit_draft')} locale={locale} />
       <ContentSection campaign={campaign} content={content} rules={rules} offers={offers} locale={locale} />
       {shows('send') ? <SendForReview campaign={campaign} content={content} /> : null}
@@ -127,7 +135,7 @@ export default async function BrandCampaignPage(props: PageProps<{ id: string }>
         </Card>
       </section>
       {clips ? <CampaignClipsCard campaignId={id} counts={clips} asksOpinion={campaign.client_can_review} /> : null}
-      {stats !== null ? <LaterNote items={['views', 'report']} /> : null}
+      {stats !== null ? <LaterNote items={['report']} /> : null}
     </PanelShell>
   );
 }

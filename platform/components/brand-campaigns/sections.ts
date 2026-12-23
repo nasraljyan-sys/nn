@@ -2,7 +2,7 @@ import type { BrandOffer } from '@/lib/campaigns/offers';
 import type { CampaignStatus } from '@/lib/campaigns/types';
 
 /** The cards of the client's campaign page, in their order. Each name is the card's `id` in the address. */
-export const sectionNames = ['request', 'content', 'send', 'terms', 'instructions', 'funding', 'pause', 'cancel', 'activity'] as const;
+export const sectionNames = ['performance', 'request', 'content', 'send', 'terms', 'instructions', 'funding', 'pause', 'cancel', 'activity'] as const;
 export type SectionName = (typeof sectionNames)[number];
 
 /**
@@ -16,11 +16,12 @@ export function sectionsOf({
 }: {
   status: CampaignStatus;
   offers: readonly BrandOffer[];
-  /** `funding`: the reader may see the money, and there is an amount to speak of. */
-  has: { terms: boolean; instructions: boolean; funding: boolean };
+  /** `performance`: the campaign was activated. `funding`: the reader may see the money, and there is an amount to speak of. */
+  has: { performance: boolean; terms: boolean; instructions: boolean; funding: boolean };
 }): SectionName[] {
   const cancelled = status === 'cancelled';
   const shown: Record<SectionName, boolean> = {
+    performance: has.performance,
     request: true,
     content: true,
     send: offers.includes('submit'),

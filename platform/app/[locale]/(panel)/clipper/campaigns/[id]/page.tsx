@@ -24,7 +24,6 @@ import { BackLink } from '@/components/campaigns/back-link';
 import { ClipperContentList } from '@/components/campaigns/content-list';
 import { DefinitionList, type Definition } from '@/components/campaigns/definition-list';
 import { InstructionsView } from '@/components/campaigns/instructions-view';
-import { LaterNote } from '@/components/campaigns/later-note';
 import { FreeText, LocalText } from '@/components/campaigns/long-text';
 import { PercentBar } from '@/components/campaigns/percent-bar';
 import { PlatformMarks } from '@/components/campaigns/platform-marks';
@@ -164,7 +163,6 @@ export default async function ClipperCampaignPage(props: PageProps<{ id: string 
       ) : null}
       <LeaveCampaign campaignId={campaign.id} offered={offers.includes('leave')} left={campaign.participation === 'left'} />
       {counts ? <CampaignClipsCard campaignId={campaign.id} counts={counts} standing={submitStandingOf(campaign, standing, now)} /> : null}
-      <LaterNote items={['views', 'earnings']} />
     </PanelShell>
   );
 }

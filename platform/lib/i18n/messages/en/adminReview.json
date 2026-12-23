@@ -57,7 +57,7 @@
     },
     "decide": {
       "title": "Decision",
-      "lead": "Accepting and rejecting are final. The clipper reads the reason and the explanation, never who decided.",
+      "lead": "Neither accepting nor rejecting changes once recorded, unless an appeal is accepted. The clipper reads the reason and the explanation, never who decided.",
       "start_review": "Start the review",
       "take": "I will review it",
       "claiming": "Recording…",

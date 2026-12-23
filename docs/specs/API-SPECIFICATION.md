@@ -134,6 +134,8 @@
 
 **كما نُفِّذت (الوحدة ٦):** `cmd_fraud_flag_raise` و`cmd_fraud_flag_escalate` و`cmd_fraud_flag_resolve`، و`cmd_clip_suspend` و`cmd_clip_reinstate`، و`cmd_clip_reverse` (تأخذ البلاغ المؤكَّد ومفتاح عدم التكرار).
 
+**الوحدة ٧:** `cmd_appeal_open` (نص بلا إثبات) و`cmd_appeal_withdraw` و`cmd_appeal_decide`. القراءة: `clipper_overview` و`clipper_rewards` و`clipper_clip_results` و`clip_figures` و`brand_performance` و`appeals_queue`.
+
 ### 3.7 المال
 
 كل أمر هنا يلزمه `idempotency_key`، إلا `funding.confirm`: مفتاحه الحملة نفسها، فلا تُموَّل مرتين.
