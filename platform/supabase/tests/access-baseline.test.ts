@@ -35,7 +35,7 @@ describe('money is stored as whole halalas', () => {
         where table_schema = 'public' and data_type in ('numeric', 'real', 'double precision', 'money')
         order by 1`,
     );
-    expect(rows.map((r) => r.col)).toEqual(['campaigns.close_submissions_pct', 'campaigns.review_reserve_pct']);
+    expect(rows.map((r) => r.col)).toEqual(['campaigns.close_submissions_pct', 'campaigns.review_reserve_pct', 'invoices.vat_rate']);
   });
 });
 

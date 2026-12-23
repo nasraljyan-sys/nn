@@ -291,6 +291,11 @@ export async function buildWorld(db: Db, existingUsers: Partial<World['users']> 
     [`world-${randomUUID()}`, orgA],
   );
 
+  await db.query(`insert into public.refunds (org_id, kind, amount, reason, prepared_by, idempotency_key, is_simulated) values ($1, 'refund', 100, 'سبب', $2, $3, true)`, [
+    orgA, users.finance, `world-${randomUUID()}`,
+  ]);
+  await db.query(`insert into public.reconciliation_runs (run_by) values ($1)`, [users.finance]);
+
   // ── Operations ──────────────────────────────────────────────────────────
   for (const who of ['clipperX', 'ownerA'] as const) {
     await db.query(`insert into public.notifications (user_id, kind, title_ar) values ($1, 'test', 'تنبيه')`, [users[who]]);

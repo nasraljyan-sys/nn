@@ -6,6 +6,7 @@ import { brandCampaign, campaignContent, campaignFunding, campaignName, campaign
 import { clipCounts } from '@/lib/clips/data';
 import { brandOffers } from '@/lib/campaigns/offers';
 import { brandPerformance } from '@/lib/results/data';
+import { Link } from '@/lib/i18n/navigation';
 import { namedIn, panelMetadata } from '@/lib/panel/metadata';
 import { isUuid, pageParam } from '@/lib/validation/campaigns';
 import { ActionsSection } from '@/components/brand-campaigns/actions-section';
@@ -22,7 +23,6 @@ import { CampaignClipsCard } from '@/components/brand-clips/campaign-clips-card'
 import { ActivityList } from '@/components/campaigns/activity-list';
 import { BackLink } from '@/components/campaigns/back-link';
 import { DoneAlert } from '@/components/campaigns/done-alert';
-import { LaterNote } from '@/components/campaigns/later-note';
 import { LocalText } from '@/components/campaigns/long-text';
 import { Pager } from '@/components/campaigns/pager';
 import { SectionNav } from '@/components/campaigns/section-nav';
@@ -135,7 +135,13 @@ export default async function BrandCampaignPage(props: PageProps<{ id: string }>
         </Card>
       </section>
       {clips ? <CampaignClipsCard campaignId={id} counts={clips} asksOpinion={campaign.client_can_review} /> : null}
-      {stats !== null ? <LaterNote items={['report']} /> : null}
+      {stats !== null ? (
+        <p>
+          <Link href={`/brand/reports/${id}`} className={buttonClass('secondary')}>
+            {t('report')}
+          </Link>
+        </p>
+      ) : null}
     </PanelShell>
   );
 }

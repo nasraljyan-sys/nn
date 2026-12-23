@@ -1,4 +1,5 @@
 import { getTranslations } from 'next-intl/server';
+import { payOwedAction } from '@/lib/finance/actions';
 import { formatDateTime } from '@/lib/format';
 import { Link } from '@/lib/i18n/navigation';
 import type { Locale } from '@/lib/i18n/routing';
@@ -6,9 +7,11 @@ import { decideAppealAction } from '@/lib/results/actions';
 import type { QueuedAppeal } from '@/lib/results/narrow';
 import { appealOutcomes, appealTone } from '@/lib/results/vocabulary';
 import { Amount } from '@/components/campaigns/amount';
+import { CommandButton } from '@/components/campaigns/command-button';
 import { FreeText, LocalText } from '@/components/campaigns/long-text';
 import { ReasonDialog } from '@/components/campaigns/reason-dialog';
 import { ClipStatusChip } from '@/components/clips/status-chips';
+import { ReauthNote } from '@/components/finance/reauth-note';
 import { ListedClipRow } from '@/components/rewards/listed-clip-row';
 import { Alert } from '@/components/ui/alert';
 import { buttonClass } from '@/components/ui/button';
@@ -71,9 +74,21 @@ export async function AppealItem({ appeal, canOpenClip, locale }: { appeal: Queu
             <FreeText text={appeal.decision_note} />
             <p className="text-label text-muted">{by(appeal.decided_by_name, appeal.decided_at)}</p>
             {appeal.owed > 0 ? (
-              <Alert tone="wait">
-                {ta('owed')} <Amount halalas={appeal.owed} simulated={appeal.is_simulated} locale={locale} />
+              <Alert tone={appeal.owed_paid > 0 ? 'ok' : 'wait'}>
+                {ta(appeal.owed_paid > 0 ? 'owedPaid' : 'owed')} <Amount halalas={appeal.owed_paid > 0 ? appeal.owed_paid : appeal.owed} simulated={appeal.is_simulated} locale={locale} />
               </Alert>
+            ) : null}
+            {appeal.owed_due > 0 ? (
+              <>
+                <ReauthNote next="/admin/appeals?show=decided" />
+                <CommandButton
+                  action={payOwedAction}
+                  hidden={{ appeal_id: appeal.appeal_id }}
+                  label={ta('payOwed')}
+                  pending={ta('sending')}
+                  confirm={{ question: ta('payOwedQuestion'), yes: ta('payOwed'), no: ta('cancel') }}
+                />
+              </>
             ) : null}
           </div>
         ) : null}

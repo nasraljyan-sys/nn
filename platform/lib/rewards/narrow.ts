@@ -195,6 +195,7 @@ export const clipRewardDetailOf = shaped((from) => ({
       reserved: reward.count('reserved'),
       held: reward.count('held'),
       released: reward.count('released'),
+      unrecovered: reward.count('unrecovered'),
       reversed: reward.count('reversed'),
       uncovered: reward.count('uncovered'),
       is_simulated: reward.flag('is_simulated'),

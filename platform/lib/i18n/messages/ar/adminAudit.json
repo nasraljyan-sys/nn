@@ -80,7 +80,23 @@
     "team_invited": "أُرسلت دعوة",
     "team_member_removed": "أُزيل عضو",
     "team_member_updated": "تغيّرت أدوار عضو",
-    "team_owner_granted": "مُنحت ملكية"
+    "team_owner_granted": "مُنحت ملكية",
+    "appeal_owed_paid": "دُفع مستحق اعتراض",
+    "funding_voided": "أُلغيت دفعة سُجّلت بالخطأ",
+    "invoice_issued": "أُصدرت فاتورة",
+    "ledger_adjusted": "سُجّلت تسوية يدوية",
+    "ledger_exported": "صُدّرت قيود الدفتر",
+    "payout_method_added": "أُضيفت وسيلة صرف",
+    "payout_method_refused": "رُفضت وسيلة صرف",
+    "payout_method_verified": "اعتُمدت وسيلة صرف",
+    "refund_cancelled": "أُلغي ردّ",
+    "refund_completed": "تمّ ردّ",
+    "refund_requested": "جُهّز ردّ",
+    "withdrawal_approved": "اعتُمد طلب سحب",
+    "withdrawal_cancelled": "ألغى كليبر طلب سحبه",
+    "withdrawal_paid": "سُجّل دفع سحب",
+    "withdrawal_rejected": "رُفض طلب سحب",
+    "withdrawal_requested": "أُرسل طلب سحب"
   },
   "groups": {
     "campaign": "الحملات",
@@ -98,7 +114,12 @@
     "setting": "الإعدادات",
     "rejection_reason": "أسباب القرارات",
     "inquiry": "الطلبات الواردة",
-    "file": "الملفات الخاصة"
+    "file": "الملفات الخاصة",
+    "withdrawal": "السحب",
+    "payout_method": "وسائل الصرف",
+    "refund": "ردّ العملاء",
+    "invoice": "الفواتير",
+    "ledger": "الدفتر المالي"
   },
   "title": "سجل التدقيق",
   "lead": "من فعل ماذا ومتى، في كل عملية حساسة.",

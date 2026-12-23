@@ -16,7 +16,10 @@
     "funding": "Approved campaigns without funding",
     "applications": "Applications to join",
     "accounts": "Accounts to verify",
-    "requests": "New requests"
+    "requests": "New requests",
+    "withdrawals": "Withdrawals",
+    "methods": "Payout methods to approve",
+    "refunds": "Client refunds in progress"
   },
   "daily": {
     "title": "Clips received",

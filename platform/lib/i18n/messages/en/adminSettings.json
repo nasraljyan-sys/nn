@@ -75,6 +75,18 @@
     "session_idle_minutes_other": {
       "label": "Signing clients and clippers out when idle (minutes)",
       "hint": "For everybody outside the agency."
+    },
+    "payouts_frozen": {
+      "label": "Emergency stop",
+      "hint": "Stops requests, approvals and payments for everybody at once. Balances are untouched."
+    },
+    "min_withdrawal": {
+      "label": "Least amount to withdraw (SAR)",
+      "hint": "In riyals. For new requests."
+    },
+    "payout_method_change_delay_hours": {
+      "label": "Wait after changing the payout method (hours)",
+      "hint": "Protects the clipper if somebody else changed it. The first method does not wait."
     }
   },
   "parts": {
@@ -123,6 +135,10 @@
     "limits": {
       "title": "Request limits",
       "lead": "How often one act is allowed in a period. They protect sign-in and forms from automated attempts."
+    },
+    "payouts": {
+      "title": "Withdrawals",
+      "lead": "When a withdrawal can be requested, and stopping them in an emergency. Every amount is simulated."
     }
   },
   "limits": {
@@ -174,6 +190,10 @@
       "none": "Not decided yet",
       "fee_only": "The agency’s fee only",
       "full": "The budget and the fee"
+    },
+    "payouts_frozen": {
+      "false": "Withdrawals are open",
+      "true": "Withdrawals are stopped"
     }
   },
   "reasons": {
@@ -204,15 +224,11 @@
     "items": {
       "ledger_mode": "Financial ledger",
       "payment_provider": "Payment provider",
-      "min_withdrawal": "Smallest withdrawal",
-      "payout_method_change_delay_hours": "Wait after a payout method changes",
-      "payouts_frozen": "Emergency stop of payouts",
       "leaderboard_enabled": "Leaderboard",
       "referrals_enabled": "Referral programme"
     },
     "why": {
       "approval": "Simulated. No real payment is turned on before a provider is chosen, the legal requirements are known and you approve.",
-      "withdrawals": "Opens with the withdrawals module.",
       "undecided": "Off, and not approved yet."
     }
   }

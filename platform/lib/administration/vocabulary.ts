@@ -14,6 +14,9 @@ export const queues = {
   campaigns: { href: '/admin/campaigns?status=in_review', icon: 'megaphone' },
   pauses: { href: '/admin/campaigns?status=active', icon: 'clock' },
   funding: { href: '/admin/campaigns?status=approved', icon: 'wallet' },
+  withdrawals: { href: '/admin/withdrawals', icon: 'upload' },
+  methods: { href: '/admin/withdrawals?show=methods', icon: 'check' },
+  refunds: { href: '/admin/withdrawals?show=refunds', icon: 'receipt' },
   applications: { href: '/admin/clippers', icon: 'users' },
   accounts: { href: '/admin/accounts', icon: 'link' },
   requests: { href: '/admin/requests', icon: 'inbox' },
@@ -38,6 +41,9 @@ export const settingKinds = {
   social_account_claim_hours: 'int',
   campaign_content_max_items: 'int',
   upload_limits_mb: 'map',
+  min_withdrawal: 'amount',
+  payouts_frozen: 'bool',
+  payout_method_change_delay_hours: 'int',
   vat_base: 'choice',
   vat_rate: 'decimal',
   invite_ttl_days: 'int',
@@ -55,6 +61,7 @@ export const settingGroups = {
   rewards: ['require_dual_control', 'min_views_mode', 'hold_days', 'earning_window_days', 'close_submissions_pct'],
   review: ['fix_window_hours', 'appeal_window_days', 'fraud_thresholds', 'evidence_retention_months'],
   clippers: ['clipper_signup', 'clipper_min_age', 'social_accounts_max', 'social_account_claim_hours'],
+  payouts: ['payouts_frozen', 'min_withdrawal', 'payout_method_change_delay_hours'],
   tax: ['vat_base', 'vat_rate'],
   content: ['campaign_content_max_items', 'upload_limits_mb'],
   access: ['invite_ttl_days', 'reauth_window_minutes', 'session_idle_minutes_agency', 'session_idle_minutes_other'],
@@ -77,21 +84,18 @@ export const limitNames = [
 export const fixedSettings = {
   ledger_mode: 'approval',
   payment_provider: 'approval',
-  min_withdrawal: 'withdrawals',
-  payout_method_change_delay_hours: 'withdrawals',
-  payouts_frozen: 'withdrawals',
   leaderboard_enabled: 'undecided',
   referrals_enabled: 'undecided',
 } as const;
 
 /** The first part of an action's name in the audit log. */
 export const auditGroups = [
-  'campaign', 'clip', 'reading', 'reward', 'fraud', 'appeal', 'funding', 'clipper', 'social_account', 'client', 'team', 'account', 'setting', 'rejection_reason', 'inquiry', 'file',
+  'campaign', 'clip', 'reading', 'reward', 'fraud', 'appeal', 'funding', 'withdrawal', 'payout_method', 'refund', 'invoice', 'ledger', 'clipper', 'social_account', 'client', 'team', 'account', 'setting', 'rejection_reason', 'inquiry', 'file',
 ] as const;
 
 /** Every action the database writes down. One that is not here is shown by its name. */
 export const auditActions = [
-  'account.brand_created', 'account.clipper_applied', 'appeal.opened', 'appeal.overturned', 'appeal.upheld', 'appeal.withdrawn',
+  'account.brand_created', 'account.clipper_applied', 'appeal.opened', 'appeal.owed_paid', 'appeal.overturned', 'appeal.upheld', 'appeal.withdrawn',
   'campaign.active', 'campaign.approved', 'campaign.asset_added', 'campaign.asset_removed', 'campaign.asset_visibility', 'campaign.cancelled', 'campaign.completed',
   'campaign.created', 'campaign.draft', 'campaign.draft_updated', 'campaign.funding_refunded', 'campaign.in_review', 'campaign.left', 'campaign.manager_assigned',
   'campaign.participant_removed', 'campaign.pause_request_dismissed', 'campaign.pause_requested', 'campaign.paused', 'campaign.settled', 'campaign.submissions_closed',
@@ -99,10 +103,12 @@ export const auditActions = [
   'clip.approved', 'clip.changes_requested', 'clip.client_opinion', 'clip.expired', 'clip.reinstated', 'clip.rejected', 'clip.resubmitted', 'clip.reversed',
   'clip.review_started', 'clip.submitted', 'clip.suspended', 'clipper.application_approved', 'clipper.application_rejected', 'clipper.application_submitted',
   'clipper.application_updated', 'clipper.banned', 'clipper.reinstated', 'clipper.suspended', 'clipper.unbanned', 'file.expired', 'file.opened',
-  'fraud.flag_cleared', 'fraud.flag_confirmed', 'fraud.flag_escalated', 'fraud.flag_raised', 'fraud.flag_repeated', 'funding.confirmed', 'funding.recorded',
-  'inquiry.received', 'inquiry.updated', 'reading.approved', 'reading.recorded', 'reading.rejected', 'rejection_reason.saved', 'reward.released', 'setting.updated',
+  'fraud.flag_cleared', 'fraud.flag_confirmed', 'fraud.flag_escalated', 'fraud.flag_raised', 'fraud.flag_repeated', 'funding.confirmed', 'funding.recorded', 'funding.voided',
+  'inquiry.received', 'inquiry.updated', 'invoice.issued', 'ledger.adjusted', 'ledger.exported', 'payout_method.added', 'payout_method.refused', 'payout_method.verified',
+  'refund.cancelled', 'refund.completed', 'refund.requested', 'reading.approved', 'reading.recorded', 'reading.rejected', 'rejection_reason.saved', 'reward.released', 'setting.updated',
   'social_account.added', 'social_account.check_requested', 'social_account.claim_lapsed', 'social_account.refused', 'social_account.removed', 'social_account.verified',
   'team.invite_accepted', 'team.invite_revoked', 'team.invited', 'team.member_removed', 'team.member_updated', 'team.owner_granted',
+  'withdrawal.approved', 'withdrawal.cancelled', 'withdrawal.paid', 'withdrawal.rejected', 'withdrawal.requested',
 ] as const;
 export type AuditAction = (typeof auditActions)[number];
 

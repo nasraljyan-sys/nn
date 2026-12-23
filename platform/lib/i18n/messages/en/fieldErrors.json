@@ -84,5 +84,10 @@
   "value": "Enter a value within the limits shown.",
   "manager": "Choose a campaign manager from the list.",
   "label_ar": "Write the reason in Arabic, 3 to 120 characters.",
-  "label_en": "Write the reason in English, 3 to 120 characters."
+  "label_en": "Write the reason in English, 3 to 120 characters.",
+  "holder_name": "Enter the full name (3 to 120 characters).",
+  "reference": "Enter the reference (3 to 120 characters).",
+  "kind": "Choose what to do with the amount.",
+  "account": "Choose the account from the list.",
+  "direction": "Choose whether to add or take."
 }

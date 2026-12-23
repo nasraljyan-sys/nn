@@ -62,6 +62,9 @@
       "open": "No open appeals",
       "other": "No appeals here",
       "body": "An appeal appears here when a clipper sends one against a rejection or a reversal."
-    }
+    },
+    "owedPaid": "The agency paid what the campaign could not cover:",
+    "payOwed": "Pay what is owed",
+    "payOwedQuestion": "The amount is added to the clipper’s available balance from the agency’s own account. It is done once."
   }
 }

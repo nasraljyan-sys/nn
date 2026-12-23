@@ -75,5 +75,18 @@
   "APPEAL_EXISTS": "You have already sent an appeal against this decision.",
   "SETTING_LOCKED": "This setting cannot be changed here.",
   "INVALID_STATE_kind": "The kind of a reason already used in a decision cannot change. Add a new reason of that kind.",
-  "INVALID_STATE_active": "The system writes this reason itself, so it cannot be turned off."
+  "INVALID_STATE_active": "The system writes this reason itself, so it cannot be turned off.",
+  "PAYOUTS_FROZEN": "Withdrawals are paused. Nothing can be requested, approved or paid until they are reopened in the settings.",
+  "PAYOUTS_UNAVAILABLE": "Real withdrawals are not switched on yet.",
+  "PAYOUT_BLOCKED": "Nothing can be paid to this clipper now.",
+  "PAYOUT_BLOCKED_flag": "The clipper has an open flag. Decide it first.",
+  "PAYOUT_BLOCKED_clipper": "The clipper’s account is not approved now.",
+  "PAYOUT_BLOCKED_suspended_clip": "One of the clipper’s clips is suspended. Decide it first.",
+  "PAYOUT_METHOD_UNVERIFIED": "The payout method has not been approved yet.",
+  "PAYOUT_METHOD_WAITING": "The payout method changed recently, and its waiting time is not over.",
+  "WITHDRAWAL_OPEN": "A withdrawal is still open. It has to be paid, refused or cancelled first.",
+  "WITHDRAWAL_BELOW_MINIMUM": "The amount is below the least that can be withdrawn.",
+  "BALANCE_INSUFFICIENT": "The amount is more than the balance.",
+  "REFUND_OPEN": "This client has a refund that is not finished. Complete or cancel it first.",
+  "NOTHING_DUE": "Nothing is due now: either it was paid, or the campaign is not settled yet."
 }

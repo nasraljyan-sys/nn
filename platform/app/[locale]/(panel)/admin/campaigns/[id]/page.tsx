@@ -20,7 +20,9 @@ import {
 import { clipCounts } from '@/lib/clips/data';
 import { activationBlockers, agencyOffers } from '@/lib/campaigns/offers';
 import { upkeep } from '@/lib/campaigns/upkeep';
+import { Link } from '@/lib/i18n/navigation';
 import { namedIn, panelMetadata } from '@/lib/panel/metadata';
+import { campaignInvoices } from '@/lib/finance/data';
 import { isUuid, pageParam } from '@/lib/validation/campaigns';
 import { FundingSection } from '@/components/admin-campaign-deal/funding-section';
 import { InstructionsSection } from '@/components/admin-campaign-deal/instructions-section';
@@ -44,6 +46,7 @@ import { LocalText } from '@/components/campaigns/long-text';
 import { Pager } from '@/components/campaigns/pager';
 import { SectionNav } from '@/components/campaigns/section-nav';
 import { CampaignStatusChip } from '@/components/campaigns/status-chips';
+import { buttonClass } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { DemoChip } from '@/components/ui/chips';
 import { PageHeader, PanelShell } from '@/components/panel/panel-shell';
@@ -69,12 +72,13 @@ export default async function AdminCampaignPage(props: PageProps<{ id: string }>
 
   const activityPage = pageParam(query('activity') ?? undefined);
   const peoplePage = pageParam(query('people') ?? undefined);
-  const [content, versions, timeline, pauseRequest, funding, records, rules, participants, defaults, clips, managers] = await Promise.all([
+  const [content, versions, timeline, pauseRequest, funding, invoices, records, rules, participants, defaults, clips, managers] = await Promise.all([
     campaignContent(id),
     campaignVersions(id),
     campaignTimeline(id, activityPage),
     campaign.pause_requested_at !== null ? timelineLatest(id, 'pause_requested') : null,
     campaignFunding(id),
+    agencyHas(context, ['finance']) ? campaignInvoices(id) : [],
     fundingRecords(id),
     uploadRules(),
     // The row of figures is made when the campaign is activated: before that nobody can have joined.
@@ -134,6 +138,7 @@ export default async function AdminCampaignPage(props: PageProps<{ id: string }>
           campaign={campaign}
           funding={funding}
           records={records}
+          invoices={invoices}
           can={{ record: offers.includes('record_funding'), confirm: offers.includes('confirm_funding'), settle: offers.includes('settle') }}
           locale={locale}
         />
@@ -159,7 +164,14 @@ export default async function AdminCampaignPage(props: PageProps<{ id: string }>
         </Card>
       </section>
       {clips ? <CampaignClipsCard campaignId={id} counts={clips} roles={context.agency_roles} /> : null}
-      <LaterNote items={['report', 'top_up', 'funding_correction']} />
+      {funded || campaign.settled_at !== null ? (
+        <p>
+          <Link href={`/admin/reports/${id}`} className={buttonClass('secondary')}>
+            {t('report')}
+          </Link>
+        </p>
+      ) : null}
+      <LaterNote items={['top_up']} />
     </PanelShell>
   );
 }

@@ -307,15 +307,19 @@ describe('the operations room', () => {
       const waiting = await submitClip(db, campaign, undefined, 2);
       const clip = await acceptedClip(db, people, campaign);
       await record(db, people, clip, 5000);
+      // The list shows the eight that end first, and other files leave campaigns behind.
+      await db.query(`set local session_replication_role = replica`);
+      await db.query(`update public.campaigns set ends_at = now() + interval '1 hour' where id = $1`, [campaign.id]);
+      await db.query(`set local session_replication_role = origin`);
       type Room = { queues: { queue: string; count: number; since: string | null }[]; daily: { clips: number }[] | null; running: { id: string; budget: number }[] | null };
       const read = (who: string) => run<Room | null>(db, who, 'public.operations_overview()');
       const names = (room: Room | null) => room!.queues.map((q) => q.queue).sort();
       const manager = await read(people.manager);
       expect(names(manager)).toEqual(['appeals', 'applications', 'campaigns', 'clips', 'flags', 'funding', 'pauses', 'requests']);
       expect(names(await read(people.reviewer))).toEqual(['accounts', 'clips', 'flags', 'readings']);
-      expect(names(await read(people.finance))).toEqual(['funding']);
+      expect(names(await read(people.finance))).toEqual(['funding', 'methods', 'refunds', 'withdrawals']);
       expect(names(await read(people.community))).toEqual(['accounts', 'applications', 'requests']);
-      expect(names(await read(people.owner))).toHaveLength(10);
+      expect(names(await read(people.owner))).toHaveLength(13);
       const { at } = await one<{ at: Date }>(db, 'select submitted_at as at from public.clips where id = $1', [waiting]);
       const clips = manager!.queues.find((q) => q.queue === 'clips')!;
       expect(clips.count).toBe((await one<{ n: number }>(db, `select count(*)::int as n from public.clips where status in ('submitted', 'in_review')`)).n);

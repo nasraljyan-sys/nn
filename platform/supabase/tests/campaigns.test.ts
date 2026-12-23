@@ -1674,6 +1674,8 @@ describe('funding a campaign', () => {
     await inWorld(async (db, world) => {
       const campaign = await approved(db, world);
       await run(db, world, 'finance', `public.cmd_funding_record($1, 2300000, 'simulated', null, $2)`, [campaign, key('fund')]);
+      // The database itself refuses to go live over simulated entries (0026); this test looks past that.
+      await db.query('alter table public.settings disable trigger settings_ledger_mode_guard');
       await db.query(`update public.settings set value = '"live"' where key = 'ledger_mode'`);
       expect(await call(db, world, 'finance', 'public.cmd_funding_confirm($1)', [campaign])).toEqual(fails('VAT_BASE_UNSET'));
     });

@@ -80,7 +80,23 @@
     "team_invited": "Invitation sent",
     "team_member_removed": "Member removed",
     "team_member_updated": "Member’s roles changed",
-    "team_owner_granted": "Ownership granted"
+    "team_owner_granted": "Ownership granted",
+    "appeal_owed_paid": "Amount owed after an appeal paid",
+    "funding_voided": "Payment recorded by mistake voided",
+    "invoice_issued": "Invoice issued",
+    "ledger_adjusted": "Manual adjustment recorded",
+    "ledger_exported": "Ledger entries exported",
+    "payout_method_added": "Payout method added",
+    "payout_method_refused": "Payout method refused",
+    "payout_method_verified": "Payout method approved",
+    "refund_cancelled": "Refund cancelled",
+    "refund_completed": "Refund completed",
+    "refund_requested": "Refund prepared",
+    "withdrawal_approved": "Withdrawal approved",
+    "withdrawal_cancelled": "Withdrawal cancelled by the clipper",
+    "withdrawal_paid": "Withdrawal recorded as paid",
+    "withdrawal_rejected": "Withdrawal refused",
+    "withdrawal_requested": "Withdrawal requested"
   },
   "groups": {
     "campaign": "Campaigns",
@@ -98,7 +114,12 @@
     "setting": "Settings",
     "rejection_reason": "Decision reasons",
     "inquiry": "Requests",
-    "file": "Private files"
+    "file": "Private files",
+    "withdrawal": "Withdrawals",
+    "payout_method": "Payout methods",
+    "refund": "Client refunds",
+    "invoice": "Invoices",
+    "ledger": "Ledger"
   },
   "title": "Audit log",
   "lead": "Who did what, and when, for every sensitive act.",

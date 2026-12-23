@@ -19,6 +19,10 @@ export class Fields {
     if (value === null) throw unreadable;
     return value;
   }
+  /** The value as it came, for a shape the readers below do not cover. */
+  raw(name: string): unknown {
+    return this.source[name];
+  }
   textOrNull(name: string): string | null {
     const value = this.source[name];
     return typeof value === 'string' && value !== '' ? value : null;
@@ -33,6 +37,11 @@ export class Fields {
   countOrNull(name: string): number | null {
     const value = this.source[name];
     return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : null;
+  }
+  /** A whole number of either sign: the balance of an account the ledger lets go below zero. */
+  figure(name: string): number {
+    const value = this.source[name];
+    return this.need(typeof value === 'number' && Number.isSafeInteger(value) ? value : null);
   }
   flag(name: string): boolean {
     const value = this.source[name];

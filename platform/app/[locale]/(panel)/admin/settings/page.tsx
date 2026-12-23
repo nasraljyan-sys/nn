@@ -6,7 +6,7 @@ import { requireAgency } from '@/lib/auth/guards';
 import { pageStart, type PageProps } from '@/lib/auth/page';
 import { formatDateTime } from '@/lib/format';
 import { Link } from '@/lib/i18n/navigation';
-import { formatCount } from '@/lib/money';
+import { formatAmount, formatCount } from '@/lib/money';
 import { panelMetadata } from '@/lib/panel/metadata';
 import { ReasonForm } from '@/components/admin-settings/reason-form';
 import { SettingForm } from '@/components/admin-settings/setting-form';
@@ -32,9 +32,10 @@ export default async function SettingsPage(props: PageProps) {
   const tp = await getTranslations('panel');
   const tt = await getTranslations('team');
 
-  const range = (setting: Setting | undefined): string => {
+  // An amount is kept in halalas and typed and shown in riyals.
+  const range = (setting: Setting | undefined, figure: (value: number) => string = formatCount): string => {
     const { min, max } = setting?.rule ?? { min: null, max: null };
-    return min === null || max === null ? '' : t('range', { min: formatCount(min), max: formatCount(max) });
+    return min === null || max === null ? '' : t('range', { min: figure(min), max: figure(max) });
   };
   const last = (setting: Setting | undefined): string | undefined =>
     setting?.updated_at ? t('last', { when: formatDateTime(setting.updated_at, locale), name: setting.updated_by_name ?? '—' }) : undefined;
@@ -59,9 +60,12 @@ export default async function SettingsPage(props: PageProps) {
         <SettingForm key={part} {...common} part={part} label={t(`parts.${part}.label`)} hint={`${t(`parts.${part}.hint`)} ${range(setting)}`} value={textOf(insideOf(setting?.value, part))} />
       ));
     }
-    const hint = `${t(`items.${key}.hint`)} ${range(setting)}`.trim();
+    const inRiyals = settingKinds[key] === 'amount';
+    const hint = `${t(`items.${key}.hint`)} ${range(setting, inRiyals ? formatAmount : formatCount)}`.trim();
     const options =
-      key === 'require_dual_control'
+      key === 'payouts_frozen'
+        ? (['false', 'true'] as const).map((value) => ({ value, label: t(`choices.payouts_frozen.${value}`) }))
+        : key === 'require_dual_control'
         ? (['true', 'false'] as const).map((value) => ({ value, label: t(`choices.require_dual_control.${value}`) }))
         : key === 'min_views_mode'
           ? (['threshold', 'excess'] as const).map((value) => ({ value, label: t(`choices.min_views_mode.${value}`) }))
@@ -70,7 +74,7 @@ export default async function SettingsPage(props: PageProps) {
             : key === 'vat_base'
               ? [{ value: '', label: t('choices.vat_base.none') }, ...(['fee_only', 'full'] as const).map((value) => ({ value, label: t(`choices.vat_base.${value}`) }))]
               : undefined;
-    return <SettingForm key={key} {...common} label={t(`items.${key}.label`)} hint={hint} value={textOf(setting?.value)} options={options} />;
+    return <SettingForm key={key} {...common} label={t(`items.${key}.label`)} hint={hint} value={inRiyals && typeof setting?.value === 'number' ? (setting.value / 100).toFixed(2) : textOf(setting?.value)} options={options} />;
   };
 
   const groups = Object.keys(settingGroups) as SettingGroup[];

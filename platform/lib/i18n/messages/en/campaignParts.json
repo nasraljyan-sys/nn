@@ -127,12 +127,7 @@
   "later": {
     "text": "Coming in later modules: {items}.",
     "items": {
-      "clips": "clips and their review",
-      "invoices": "invoices",
-      "report": "the campaign report",
-      "refund": "paying the balance back to the client",
-      "top_up": "raising the budget of a running campaign",
-      "funding_correction": "correcting a payment recorded by mistake"
+      "top_up": "raising the budget of a running campaign"
     }
   }
 }

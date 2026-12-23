@@ -6,8 +6,9 @@ import { formatDateTime, formatPercent } from '@/lib/format';
 import type { Locale } from '@/lib/i18n/routing';
 import { Amount } from '@/components/campaigns/amount';
 import { DefinitionList, type Definition } from '@/components/campaigns/definition-list';
-import { LaterNote } from '@/components/campaigns/later-note';
 import { FundingStateChip } from '@/components/campaigns/status-chips';
+import { textLinkClass } from '@/components/auth/auth-shell';
+import { Link } from '@/lib/i18n/navigation';
 import { Card } from '@/components/ui/card';
 
 function Part({ title, children }: { title: string; children: ReactNode }) {
@@ -33,6 +34,11 @@ export async function FundingBlock({ campaign, funding, locale }: { campaign: Ca
   const state = fundingStateOf(funding);
   // Money left from another campaign can cover this one: without a word, "received" would contradict the figure.
   const covered = state === 'ready' && due !== null && funding.received < due.total;
+  const toBilling = (
+    <Link href="/brand/billing" className={`${textLinkClass} self-start`}>
+      {t('toBilling')}
+    </Link>
+  );
   const returned = cancelled || campaign.status === 'settled';
 
   const dueLines: Definition[] = due
@@ -66,13 +72,13 @@ export async function FundingBlock({ campaign, funding, locale }: { campaign: Ca
               {campaign.settled_at !== null ? t('settledOn', { date: formatDateTime(campaign.settled_at, locale) }) : t(funded ? 'returnLater' : 'returned')}
             </p>
             <DefinitionList items={[{ label: t('refundable'), value: money(funding.refundable), note: t('refundableNote') }]} />
-            <LaterNote items={['refund', 'invoices']} />
+            {toBilling}
           </Part>
         ) : (
           <Part title={t('receivedTitle')}>
             <DefinitionList items={[{ label: t('received'), value: money(funding.received), note: covered ? t('covered') : undefined }]} />
             {campaign.status === 'approved' && !funded ? <p className="text-small max-w-[75ch] text-muted">{t('byAgency')}</p> : null}
-            <LaterNote items={['invoices']} />
+            {toBilling}
           </Part>
         )}
       </Card>

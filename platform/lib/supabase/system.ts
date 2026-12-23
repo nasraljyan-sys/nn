@@ -21,7 +21,7 @@ import type { Database } from './database.types';
  *     written the opening down. Called only by `openFile` in lib/campaigns/uploads.ts.
  *   - removeExpiredProofs: deleting the proofs of views that are past the agency's own time
  *     limit (BUSINESS-RULES §10). Called only by lib/campaigns/upkeep.ts.
- *   - listStaleUploads, runDueCampaigns, runDueClips, runDueRewards: periodic work nobody in
+ *   - listStaleUploads, runDueCampaigns, runDueClips, runDueRewards, runReconciliation: periodic work nobody in
  *     particular asks for. Called only by lib/campaigns/upkeep.ts, which also uses discardUpload.
  * Payment webhooks will be added here in their module.
  */
@@ -219,6 +219,15 @@ export async function runDueRewards(): Promise<number> {
   const { data, error } = await systemClient().rpc('cmd_run_due_rewards');
   if (error) console.error('due rewards not released', error.message);
   return data ?? 0;
+}
+
+/**
+ * Checks the ledger against itself and the records (BR-6.16); the database runs it at most once
+ * an hour and tells finance of a difference. Needs the secret key: no person asks for it.
+ */
+export async function runReconciliation(): Promise<void> {
+  const { error } = await systemClient().rpc('cmd_run_reconciliation');
+  if (error) console.error('ledger not checked', error.message);
 }
 
 /**

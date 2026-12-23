@@ -12,7 +12,7 @@ import { HoldChip } from './chips';
 export async function RewardCard({ detail: { reward, holds }, locale }: { detail: ClipRewardDetail; locale: Locale }) {
   const t = await getTranslations('rewards');
   const tp = await getTranslations('rewardParts.reward');
-  const shown = (['target', 'reserved', 'held', 'released', 'reversed', 'uncovered'] as const).filter((name) => !(['reversed', 'uncovered'] as const).some((quiet) => quiet === name && reward[quiet] === 0));
+  const shown = (['target', 'reserved', 'held', 'released', 'reversed', 'unrecovered', 'uncovered'] as const).filter((name) => !(['reversed', 'unrecovered', 'uncovered'] as const).some((quiet) => quiet === name && reward[quiet] === 0));
   return (
     <Card title={tp('title')} lead={reward.is_simulated ? t('simulatedNote') : undefined}>
       <DefinitionList columns={2} items={shown.map((name) => ({ label: t(`money.${name}`), value: <Amount halalas={reward[name]} simulated={reward.is_simulated && (reward[name] ?? 0) > 0} locale={locale} /> }))} />

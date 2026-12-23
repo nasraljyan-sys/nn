@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { settingKeys, settingKinds, type SettingKey } from '@/lib/administration/vocabulary';
 import { reasonKinds } from '@/lib/clips/vocabulary';
-import { normaliseDigits } from '@/lib/money';
+import { normaliseDigits, parseAmountToHalalas } from '@/lib/money';
 import { isUuid } from './campaigns';
 
 /** Input rules for the agency's administration, read from a form as lib/validation/rewards.ts reads it. */
@@ -27,6 +27,9 @@ export function settingValue(key: SettingKey, part: string, fields: { value: str
       return value === '' ? null : value;
     case 'int':
       return whole(value) ?? undefined;
+    // Typed in riyals, kept in halalas like every amount.
+    case 'amount':
+      return parseAmountToHalalas(value) ?? undefined;
     case 'decimal': {
       const digits = normaliseDigits(value);
       return /^\d{1,3}(\.\d{1,2})?$/.test(digits) ? Number(digits) : undefined;

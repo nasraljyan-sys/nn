@@ -52,17 +52,23 @@ export default async function EarningsPage(props: PageProps) {
     { label: t('reserved'), value: amount(overview.reserved), note: t('reservedNote') },
   ];
   if (overview.withdrawing > 0) balances.push({ label: t('withdrawing'), value: amount(overview.withdrawing) });
+  if (overview.paid_month > 0) balances.push({ label: t('paidMonth'), value: amount(overview.paid_month) });
   if (overview.reversed > 0) balances.push({ label: t('reversed'), value: amount(overview.reversed), note: t('reversedNote') });
   const nothing = rewards.rows.length === 0 && shown === undefined && page === 1;
 
   return (
     <PanelShell context={context} panel="clipper" current="earnings">
       <PageHeader eyebrow={tp('clipper.eyebrow')} title={t('title')} lead={t('lead')} />
-      <Stage compact titleAs="h2" title={t('show.released')}>
+      <Stage compact titleAs="h2" title={t('available')}>
         <p>
           <Amount halalas={overview.available} simulated={simulated} size="stage" locale={locale} />
         </p>
-        <p className="text-body max-w-[60ch] text-blue-on">{t(simulated ? 'stageNote' : 'stageNoteReal')}</p>
+        {simulated ? <p className="text-body max-w-[60ch] text-blue-on">{t('stageNote')}</p> : null}
+        <div>
+          <Link href="/clipper/withdrawals" className={buttonClass('on-stage')}>
+            {t('withdraw')}
+          </Link>
+        </div>
       </Stage>
       <Card title={t('balances')}>
         <DefinitionList columns={2} items={[...balances, { label: t('views'), value: <TotalViews total={overview.views} locale={locale} />, wide: true }]} />

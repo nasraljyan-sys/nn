@@ -15,7 +15,7 @@ export async function ClipResultsCard({ results, locale }: { results: ClipResult
   const t = await getTranslations('results.clip');
   const { reward, readings } = results;
   // A part that is nothing is left out, but for the one that says the money is waited for.
-  const parts = (['held', 'released', 'reserved', 'reversed', 'uncovered'] as const).filter((name) => reward[name] > 0);
+  const parts = (['held', 'released', 'reserved', 'reversed', 'unrecovered', 'uncovered'] as const).filter((name) => reward[name] > 0);
   const items: Definition[] = parts.map((name) => ({ label: t(name), value: <Amount halalas={reward[name]} simulated={reward.is_simulated} locale={locale} /> }));
   if (results.window_ends_at !== null && readings.length + items.length > 0) {
     items.push({ label: t(results.window_open ? 'windowOpen' : 'windowOver'), value: <time dateTime={results.window_ends_at}>{formatDateTime(results.window_ends_at, locale)}</time> });

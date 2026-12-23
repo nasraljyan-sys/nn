@@ -89,9 +89,10 @@
       "amount": "Amount",
       "method": "Method",
       "status": "State",
-      "at": "Recorded at"
+      "at": "Recorded at",
+      "correct": "Correct"
     },
-    "failedNote": "“Not completed” means the campaign was cancelled before the payment was confirmed; its amount moved to the client's refundable balance.",
+    "failedNote": "“Not completed” means the payment was undone before funding was confirmed: it was recorded by mistake, or the campaign was cancelled and its amount moved to the client’s refundable balance.",
     "byFinance": "The finance team records the payment and confirms the funding.",
     "amount": "Payment amount",
     "amountHint": "Total due: {total} SAR. Enter what actually arrived, even if it is only a part.",
@@ -104,7 +105,14 @@
     "confirming": "Confirming…",
     "confirmQuestion": "The total is taken from the client's funding balance and set aside for this campaign. This is done once and cannot be undone from here.",
     "confirmYes": "Confirm funding",
-    "confirmed": "The campaign's funding is confirmed. A campaign manager can activate it."
+    "confirmed": "The campaign's funding is confirmed. A campaign manager can activate it.",
+    "void": "Void the record",
+    "voidTitle": "Void a payment recorded by mistake",
+    "voidBody": "The amount leaves the client’s funding balance by an opposite entry, and both stay in the ledger.",
+    "voidReason": "What was the mistake?",
+    "voiding": "Voiding…",
+    "invoices": "The campaign’s invoices",
+    "invoice": "Document <number></number>"
   },
   "settle": {
     "title": "Settlement",
@@ -119,6 +127,7 @@
     "settling": "Settling…",
     "question": "Settling locks the campaign for good. It cannot be undone.",
     "yes": "Settle the campaign",
-    "done": "The campaign was settled. Moved to the client's refundable balance: <amount></amount>{simulated, select, yes {, simulated} other {}}."
+    "done": "The campaign was settled. Moved to the client's refundable balance: <amount></amount>{simulated, select, yes {, simulated} other {}}.",
+    "toRefunds": "Client refunds"
   }
 }

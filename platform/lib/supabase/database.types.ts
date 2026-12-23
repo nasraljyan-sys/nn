@@ -7,14 +7,14 @@ export type Database = {
           Tables: {
             "appeals": {
                   Row: {
-                    "body": string,"clip_id": string,"clipper_id": string,"created_at": string,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"evidence_file_id": string | null,"id": string,"owed": number,"review_id": string | null,"status": Database["public"]['Enums']["appeal_status"]
+                    "body": string,"clip_id": string,"clipper_id": string,"created_at": string,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"evidence_file_id": string | null,"id": string,"owed": number,"owed_paid": number,"owed_paid_at": string | null,"owed_txn_id": string | null,"review_id": string | null,"status": Database["public"]['Enums']["appeal_status"]
                   }
                   ComputedFields: never
                   Insert: {
-                    "body": string,"clip_id": string,"clipper_id": string,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"evidence_file_id"?: string | null,"id"?: string,"owed"?: number,"review_id"?: string | null,"status"?: Database["public"]['Enums']["appeal_status"]
+                    "body": string,"clip_id": string,"clipper_id": string,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"evidence_file_id"?: string | null,"id"?: string,"owed"?: number,"owed_paid"?: number,"owed_paid_at"?: string | null,"owed_txn_id"?: string | null,"review_id"?: string | null,"status"?: Database["public"]['Enums']["appeal_status"]
                   }
                   Update: {
-                    "body"?: string,"clip_id"?: string,"clipper_id"?: string,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"evidence_file_id"?: string | null,"id"?: string,"owed"?: number,"review_id"?: string | null,"status"?: Database["public"]['Enums']["appeal_status"]
+                    "body"?: string,"clip_id"?: string,"clipper_id"?: string,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"evidence_file_id"?: string | null,"id"?: string,"owed"?: number,"owed_paid"?: number,"owed_paid_at"?: string | null,"owed_txn_id"?: string | null,"review_id"?: string | null,"status"?: Database["public"]['Enums']["appeal_status"]
                   }
                   Relationships: [
                     {
@@ -40,6 +40,12 @@ isOneToOne: false
       columns: ["evidence_file_id"]
 isOneToOne: false
       referencedRelation: "files"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "appeals_owed_txn_id_fkey"
+      columns: ["owed_txn_id"]
+isOneToOne: false
+      referencedRelation: "ledger_transactions"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "appeals_review_id_fkey"
@@ -499,14 +505,14 @@ isOneToOne: false
                   ]
                 },"funding_records": {
                   Row: {
-                    "amount": number,"campaign_id": string,"confirmed_at": string | null,"confirmed_by": string | null,"created_at": string,"id": string,"idempotency_key": string | null,"is_demo": boolean,"is_simulated": boolean,"method": Database["public"]['Enums']["funding_method"],"provider_ref": string | null,"recorded_by": string | null,"status": Database["public"]['Enums']["funding_status"]
+                    "amount": number,"campaign_id": string,"confirmed_at": string | null,"confirmed_by": string | null,"created_at": string,"id": string,"idempotency_key": string | null,"is_demo": boolean,"is_simulated": boolean,"method": Database["public"]['Enums']["funding_method"],"provider_ref": string | null,"recorded_by": string | null,"status": Database["public"]['Enums']["funding_status"],"void_reason": string | null,"voided_at": string | null,"voided_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount": number,"campaign_id": string,"confirmed_at"?: string | null,"confirmed_by"?: string | null,"created_at"?: string,"id"?: string,"idempotency_key"?: string | null,"is_demo"?: boolean,"is_simulated"?: boolean,"method"?: Database["public"]['Enums']["funding_method"],"provider_ref"?: string | null,"recorded_by"?: string | null,"status"?: Database["public"]['Enums']["funding_status"]
+                    "amount": number,"campaign_id": string,"confirmed_at"?: string | null,"confirmed_by"?: string | null,"created_at"?: string,"id"?: string,"idempotency_key"?: string | null,"is_demo"?: boolean,"is_simulated"?: boolean,"method"?: Database["public"]['Enums']["funding_method"],"provider_ref"?: string | null,"recorded_by"?: string | null,"status"?: Database["public"]['Enums']["funding_status"],"void_reason"?: string | null,"voided_at"?: string | null,"voided_by"?: string | null
                   }
                   Update: {
-                    "amount"?: number,"campaign_id"?: string,"confirmed_at"?: string | null,"confirmed_by"?: string | null,"created_at"?: string,"id"?: string,"idempotency_key"?: string | null,"is_demo"?: boolean,"is_simulated"?: boolean,"method"?: Database["public"]['Enums']["funding_method"],"provider_ref"?: string | null,"recorded_by"?: string | null,"status"?: Database["public"]['Enums']["funding_status"]
+                    "amount"?: number,"campaign_id"?: string,"confirmed_at"?: string | null,"confirmed_by"?: string | null,"created_at"?: string,"id"?: string,"idempotency_key"?: string | null,"is_demo"?: boolean,"is_simulated"?: boolean,"method"?: Database["public"]['Enums']["funding_method"],"provider_ref"?: string | null,"recorded_by"?: string | null,"status"?: Database["public"]['Enums']["funding_status"],"void_reason"?: string | null,"voided_at"?: string | null,"voided_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -530,6 +536,12 @@ isOneToOne: false
     },{
       foreignKeyName: "funding_records_recorded_by_fkey"
       columns: ["recorded_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "funding_records_voided_by_fkey"
+      columns: ["voided_by"]
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
@@ -603,14 +615,14 @@ isOneToOne: false
                   ]
                 },"invoices": {
                   Row: {
-                    "campaign_id": string | null,"created_at": string,"id": string,"is_demo": boolean,"is_simulated": boolean,"is_tax_invoice": boolean,"issued_at": string | null,"kind": Database["public"]['Enums']["invoice_kind"],"number": string,"org_id": string,"pdf_file_id": string | null,"status": Database["public"]['Enums']["invoice_status"],"subtotal": number,"total": number,"vat": number,"vat_base": string | null
+                    "campaign_id": string | null,"created_at": string,"id": string,"is_demo": boolean,"is_simulated": boolean,"is_tax_invoice": boolean,"issued_at": string | null,"kind": Database["public"]['Enums']["invoice_kind"],"number": string,"org_id": string,"pdf_file_id": string | null,"status": Database["public"]['Enums']["invoice_status"],"subtotal": number,"total": number,"vat": number,"vat_base": string | null,"vat_rate": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "campaign_id"?: string | null,"created_at"?: string,"id"?: string,"is_demo"?: boolean,"is_simulated"?: boolean,"is_tax_invoice"?: boolean,"issued_at"?: string | null,"kind": Database["public"]['Enums']["invoice_kind"],"number": string,"org_id": string,"pdf_file_id"?: string | null,"status"?: Database["public"]['Enums']["invoice_status"],"subtotal": number,"total": number,"vat"?: number,"vat_base"?: string | null
+                    "campaign_id"?: string | null,"created_at"?: string,"id"?: string,"is_demo"?: boolean,"is_simulated"?: boolean,"is_tax_invoice"?: boolean,"issued_at"?: string | null,"kind": Database["public"]['Enums']["invoice_kind"],"number": string,"org_id": string,"pdf_file_id"?: string | null,"status"?: Database["public"]['Enums']["invoice_status"],"subtotal": number,"total": number,"vat"?: number,"vat_base"?: string | null,"vat_rate"?: number | null
                   }
                   Update: {
-                    "campaign_id"?: string | null,"created_at"?: string,"id"?: string,"is_demo"?: boolean,"is_simulated"?: boolean,"is_tax_invoice"?: boolean,"issued_at"?: string | null,"kind"?: Database["public"]['Enums']["invoice_kind"],"number"?: string,"org_id"?: string,"pdf_file_id"?: string | null,"status"?: Database["public"]['Enums']["invoice_status"],"subtotal"?: number,"total"?: number,"vat"?: number,"vat_base"?: string | null
+                    "campaign_id"?: string | null,"created_at"?: string,"id"?: string,"is_demo"?: boolean,"is_simulated"?: boolean,"is_tax_invoice"?: boolean,"issued_at"?: string | null,"kind"?: Database["public"]['Enums']["invoice_kind"],"number"?: string,"org_id"?: string,"pdf_file_id"?: string | null,"status"?: Database["public"]['Enums']["invoice_status"],"subtotal"?: number,"total"?: number,"vat"?: number,"vat_base"?: string | null,"vat_rate"?: number | null
                   }
                   Relationships: [
                     {
@@ -877,14 +889,14 @@ isOneToOne: false
                   ]
                 },"payout_methods": {
                   Row: {
-                    "archived_at": string | null,"clipper_id": string,"created_at": string,"holder_name": string,"iban_encrypted": string | null,"iban_last4": string | null,"id": string,"kind": Database["public"]['Enums']["payout_kind"],"verified": boolean
+                    "archived_at": string | null,"clipper_id": string,"created_at": string,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"holder_name": string,"iban_encrypted": string | null,"iban_last4": string | null,"id": string,"kind": Database["public"]['Enums']["payout_kind"],"usable_from": string,"verified": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived_at"?: string | null,"clipper_id": string,"created_at"?: string,"holder_name": string,"iban_encrypted"?: string | null,"iban_last4"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["payout_kind"],"verified"?: boolean
+                    "archived_at"?: string | null,"clipper_id": string,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"holder_name": string,"iban_encrypted"?: string | null,"iban_last4"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["payout_kind"],"usable_from"?: string,"verified"?: boolean
                   }
                   Update: {
-                    "archived_at"?: string | null,"clipper_id"?: string,"created_at"?: string,"holder_name"?: string,"iban_encrypted"?: string | null,"iban_last4"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["payout_kind"],"verified"?: boolean
+                    "archived_at"?: string | null,"clipper_id"?: string,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"holder_name"?: string,"iban_encrypted"?: string | null,"iban_last4"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["payout_kind"],"usable_from"?: string,"verified"?: boolean
                   }
                   Relationships: [
                     {
@@ -893,6 +905,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "clipper_profiles"
       referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "payout_methods_decided_by_fkey"
+      columns: ["decided_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
     }
                   ]
                 },"profiles": {
@@ -929,6 +947,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"reconciliation_runs": {
+                  Row: {
+                    "at": string,"id": number,"ok": boolean | null,"problems": NonNullable<Json>,"run_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "at"?: string,"id"?: never,"ok"?: never,"problems"?: NonNullable<Json>,"run_by"?: string | null
+                  }
+                  Update: {
+                    "at"?: string,"id"?: never,"ok"?: never,"problems"?: NonNullable<Json>,"run_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reconciliation_runs_run_by_fkey"
+      columns: ["run_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"referrals": {
                   Row: {
                     "created_at": string,"id": string,"referred_clipper_id": string,"referrer_clipper_id": string,"status": string
@@ -953,6 +991,50 @@ isOneToOne: true
 isOneToOne: false
       referencedRelation: "clipper_profiles"
       referencedColumns: ["user_id"]
+    }
+                  ]
+                },"refunds": {
+                  Row: {
+                    "amount": number,"cancel_note": string | null,"cancelled_at": string | null,"cancelled_by": string | null,"completed_at": string | null,"completed_by": string | null,"created_at": string,"id": string,"idempotency_key": string,"is_simulated": boolean,"kind": string,"org_id": string,"prepared_by": string,"reason": string,"reference": string | null,"status": string,"txn_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"cancel_note"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"completed_at"?: string | null,"completed_by"?: string | null,"created_at"?: string,"id"?: string,"idempotency_key": string,"is_simulated": boolean,"kind": string,"org_id": string,"prepared_by": string,"reason": string,"reference"?: string | null,"status"?: string,"txn_id"?: string | null
+                  }
+                  Update: {
+                    "amount"?: number,"cancel_note"?: string | null,"cancelled_at"?: string | null,"cancelled_by"?: string | null,"completed_at"?: string | null,"completed_by"?: string | null,"created_at"?: string,"id"?: string,"idempotency_key"?: string,"is_simulated"?: boolean,"kind"?: string,"org_id"?: string,"prepared_by"?: string,"reason"?: string,"reference"?: string | null,"status"?: string,"txn_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "refunds_cancelled_by_fkey"
+      columns: ["cancelled_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "refunds_completed_by_fkey"
+      columns: ["completed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "refunds_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "refunds_prepared_by_fkey"
+      columns: ["prepared_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "refunds_txn_id_fkey"
+      columns: ["txn_id"]
+isOneToOne: false
+      referencedRelation: "ledger_transactions"
+      referencedColumns: ["id"]
     }
                   ]
                 },"rejection_reasons": {
@@ -1307,14 +1389,14 @@ isOneToOne: false
                   ]
                 },"withdrawals": {
                   Row: {
-                    "amount": number,"approved_at": string | null,"approved_by": string | null,"clipper_id": string,"created_at": string,"id": string,"is_demo": boolean,"is_simulated": boolean,"paid_at": string | null,"paid_by": string | null,"payout_method_id": string,"prepared_by": string | null,"provider_ref": string | null,"rejection_note": string | null,"status": Database["public"]['Enums']["withdrawal_status"],"updated_at": string
+                    "amount": number,"approved_at": string | null,"approved_by": string | null,"clipper_id": string,"created_at": string,"id": string,"idempotency_key": string | null,"is_demo": boolean,"is_simulated": boolean,"paid_at": string | null,"paid_by": string | null,"payout_method_id": string,"prepared_by": string | null,"provider_ref": string | null,"rejection_note": string | null,"status": Database["public"]['Enums']["withdrawal_status"],"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount": number,"approved_at"?: string | null,"approved_by"?: string | null,"clipper_id": string,"created_at"?: string,"id"?: string,"is_demo"?: boolean,"is_simulated"?: boolean,"paid_at"?: string | null,"paid_by"?: string | null,"payout_method_id": string,"prepared_by"?: string | null,"provider_ref"?: string | null,"rejection_note"?: string | null,"status"?: Database["public"]['Enums']["withdrawal_status"],"updated_at"?: string
+                    "amount": number,"approved_at"?: string | null,"approved_by"?: string | null,"clipper_id": string,"created_at"?: string,"id"?: string,"idempotency_key"?: string | null,"is_demo"?: boolean,"is_simulated"?: boolean,"paid_at"?: string | null,"paid_by"?: string | null,"payout_method_id": string,"prepared_by"?: string | null,"provider_ref"?: string | null,"rejection_note"?: string | null,"status"?: Database["public"]['Enums']["withdrawal_status"],"updated_at"?: string
                   }
                   Update: {
-                    "amount"?: number,"approved_at"?: string | null,"approved_by"?: string | null,"clipper_id"?: string,"created_at"?: string,"id"?: string,"is_demo"?: boolean,"is_simulated"?: boolean,"paid_at"?: string | null,"paid_by"?: string | null,"payout_method_id"?: string,"prepared_by"?: string | null,"provider_ref"?: string | null,"rejection_note"?: string | null,"status"?: Database["public"]['Enums']["withdrawal_status"],"updated_at"?: string
+                    "amount"?: number,"approved_at"?: string | null,"approved_by"?: string | null,"clipper_id"?: string,"created_at"?: string,"id"?: string,"idempotency_key"?: string | null,"is_demo"?: boolean,"is_simulated"?: boolean,"paid_at"?: string | null,"paid_by"?: string | null,"payout_method_id"?: string,"prepared_by"?: string | null,"provider_ref"?: string | null,"rejection_note"?: string | null,"status"?: Database["public"]['Enums']["withdrawal_status"],"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1389,9 +1471,14 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "appeals_queue":
+            "adjustable_accounts":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "account_id": string,"balance": number,"kind": Database["public"]['Enums']["account_kind"],"owner_ar": string,"owner_en": string
+            }[]
+                           },
+"appeals_queue":
 { Args: { "p_show"?: string }; Returns: {
-              "against": string,"appeal_id": string,"body": string,"campaign_code": string,"campaign_id": string,"campaign_settled": boolean,"campaign_title_ar": string,"campaign_title_en": string,"can_decide": boolean,"clip_id": string,"clip_status": Database["public"]['Enums']["clip_status"],"clipper_name": string,"created_at": string,"decided_at": string,"decided_at_original": string,"decided_by_name": string,"decided_by_original": string,"decision_note": string,"decision_note_original": string,"handle": string,"is_simulated": boolean,"owed": number,"own_decision": boolean,"platform": Database["public"]['Enums']["platform_t"],"reason_code": string,"reason_label_ar": string,"reason_label_en": string,"status": Database["public"]['Enums']["appeal_status"],"url": string
+              "against": string,"appeal_id": string,"body": string,"campaign_code": string,"campaign_id": string,"campaign_settled": boolean,"campaign_title_ar": string,"campaign_title_en": string,"can_decide": boolean,"clip_id": string,"clip_status": Database["public"]['Enums']["clip_status"],"clipper_name": string,"created_at": string,"decided_at": string,"decided_at_original": string,"decided_by_name": string,"decided_by_original": string,"decision_note": string,"decision_note_original": string,"handle": string,"is_simulated": boolean,"owed": number,"owed_due": number,"owed_paid": number,"own_decision": boolean,"platform": Database["public"]['Enums']["platform_t"],"reason_code": string,"reason_label_ar": string,"reason_label_en": string,"status": Database["public"]['Enums']["appeal_status"],"url": string
             }[]
                            },
 "audit_entries":
@@ -1425,9 +1512,25 @@ isOneToOne: false
               "accepted_terms_version": number,"clipper_id": string,"clipper_status": Database["public"]['Enums']["clipper_status"],"display_name": string,"joined_at": string,"status": Database["public"]['Enums']["participant_status"]
             }[]
                            },
+"campaign_report":
+{ Args: { "p_campaign": string }; Returns: Json
+                           },
+"campaign_reports_list":
+{ Args: { "p_org"?: string }; Returns: {
+              "budget": number,"campaign_id": string,"client_ar": string,"client_en": string,"code": string,"ends_at": string,"figure": Json,"is_simulated": boolean,"settled_at": string,"spent": number,"status": Database["public"]['Enums']["campaign_status"],"title_ar": string,"title_en": string
+            }[]
+                           },
 "campaign_timeline":
 { Args: { "p_campaign": string }; Returns: {
               "actor_name": string,"actor_side": string,"amount": number,"at": string,"content_kind": Database["public"]['Enums']["asset_kind"],"from_status": Database["public"]['Enums']["campaign_status"],"kind": string,"on_behalf": boolean,"reason": string,"simulated": boolean,"subject": string,"terms_version": number,"to_status": Database["public"]['Enums']["campaign_status"]
+            }[]
+                           },
+"client_billing":
+{ Args: { "p_org": string }; Returns: Json
+                           },
+"clients_refundable":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "client_ar": string,"client_en": string,"is_simulated": boolean,"open_refund": boolean,"org_id": string,"refundable": number
             }[]
                            },
 "clip_counts":
@@ -1476,6 +1579,9 @@ isOneToOne: false
               "amount": number,"campaign_id": string,"campaign_title_ar": string,"campaign_title_en": string,"captured_at": string,"clip_id": string,"clip_status": Database["public"]['Enums']["clip_status"],"created_at": string,"hold_id": string,"is_simulated": boolean,"platform": Database["public"]['Enums']["platform_t"],"release_at": string,"released_at": string,"source": Database["public"]['Enums']["snapshot_source"],"status": string,"views": number
             }[]
                            },
+"clipper_withdrawals":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "clips_due_reading":
 { Args: { "p_campaign"?: string }; Returns: {
               "approved_reading_at": string,"approved_views": number,"campaign_code": string,"campaign_id": string,"campaign_title_ar": string,"campaign_title_en": string,"clip_id": string,"clipper_name": string,"handle": string,"last_recorded_at": string,"platform": Database["public"]['Enums']["platform_t"],"status": Database["public"]['Enums']["clip_status"],"submitted_at": string,"url": string,"waiting_readings": number,"window_ends_at": string
@@ -1489,6 +1595,9 @@ isOneToOne: false
                            },
 "cmd_appeal_open":
 { Args: { "p_body": string,"p_clip": string }; Returns: string
+                           },
+"cmd_appeal_pay_owed":
+{ Args: { "p_appeal": string }; Returns: number
                            },
 "cmd_appeal_withdraw":
 { Args: { "p_appeal": string }; Returns: undefined
@@ -1640,14 +1749,41 @@ isOneToOne: false
 "cmd_funding_record":
 { Args: { "p_amount": number,"p_campaign": string,"p_idempotency_key": string,"p_method": Database["public"]['Enums']["funding_method"],"p_provider_ref": string }; Returns: string
                            },
+"cmd_funding_void":
+{ Args: { "p_reason": string,"p_record": string }; Returns: undefined
+                           },
 "cmd_invite_member":
 { Args: { "p_email": string,"p_org_id": string,"p_permissions"?: Json,"p_roles": (Database["public"]['Enums']["member_role"])[] }; Returns: Json
+                           },
+"cmd_ledger_adjust":
+{ Args: { "p_account": string,"p_add": boolean,"p_amount": number,"p_idempotency_key": string,"p_reason": string }; Returns: string
+                           },
+"cmd_ledger_export":
+{ Args: { "p_from": string,"p_to": string }; Returns: Json
+                           },
+"cmd_payout_method_add":
+{ Args: { "p_holder_name": string }; Returns: string
+                           },
+"cmd_payout_method_decide":
+{ Args: { "p_method": string,"p_note": string,"p_verified": boolean }; Returns: undefined
                            },
 "cmd_proof_removed":
 { Args: { "p_file": string }; Returns: boolean
                            },
 "cmd_rate_limit":
 { Args: { "p_bucket": string,"p_subject": string }; Returns: Json
+                           },
+"cmd_reconcile":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"cmd_refund_cancel":
+{ Args: { "p_reason": string,"p_refund": string }; Returns: undefined
+                           },
+"cmd_refund_complete":
+{ Args: { "p_reference": string,"p_refund": string }; Returns: undefined
+                           },
+"cmd_refund_request":
+{ Args: { "p_amount": number,"p_idempotency_key": string,"p_kind": string,"p_org": string,"p_reason": string }; Returns: string
                            },
 "cmd_rejection_reason_save":
 { Args: { "p_active": boolean,"p_code": string,"p_kind": Database["public"]['Enums']["reason_kind"],"p_label_ar": string,"p_label_en": string,"p_sort": number }; Returns: undefined
@@ -1666,6 +1802,9 @@ isOneToOne: false
                            },
 "cmd_run_due_rewards":
 { Args: Record<PropertyKey, never>; Returns: number
+                           },
+"cmd_run_reconciliation":
+{ Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "cmd_setting_update":
 { Args: { "p_key": string,"p_value": Json }; Returns: undefined
@@ -1709,10 +1848,28 @@ isOneToOne: false
 "cmd_view_reading_reject":
 { Args: { "p_note": string,"p_snapshot": string }; Returns: Json
                            },
+"cmd_withdrawal_approve":
+{ Args: { "p_withdrawal": string }; Returns: undefined
+                           },
+"cmd_withdrawal_cancel":
+{ Args: { "p_withdrawal": string }; Returns: undefined
+                           },
+"cmd_withdrawal_pay":
+{ Args: { "p_reference": string,"p_withdrawal": string }; Returns: undefined
+                           },
+"cmd_withdrawal_reject":
+{ Args: { "p_reason": string,"p_withdrawal": string }; Returns: undefined
+                           },
+"cmd_withdrawal_request":
+{ Args: { "p_amount": number,"p_idempotency_key": string,"p_method": string }; Returns: string
+                           },
 "expired_proofs":
 { Args: Record<PropertyKey, never>; Returns: {
               "bucket": string,"file_id": string,"path": string
             }[]
+                           },
+"finance_summary":
+{ Args: { "p_from": string,"p_to": string }; Returns: Json
                            },
 "fraud_flags_queue":
 { Args: { "p_campaign"?: string,"p_show"?: string }; Returns: {
@@ -1722,6 +1879,17 @@ isOneToOne: false
 "invite_preview":
 { Args: { "p_token": string }; Returns: Json
                            },
+"invoice_detail":
+{ Args: { "p_invoice": string }; Returns: Json
+                           },
+"ledger_list":
+{ Args: { "p_campaign"?: string,"p_from"?: string,"p_kind"?: Database["public"]['Enums']["txn_kind"],"p_page"?: number,"p_to"?: string }; Returns: {
+              "actor_name": string,"amount": number,"campaign_code": string,"campaign_id": string,"clip_id": string,"created_at": string,"entries": Json,"is_simulated": boolean,"kind": Database["public"]['Enums']["txn_kind"],"memo": string,"total": number,"txn_id": string
+            }[]
+                           },
+"ledger_overview":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "my_social_accounts":
 { Args: Record<PropertyKey, never>; Returns: {
               "account_id": string,"check_note": string,"check_requested_at": string,"checked_at": string,"created_at": string,"handle": string,"in_use": boolean,"platform": Database["public"]['Enums']["platform_t"],"profile_url": string,"state": string,"verification_code": string,"verified_at": string
@@ -1729,6 +1897,16 @@ isOneToOne: false
                            },
 "operations_overview":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"payout_methods_queue":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "clipper_id": string,"clipper_name": string,"created_at": string,"full_name": string,"holder_name": string,"iban_last4": string,"kind": Database["public"]['Enums']["payout_kind"],"method_id": string,"replaces": boolean
+            }[]
+                           },
+"refunds_queue":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "amount": number,"cancel_note": string,"client_ar": string,"client_en": string,"completed_at": string,"completed_by_name": string,"created_at": string,"dual_control": boolean,"is_simulated": boolean,"kind": string,"org_id": string,"prepared_by_me": boolean,"prepared_by_name": string,"reason": string,"reference": string,"refund_id": string,"status": string
+            }[]
                            },
 "reward_holds_list":
 { Args: { "p_campaign"?: string,"p_show"?: string }; Returns: {
@@ -1774,10 +1952,15 @@ isOneToOne: false
 { Args: { "p_campaign"?: string,"p_show"?: string }; Returns: {
               "approved_views": number,"campaign_code": string,"campaign_id": string,"campaign_title_ar": string,"campaign_title_en": string,"can_decide": boolean,"captured_at": string,"clip_id": string,"clip_status": Database["public"]['Enums']["clip_status"],"clipper_name": string,"counted": boolean,"decided_at": string,"decided_by_name": string,"handle": string,"in_window": boolean,"note": string,"platform": Database["public"]['Enums']["platform_t"],"proof_file_id": string,"proof_mime": string,"proof_size": number,"recorded_at": string,"recorded_by_me": boolean,"recorded_by_name": string,"snapshot_id": string,"source": Database["public"]['Enums']["snapshot_source"],"status": Database["public"]['Enums']["snapshot_status"],"url": string,"views": number,"window_ends_at": string
             }[]
+                           },
+"withdrawals_queue":
+{ Args: { "p_show"?: string }; Returns: {
+              "amount": number,"approved_at": string,"approved_by_me": boolean,"approved_by_name": string,"blocked": string,"clipper_id": string,"clipper_name": string,"conflict": boolean,"created_at": string,"dual_control": boolean,"full_name": string,"holder_name": string,"iban_last4": string,"is_simulated": boolean,"method_kind": Database["public"]['Enums']["payout_kind"],"note": string,"paid_at": string,"paid_by_name": string,"reference": string,"status": Database["public"]['Enums']["withdrawal_status"],"withdrawal_id": string
+            }[]
                            }
           }
           Enums: {
-            "account_kind": "client_funding"|"campaign_budget"|"campaign_reserved"|"clipper_pending"|"clipper_available"|"clipper_withdrawing"|"agency_fees"|"vat_payable"|"client_refundable"|"payout_clearing"|"external"|"adjustments","appeal_status": "open"|"upheld"|"overturned"|"withdrawn","application_status": "pending"|"approved"|"rejected","article_audience": "clipper"|"brand","asset_kind": "raw"|"brief"|"brand"|"other","campaign_status": "draft"|"in_review"|"approved"|"active"|"paused"|"completed"|"cancelled"|"settled","clip_status": "submitted"|"in_review"|"needs_changes"|"approved"|"rejected"|"suspended"|"reversed","clipper_status": "applied"|"approved"|"suspended"|"banned","entry_direction": "debit"|"credit","flag_severity": "low"|"medium"|"high","flag_status": "open"|"cleared"|"confirmed","funding_method": "simulated"|"bank_transfer"|"provider","funding_status": "pending"|"confirmed"|"failed","inquiry_kind": "campaign"|"contact","inquiry_status": "new"|"in_progress"|"closed","invoice_kind": "fee"|"budget"|"credit_note","invoice_status": "draft"|"issued"|"paid"|"void","job_status": "queued"|"running"|"done"|"failed","member_role": "agency_owner"|"campaign_manager"|"reviewer"|"finance"|"community"|"brand_owner"|"brand_member","notification_channel": "in_app"|"email","org_status": "active"|"suspended","org_type": "agency"|"brand","participant_status": "joined"|"left"|"removed","payout_kind": "simulated"|"iban","platform_t": "tiktok"|"instagram"|"youtube"|"snapchat"|"x","pricing_t": "cpm"|"fixed"|"hybrid","reason_kind": "fixable"|"reject"|"fraud","review_decision": "approve"|"request_changes"|"reject"|"suspend"|"reinstate","review_side": "agency"|"brand","scan_status": "pending"|"clean"|"blocked","snapshot_source": "api"|"manual","snapshot_status": "recorded"|"approved"|"rejected","ticket_status": "open"|"pending"|"resolved"|"closed","txn_kind": "funding_recorded"|"campaign_funded"|"reward_reserved"|"reserve_released"|"reward_accrued"|"reward_released"|"reward_reversed"|"withdrawal_requested"|"withdrawal_paid"|"withdrawal_rejected"|"campaign_settled"|"refund_paid"|"manual_adjustment","user_status": "active"|"suspended"|"deactivated","verification_t": "unverified"|"manual"|"oauth","withdrawal_status": "requested"|"approved"|"paid"|"rejected"|"cancelled"
+            "account_kind": "client_funding"|"campaign_budget"|"campaign_reserved"|"clipper_pending"|"clipper_available"|"clipper_withdrawing"|"agency_fees"|"vat_payable"|"client_refundable"|"payout_clearing"|"external"|"adjustments","appeal_status": "open"|"upheld"|"overturned"|"withdrawn","application_status": "pending"|"approved"|"rejected","article_audience": "clipper"|"brand","asset_kind": "raw"|"brief"|"brand"|"other","campaign_status": "draft"|"in_review"|"approved"|"active"|"paused"|"completed"|"cancelled"|"settled","clip_status": "submitted"|"in_review"|"needs_changes"|"approved"|"rejected"|"suspended"|"reversed","clipper_status": "applied"|"approved"|"suspended"|"banned","entry_direction": "debit"|"credit","flag_severity": "low"|"medium"|"high","flag_status": "open"|"cleared"|"confirmed","funding_method": "simulated"|"bank_transfer"|"provider","funding_status": "pending"|"confirmed"|"failed","inquiry_kind": "campaign"|"contact","inquiry_status": "new"|"in_progress"|"closed","invoice_kind": "fee"|"budget"|"credit_note"|"campaign","invoice_status": "draft"|"issued"|"paid"|"void","job_status": "queued"|"running"|"done"|"failed","member_role": "agency_owner"|"campaign_manager"|"reviewer"|"finance"|"community"|"brand_owner"|"brand_member","notification_channel": "in_app"|"email","org_status": "active"|"suspended","org_type": "agency"|"brand","participant_status": "joined"|"left"|"removed","payout_kind": "simulated"|"iban","platform_t": "tiktok"|"instagram"|"youtube"|"snapchat"|"x","pricing_t": "cpm"|"fixed"|"hybrid","reason_kind": "fixable"|"reject"|"fraud","review_decision": "approve"|"request_changes"|"reject"|"suspend"|"reinstate","review_side": "agency"|"brand","scan_status": "pending"|"clean"|"blocked","snapshot_source": "api"|"manual","snapshot_status": "recorded"|"approved"|"rejected","ticket_status": "open"|"pending"|"resolved"|"closed","txn_kind": "funding_recorded"|"campaign_funded"|"reward_reserved"|"reserve_released"|"reward_accrued"|"reward_released"|"reward_reversed"|"withdrawal_requested"|"withdrawal_paid"|"withdrawal_rejected"|"campaign_settled"|"refund_paid"|"manual_adjustment"|"funding_voided"|"withdrawal_cancelled"|"balance_carried"|"appeal_settled","user_status": "active"|"suspended"|"deactivated","verification_t": "unverified"|"manual"|"oauth","withdrawal_status": "requested"|"approved"|"paid"|"rejected"|"cancelled"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -1893,7 +2076,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "account_kind": ["client_funding", "campaign_budget", "campaign_reserved", "clipper_pending", "clipper_available", "clipper_withdrawing", "agency_fees", "vat_payable", "client_refundable", "payout_clearing", "external", "adjustments"],"appeal_status": ["open", "upheld", "overturned", "withdrawn"],"application_status": ["pending", "approved", "rejected"],"article_audience": ["clipper", "brand"],"asset_kind": ["raw", "brief", "brand", "other"],"campaign_status": ["draft", "in_review", "approved", "active", "paused", "completed", "cancelled", "settled"],"clip_status": ["submitted", "in_review", "needs_changes", "approved", "rejected", "suspended", "reversed"],"clipper_status": ["applied", "approved", "suspended", "banned"],"entry_direction": ["debit", "credit"],"flag_severity": ["low", "medium", "high"],"flag_status": ["open", "cleared", "confirmed"],"funding_method": ["simulated", "bank_transfer", "provider"],"funding_status": ["pending", "confirmed", "failed"],"inquiry_kind": ["campaign", "contact"],"inquiry_status": ["new", "in_progress", "closed"],"invoice_kind": ["fee", "budget", "credit_note"],"invoice_status": ["draft", "issued", "paid", "void"],"job_status": ["queued", "running", "done", "failed"],"member_role": ["agency_owner", "campaign_manager", "reviewer", "finance", "community", "brand_owner", "brand_member"],"notification_channel": ["in_app", "email"],"org_status": ["active", "suspended"],"org_type": ["agency", "brand"],"participant_status": ["joined", "left", "removed"],"payout_kind": ["simulated", "iban"],"platform_t": ["tiktok", "instagram", "youtube", "snapchat", "x"],"pricing_t": ["cpm", "fixed", "hybrid"],"reason_kind": ["fixable", "reject", "fraud"],"review_decision": ["approve", "request_changes", "reject", "suspend", "reinstate"],"review_side": ["agency", "brand"],"scan_status": ["pending", "clean", "blocked"],"snapshot_source": ["api", "manual"],"snapshot_status": ["recorded", "approved", "rejected"],"ticket_status": ["open", "pending", "resolved", "closed"],"txn_kind": ["funding_recorded", "campaign_funded", "reward_reserved", "reserve_released", "reward_accrued", "reward_released", "reward_reversed", "withdrawal_requested", "withdrawal_paid", "withdrawal_rejected", "campaign_settled", "refund_paid", "manual_adjustment"],"user_status": ["active", "suspended", "deactivated"],"verification_t": ["unverified", "manual", "oauth"],"withdrawal_status": ["requested", "approved", "paid", "rejected", "cancelled"]
+            "account_kind": ["client_funding", "campaign_budget", "campaign_reserved", "clipper_pending", "clipper_available", "clipper_withdrawing", "agency_fees", "vat_payable", "client_refundable", "payout_clearing", "external", "adjustments"],"appeal_status": ["open", "upheld", "overturned", "withdrawn"],"application_status": ["pending", "approved", "rejected"],"article_audience": ["clipper", "brand"],"asset_kind": ["raw", "brief", "brand", "other"],"campaign_status": ["draft", "in_review", "approved", "active", "paused", "completed", "cancelled", "settled"],"clip_status": ["submitted", "in_review", "needs_changes", "approved", "rejected", "suspended", "reversed"],"clipper_status": ["applied", "approved", "suspended", "banned"],"entry_direction": ["debit", "credit"],"flag_severity": ["low", "medium", "high"],"flag_status": ["open", "cleared", "confirmed"],"funding_method": ["simulated", "bank_transfer", "provider"],"funding_status": ["pending", "confirmed", "failed"],"inquiry_kind": ["campaign", "contact"],"inquiry_status": ["new", "in_progress", "closed"],"invoice_kind": ["fee", "budget", "credit_note", "campaign"],"invoice_status": ["draft", "issued", "paid", "void"],"job_status": ["queued", "running", "done", "failed"],"member_role": ["agency_owner", "campaign_manager", "reviewer", "finance", "community", "brand_owner", "brand_member"],"notification_channel": ["in_app", "email"],"org_status": ["active", "suspended"],"org_type": ["agency", "brand"],"participant_status": ["joined", "left", "removed"],"payout_kind": ["simulated", "iban"],"platform_t": ["tiktok", "instagram", "youtube", "snapchat", "x"],"pricing_t": ["cpm", "fixed", "hybrid"],"reason_kind": ["fixable", "reject", "fraud"],"review_decision": ["approve", "request_changes", "reject", "suspend", "reinstate"],"review_side": ["agency", "brand"],"scan_status": ["pending", "clean", "blocked"],"snapshot_source": ["api", "manual"],"snapshot_status": ["recorded", "approved", "rejected"],"ticket_status": ["open", "pending", "resolved", "closed"],"txn_kind": ["funding_recorded", "campaign_funded", "reward_reserved", "reserve_released", "reward_accrued", "reward_released", "reward_reversed", "withdrawal_requested", "withdrawal_paid", "withdrawal_rejected", "campaign_settled", "refund_paid", "manual_adjustment", "funding_voided", "withdrawal_cancelled", "balance_carried", "appeal_settled"],"user_status": ["active", "suspended", "deactivated"],"verification_t": ["unverified", "manual", "oauth"],"withdrawal_status": ["requested", "approved", "paid", "rejected", "cancelled"]
           }
         }
 } as const

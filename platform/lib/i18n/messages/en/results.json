@@ -16,7 +16,7 @@
   "reward": {
     "status": {
       "held": "Pending",
-      "released": "Available",
+      "released": "Released",
       "reversed": "Reversed"
     }
   },
@@ -34,13 +34,14 @@
     "all": "All",
     "submit": "Submit a clip",
     "campaigns": "Campaigns open to you",
-    "noCampaigns": "No campaign is open now. They appear here when they open."
+    "noCampaigns": "No campaign is open now. They appear here when they open.",
+    "withdraw": "Withdraw",
+    "paid_month": "Paid to you this month"
   },
   "earnings": {
     "title": "Earnings",
     "lead": "What was counted for you from approved views, and when it becomes available.",
-    "stageNote": "Withdrawing is built in a later module. Every amount is simulated: no real transfer.",
-    "stageNoteReal": "Withdrawing is built in a later module.",
+    "stageNote": "Every amount is simulated: no real transfer.",
     "balances": "Where your money stands",
     "pending": "Pending",
     "pendingNote": "Next due date: {date}",
@@ -55,7 +56,7 @@
     "show": {
       "all": "All",
       "held": "Pending",
-      "released": "Available",
+      "released": "Released",
       "reversed": "Reversed"
     },
     "fixed": "Fixed reward for the accepted clip",
@@ -67,7 +68,10 @@
     "emptyBody": "The reward of each accepted clip appears here once a reading of its views is approved.",
     "none": "No rewards here",
     "noneBody": "Choose another state, or show the whole log.",
-    "showAll": "Show all"
+    "showAll": "Show all",
+    "available": "Available to withdraw",
+    "withdraw": "Withdraw",
+    "paidMonth": "Paid to you this month"
   },
   "clip": {
     "title": "Views and reward",
@@ -81,7 +85,8 @@
     "uncovered": "Not counted: the budget ran out",
     "history": "Approved readings",
     "late": "Outside the counted time",
-    "toEarnings": "Rewards log"
+    "toEarnings": "Rewards log",
+    "unrecovered": "Reversed after it was withdrawn; not taken from your balance"
   },
   "performance": {
     "title": "Performance",

@@ -50,7 +50,7 @@ export async function PanelFrame({ homeHref, nav, children }: { homeHref: string
   const tc = await getTranslations('common');
   return (
     <div className="mx-auto w-full max-w-[1280px] desk:grid desk:grid-cols-[240px_minmax(0,1fr)] desk:items-start">
-      <aside className="gutter flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface py-3 desk:sticky desk:top-0 desk:max-h-dvh desk:flex-col desk:flex-nowrap desk:items-stretch desk:justify-start desk:gap-6 desk:overflow-y-auto desk:border-b-0 desk:bg-transparent desk:px-4 desk:py-6">
+      <aside className="gutter flex print:hidden flex-wrap items-center justify-between gap-3 border-b border-line bg-surface py-3 desk:sticky desk:top-0 desk:max-h-dvh desk:flex-col desk:flex-nowrap desk:items-stretch desk:justify-start desk:gap-6 desk:overflow-y-auto desk:border-b-0 desk:bg-transparent desk:px-4 desk:py-6">
         <Link href={homeHref} className="rounded-control desk:px-3">
           <Logo label={tc('brand')} />
         </Link>

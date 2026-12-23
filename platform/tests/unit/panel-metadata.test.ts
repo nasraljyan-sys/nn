@@ -33,8 +33,9 @@ describe('the browser-tab title of a dashboard page', () => {
   });
 
   it('a section not built yet has its name; a built or unknown one is left to its own page', async () => {
+    person = who({ agency_roles: ['agency_owner'] });
     const section = plannedMetadata('admin');
-    expect(await section(at({ locale: 'en', section: 'ledger' }))).toEqual({ title: `${messages.en.panel.admin.sections.ledger.nav} — Clip Mode` });
+    expect(await section(at({ locale: 'en', section: 'support' }))).toEqual({ title: `${messages.en.panel.admin.sections.support.nav} — Clip Mode` });
     for (const key of ['campaigns', 'review', 'nothing-here', 'constructor']) expect(await section(at({ locale: 'en', section: key })), key).toEqual({});
   });
 

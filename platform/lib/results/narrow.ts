@@ -56,6 +56,7 @@ export const clipperOverviewOf = shaped((from) => ({
   withdrawing: from.count('withdrawing'),
   reserved: from.count('reserved'),
   reversed: from.count('reversed'),
+  paid_month: from.count('paid_month'),
   is_simulated: from.flag('is_simulated'),
   next_release_at: from.textOrNull('next_release_at'),
   views: from.part('views', totalFigureOf),
@@ -114,6 +115,8 @@ export const clipResultsOf = shaped((from) => ({
       reserved: reward.count('reserved'),
       held: reward.count('held'),
       released: reward.count('released'),
+      /** Reversed after it had been withdrawn: no longer in any balance. */
+      unrecovered: reward.count('unrecovered'),
       reversed: reward.count('reversed'),
       uncovered: reward.count('uncovered'),
       is_simulated: reward.flag('is_simulated'),
@@ -182,6 +185,9 @@ export const queuedAppealOf = shaped((from) => ({
   decided_by_name: from.textOrNull('decided_by_name'),
   decision_note: from.textOrNull('decision_note'),
   owed: from.count('owed'),
+  owed_paid: from.count('owed_paid'),
+  /** What the owner can pay now; 0 for everybody else and until the campaign is settled. */
+  owed_due: from.count('owed_due'),
   is_simulated: from.flag('is_simulated'),
 }));
 export type QueuedAppeal = Shape<typeof queuedAppealOf>;

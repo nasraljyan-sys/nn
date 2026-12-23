@@ -91,13 +91,16 @@ export default async function ClipperHomePage(props: PageProps) {
         <p>
           <Amount halalas={overview.available} simulated={simulated} size="stage" locale={locale} />
         </p>
-        <div>
-          <Link href="/clipper/earnings" className={buttonClass('on-stage')}>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/clipper/withdrawals" className={buttonClass('on-stage')}>
+            {th('withdraw')}
+          </Link>
+          <Link href="/clipper/earnings" className="text-body inline-flex min-h-11 items-center px-2 font-semibold underline underline-offset-4">
             {th('toEarnings')}
           </Link>
         </div>
         <dl className="text-small flex flex-wrap gap-x-8 gap-y-2 border-t border-blue-300 pt-4">
-          {(['pending', 'reserved'] as const).map((name) => (
+          {(['pending', 'reserved', 'paid_month'] as const).map((name) => (
             <div key={name} className="flex flex-wrap items-baseline gap-x-2">
               <dt className="text-blue-on">{th(name)}</dt>
               <dd>

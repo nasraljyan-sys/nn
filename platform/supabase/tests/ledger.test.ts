@@ -286,8 +286,24 @@ describe('G6 — no live money before the owner enables it (D7)', () => {
     });
   });
 
+  it('never goes live over simulated entries, and a live ledger takes none', async () => {
+    await rolledBack(async (db) => {
+      const org = await createBrand(db);
+      const external = await account(db, 'external');
+      const funding = await account(db, 'client_funding', { org });
+      await transfer(db, external, funding, 100, { kind: 'funding_recorded' });
+      await db.query('savepoint live');
+      await expect(db.query(`update public.settings set value = '"live"' where key = 'ledger_mode'`)).rejects.toThrow(/LEDGER_HOLDS_SIMULATION/);
+      await db.query('rollback to savepoint live');
+      await db.query('alter table public.settings disable trigger settings_ledger_mode_guard');
+      await db.query(`update public.settings set value = '"live"' where key = 'ledger_mode'`);
+      await expect(transfer(db, external, funding, 100, { kind: 'funding_recorded' })).rejects.toThrow(/SIMULATED_IN_LIVE_LEDGER/);
+    });
+  });
+
   it('accepts a non-simulated transaction only after ledger_mode is set to live', async () => {
     await rolledBack(async (db) => {
+      await db.query('alter table public.settings disable trigger settings_ledger_mode_guard');   // other files leave simulated entries
       await db.query(`update public.settings set value = '"live"' where key = 'ledger_mode'`);
       const org = await createBrand(db);
       const external = await account(db, 'external');

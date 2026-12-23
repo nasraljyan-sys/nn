@@ -74,7 +74,7 @@ const money: Funding = { due, funded: false, received: 0, client_balance: 0, bud
 const record = (changes: Partial<FundingRecord> = {}): FundingRecord => ({ id: 'r1', amount: 4_500_000, method: 'simulated', status: 'pending', is_simulated: true, created_at: '2026-12-22T09:00:00Z', confirmed_at: null, ...changes });
 const nobody = { record: false, confirm: false, settle: false };
 const funding = (status: string, answer: Funding | null, records: FundingRecord[], can: Partial<typeof nobody> = {}, more: object = {}) =>
-  renderServer('en', h(FundingSection, { campaign: { ...agreed, status, ...more } as CampaignRow, funding: answer, records, can: { ...nobody, ...can }, locale: 'en' }));
+  renderServer('en', h(FundingSection, { campaign: { ...agreed, status, ...more } as CampaignRow, funding: answer, records, invoices: [{ id: 'i1', number: 'CM-INV-2026-00001' }], can: { ...nobody, ...can }, locale: 'en' }));
 
 describe('the terms form', () => {
   it('starts empty while nothing was agreed, whatever the row holds by default', async () => {
@@ -187,9 +187,10 @@ describe('the funding card', () => {
     expect(words(waiting)).not.toContain(deal.settle.refundable);
     expect(words(await funding('completed', funded, confirmed))).toContain(deal.settle.byFinance);
 
-    const settled = await funding('settled', { ...funded, budget_balance: 0, refundable: 4_000_000 }, confirmed, {}, { settled_at: '2026-12-23T09:00:00Z' });
+    const settled = await funding('settled', { ...funded, budget_balance: 0, refundable: 4_000_000 }, confirmed, { record: true }, { settled_at: '2026-12-23T09:00:00Z' });
     expect(words(settled)).toContain(deal.settle.refundable);
-    expect(words(settled)).toContain(messages.en.campaignParts.later.items.refund);
+    expect(settled).toContain('/admin/withdrawals?show=refunds');
+    expect(settled).toContain('/admin/invoices/i1');
     expect(settled).not.toContain('<button');
   });
 

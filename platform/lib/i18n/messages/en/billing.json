@@ -1,0 +1,53 @@
+{
+  "title": "Billing",
+  "lead": "Your invoices, payments and what returns to you. Every amount is simulated: no real money has moved.",
+  "noAccess": "You do not have access to billing",
+  "noAccessBody": "The organisation’s owner can grant it from the team page.",
+  "refundable": "Your refundable balance",
+  "refundableNote": "What is left of settled or cancelled campaigns. The agency arranges with you to refund it or move it to your next campaign.",
+  "balance": "Funding not yet assigned to a campaign:",
+  "empty": "No invoices or payments yet",
+  "emptyBody": "They appear here once your first payment is recorded.",
+  "invoices": "Invoices",
+  "payments": "Payments",
+  "refunds": "Refunded or moved",
+  "columns": {
+    "number": "Number",
+    "kind": "Kind",
+    "campaign": "Campaign",
+    "at": "Date",
+    "total": "Total",
+    "status": "Status",
+    "amount": "Amount"
+  },
+  "kind": {
+    "fee": "Fee invoice",
+    "budget": "Budget invoice",
+    "credit_note": "Credit note",
+    "campaign": "Campaign invoice"
+  },
+  "refundKind": {
+    "refund": "Refunded to you",
+    "carry_over": "Moved to your next campaign"
+  },
+  "back": "All billing",
+  "backToCampaign": "The campaign",
+  "invoice": {
+    "title": "Document {number}",
+    "heading": "Document <number></number>",
+    "print": "Print or save as PDF",
+    "simulated": "This document is simulated: no real money was paid or is due on it.",
+    "to": "To",
+    "date": "Issued",
+    "cr": "Commercial registration",
+    "vatNumber": "VAT number",
+    "campaign": "Campaign",
+    "lines": "Lines",
+    "subtotal": "Subtotal",
+    "vat": "VAT",
+    "vatOf": "VAT {rate} on {base}",
+    "total": "Total",
+    "notTax": "This is not a tax invoice.",
+    "creditNote": "This document lowers the campaign’s invoice by what came back of its budget."
+  }
+}

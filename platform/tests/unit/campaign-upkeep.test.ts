@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const system = vi.hoisted(() => ({ runDueCampaigns: vi.fn(), runDueClips: vi.fn(), runDueRewards: vi.fn(), listStaleUploads: vi.fn(), discardUpload: vi.fn(), removeExpiredProofs: vi.fn() }));
+const system = vi.hoisted(() => ({ runDueCampaigns: vi.fn(), runDueClips: vi.fn(), runDueRewards: vi.fn(), listStaleUploads: vi.fn(), discardUpload: vi.fn(), removeExpiredProofs: vi.fn(), runReconciliation: vi.fn() }));
 vi.mock('@/lib/supabase/system', () => system);
 
 const stale = (count: number) => Array.from({ length: count }, (_, index) => ({ bucket: 'campaign-assets', path: `path-${index}` }));
@@ -15,6 +15,7 @@ beforeEach(() => {
   system.runDueClips.mockReset().mockResolvedValue(0);
   system.runDueRewards.mockReset().mockResolvedValue(0);
   system.removeExpiredProofs.mockReset().mockResolvedValue(0);
+  system.runReconciliation.mockReset().mockResolvedValue(undefined);
   system.listStaleUploads.mockReset().mockResolvedValue([]);
   system.discardUpload.mockReset().mockResolvedValue(true);
 });
@@ -42,7 +43,7 @@ describe('sweeping uploads that were never registered', () => {
 });
 
 describe('upkeep', () => {
-  it('runs its five tasks, at most once every five minutes', async () => {
+  it('runs its six tasks, at most once every five minutes', async () => {
     const { upkeep } = await load();
     await Promise.all([upkeep(), upkeep()]);
     vi.advanceTimersByTime(5 * 60 * 1000 - 1);
@@ -52,6 +53,7 @@ describe('upkeep', () => {
     expect(system.runDueRewards).toHaveBeenCalledTimes(1);
     expect(system.listStaleUploads).toHaveBeenCalledTimes(1);
     expect(system.removeExpiredProofs).toHaveBeenCalledTimes(1);
+    expect(system.runReconciliation).toHaveBeenCalledTimes(1);
     vi.advanceTimersByTime(1);
     await upkeep();
     expect(system.runDueCampaigns).toHaveBeenCalledTimes(2);

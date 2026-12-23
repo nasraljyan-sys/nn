@@ -197,6 +197,7 @@
       "save": "Assign",
       "saving": "Assigning…",
       "saved": "The campaign is assigned."
-    }
+    },
+    "report": "Open the campaign report"
   }
 }

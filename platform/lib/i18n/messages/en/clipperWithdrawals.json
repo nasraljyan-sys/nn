@@ -1,0 +1,72 @@
+{
+  "title": "Withdrawals",
+  "lead": "Ask for what is available to you, and follow each request until it is paid.",
+  "stage": "Available to withdraw",
+  "simulated": "Every amount is simulated: no real transfer reaches your account.",
+  "status": {
+    "requested": "In review",
+    "approved": "Approved",
+    "paid": "Paid",
+    "rejected": "Refused",
+    "cancelled": "Cancelled"
+  },
+  "item": {
+    "amount": "Amount",
+    "asked": "Requested",
+    "to": "In the name of",
+    "paid": "Paid",
+    "reference": "Reference: {reference}",
+    "why": "Why it was refused"
+  },
+  "open": {
+    "title": "Your current request",
+    "requested": "The finance team is reviewing it. You can cancel it until it is approved.",
+    "approved": "It is approved and waits to be paid. It cannot be cancelled here any more."
+  },
+  "cancel": {
+    "label": "Cancel the request",
+    "pending": "Cancelling…",
+    "question": "The whole amount goes back to your available balance."
+  },
+  "request": {
+    "title": "Request a withdrawal",
+    "amount": "Amount",
+    "hint": "From {minimum} to {available} SAR",
+    "send": "Send the request",
+    "sending": "Sending…",
+    "sent": "The request is sent, and its amount is held from your available balance."
+  },
+  "why": {
+    "hold": "Your account is on hold, so no withdrawal can be requested. Your balance is kept.",
+    "open": "You have a request that is not finished. You can send another once it is paid or cancelled.",
+    "frozen": "The agency has paused withdrawals for now. Your balance is kept, and they reopen here.",
+    "noMethod": "Add a payout method first.",
+    "unverified": "The agency is checking your payout method. Withdrawals open once it is approved.",
+    "waiting": "Your payout method changed recently. Withdrawals open on {when}. The wait protects you if somebody else changed it.",
+    "below": "The least you can withdraw is {minimum} SAR, and your available balance is below it."
+  },
+  "method": {
+    "title": "Payout method",
+    "simulatedLead": "Simulated only: no bank account number is asked for. Enter the name it would be paid to.",
+    "holder": "Name of the recipient",
+    "holderHint": "Your name as on your ID.",
+    "kindLabel": "Kind",
+    "kind": {
+      "simulated": "Simulated",
+      "iban": "Bank account"
+    },
+    "verified": "Approved",
+    "unverified": "In review",
+    "refused": "Your last method was not accepted:",
+    "add": "Add the method",
+    "replace": "Replace the method",
+    "adding": "Saving…",
+    "added": "Saved. The agency checks it before the first withdrawal.",
+    "replaceOpen": "Change the payout method",
+    "replaceNote": "{hours, plural, =0 {The agency checks the new method before you withdraw with it.} one {The agency checks the new method, and it can be used after at least 1 hour.} other {The agency checks the new method, and it can be used after at least # hours.}}"
+  },
+  "past": "Earlier requests",
+  "paidTotal": "Paid to you in all:",
+  "empty": "No withdrawals yet",
+  "emptyBody": "Every request you send appears here, with what became of it."
+}

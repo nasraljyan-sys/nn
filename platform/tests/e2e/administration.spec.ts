@@ -1,6 +1,6 @@
 // The agency runs itself: its limits, its log, and a clipper's file (BUSINESS-RULES §1, §8, §11).
 // What a setting changes and who may call what is proved in supabase/tests/administration.test.ts.
-import { agencyMember, agencyOwner, alertOf, ar, expect, makeClipper, setSetting, signIn, stackPool, stateChip, test, visitor } from './fixtures';
+import { agencyMember, agencyOwner, ar, expect, makeClipper, setSetting, signIn, stackPool, stateChip, test, visitor } from './fixtures';
 
 test.describe('the agency’s administration', () => {
   test('the owner changes a limit: out of range is refused, and the log says who and from what', async ({ page }) => {

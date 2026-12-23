@@ -91,6 +91,7 @@ describe('what a refusal lists as missing', () => {
       ACCOUNT_MISMATCH: ['platform', 'handle'],
       ACCOUNT_TAKEN: ['own'],
       INVALID_STATE: ['not_suspended', 'kind', 'active'],
+      PAYOUT_BLOCKED: ['flag', 'clipper', 'suspended_clip'],
     });
     for (const [code, words] of Object.entries(detailChoices) as [ErrorCode, readonly string[]][]) {
       for (const word of words) {

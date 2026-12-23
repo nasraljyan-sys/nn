@@ -153,7 +153,8 @@
       "returnLater": "The campaign was cancelled while running. What was not spent of its budget is added to your refundable balance at settlement.",
       "returned": "The campaign was cancelled before it ran. Everything received for it returned in full to your refundable balance.",
       "refundable": "Your refundable balance",
-      "refundableNote": "One balance for all your campaigns, not for this one alone."
+      "refundableNote": "One balance for all your campaigns, not for this one alone.",
+      "toBilling": "Invoices and payments"
     },
     "actions": {
       "pauseTitle": "Request a pause",
@@ -178,6 +179,7 @@
     },
     "activity": {
       "title": "Campaign history"
-    }
+    },
+    "report": "Open the campaign report"
   }
 }

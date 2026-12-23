@@ -73,6 +73,17 @@ export const errorCodes = [
   // Appeals (Module 7).
   'APPEAL_WINDOW_CLOSED',
   'APPEAL_EXISTS',
+  // Withdrawals, refunds and the ledger (Module 9).
+  'PAYOUTS_FROZEN',
+  'PAYOUTS_UNAVAILABLE',
+  'PAYOUT_BLOCKED',
+  'PAYOUT_METHOD_UNVERIFIED',
+  'PAYOUT_METHOD_WAITING',
+  'WITHDRAWAL_OPEN',
+  'WITHDRAWAL_BELOW_MINIMUM',
+  'BALANCE_INSUFFICIENT',
+  'REFUND_OPEN',
+  'NOTHING_DUE',
   // The agency's administration (Module 8).
   'SETTING_LOCKED',
 ] as const;
@@ -138,6 +149,7 @@ export const detailChoices: Partial<Record<ErrorCode, readonly string[]>> = {
   ACCOUNT_MISMATCH: ['platform', 'handle'],
   ACCOUNT_TAKEN: ['own'],
   INVALID_STATE: ['not_suspended', 'kind', 'active'],
+  PAYOUT_BLOCKED: ['flag', 'clipper', 'suspended_clip'],
 };
 
 const isChoice = (code: ErrorCode, detail: string): boolean => detailChoices[code]?.includes(detail) === true;
@@ -168,7 +180,7 @@ function secondsOf(details: string | null | undefined): number | undefined {
 }
 
 /** The fields only the database can judge, and names when it refuses them: whether a pasted address is a profile, whether a reading's moment fits its clip. */
-const judgedFields: readonly string[] = ['platform', 'handle', 'views', 'captured_at', 'body', 'value', 'manager', 'code', 'label_ar', 'label_en'];
+const judgedFields: readonly string[] = ['platform', 'handle', 'views', 'captured_at', 'body', 'value', 'manager', 'code', 'label_ar', 'label_en', 'holder_name', 'reference', 'kind'];
 
 /** The part of a refusal that comes from the command itself. */
 export type Refusal = Pick<ActionFailure, 'code' | 'detail' | 'retryAfterSeconds' | 'fields'>;

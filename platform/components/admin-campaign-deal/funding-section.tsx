@@ -3,7 +3,6 @@ import type { ReactNode } from 'react';
 import { getTranslations } from 'next-intl/server';
 import { Amount } from '@/components/campaigns/amount';
 import { DefinitionList, type Definition } from '@/components/campaigns/definition-list';
-import { LaterNote } from '@/components/campaigns/later-note';
 import { FundingStateChip } from '@/components/campaigns/status-chips';
 import { Card } from '@/components/ui/card';
 import { DataTable } from '@/components/ui/data-table';
@@ -13,6 +12,10 @@ import type { CampaignRow, Funding, FundingRecord, RecordStatus } from '@/lib/ca
 import { formatDateTime, formatPercent } from '@/lib/format';
 import type { Locale } from '@/lib/i18n/routing';
 import { formatAmount } from '@/lib/money';
+import { textLinkClass } from '@/components/auth/auth-shell';
+import { ReasonDialog } from '@/components/campaigns/reason-dialog';
+import { voidFundingAction } from '@/lib/finance/actions';
+import { Link } from '@/lib/i18n/navigation';
 import { ConfirmFunding, SettleCampaign } from './funding-commands';
 import { FundingForm } from './funding-form';
 
@@ -36,18 +39,21 @@ export async function FundingSection({
   campaign,
   funding,
   records,
+  invoices,
   can,
   locale,
 }: {
   campaign: CampaignRow;
   funding: Funding | null;
   records: FundingRecord[];
+  invoices: { id: string; number: string }[];
   can: { record: boolean; confirm: boolean; settle: boolean };
   locale: Locale;
 }) {
   const t = await getTranslations('adminCampaignDeal.funding');
   const ts = await getTranslations('adminCampaignDeal.settle');
   const tc = await getTranslations('campaigns');
+  const tp = await getTranslations('campaignParts');
 
   const cancelled = campaign.status === 'cancelled';
   const due = funding?.due ?? null;
@@ -116,9 +122,46 @@ export async function FundingSection({
               { key: 'method', header: t('columns.method'), cell: (record) => tc(`method.${record.method}`) },
               { key: 'status', header: t('columns.status'), cell: (record) => <StatusChip tone={recordTone[record.status]}>{tc(`record.${record.status}`)}</StatusChip> },
               { key: 'at', header: t('columns.at'), cell: (record) => formatDateTime(record.created_at, locale) },
+              ...(can.record && records.some((record) => record.status === 'pending')
+                ? [
+                    {
+                      key: 'void',
+                      header: t('columns.correct'),
+                      cell: (record: FundingRecord) =>
+                        record.status === 'pending' ? (
+                          <ReasonDialog
+                            trigger={t('void')}
+                            tone="danger"
+                            triggerVariant="text"
+                            title={t('voidTitle')}
+                            body={<p>{t('voidBody')}</p>}
+                            reasonLabel={t('voidReason')}
+                            confirm={t('void')}
+                            pending={t('voiding')}
+                            cancel={tp('goBack')}
+                            action={voidFundingAction}
+                            hidden={{ record_id: record.id }}
+                          />
+                        ) : (
+                          '—'
+                        ),
+                    },
+                  ]
+                : []),
             ]}
           />
           {records.some((record) => record.status === 'failed') ? <p className="text-small max-w-[75ch] text-muted">{t('failedNote')}</p> : null}
+          {invoices.length > 0 ? (
+            <ul aria-label={t('invoices')} className="flex flex-wrap gap-x-6 gap-y-2">
+              {invoices.map((invoice) => (
+                <li key={invoice.id}>
+                  <Link href={`/admin/invoices/${invoice.id}`} className={textLinkClass}>
+                    {t.rich('invoice', { number: () => <bdi dir="ltr">{invoice.number}</bdi> })}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : null}
         </Part>
 
         {/* Drawn for as long as the campaign is not over, so that what a command answered outlives its button. */}
@@ -164,7 +207,11 @@ export async function FundingSection({
             {settled || cancelled ? (
               <>
                 <DefinitionList items={[{ label: ts('refundable'), value: money(funding.refundable), note: ts('refundableNote') }]} />
-                <LaterNote items={['refund']} />
+                {can.record ? (
+                  <Link href="/admin/withdrawals?show=refunds" className={textLinkClass}>
+                    {ts('toRefunds')}
+                  </Link>
+                ) : null}
               </>
             ) : null}
           </Part>

@@ -22,13 +22,14 @@
     "target": "Due under the terms",
     "reserved": "Reserved during review",
     "held": "On hold",
-    "released": "Available",
+    "released": "Released to the clipper",
     "reversed": "Reversed",
-    "uncovered": "Not counted: the budget ran out"
+    "uncovered": "Not counted: the budget ran out",
+    "unrecovered": "Reversed after withdrawal, not recovered"
   },
   "hold": {
     "held": "On hold",
-    "released": "Available",
+    "released": "Released",
     "reversed": "Reversed"
   },
   "blocked": {
