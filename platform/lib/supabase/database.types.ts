@@ -1741,6 +1741,11 @@ isOneToOne: false
 "session_context":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"settings_list":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "key": string,"kind": string,"rule": Json,"updated_at": string,"updated_by_name": string,"value": Json
+            }[]
+                           },
 "signup_options":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },

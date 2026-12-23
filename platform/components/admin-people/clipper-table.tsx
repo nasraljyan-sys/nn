@@ -3,7 +3,9 @@ import { getTranslations } from 'next-intl/server';
 import { reinstateClipperAction, suspendClipperAction } from '@/lib/campaigns/people-actions';
 import type { ClipperRow } from '@/lib/campaigns/types';
 import { formatDate } from '@/lib/format';
+import { Link } from '@/lib/i18n/navigation';
 import type { Locale } from '@/lib/i18n/routing';
+import { textLinkClass } from '@/components/auth/auth-shell';
 import { CommandButton } from '@/components/campaigns/command-button';
 import { ReasonDialog } from '@/components/campaigns/reason-dialog';
 import { ClipperStatusChip } from '@/components/campaigns/status-chips';
@@ -15,7 +17,12 @@ export async function ClipperTable({ rows, canSuspend, empty, locale }: { rows: 
   const ts = await getTranslations('adminClippers.suspend');
   const none = <span className="text-muted">{t('notGiven')}</span>;
   const columns: Column<ClipperRow>[] = [
-    { key: 'clipper', header: t('clipper'), cell: (row) => <bdi className="font-semibold [overflow-wrap:anywhere]">{row.display_name}</bdi> },
+    { key: 'clipper', header: t('clipper'), cell: (row) => (
+        <Link href={`/admin/clippers/${row.user_id}`} aria-label={t('open', { person: row.display_name })} className={textLinkClass}>
+          <bdi className="[overflow-wrap:anywhere]">{row.display_name}</bdi>
+        </Link>
+      ),
+    },
     {
       key: 'status',
       header: t('status'),

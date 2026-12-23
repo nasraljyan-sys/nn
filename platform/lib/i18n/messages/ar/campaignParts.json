@@ -88,7 +88,11 @@
   },
   "terms": {
     "feeMinimum": "بحدّ أدنى <amount></amount>",
-    "noCondition": "بلا شرط"
+    "noCondition": "بلا شرط",
+    "views": {
+      "threshold": "إذا بلغها المقطع تُحسب مشاهداته كلها.",
+      "excess": "تُحسب المشاهدات التي فوق هذا الحد فقط."
+    }
   },
   "instructions": {
     "version": "النسخة {version}",
@@ -127,7 +131,6 @@
       "invoices": "الفواتير",
       "report": "تقرير الحملة",
       "refund": "ردّ الرصيد إلى العميل",
-      "clipper_detail": "صفحة كل كليبر",
       "top_up": "زيادة ميزانية حملة نشطة",
       "funding_correction": "تصحيح دفعة سُجّلت بالخطأ"
     }

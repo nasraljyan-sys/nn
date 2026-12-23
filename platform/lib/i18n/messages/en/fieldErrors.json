@@ -5,7 +5,7 @@
   "org_name": "Enter the brand or organisation name (up to 160 characters).",
   "phone": "Use digits only; it may start with + as in +966 5X XXX XXXX",
   "roles": "Choose at least one role.",
-  "code": "The code is 6 digits.",
+  "code": "A capital Latin letter, then one or two digits, such as R8.",
   "goal": "Say what you want from the campaign (up to 1,000 characters).",
   "platforms": "Choose from the platforms shown.",
   "budget_range": "Choose a range from the list.",
@@ -80,5 +80,9 @@
   "signal": "Choose the kind of flag from the list.",
   "severity": "Choose the severity from the list.",
   "outcome": "Choose the decision: cleared or confirmed.",
-  "body": "Write why you appeal, in 10 to 2,000 characters."
+  "body": "Write why you appeal, in 10 to 2,000 characters.",
+  "value": "Enter a value within the limits shown.",
+  "manager": "Choose a campaign manager from the list.",
+  "label_ar": "Write the reason in Arabic, 3 to 120 characters.",
+  "label_en": "Write the reason in English, 3 to 120 characters."
 }

@@ -72,5 +72,8 @@
   "FLAGS_OPEN": "The clip still has an open flag. Decide every flag first.",
   "INVALID_STATE_not_suspended": "Put the clip on hold first, then confirm the flag.",
   "APPEAL_WINDOW_CLOSED": "The time to appeal this decision has ended.",
-  "APPEAL_EXISTS": "You have already sent an appeal against this decision."
+  "APPEAL_EXISTS": "You have already sent an appeal against this decision.",
+  "SETTING_LOCKED": "This setting cannot be changed here.",
+  "INVALID_STATE_kind": "The kind of a reason already used in a decision cannot change. Add a new reason of that kind.",
+  "INVALID_STATE_active": "The system writes this reason itself, so it cannot be turned off."
 }

@@ -1,5 +1,5 @@
 import 'server-only';
-import { discardUpload, listStaleUploads, runDueCampaigns, runDueClips, runDueRewards } from '@/lib/supabase/system';
+import { discardUpload, listStaleUploads, removeExpiredProofs, runDueCampaigns, runDueClips, runDueRewards } from '@/lib/supabase/system';
 
 /**
  * The periodic work of campaigns, their clips and rewards. There is no scheduler yet, so the agency's
@@ -24,7 +24,7 @@ let lastRun: number | null = null;
 
 /**
  * Completes the campaigns that are due, closes the clips whose time to fix has run out,
- * releases the rewards whose hold has ended and sweeps a few stale uploads, at most once every five minutes in each server process. Waits
+ * releases the rewards whose hold has ended, sweeps a few stale uploads and deletes the proofs past their time, at most once every five minutes in each server process. Waits
  * for all of it, so the page that called it shows the result, and never throws: a page does
  * not fail because the housekeeping did.
  */
@@ -32,7 +32,7 @@ export async function upkeep(): Promise<void> {
   const now = Date.now();
   if (lastRun !== null && now - lastRun < EVERY_MS) return;
   lastRun = now; // before the work, so that two pages opened together run it once
-  const results = await Promise.allSettled([runDueCampaigns(), runDueClips(), runDueRewards(), sweepStaleUploads()]);
+  const results = await Promise.allSettled([runDueCampaigns(), runDueClips(), runDueRewards(), sweepStaleUploads(), removeExpiredProofs()]);
   for (const result of results) {
     if (result.status === 'rejected') console.error('campaign upkeep failed', result.reason instanceof Error ? result.reason.message : 'unknown');
   }

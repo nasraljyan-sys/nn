@@ -223,7 +223,8 @@ test.describe('quality of every screen', () => {
       await client.context().close();
       const { page: manager } = await visitor(browser);
       await agencyMember(manager, ['campaign_manager']);
-      await check(manager, '/admin/appeals', locale);
+      for (const path of ['/admin/appeals', '/admin', `/admin/clippers/${people.clipper.id}`]) await check(manager, path, locale);
+      await manager.goto(`${locale === 'en' ? '/en' : ''}/admin/appeals`);
       await press(manager.locator('main [aria-haspopup="dialog"]').first());
       await expect(manager.getByRole('dialog')).toBeVisible();
       expect(await violations(manager), `${locale} appeal dialog`).toEqual([]);
@@ -259,7 +260,7 @@ test.describe('quality of every screen', () => {
            '{"goal":"تعريف بالمتجر","platforms":["tiktok","x"],"budget_range":"5k_20k","content_url":"https://example.com/a-long-address/that-must-wrap"}'::jsonb, 'ar')`,
         [uniqueEmail('lead')],
       );
-      for (const path of ['/admin', '/admin/requests', '/admin/team', '/admin/campaigns', '/admin/settings', '/account', '/mfa']) await check(admin, path, locale);
+      for (const path of ['/admin', '/admin/requests', '/admin/team', '/admin/campaigns', '/admin/settings', '/admin/audit', '/account', '/mfa']) await check(admin, path, locale);
       await admin.setViewportSize({ width: 1440, height: 800 });
       await admin.goto(locale === 'en' ? '/en/admin/requests' : '/admin/requests');
       await admin.locator('main [aria-haspopup="dialog"]').first().click();

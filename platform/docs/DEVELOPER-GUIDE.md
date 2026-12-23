@@ -334,6 +334,12 @@ with a free-form path.
   with `components/results/`. Never tell a clipper or a client about a flag, or who decided.
 - `shownBrand(context)` names the organisation a person is looking at; `requireBrand` uses it.
 
+### 4.3 The agency's administration
+
+- A new setting needs: its row in `settings`; a line in `internal.setting_rules()` if the owner may change it (without one it answers `SETTING_LOCKED`); its kind and group in `lib/administration/vocabulary.ts`; its texts in `adminSettings`; and a database test that changes it and sees the effect. Its limits are written in the database only and reach the screen through `settings_list()`.
+- A new `internal.audit_write('x.y', …)` needs its words in `adminAudit.actions` and its name in `auditActions`; a unit test reads the migrations and fails without them.
+- A new queue of the operations room: add it to `operations_overview()`, to `queues` in the vocabulary, and to `adminHome.queues`.
+
 ## 5. Texts
 
 - No text in a component. Each section of the interface has its own pair of files:

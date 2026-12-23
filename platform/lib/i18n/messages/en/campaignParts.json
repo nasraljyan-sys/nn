@@ -88,7 +88,11 @@
   },
   "terms": {
     "feeMinimum": "With a minimum of <amount></amount>",
-    "noCondition": "No condition"
+    "noCondition": "No condition",
+    "views": {
+      "threshold": "Once a clip reaches it, all its views count.",
+      "excess": "Only the views above it count."
+    }
   },
   "instructions": {
     "version": "Version {version}",
@@ -127,7 +131,6 @@
       "invoices": "invoices",
       "report": "the campaign report",
       "refund": "paying the balance back to the client",
-      "clipper_detail": "a page for each clipper",
       "top_up": "raising the budget of a running campaign",
       "funding_correction": "correcting a payment recorded by mistake"
     }

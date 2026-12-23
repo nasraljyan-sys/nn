@@ -330,6 +330,7 @@ export const callable: Record<'anon' | 'authenticated' | 'service_role_only', st
     'reward_holds_list',
     'reward_totals',
     'session_context',
+    'settings_list',
     'signup_options',
     'social_accounts_queue',
     'team_members',

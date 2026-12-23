@@ -80,6 +80,7 @@ export async function CampaignGallery({ locale, campaignId }: { locale: Locale; 
     fee_model: { type: 'percent_min', percent: 12.5, minimum: 300_000 },
     fee_amount: 500_000,
     min_views: 1_000,
+    min_views_mode: 'threshold',
     clip_cap: 75_000,
     clipper_cap: null,
     starts_at: '2026-12-27T21:00:00Z',
@@ -121,6 +122,7 @@ export async function CampaignGallery({ locale, campaignId }: { locale: Locale; 
     rate_per_1000: campaign.rate_per_1000,
     fixed_reward: null,
     min_views: campaign.min_views,
+    min_views_mode: 'threshold',
     clip_cap: campaign.clip_cap,
     clipper_cap: 300_000,
     starts_at: campaign.starts_at,
@@ -370,7 +372,7 @@ export async function CampaignGallery({ locale, campaignId }: { locale: Locale; 
         </Card>
       </div>
       <Card title={t('LaterNote')}>
-        <LaterNote items={['clips', 'invoices', 'report', 'refund', 'clipper_detail', 'top_up', 'funding_correction']} />
+        <LaterNote items={['clips', 'invoices', 'report', 'refund', 'top_up', 'funding_correction']} />
       </Card>
 
       <Card title={t('DraftFormCreate')}>

@@ -107,8 +107,7 @@ test.describe('the public site', () => {
     );
 
     await agencyOwner(page);
-    await expect(page.getByText(ar.panel.admin.home.stageRequests)).toBeVisible();
-    await page.getByRole('link', { name: ar.panel.admin.home.openRequests }).click();
+    await page.getByRole('link', { name: ar.adminHome.queues.requests }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(ar.requests.title);
 
     const row = page.getByRole('row').filter({ hasText: email });

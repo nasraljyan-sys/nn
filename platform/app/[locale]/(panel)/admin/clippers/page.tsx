@@ -9,7 +9,6 @@ import { choiceParam, pageParam } from '@/lib/validation/campaigns';
 import { ApplicationItem } from '@/components/admin-people/application-item';
 import { ClipperTable } from '@/components/admin-people/clipper-table';
 import { FilterLinks } from '@/components/campaigns/filter-links';
-import { LaterNote } from '@/components/campaigns/later-note';
 import { Pager } from '@/components/campaigns/pager';
 import { buttonClass } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -89,7 +88,6 @@ export default async function AdminClippersPage(props: PageProps) {
             }
           />
           <Pager pathname="/admin/clippers" query={{ status }} page={clippers.page} hasPrevious={clippers.hasPrevious} hasNext={clippers.hasNext} anchor="clippers" />
-          <LaterNote items={['clipper_detail']} />
         </Card>
       </section>
     </PanelShell>

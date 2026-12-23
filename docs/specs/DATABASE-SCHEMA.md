@@ -67,7 +67,7 @@ campaigns
   platforms platform_t[] not null,
   pricing_model pricing_t ('cpm','fixed','hybrid'),
   rate_per_1000 bigint, fixed_reward bigint,              -- هللة
-  min_views bigint default 0, clip_cap bigint, clipper_cap bigint,
+  min_views bigint default 0, min_views_mode text /* تُثبَّت عند الاعتماد */, clip_cap bigint, clipper_cap bigint,
   rewards_budget bigint not null, fee_amount bigint not null, fee_model jsonb,
   review_reserve_pct numeric(5,2) default 0, close_submissions_pct numeric(5,2),
   earning_window_days int, hold_days int,

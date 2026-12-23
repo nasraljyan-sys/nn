@@ -4,6 +4,8 @@ import { pageStart, type PageProps } from '@/lib/auth/page';
 import { panelMetadata } from '@/lib/panel/metadata';
 import { createClient } from '@/lib/supabase/server';
 import { agencyRoles } from '@/lib/validation/auth';
+import { DefinitionList } from '@/components/campaigns/definition-list';
+import { Card } from '@/components/ui/card';
 import { PanelShell, Stage } from '@/components/panel/panel-shell';
 import { TeamSection } from '@/components/team/team-section';
 
@@ -13,6 +15,7 @@ export default async function AdminTeamPage(props: PageProps) {
   await pageStart(props);
   const context = await requireAgency('/admin/team');
   const t = await getTranslations('team');
+  const tr = await getTranslations('roles');
   const supabase = await createClient();
   const { data: agency } = await supabase.from('organizations').select('id').eq('type', 'agency').single();
   const owner = context.agency_roles.includes('agency_owner');
@@ -33,6 +36,9 @@ export default async function AdminTeamPage(props: PageProps) {
           reauthPath={owner ? '/admin/team' : undefined}
         />
       ) : null}
+      <Card title={t('rolesTable.title')} lead={t('rolesTable.lead')}>
+        <DefinitionList items={agencyRoles.map((role) => ({ label: tr(role), value: t(`rolesTable.${role}`) }))} />
+      </Card>
     </PanelShell>
   );
 }

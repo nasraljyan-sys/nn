@@ -1,7 +1,9 @@
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import { campaignManagers } from '@/lib/administration/data';
 import { requireAgency } from '@/lib/auth/guards';
 import { pageStart, type PageProps } from '@/lib/auth/page';
+import { agencyHas } from '@/lib/auth/permissions';
 import {
   agencyCampaign,
   campaignContent,
@@ -27,6 +29,7 @@ import { ApprovalSection } from '@/components/admin-campaigns/approval-section';
 import { CampaignStage } from '@/components/admin-campaigns/campaign-stage';
 import { ContentSection } from '@/components/admin-campaigns/content-section';
 import { LifecycleSection } from '@/components/admin-campaigns/lifecycle-section';
+import { ManagerSection } from '@/components/admin-campaigns/manager-section';
 import { nextStepOf } from '@/components/admin-campaigns/next-step';
 import { ParticipantsSection } from '@/components/admin-campaigns/participants-section';
 import { PauseRequest } from '@/components/admin-campaigns/pause-request';
@@ -66,7 +69,7 @@ export default async function AdminCampaignPage(props: PageProps<{ id: string }>
 
   const activityPage = pageParam(query('activity') ?? undefined);
   const peoplePage = pageParam(query('people') ?? undefined);
-  const [content, versions, timeline, pauseRequest, funding, records, rules, participants, defaults, clips] = await Promise.all([
+  const [content, versions, timeline, pauseRequest, funding, records, rules, participants, defaults, clips, managers] = await Promise.all([
     campaignContent(id),
     campaignVersions(id),
     campaignTimeline(id, activityPage),
@@ -78,6 +81,7 @@ export default async function AdminCampaignPage(props: PageProps<{ id: string }>
     stats ? campaignParticipants(id, peoplePage) : null,
     campaign.status === 'in_review' ? termsDefaults() : null,
     stats ? clipCounts({ side: 'agency', campaignId: id }) : null,
+    agencyHas(context, ['campaign_manager']) && campaign.status !== 'settled' && campaign.status !== 'cancelled' ? campaignManagers() : null,
   ]);
 
   const now = new Date();
@@ -136,6 +140,7 @@ export default async function AdminCampaignPage(props: PageProps<{ id: string }>
       ) : null}
       {shows('lifecycle') ? <LifecycleSection campaign={campaign} offers={offers} blockers={blockers} locale={locale} /> : null}
       <ContentSection campaign={campaign} content={content} rules={rules} offers={offers} locale={locale} />
+      {managers ? <ManagerSection campaignId={id} current={campaign.managed_by} managers={managers} /> : null}
       {participants ? (
         <ParticipantsSection campaign={campaign} participants={participants} joined={stats?.clippers_count ?? 0} offers={offers} query={{ activity: placeOf(activityPage) }} locale={locale} />
       ) : null}

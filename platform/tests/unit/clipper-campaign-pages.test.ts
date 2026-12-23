@@ -37,6 +37,7 @@ const campaign = (changes: Partial<ClipperCampaign> = {}): ClipperCampaign => ({
   rate_per_1000: 500,
   fixed_reward: null,
   min_views: 1000,
+  min_views_mode: 'threshold',
   clip_cap: null,
   clipper_cap: null,
   earning_window_days: 30,

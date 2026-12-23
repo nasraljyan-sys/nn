@@ -52,7 +52,7 @@ describe('dashboard navigation', () => {
   it('counts the sections of the dashboards module as built', () => {
     expect(plannedSection('clipper', 'earnings')).toBeNull();
     expect(plannedSection('admin', 'appeals')).toBeNull();
-    for (const panel of panels) expect(allSections(panel).filter((item) => item.module <= 7 && !item.built), panel).toEqual([]);
+    for (const panel of panels) expect(allSections(panel).filter((item) => item.module <= 8 && !item.built), panel).toEqual([]);
   });
 
   it('shows the agency sections by role', () => {

@@ -1,0 +1,42 @@
+{
+  "waiting": "{count, plural, one {thing waits for you} other {things wait for you}}",
+  "oldest": "The oldest since {when}",
+  "nothing": "Nothing waits for you now. Whatever comes in appears here.",
+  "queuesTitle": "Waiting for a decision",
+  "queuesLead": "Only what belongs to your roles, each list with its oldest item.",
+  "since": "Oldest since {when}",
+  "clear": "Nothing waiting",
+  "queues": {
+    "clips": "Clips to review",
+    "readings": "View readings to approve",
+    "flags": "Open flags",
+    "appeals": "Appeals to decide",
+    "campaigns": "Campaigns to review",
+    "pauses": "Pause requests",
+    "funding": "Approved campaigns without funding",
+    "applications": "Applications to join",
+    "accounts": "Accounts to verify",
+    "requests": "New requests"
+  },
+  "daily": {
+    "title": "Clips received",
+    "unit": "on each of the last 14 days",
+    "day": "Day",
+    "clips": "Clips"
+  },
+  "running": {
+    "title": "Running campaigns",
+    "lead": "The soonest to end first, up to 8 campaigns.",
+    "all": "All active campaigns",
+    "ends": "Ends {when}",
+    "manager": "Managed by {name}",
+    "noManager": "No manager",
+    "budget": "Rewards budget",
+    "currency": "SAR",
+    "spent": "Spent",
+    "reserved": "Held for review",
+    "remaining": "Remaining",
+    "noneTitle": "No campaigns are running",
+    "noneBody": "Every active or paused campaign appears here with what was spent of its budget."
+  }
+}

@@ -1,14 +1,18 @@
 // Written by `npm run i18n:index` from the section files in ./ar and ./en. Do not edit by hand.
 import ar_account from './ar/account.json';
 import ar_accounts from './ar/accounts.json';
+import ar_adminAudit from './ar/adminAudit.json';
 import ar_adminCampaignDeal from './ar/adminCampaignDeal.json';
 import ar_adminCampaigns from './ar/adminCampaigns.json';
 import ar_adminClients from './ar/adminClients.json';
+import ar_adminClipper from './ar/adminClipper.json';
 import ar_adminClippers from './ar/adminClippers.json';
 import ar_adminFlags from './ar/adminFlags.json';
+import ar_adminHome from './ar/adminHome.json';
 import ar_adminModel from './ar/adminModel.json';
 import ar_adminReview from './ar/adminReview.json';
 import ar_adminRewards from './ar/adminRewards.json';
+import ar_adminSettings from './ar/adminSettings.json';
 import ar_adminViews from './ar/adminViews.json';
 import ar_appeals from './ar/appeals.json';
 import ar_application from './ar/application.json';
@@ -41,14 +45,18 @@ import ar_status from './ar/status.json';
 import ar_team from './ar/team.json';
 import en_account from './en/account.json';
 import en_accounts from './en/accounts.json';
+import en_adminAudit from './en/adminAudit.json';
 import en_adminCampaignDeal from './en/adminCampaignDeal.json';
 import en_adminCampaigns from './en/adminCampaigns.json';
 import en_adminClients from './en/adminClients.json';
+import en_adminClipper from './en/adminClipper.json';
 import en_adminClippers from './en/adminClippers.json';
 import en_adminFlags from './en/adminFlags.json';
+import en_adminHome from './en/adminHome.json';
 import en_adminModel from './en/adminModel.json';
 import en_adminReview from './en/adminReview.json';
 import en_adminRewards from './en/adminRewards.json';
+import en_adminSettings from './en/adminSettings.json';
 import en_adminViews from './en/adminViews.json';
 import en_appeals from './en/appeals.json';
 import en_application from './en/application.json';
@@ -84,14 +92,18 @@ export const messages = {
   ar: {
     account: ar_account,
     accounts: ar_accounts,
+    adminAudit: ar_adminAudit,
     adminCampaignDeal: ar_adminCampaignDeal,
     adminCampaigns: ar_adminCampaigns,
     adminClients: ar_adminClients,
+    adminClipper: ar_adminClipper,
     adminClippers: ar_adminClippers,
     adminFlags: ar_adminFlags,
+    adminHome: ar_adminHome,
     adminModel: ar_adminModel,
     adminReview: ar_adminReview,
     adminRewards: ar_adminRewards,
+    adminSettings: ar_adminSettings,
     adminViews: ar_adminViews,
     appeals: ar_appeals,
     application: ar_application,
@@ -126,14 +138,18 @@ export const messages = {
   en: {
     account: en_account,
     accounts: en_accounts,
+    adminAudit: en_adminAudit,
     adminCampaignDeal: en_adminCampaignDeal,
     adminCampaigns: en_adminCampaigns,
     adminClients: en_adminClients,
+    adminClipper: en_adminClipper,
     adminClippers: en_adminClippers,
     adminFlags: en_adminFlags,
+    adminHome: en_adminHome,
     adminModel: en_adminModel,
     adminReview: en_adminReview,
     adminRewards: en_adminRewards,
+    adminSettings: en_adminSettings,
     adminViews: en_adminViews,
     appeals: en_appeals,
     application: en_application,

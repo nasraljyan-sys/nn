@@ -45,6 +45,9 @@ export const feeTypes = ['percent', 'fixed', 'percent_min'] as const;
 /** `campaigns.kind` */
 export const assetKinds = every<Enums['asset_kind']>()(['raw', 'brief', 'brand', 'other']);
 
+/** `campaigns.min_views_mode` — how views below the minimum count (BR-5.3). */
+export const viewsModes = ['threshold', 'excess'] as const;
+
 /** `campaigns.participant` */
 export const participantStatuses = every<Enums['participant_status']>()(['joined', 'left', 'removed']);
 

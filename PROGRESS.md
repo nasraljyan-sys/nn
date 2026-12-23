@@ -4,7 +4,7 @@
 
 ## الخلاصة بالعربية
 
-- **أين نحن:** المرحلة ٤ (التنفيذ)، مستمرة دون اعتمادات وسيطة. الوحدات ١ إلى ٣ معتمدة. **الوحدات ٤ إلى ٧ أُغلقت ببواباتها ولم تعتمدها أنت بعد.** التالية: الوحدة ٨ (لوحة الإدارة).
+- **أين نحن:** المرحلة ٤ (التنفيذ)، مستمرة دون اعتمادات وسيطة. الوحدات ١ إلى ٣ معتمدة. **الوحدات ٤ إلى ٨ أُغلقت ببواباتها ولم تعتمدها أنت بعد.** التالية: الوحدة ٩ (الدفتر المالي والتقارير).
 - **الملاحظات الأمنية الثلاث أُصلحت**، ولكل منها اختبار فشل قبل الإصلاح ونجح بعده.
 - **كل المبالغ محاكاة، والنظام غير منشور، ولا ربط حقيقياً بأي منصة أو مزود دفع.**
 - **قرارات مؤقتة تنتظر مراجعتك:** القسم ٦. **أسئلة مفتوحة:** القسم ٨، وأقربها أثراً: هل يجوز أن يكون الشخص نفسه عضواً في فريق عميل وكليبراً؟
@@ -18,13 +18,14 @@
 | 5 clip review | Closed by its gate; not yet approved | `MODULE-05-REPORT.md` |
 | 6 views and rewards | Closed by its gate; not yet approved | `MODULE-06-REPORT.md` |
 | 7 clipper and client dashboards, appeals | Closed by its gate; not yet approved | `MODULE-07-REPORT.md` |
-| 8–12 | Not started | — |
+| 8 administration | Closed by its gate; not yet approved | `MODULE-08-REPORT.md` |
+| 9–12 | Not started | — |
 
 Branch: `claude/sharp-newton-sby8nt` (the only branch to push to; no pull request unless asked).
 
 ## 2. Last full gates
 
-Module 7's final tree, 23 Dec 2026: `npm run verify` exit 0 (792 unit, 1,070 database, build); `npm run test:stack` 1,828 of 1,828; `npm run test:e2e` 74 of 76 (6 on-request screenshots skipped), the two expecting texts of the old home pages, corrected and re-run alone.
+Module 8's final tree, 23 Dec 2026: `npm run verify` exit 0 (801 unit, 1,089 database, build); `npm run test:stack` 1,829 of 1,829; every end-to-end specification passed, in two runs.
 
 ## 6. Provisional decisions — need the owner's confirmation
 
@@ -138,6 +139,16 @@ Taken to keep the work moving (D12). Each is easy to change and none is recorded
 101. The client's owner edits the organisation's details; the choice between several organisations is kept in a cookie (`cm_org`) that gives no right.
 102. Charts show one column per clip, not per day as in the approved picture, because readings are not taken daily.
 
+**Module 8, administration**
+103. The owner changes 22 settings on the screen, each within limits written in the database (`internal.setting_rules()`); every change needs a recent identity check and is audited with the previous value.
+104. Closed on the screen and in the command: ledger mode and payment provider (need the owner's approval), the three withdrawal settings (open with Module 9), leaderboard and referrals (not approved).
+105. `min_views_mode` is fixed in each campaign when it is approved (replaces the reading of decision 77), and clippers and clients read which way applies.
+106. Proofs of views are deleted for good N months (setting, 6) after the campaign is settled, never while an appeal is open; the reading stays. Shortening the setting deletes what is past it.
+107. A campaign manager bans a clipper, with a reason the clipper reads. Only the owner lifts a ban, with a reason kept in the audit log, and the account comes back as suspended. A ban changes no clip and no reward: each has its own decision.
+108. The community role reads a clipper's file without the figures of flags.
+109. A campaign can be handed to another campaign manager until it is settled or cancelled; it changes who is told, not who may act.
+110. The operations room shows each role only its own queues; the money and running campaigns go to campaign managers and finance.
+
 **Working method**
 39. The working papers of the module in progress are kept in `docs/build/` so that work can resume from GitHub. A module's folder is removed when the module closes.
 40. A module's own migrations may be corrected in place until its report is committed; migrations of closed modules are never edited (developer guide).
@@ -167,6 +178,8 @@ Taken to keep the work moving (D12). Each is easy to change and none is recorded
 
 - **Module 7:** a client's overview works out its figures on every visit, not measured on thousands of clips. No «paid this month» until Module 9.
 
+- **Module 8:** periodic work, the deletion of proofs included, runs when the operations room or a campaign page is opened. The audit log shows field names as the database has them. Speed not measured on large data.
+
 ## 8. Questions still open from earlier reports
 
 - A staging Supabase project and a mail provider, or continue locally for now.
@@ -180,9 +193,9 @@ Taken to keep the work moving (D12). Each is easy to change and none is recorded
 
 ## 9. Exact next step
 
-1. **Module 8** (admin): the operations room (`/admin`), a page for each clipper, the settings of BUSINESS-RULES §11 (each must change behaviour in a test), roles, and the audit viewer. Journeys r4 and r5.
-2. Module 9 must also pay `appeals.owed` once, handle a reversal with a shortfall, and carry the simulated flag per transaction.
-3. Modules 9 to 12 in the roadmap's order, the same way. Still in force: no real payments, no real platform or provider connection, no deployment, no paid tools (`CLAUDE.md` §3).
+1. **Module 9** (ledger and reports), migrations from `0025`: payout methods, withdrawals with separation of duties, refund and correction of funding, invoices marked non-tax, the campaign's final report, the ledger with export, and reconciliation. Journey r1 to the settlement; two money passes.
+2. Module 9 must also pay `appeals.owed` once, handle a reversal with a shortfall, carry the simulated flag per transaction, and open the three withdrawal settings in `internal.setting_rules()`.
+3. Modules 10 to 12 in the roadmap's order, the same way. Still in force: no real payments, no real platform or provider connection, no deployment, no paid tools (`CLAUDE.md` §3).
 
 ## 10. Resuming the environment
 

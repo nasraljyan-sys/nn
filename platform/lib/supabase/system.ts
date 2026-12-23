@@ -19,6 +19,8 @@ import type { Database } from './database.types';
  *   - signDownload: the one-minute address a stored file is downloaded from. Nobody signed
  *     in may read the bucket, so a file leaves only after `cmd_file_open` has agreed and
  *     written the opening down. Called only by `openFile` in lib/campaigns/uploads.ts.
+ *   - removeExpiredProofs: deleting the proofs of views that are past the agency's own time
+ *     limit (BUSINESS-RULES §10). Called only by lib/campaigns/upkeep.ts.
  *   - listStaleUploads, runDueCampaigns, runDueClips, runDueRewards: periodic work nobody in
  *     particular asks for. Called only by lib/campaigns/upkeep.ts, which also uses discardUpload.
  * Payment webhooks will be added here in their module.
@@ -217,4 +219,32 @@ export async function runDueRewards(): Promise<number> {
   const { data, error } = await systemClient().rpc('cmd_run_due_rewards');
   if (error) console.error('due rewards not released', error.message);
   return data ?? 0;
+}
+
+/**
+ * Deletes the proofs whose campaign was settled longer ago than the agency keeps them, a few
+ * at a time, and says how many. The database names them, and records each one only after its
+ * file is gone: a call that stops halfway is finished by the next. Needs the secret key:
+ * nobody else may delete from storage.
+ */
+export async function removeExpiredProofs(limit = 10): Promise<number> {
+  const system = systemClient();
+  const { data, error } = await system.rpc('expired_proofs');
+  if (error) {
+    console.error('expired proofs not listed', error.message);
+    return 0;
+  }
+  let removed = 0;
+  for (const { file_id, bucket, path } of data.slice(0, limit)) {
+    checkUploadPath(bucket, path);
+    const { error: kept } = await system.storage.from(bucket).remove([path]);
+    if (kept) {
+      console.error('expired proof not deleted', kept.message);
+      continue;
+    }
+    const { data: noted, error: unnoted } = await system.rpc('cmd_proof_removed', { p_file: file_id });
+    if (unnoted) console.error('removal of a proof not recorded', unnoted.message);
+    else if (noted) removed += 1;
+  }
+  return removed;
 }

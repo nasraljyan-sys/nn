@@ -46,6 +46,16 @@ describe('settings', () => {
       expect(rows).toEqual([{ actor_id: people.owner, before: { key: 'hold_days', value: 3 }, after: { key: 'hold_days', value: 5 } }]);
     }));
 
+  it('the owner reads them all with their limits; the ones that cannot be changed have none', () =>
+    within(async (db, people) => {
+      await change(db, people, 'hold_days', 5);
+      const read = (who: string) => rowsAs<{ key: string }>(db, who, 'select key, value, kind, rule, updated_by_name from public.settings_list()');
+      const rows = await read(people.owner);
+      expect(rows.find((row) => row.key === 'hold_days')).toEqual({ key: 'hold_days', value: 5, kind: 'int', rule: { min: 0, max: 90 }, updated_by_name: 'owner' });
+      expect(rows.find((row) => row.key === 'ledger_mode')).toMatchObject({ kind: null, rule: null });
+      expect(await read(people.manager)).toEqual([]);
+    }));
+
   it('D7 the ledger’s mode, the provider and settings of parts that do not exist are not changed here', () =>
     within(async (db, people) => {
       for (const key of ['ledger_mode', 'payment_provider', 'leaderboard_enabled', 'referrals_enabled']) expect(await set(db, people.owner, key, true)).toEqual(fails('SETTING_LOCKED'));

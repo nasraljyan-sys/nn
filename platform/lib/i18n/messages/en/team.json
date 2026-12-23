@@ -31,5 +31,14 @@
   "remove": "Remove from the team",
   "removeQuestion": "Remove {name} from the team? They lose access at once.",
   "removeYes": "Remove {name}",
-  "cancel": "Cancel"
+  "cancel": "Cancel",
+  "rolesTable": {
+    "title": "What each role can do",
+    "lead": "The server enforces these on every page and every act. A member may hold more than one role.",
+    "agency_owner": "Everything. The only one who changes settings and roles and sees the audit log.",
+    "campaign_manager": "Clients and campaigns from request to close, and decisions on flags and appeals.",
+    "reviewer": "Reviewing clips, verifying accounts and recording views.",
+    "finance": "Funding, rewards and settlement.",
+    "community": "Clippers’ applications, files and accounts, and incoming requests."
+  }
 }

@@ -38,8 +38,8 @@ const admin: NavItem[] = [
   { key: 'content', icon: 'book', module: 10, roles: ['community'] },
   { key: 'support', icon: 'support', module: 10, roles: ['community'] },
   { key: 'team', icon: 'user', module: 8, built: true },
-  { key: 'settings', icon: 'sliders', module: 8, roles: [] },
-  { key: 'audit', icon: 'search', module: 8, roles: [] },
+  { key: 'settings', icon: 'sliders', module: 8, built: true, roles: [] },
+  { key: 'audit', icon: 'search', module: 8, built: true, roles: [] },
 ];
 
 const brand: NavItem[] = [

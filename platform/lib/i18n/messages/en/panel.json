@@ -74,21 +74,14 @@
         "nav": "Team"
       },
       "settings": {
-        "nav": "Settings",
-        "what": "Agency settings: limits, time windows and percentages, with every change recorded."
+        "nav": "Settings"
       },
       "audit": {
-        "nav": "Audit log",
-        "what": "Who did what and when, for every sensitive action."
+        "nav": "Audit log"
       }
     },
     "home": {
-      "title": "Operations room",
-      "stageRequests": "New incoming requests",
-      "stageNone": "Nothing is waiting for you in what has been built so far.",
-      "openRequests": "Open the requests",
-      "emptyTitle": "The monitoring board is built in the “Admin dashboard” module",
-      "emptyBody": "Working now: requests from the site, clients, campaigns, clipper applications, the agency team and its roles, and your account. Sections not built yet open a page saying what will appear there and when."
+      "title": "Operations room"
     }
   },
   "brand": {

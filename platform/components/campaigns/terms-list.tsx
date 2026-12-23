@@ -1,4 +1,6 @@
 import { getTranslations } from 'next-intl/server';
+import { oneOf } from '@/lib/campaigns/narrow';
+import { viewsModes } from '@/lib/campaigns/vocabulary';
 import type { CampaignRow, ClipperCampaign } from '@/lib/campaigns/types';
 import { formatDate, formatPercent } from '@/lib/format';
 import type { Locale } from '@/lib/i18n/routing';
@@ -9,7 +11,7 @@ import { FreeText } from './long-text';
 import { PlatformMarks } from './platform-marks';
 
 /** The lines the client's and the clipper's terms have in common, each worded in one place. */
-async function termLines(campaign: Pick<CampaignRow, 'pricing_model' | 'rate_per_1000' | 'fixed_reward' | 'min_views' | 'clip_cap' | 'clipper_cap' | 'starts_at' | 'ends_at' | 'earning_window_days' | 'hold_days' | 'audience_rule'>, locale: Locale) {
+async function termLines(campaign: Pick<CampaignRow, 'pricing_model' | 'rate_per_1000' | 'fixed_reward' | 'min_views' | 'min_views_mode' | 'clip_cap' | 'clipper_cap' | 'starts_at' | 'ends_at' | 'earning_window_days' | 'hold_days' | 'audience_rule'>, locale: Locale) {
   const t = await getTranslations('campaigns');
   const tp = await getTranslations('campaignParts');
   const notSet = <span className="text-muted">{t('terms.notSet')}</span>;
@@ -23,8 +25,10 @@ async function termLines(campaign: Pick<CampaignRow, 'pricing_model' | 'rate_per
   if (model === 'cpm' || model === 'hybrid') price.push({ label: t('terms.rate_per_1000'), value: <Amount halalas={campaign.rate_per_1000} locale={locale} /> });
   if (model === 'fixed' || model === 'hybrid') price.push({ label: t('terms.fixed_reward'), value: <Amount halalas={campaign.fixed_reward} locale={locale} /> });
 
+  // Settled when the campaign is approved; until then there is nothing agreed to state.
+  const mode = campaign.min_views > 0 ? oneOf(viewsModes, campaign.min_views_mode) : null;
   const limits: Definition[] = [
-    { label: t('terms.min_views'), value: <span className="num font-bold">{formatCount(campaign.min_views)}</span> },
+    { label: t('terms.min_views'), value: <span className="num font-bold">{formatCount(campaign.min_views)}</span>, note: mode === null ? undefined : tp(`terms.views.${mode}`) },
     { label: t('terms.clip_cap'), value: cap(campaign.clip_cap) },
     { label: t('terms.clipper_cap'), value: cap(campaign.clipper_cap) },
   ];

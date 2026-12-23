@@ -188,6 +188,15 @@
     },
     "activity": {
       "title": "Campaign history"
+    },
+    "manager": {
+      "title": "Campaign manager",
+      "lead": "They are told about the campaign; every campaign manager can still run it.",
+      "none": "Not given to anybody yet",
+      "label": "Give it to",
+      "save": "Assign",
+      "saving": "Assigning…",
+      "saved": "The campaign is assigned."
     }
   }
 }

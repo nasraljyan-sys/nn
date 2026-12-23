@@ -163,7 +163,9 @@
 | `ticket.assign` / `close` / `addInternalNote` | `community` |
 | `notification.markRead` | صاحبه |
 | `article.save` / `publish` | `community` |
-| `settings.update` | المالك |
+| `settings.update` → `cmd_setting_update` | المالك، بتأكيد هوية حديث. إعدادات الدفتر والمزود والسحب مغلقة: `SETTING_LOCKED` |
+| `clipper.ban` / `clipper.unban` | `campaign_manager` / المالك وحده (يعود موقوفاً مؤقتاً) |
+| `campaign.assignManager` | `campaign_manager` |
 | `rejectionReason.save` | `campaign_manager`، المالك |
 | `template.save` | المالك |
 
@@ -179,6 +181,8 @@
 | الإدارة | `admin.dashboard`, `admin.clients`, `admin.campaigns(filter)`, `admin.campaign(id)`, `admin.reviewQueue`, `admin.snapshotQueue`, `admin.applications`, `admin.clippers`, `admin.fraudFlags`, `admin.appeals`, `admin.withdrawals`, `admin.ledger(filter)`, `admin.reconciliation`, `admin.audit(filter)`, `admin.settings` |
 
 **قاعدة عرض:** أي استعلام يعيد رقم مشاهدات يعيد معه `source` و`captured_at`. وأي استعلام يعيد مبلغاً يعيد معه `is_simulated`.
+
+قراءات الإدارة المنفّذة (0024): `operations_overview`، `clipper_file`، `settings_list`، `audit_entries`، `campaign_managers`.
 
 ## 5. نقاط HTTP في `/api/v1`
 

@@ -1,0 +1,219 @@
+{
+  "items": {
+    "require_dual_control": {
+      "label": "Separation of duties",
+      "hint": "When on, whoever recorded a reading cannot approve it, and whoever prepared a withdrawal cannot approve it. Turn it off only for a team of one."
+    },
+    "min_views_mode": {
+      "label": "How the minimum views count",
+      "hint": "Fixed in each campaign when it is approved, so this changes no approved campaign."
+    },
+    "hold_days": {
+      "label": "Days a reward is held before it becomes available",
+      "hint": "The value suggested in a new campaign’s terms, where it can be changed."
+    },
+    "earning_window_days": {
+      "label": "Days a clip’s views keep counting",
+      "hint": "The value suggested in a new campaign’s terms, where it can be changed."
+    },
+    "close_submissions_pct": {
+      "label": "Share of the budget at which submissions close (%)",
+      "hint": "The value suggested in a new campaign’s terms, where it can be changed."
+    },
+    "fix_window_hours": {
+      "label": "Time to fix a clip (hours)",
+      "hint": "Starts when changes are requested. Time already running does not change."
+    },
+    "appeal_window_days": {
+      "label": "Time to appeal (days)",
+      "hint": "From the day of the decision. A change also applies to past decisions."
+    },
+    "evidence_retention_months": {
+      "label": "Months proofs are kept after settlement",
+      "hint": "After that, proof images and recordings are deleted for good. Shortening it deletes what is past it, and that cannot be undone."
+    },
+    "clipper_signup": {
+      "label": "How clippers join",
+      "hint": "With invitations only, the sign-up form on the site is closed."
+    },
+    "clipper_min_age": {
+      "label": "Minimum age of a clipper",
+      "hint": "The applicant declares it in the application."
+    },
+    "social_accounts_max": {
+      "label": "Most accounts one clipper may add",
+      "hint": "Accounts already added stay."
+    },
+    "social_account_claim_hours": {
+      "label": "Time to prove an account is theirs (hours)",
+      "hint": "After that the account is open to others if no check was requested."
+    },
+    "vat_base": {
+      "label": "What the tax is charged on",
+      "hint": "No campaign can be funded before it is chosen. Decide it with your accountant; it applies to what is not funded yet."
+    },
+    "vat_rate": {
+      "label": "Tax rate (%)",
+      "hint": "Applies to what is not funded yet."
+    },
+    "campaign_content_max_items": {
+      "label": "Most items of content in a campaign",
+      "hint": "Files and links together."
+    },
+    "invite_ttl_days": {
+      "label": "How long an invitation lasts (days)",
+      "hint": "For new invitations."
+    },
+    "reauth_window_minutes": {
+      "label": "How long an identity check lasts (minutes)",
+      "hint": "How long after entering a verification code settings and roles can be changed."
+    },
+    "session_idle_minutes_agency": {
+      "label": "Signing the team out when idle (minutes)",
+      "hint": "For members of the agency."
+    },
+    "session_idle_minutes_other": {
+      "label": "Signing clients and clippers out when idle (minutes)",
+      "hint": "For everybody outside the agency."
+    }
+  },
+  "parts": {
+    "view_jump_pct": {
+      "label": "Rise in views that raises a flag (%)",
+      "hint": "The rise between two readings. Leave it empty to stop the automatic flag."
+    },
+    "video": {
+      "label": "Largest video (MB)",
+      "hint": "For each file."
+    },
+    "image": {
+      "label": "Largest image (MB)",
+      "hint": "For each file."
+    },
+    "document": {
+      "label": "Largest document (MB)",
+      "hint": "For each file."
+    }
+  },
+  "groups": {
+    "rewards": {
+      "title": "Rewards",
+      "lead": "How a reward is worked out and when it becomes available."
+    },
+    "review": {
+      "title": "Review and appeals",
+      "lead": "Deadlines, the automatic flag, and keeping proofs."
+    },
+    "clippers": {
+      "title": "Clippers",
+      "lead": "Who joins, and their accounts."
+    },
+    "tax": {
+      "title": "Tax",
+      "lead": "The system issues no tax invoice; the values are used to work out what a client owes."
+    },
+    "content": {
+      "title": "Content and files",
+      "lead": "Limits on what is uploaded."
+    },
+    "access": {
+      "title": "Sign-in and sessions",
+      "lead": "Invitations, identity checks and idle time."
+    },
+    "limits": {
+      "title": "Request limits",
+      "lead": "How often one act is allowed in a period. They protect sign-in and forms from automated attempts."
+    }
+  },
+  "limits": {
+    "sign_in": "Sign in",
+    "mfa_verify": "Verification code",
+    "password_reset": "Password reset",
+    "sign_up": "Sign up",
+    "inquiry": "Contact form",
+    "clip_submit": "Submitting a clip",
+    "clip_submit_attempt": "Attempts to submit a clip",
+    "social_account_add": "Adding an account",
+    "file_upload": "Uploading a file",
+    "proof_upload": "Uploading a proof",
+    "withdrawal_request": "Requesting a withdrawal",
+    "read": "Reading"
+  },
+  "title": "Settings",
+  "lead": "The agency’s limits, periods and rates. Each value is saved on its own.",
+  "stage": {
+    "title": "{count, plural, other {# settings are yours to change}}",
+    "body": "Every change goes into the audit log with your name and the previous value. Prices and fees are not here: they are written in each campaign’s terms."
+  },
+  "reauth": "Saving a setting needs your identity confirmed with a verification code in the last few minutes.",
+  "nav": "Sections of the settings",
+  "range": "From {min} to {max}.",
+  "last": "Last changed {when}, {name}.",
+  "limitsOpen": "Show all the limits",
+  "form": {
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "The setting is saved.",
+    "max": "Times",
+    "window": "Within (minutes)"
+  },
+  "choices": {
+    "require_dual_control": {
+      "true": "On",
+      "false": "Off"
+    },
+    "min_views_mode": {
+      "threshold": "Once reached, all views count",
+      "excess": "Only the views above it count"
+    },
+    "clipper_signup": {
+      "application": "By applying on the site",
+      "invite_only": "By invitation only"
+    },
+    "vat_base": {
+      "none": "Not decided yet",
+      "fee_only": "The agency’s fee only",
+      "full": "The budget and the fee"
+    }
+  },
+  "reasons": {
+    "title": "Decision reasons",
+    "lead": "What a reviewer chooses from when asking for changes or rejecting. The clipper reads them in their language.",
+    "new": "Add a reason",
+    "off": "Off",
+    "code": "Code",
+    "codeHint": "A capital Latin letter, then one or two digits, such as R8. It does not change once saved.",
+    "kind": "Used for",
+    "kinds": {
+      "fixable": "Asking for changes",
+      "reject": "Rejecting",
+      "fraud": "Manipulation"
+    },
+    "label_ar": "The reason in Arabic",
+    "label_en": "The reason in English",
+    "active": "Can be chosen",
+    "activeHint": "Decisions already made with it stay as they are.",
+    "save": "Save the reason",
+    "add": "Add the reason",
+    "saving": "Saving…",
+    "saved": "The reason is saved."
+  },
+  "fixed": {
+    "title": "What cannot be changed here",
+    "lead": "Values the system has, each with its reason.",
+    "items": {
+      "ledger_mode": "Financial ledger",
+      "payment_provider": "Payment provider",
+      "min_withdrawal": "Smallest withdrawal",
+      "payout_method_change_delay_hours": "Wait after a payout method changes",
+      "payouts_frozen": "Emergency stop of payouts",
+      "leaderboard_enabled": "Leaderboard",
+      "referrals_enabled": "Referral programme"
+    },
+    "why": {
+      "approval": "Simulated. No real payment is turned on before a provider is chosen, the legal requirements are known and you approve.",
+      "withdrawals": "Opens with the withdrawals module.",
+      "undecided": "Off, and not approved yet."
+    }
+  }
+}

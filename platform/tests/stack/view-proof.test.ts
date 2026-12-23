@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { openFile, type PersonClient } from '@/lib/campaigns/uploads';
 import { checkProof, prepareProof } from '@/lib/rewards/proof';
-import { countAttempt } from '@/lib/supabase/system';
+import { countAttempt, removeExpiredProofs } from '@/lib/supabase/system';
 import { agencyPerson, refusal, type WorldPerson } from '../support/campaign-world';
 import { sharedReviewer, type ClipWorld } from '../support/clip-world';
 import { earningClip, enterReading, secondReviewer } from '../support/reward-world';
@@ -96,5 +96,24 @@ describe('opening a proof', () => {
     const subject = randomUUID();
     for (let i = 0; i < rows[0].max; i++) await countAttempt('proof_upload', subject);
     expect(await countAttempt('proof_upload', subject)).toMatchObject({ allowed: false });
+  });
+});
+
+describe('the end of a proof', () => {
+  it('its file leaves storage once its time is over, the reading stays, and one that is not due is kept', async () => {
+    const past = await earningClip();
+    const { fileId } = await enterReading(past.clipId, 900);
+    const { fileId: current } = await enterReading(world.clipId, 1500);
+    const place = async (id: string) => (await stackPool().query('select path from public.files where id = $1', [id])).rows[0].path as string;
+    expect(await stored(await place(fileId))).toBe(true);
+    await stackPool().query(`update public.campaigns set status = 'completed' where id = $1`, [past.campaignId]);
+    await stackPool().query(`update public.campaigns set status = 'settled', settled_at = now() - interval '1 year' where id = $1`, [past.campaignId]);
+    expect(await removeExpiredProofs()).toBeGreaterThanOrEqual(1);
+    expect(await stored(await place(fileId))).toBe(false);
+    expect(await stored(await place(current))).toBe(true);
+    expect(await openFile(session(reviewer), fileId)).toEqual({ ok: false, code: 'NOT_FOUND' });
+    const { rows } = await stackPool().query('select views::int as views from public.view_snapshots where evidence_file_id = $1', [fileId]);
+    expect(rows).toEqual([{ views: 900 }]);
+    expect(await removeExpiredProofs()).toBe(0);
   });
 });

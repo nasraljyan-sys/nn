@@ -40,7 +40,8 @@
     "notApproved": "Not accepted yet",
     "noDate": "Not recorded",
     "notGiven": "Not given",
-    "actions": "Action"
+    "actions": "Action",
+    "open": "Open the file of {person}"
   },
   "suspend": {
     "suspend": "Suspend",

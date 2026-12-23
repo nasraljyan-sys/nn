@@ -59,9 +59,3 @@ export async function listInquiries(limit = 100): Promise<Inquiry[]> {
     .limit(limit);
   return (data ?? []) as unknown as Inquiry[];
 }
-
-export async function countNewInquiries(): Promise<number> {
-  const supabase = await createClient();
-  const { count } = await supabase.from('inquiries').select('id', { count: 'exact', head: true }).eq('status', 'new');
-  return count ?? 0;
-}

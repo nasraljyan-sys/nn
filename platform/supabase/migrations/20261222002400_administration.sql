@@ -125,6 +125,19 @@ begin
     jsonb_build_object('key', p_key, 'value', v_before), jsonb_build_object('key', p_key, 'value', v_after));
 end $$;
 
+-- For the owner's screen: every setting, its limits where it can be changed (null: it cannot),
+-- and who changed it last.
+create function public.settings_list()
+returns table (key text, value jsonb, kind text, rule jsonb, updated_at timestamptz, updated_by_name text)
+language sql stable security definer set search_path = '' as $$
+  select s.key, s.value, r.kind, r.rule, case when s.updated_by is not null then s.updated_at end, p.full_name
+    from public.settings s
+    left join internal.setting_rules() r on r.key = s.key
+    left join public.profiles p on p.id = s.updated_by
+   where (select authz.is_owner())
+   order by s.key
+$$;
+
 -- ── 2. What a campaign agreed to ───────────────────────────────────────────
 -- How views below the minimum count (BR-5.3) is settled when a campaign is approved, like its
 -- prices, and every version of its instructions carries it from then on. Changing the setting
@@ -686,6 +699,7 @@ grant execute on function
   public.appeals_queue(text),
   -- administration
   public.cmd_setting_update(text, jsonb),
+  public.settings_list(),
   public.audit_entries(text, uuid, uuid, timestamptz, timestamptz, bigint),
   public.cmd_clipper_ban(uuid, text),
   public.cmd_clipper_unban(uuid, text),

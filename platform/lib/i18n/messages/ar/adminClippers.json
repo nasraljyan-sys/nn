@@ -40,7 +40,8 @@
     "notApproved": "لم يُقبل بعد",
     "noDate": "غير مسجَّل",
     "notGiven": "لم تُذكر",
-    "actions": "إجراء"
+    "actions": "إجراء",
+    "open": "افتح ملف {person}"
   },
   "suspend": {
     "suspend": "أوقفه مؤقتاً",

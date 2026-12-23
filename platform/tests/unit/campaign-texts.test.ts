@@ -308,7 +308,6 @@ describe('the texts other screens were promised', () => {
       for (const key of ['emptyTitle', 'emptyBody', 'rejectedTitle', 'rejectedBody', 'viewApplication', 'browseCampaigns']) {
         expect(panel.clipper?.home[key], `${language} clipper.${key}`).toBeTruthy();
       }
-      expect(panel.admin?.home.emptyBody, `${language} admin.emptyBody`).toBeTruthy();
     }
   });
 

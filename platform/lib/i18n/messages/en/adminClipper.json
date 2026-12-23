@@ -1,0 +1,81 @@
+{
+  "eyebrow": "Clipper file",
+  "back": "All clippers",
+  "notGiven": "Not given",
+  "stage": {
+    "title": "Available to withdraw",
+    "pending": "Pending:",
+    "paid": "Paid out:"
+  },
+  "banReason": "Reason for the ban",
+  "suspendReason": "Reason for the suspension",
+  "person": {
+    "title": "Details",
+    "fullName": "Full name",
+    "email": "Email",
+    "phone": "Phone",
+    "place": "Country and city",
+    "since": "Signed up on",
+    "approved": "Accepted on",
+    "by": "Decided by {name}",
+    "bio": "About"
+  },
+  "work": {
+    "title": "Their work",
+    "flags": "Flags: {open} open, {confirmed} confirmed."
+  },
+  "clips": {
+    "total": "All clips",
+    "approved": "Approved",
+    "waiting": "Awaiting a decision or a fix",
+    "rejected": "Rejected",
+    "suspended": "On hold",
+    "reversed": "Reversed"
+  },
+  "accounts": {
+    "title": "Their accounts",
+    "verified": "Verified",
+    "unverified": "Not verified",
+    "none": "No accounts added yet."
+  },
+  "campaigns": {
+    "title": "Their campaigns",
+    "none": "They have not joined a campaign yet.",
+    "campaign": "Campaign",
+    "status": "State",
+    "participation": "Participation",
+    "joined": "Joined on",
+    "clips": "Clips"
+  },
+  "recent": {
+    "title": "Latest clips",
+    "none": "No clips submitted yet.",
+    "platform": "Platform",
+    "status": "State",
+    "at": "Submitted on"
+  },
+  "history": {
+    "title": "Account history",
+    "none": "No decisions on this account yet."
+  },
+  "standing": {
+    "title": "Account standing",
+    "suspendLead": "A stop that can be ended at any time.",
+    "reinstateLead": "The suspension ends and they return to campaigns.",
+    "ban": "Ban",
+    "banLead": "For a violation there is no coming back from. Only the agency owner can lift a ban.",
+    "banTitle": "Ban a clipper",
+    "banBody": "The account of <name>{person}</name> in the network is closed: no campaigns and no submissions. Recorded clips and rewards stay as they are; each clip keeps its own decision.",
+    "banReason": "Reason for the ban",
+    "banYes": "Ban the clipper",
+    "banning": "Banning…",
+    "unban": "Lift the ban",
+    "unbanLead": "The account becomes suspended, and a second decision reinstates it.",
+    "unbanTitle": "Lift a ban",
+    "unbanBody": "<name>{person}</name> goes from banned to suspended.",
+    "unbanReason": "Reason for lifting it",
+    "unbanHint": "Kept in the audit log; the clipper does not read it.",
+    "unbanYes": "Lift the ban",
+    "unbanning": "Lifting…"
+  }
+}
