@@ -11,7 +11,9 @@ to add things.
 1. **Database first.** A migration, then the command function, then its database test.
 2. **Server code.** Input rules (`lib/validation`), the server action, the data loader.
 3. **Screens.** Pages and components, texts in both languages.
-4. **Tests through the real services.** Stack tests (direct API), then a browser journey.
+4. **Tests through the real services.** A browser journey for each journey of the gate. A
+   stack test only for what exists outside the database (an upload, a route, a header): the
+   access matrix already runs every table and function through the real Data API.
 5. **Documents.** The spec files that changed, the module report, `PROGRESS.md`.
 
 A rule from `BUSINESS-RULES.md` gets a test that names it (`BR-3.2 …`) before or with the
@@ -187,7 +189,7 @@ attempts and check the input are in `lib/campaigns/content-actions.ts`.
    **ticket** for that person and a random path (`<campaign>/<uuid>`, 15 minutes), and the
    server signs an upload address for exactly that path. Storage asks for the ticket.
 2. The browser sends the bytes: `PUT` to the signed address, by `XMLHttpRequest`, which can
-   report progress (`components/campaigns/content-uploader.tsx`). One address takes one file.
+   report progress (`components/campaigns/upload-steps.ts`). One address takes one file.
 3. `attachUpload` checks that the path belongs to the campaign and that the person can see a
    campaign which still takes content, before the secret key is used.
 4. `readUploadHead` reads the first 32 bytes and the real size with the secret key.
