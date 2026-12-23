@@ -392,6 +392,9 @@ describe('BR-7 · flags, stopping a clip, reversing its reward', () => {
       expect(await call(db, people.reviewer, RAISE, [clip, 'other', 'low', ''])).toEqual(fails('REASON_REQUIRED'));
       expect(await call(db, await clipperOf(db, clip), RAISE, [clip, 'other', 'low', 'سبب كاف'])).toEqual(fails('NOT_FOUND'));
       const { flag_id: flag } = await run<{ flag_id: string }>(db, people.manager, RAISE, [clip, 'other', 'low', 'سبب كاف']);
+      // The same question again is the same flag, and what the second person noticed is kept.
+      expect(await run(db, people.reviewer, RAISE, [clip, 'other', 'high', 'ملاحظة ثانية'])).toEqual({ flag_id: flag });
+      expect((await db.query(`select after ->> 'note' as note from public.audit_log where action = 'fraud.flag_repeated' and entity_id = $1`, [flag])).rows).toEqual([{ note: 'ملاحظة ثانية' }]);
       expect(await call(db, people.manager2, RESOLVE, [flag, 'confirmed', 'ثبت'])).toEqual(fails('INVALID_STATE', 'not_suspended'));
       for (const who of [people.reviewer, people.finance, people.community]) {
         expect(await call(db, who, suspend, [clip, 'سبب كاف'])).toEqual(fails('FORBIDDEN'));

@@ -115,6 +115,7 @@ language plpgsql security definer set search_path = '' as $$
 declare
   v_status public.clip_status;
   v_note text;
+  v_open uuid;
 begin
   perform internal.require_agency_role('campaign_manager', 'reviewer', 'finance', 'community');
   select k.status into v_status from public.clips k where k.id = p_clip for update;
@@ -130,6 +131,13 @@ begin
   v_note := internal.required_note(p_note);
   if v_status in ('rejected', 'reversed') then
     perform internal.fail('INVALID_STATE');
+  end if;
+  select f.id into v_open from public.fraud_flags f where f.clip_id = p_clip and f.signal = p_signal and f.status = 'open';
+  if found then
+    -- Already asked. What this person noticed is written down all the same.
+    perform internal.audit_write('fraud.flag_repeated', 'fraud_flags', v_open, null,
+      jsonb_build_object('clip_id', p_clip, 'severity', p_severity, 'note', v_note));
+    return jsonb_build_object('flag_id', v_open);
   end if;
   return jsonb_build_object('flag_id', internal.fraud_flag_open(p_clip, p_signal, p_severity, jsonb_build_object('note', v_note), authz.uid()));
 end $$;
@@ -422,7 +430,7 @@ begin
   end if;
   if exists (select 1 from public.clips k
               where k.campaign_id = p_campaign and k.status = 'approved'
-                and k.submitted_at + make_interval(days => coalesce(v_row.earning_window_days, 0)) > now()) then
+                and internal.clip_window_end(k.id) > now()) then   -- each by the terms it was submitted under
     v_blockers := array_append(v_blockers, 'earning_window');
   end if;
   if cardinality(v_blockers) > 0 then

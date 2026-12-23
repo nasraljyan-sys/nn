@@ -280,5 +280,13 @@
     "longCampaign": "Summer specialty coffee collection launch in Riyadh, Jeddah and Dammam, with the roasters' interviews",
     "bodyAr": "ابدأ المقطع بأقوى جملة في الحلقة، واكتب اسم البودكاست في الوصف.",
     "tag": "BusinessMajlis"
+  },
+  "rewards": {
+    "title": "Views and rewards",
+    "lead": "The states of a reading, a flag and a reward: one word and one tone each, on every screen.",
+    "reading": "Reading",
+    "flag": "Flag",
+    "severity": "Severity",
+    "hold": "Reward"
   }
 }

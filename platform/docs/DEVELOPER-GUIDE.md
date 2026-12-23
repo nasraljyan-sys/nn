@@ -106,6 +106,9 @@ Helpers that already exist — use them, do not write a second one: `internal.fa
   silently loses it.
 - A view or reader shown to clippers never selects a budget amount or a fee column
   (BR-8.3). Add the object to the access matrix and state who sees which rows.
+- Lock a campaign with `for no key update`, never `for update`: every row being inserted that
+  points at the campaign holds a key-share lock on it, and under `for update` two such
+  transactions wait for each other for ever (`rewards-concurrency.test.ts`, K7 and K8).
 - `appeals` rows other than `open`/`withdrawn` need `decided_by`, `decided_at` and
   `decision_note`; `view_snapshots` and the ledger tables refuse updates by trigger. Read a
   table's constraints before writing a fixture for it.
@@ -235,7 +238,9 @@ nothing, so a person removed from the team loses the files they sent.
 
 A module with uploads of its own (proof of a view count, a ticket attachment) follows the
 same steps with its own bucket, path rule and commands. The functions of `system.ts` accept
-only the campaign bucket today; widen that check deliberately, never with a free-form path.
+the campaign bucket and the bucket of view proofs (`isUploadBucket` in
+`lib/campaigns/file-type.ts`, `lib/rewards/proof.ts`); widen that check deliberately, never
+with a free-form path.
 
 ## 4. Screens
 
@@ -305,6 +310,25 @@ only the campaign bucket today; widen that check deliberately, never with a free
   `clipper_clips`, `brand_clips`), never from the table.
 - A decision that needs a reason uses `DecisionDialog` with `reasonsFor(decision, side, codes)`.
 - Tests get a clip in any state from `clipAt()` in `tests/support/clip-world.ts`.
+
+### 4.2 Views, rewards and flags
+
+- **One function reckons, one moves the money.** `internal.reward_target` holds the whole of
+  BR-5 and rounds once; `internal.reward_recompute(clip, reading)` works out the clip's full
+  reward afresh and posts only the difference. Never add a second formula, in SQL or in
+  TypeScript: a page shows figures a reader returned.
+- It runs from a trigger on `clips` (a clip is born, accepted, rejected) and from the approval
+  of a higher reading. A module that changes a clip's state gets the money right by going
+  through `internal.clip_transition`.
+- **Lock order:** the clip → its campaign → the reading → flags (by id) → `reward_accruals` →
+  `reward_holds` (by id) → ledger balances → `campaign_stats` → `clipper_stats`. A command that
+  starts from a reading or a flag finds its clip without a lock, locks it, and reads again.
+- `internal.rewards_run_due(p_now)` releases what is due; the argument is for tests, which
+  cannot wait three days. The application calls `cmd_run_due_rewards()`.
+- A view count is shown with `ReadingFigure`, never as a bare number: its source, its moment
+  and its proof belong to it.
+- Tests: `supabase/tests/reward-scene.ts` for the database, `tests/support/reward-world.ts`
+  (`earningClip`, `enterReading`, `approvedReading`, `runRewardsTask`) for everything else.
 
 ## 5. Texts
 

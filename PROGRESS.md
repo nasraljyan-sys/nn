@@ -4,7 +4,7 @@
 
 ## الخلاصة بالعربية
 
-- **أين نحن:** المرحلة ٤ (التنفيذ)، مستمرة دون اعتمادات وسيطة. الوحدات ١ إلى ٣ معتمدة. **الوحدتان ٤ و٥ أُغلقتا ببوابتيهما ولم تعتمدهما أنت بعد.** الوحدة ٦ (المشاهدات والمكافآت) قيد التنفيذ.
+- **أين نحن:** المرحلة ٤ (التنفيذ)، مستمرة دون اعتمادات وسيطة. الوحدات ١ إلى ٣ معتمدة. **الوحدات ٤ و٥ و٦ أُغلقت ببواباتها ولم تعتمدها أنت بعد.** التالية: الوحدة ٧ (لوحتا المعلن والكليبر).
 - **الملاحظات الأمنية الثلاث أُصلحت**، ولكل منها اختبار فشل قبل الإصلاح ونجح بعده.
 - **كل المبالغ محاكاة، والنظام غير منشور، ولا ربط حقيقياً بأي منصة أو مزود دفع.**
 - **قرارات مؤقتة تنتظر مراجعتك:** القسم ٦. **أسئلة مفتوحة:** القسم ٨، وأقربها أثراً: هل يجوز أن يكون الشخص نفسه عضواً في فريق عميل وكليبراً؟
@@ -16,14 +16,14 @@
 | 1–3 | Approved by the owner | `MODULE-01` … `MODULE-03` |
 | 4 campaigns | Closed by its gate; not yet approved | `MODULE-04-REPORT.md` |
 | 5 clip review | Closed by its gate; not yet approved | `MODULE-05-REPORT.md` |
-| 6 views and rewards | **In progress** | — |
+| 6 views and rewards | Closed by its gate; not yet approved | `MODULE-06-REPORT.md` |
 | 7–12 | Not started | — |
 
 Branch: `claude/sharp-newton-sby8nt` (the only branch to push to; no pull request unless asked).
 
 ## 2. Last full gates
 
-Module 5's final tree, 23 Dec 2026: `npm run verify` exit 0 (772 unit, 971 database, build); `npm run verify:stack` exit 0 (1,741 stack, 67 browser, 6 on-request screenshots skipped).
+Module 6's final tree, 23 Dec 2026: `npm run verify` exit 0 (783 unit, 1,061 database, build); `npm run test:stack` 1,821 of 1,822, the one being an outdated error text in a test, corrected and re-run alone; `npm run test:e2e` 71 passed (6 on-request screenshots skipped).
 
 ## 6. Provisional decisions — need the owner's confirmation
 
@@ -105,7 +105,27 @@ Taken to keep the work moving (D12). Each is easy to change and none is recorded
 73. **Applied** (security finding 1): the client's opinion is refused to agency staff, even when they are also members of the client, and to a clipper with a stake in that campaign (a clip or a participation in it). Joining a campaign of one's own client stays allowed until the owner answers the open question in §8.
 74. **Applied** (security finding 3): a YouTube id must end in one of the 16 characters its encoding allows; any other is refused, never repaired. This comes from knowledge of the encoding, not from a check against the platform.
 
-**Module 6 — planned only.** Its planning pass proposes nineteen provisional decisions (P1–P19: one rounding point, the reserve while a clip is under review, one hold per accrual, the reversal's order of sources, who records and who approves a reading, where proofs live and who opens them, and others). They are in `docs/build/m6/plan-result.json` and Part A.2 of `docs/build/m6/brief.md`, not yet checked by the lead, and will be listed here when the module's database is built.
+**Module 6 — views, rewards and flags**
+75. Rounding happens once, on a clip's cumulative views, downwards to the halala; what is lost (under one halala per clip) stays in the campaign's budget.
+76. A clip is paid by the terms of the instructions version it was submitted under. A version without terms computes nothing, and a reading for it is refused.
+77. `min_views_mode` (threshold, or only the views above the minimum) is read at each run; a change never takes anything back.
+78. A reading counts when it was *taken* inside the earning window and approved before settlement; a later one is kept as approved and not counted.
+79. While a clip is under review its possible reward is set aside from the budget; acceptance turns it into a reward, rejection gives it back.
+80. Every accrual waits its own hold time. It is released only while the clip is accepted, has no open flag, and its clipper has no open flag of high severity.
+81. What the budget cannot cover is recorded as "not counted" and picked up only at that clip's next higher reading, not when money returns to the budget.
+82. Two people: whoever entered a reading cannot approve it; whoever raised a flag by hand can neither confirm it nor reverse on it. A flag the system raised may be handled by one campaign manager from start to end. The setting `require_dual_control` turns this off, and the audit then says that it was the same person.
+83. Reviewers enter, approve and reject readings; any agency role raises a flag; campaign managers decide flags, put clips on hold and reverse.
+84. No reading is approved on a clip on hold; it waits. Nothing ends a hold by itself.
+85. The ladder: flag, clip on hold, each flag decided, then reinstated or reversed on one confirmed flag.
+86. A reversal takes the held part and then the available part, as far as the clipper's balance goes; the rest is recorded as a shortfall and finance is told. The clipper reads the reason and the note of a reversal, never the flag, its note, or the note of a hold.
+87. A reversal on a settled campaign goes on to the client's refundable balance.
+88. Settling also waits for undecided readings and clips on hold.
+89. Proofs of readings live in a private bucket of their own; only agency staff open them.
+90. Automatic signals: a drop in views always; a jump only once the agency sets `fraud_thresholds.view_jump_pct` (not set). Engagement ratio, shared account and duplicate link are raised by hand only.
+91. Clippers and clients can read approved readings only, without who entered or approved them.
+92. Starting values: 120 proof uploads an hour (setting); ceilings that are technical, not business figures: 1,000,000,000,000 views, 500 releases a run.
+93. The client is told when 70% and 90% of the rewards budget is used.
+94. The same signal raised again on a clip is the same flag; the second person's note goes to the audit record.
 
 **Working method**
 39. The working papers of the module in progress are kept in `docs/build/` so that work can resume from GitHub. A module's folder is removed when the module closes.
@@ -132,6 +152,8 @@ Taken to keep the work moving (D12). Each is easy to change and none is recorded
 - **Module 5:** noted by the database reader, not counted as findings: a client's members can also read `link_named_account`, `review_started_at`, `resubmission_count` and `fix_deadline` directly from the clips table (the same class as decision 66); a claim on a handle whose check is pending never lapses, and a refused holder may ask for a check again at once, so a squatter keeps a handle until the agency suspends them; the client's opinion can be rewritten without limit, each time adding rows; a note made only of line breaks passes the "reason required" check, because the text cleaner trims spaces only.
 - **Module 5, address forms:** whether Instagram and Snapchat serve the same clip under more than one code is not known; check the platforms by hand before real rewards depend on the duplicate rule. The accepted forms of all five platforms were written from knowledge, not checked online (decision 59).
 
+- **Module 6:** after a reversal with a shortfall, the clip's reward card still shows the missing part as "available" (cannot happen until withdrawals exist: Module 9 must settle it). The moment of a reading is chosen by whoever enters it; only the second person's look at the proof checks it. The release task runs from the scheduler, or when an agency campaign page is opened.
+
 ## 8. Questions still open from earlier reports
 
 - A staging Supabase project and a mail provider, or continue locally for now.
@@ -145,8 +167,8 @@ Taken to keep the work moving (D12). Each is easy to change and none is recorded
 
 ## 9. Exact next step
 
-1. **Module 6**, from the plan in `docs/build/m6/brief.md` as corrected by `docs/build/m6/lead-notes.md`: database (readings `…2000`, engine `…2100`, flags and reversal `…2200`) with the whole calculation table and the concurrency tests → server layer → the five agency pages → money pass → both gates → report → close.
-2. Modules 7 to 12 in the roadmap's order, the same way. Still in force: no real payments, no real platform or provider connection, no deployment, no paid tools (`CLAUDE.md` §3).
+1. **Module 7** (client and clipper dashboards): the clipper's earnings and views, the client's views and spending, the two home pages, the client's own organisation details, the switcher between clients. The remaining `LaterNote` marks on clipper and client pages show where.
+2. Modules 8 to 12 in the roadmap's order, the same way. Still in force: no real payments, no real platform or provider connection, no deployment, no paid tools (`CLAUDE.md` §3).
 
 ## 10. Resuming the environment
 
@@ -183,4 +205,4 @@ npm run verify:stack
 - `npm run test:stack` and `npm run verify:stack` empty the local Supabase database; tests make their own people and campaigns (`platform/tests/support/campaign-world.ts`).
 - If the type check reports message keys that do exist as missing, the incremental cache `platform/tsconfig.tsbuildinfo` is stale: delete it and run again.
 - Secrets are never committed: `platform/.env.local` is generated locally and ignored by git.
-- The working papers of the module in progress are in `docs/build/` (see its README).
+- The rules every module follows are in `docs/build/pipeline/lean-rules.md`.

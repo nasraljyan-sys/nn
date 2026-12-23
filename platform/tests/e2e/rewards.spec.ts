@@ -116,9 +116,10 @@ test('a drop raises a flag by itself; the clip is put on hold and its reward tak
     await expect(row).toContainText(ar.rewards.signal.views_dropped);
     await expect(row).toContainText(ar.rewards.system);
     await row.getByRole('link', { name: t.row.open }).click();
-    await main.locator('select[name="signal"]').selectOption('engagement_ratio');
-    await main.locator('select[name="severity"]').selectOption('high');
-    await main.locator('form textarea[name="reason"]').last().fill('مشاهدات بلا تعليقات');
+    const raise = main.locator('form').filter({ has: page.locator('select[name="signal"]') });
+    await raise.locator('select[name="signal"]').selectOption('engagement_ratio');
+    await raise.locator('select[name="severity"]').selectOption('high');
+    await raise.locator('textarea[name="reason"]').fill('مشاهدات بلا تعليقات');
     await press(main.getByRole('button', { name: t.raise.submit }));
     await expect(main).toContainText('مشاهدات بلا تعليقات');
     await decide(page, t.freeze.suspend, t.freeze.suspend, 'ملاحظة لا يقرؤها الكليبر');

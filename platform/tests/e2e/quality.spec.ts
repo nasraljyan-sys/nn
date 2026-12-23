@@ -6,6 +6,7 @@ import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { campaignScenes } from '../support/campaign-scenes';
 import { clipAt, verifiedAccount } from '../support/clip-world';
+import { approvedReading, earningClip, enterReading } from '../support/reward-world';
 import { agencyMember, as, expect, grantOwner, makeApplicant, makeBrandOwner, makeClipper, PASSWORD, press, setUpAuthenticator, signIn, stackPool, test, uniqueEmail, visitor, watchConsole } from './fixtures';
 
 const WIDTHS = [360, 768, 1440];
@@ -15,7 +16,7 @@ async function check(page: Page, path: string, locale: 'ar' | 'en'): Promise<voi
   const response = await page.goto(locale === 'en' ? `/en${path === '/' ? '' : path}` : path);
   expect(response?.status(), `${locale} ${path}`).toBeLessThan(400);
   // Not some other page it led to.
-  expect(new URL(page.url()).pathname).toBe(locale === 'en' ? `/en${path === '/' ? '' : path}` : path);
+  expect(new URL(page.url()).pathname).toBe((locale === 'en' ? `/en${path === '/' ? '' : path}` : path).split('?')[0]);
   await expect(page.locator('html')).toHaveAttribute('lang', locale);
   await expect(page.locator('html')).toHaveAttribute('dir', locale === 'ar' ? 'rtl' : 'ltr');
   await expect(page.locator('h1')).toHaveCount(1);
@@ -189,6 +190,20 @@ test.describe('quality of every screen', () => {
       await expect(reviewer.getByRole('dialog')).toBeVisible();
       expect(await violations(reviewer), `${locale} rejection dialog`).toEqual([]);
       await reviewer.context().close();
+    });
+
+    test(`views, flags and rewards (${locale})`, async ({ page, browser }) => {
+      test.setTimeout(240_000);
+      const { clipId } = await earningClip();
+      await approvedReading(clipId, 20_000);
+      await approvedReading(clipId, 15_000);
+      await enterReading(clipId, 31_000);
+      await agencyMember(page, ['campaign_manager', 'reviewer']);
+      for (const path of ['/admin/views', '/admin/views?show=due', `/admin/views/${clipId}`, '/admin/flags', `/admin/flags/${clipId}`]) await check(page, path, locale);
+      const { page: finance } = await visitor(browser);
+      await agencyMember(finance, ['finance']);
+      await check(finance, '/admin/rewards?show=all', locale);
+      await finance.context().close();
     });
 
     test(`clipper and agency screens (${locale})`, async ({ page, browser }) => {

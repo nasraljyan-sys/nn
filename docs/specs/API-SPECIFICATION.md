@@ -121,6 +121,8 @@
 | `audience.submitProof` | كليبر | `clip_id`، ملف | BR-4.7 |
 | `audience.reviewProof` | `reviewer` | النتيجة | — |
 
+**كما نُفِّذت (الوحدة ٦):** `cmd_view_proof_prepare` ثم `cmd_view_reading_record` (تأخذ مسار الإثبات لا معرّف ملف)، و`cmd_view_reading_approve` و`cmd_view_reading_reject`. إثبات الجمهور لم يُبنَ.
+
 ### 3.6 الاحتيال والاعتراضات
 
 | الأمر | من | المدخلات | القاعدة |
@@ -129,6 +131,8 @@
 | `fraud.resolve` | `campaign_manager` | `cleared`/`confirmed`، ملاحظة | BR-7.3، 7.4 |
 | `appeal.open` | كليبر | `clip_id`، النص، إثبات | BR-7.5 |
 | `appeal.decide` | `campaign_manager`، المالك | النتيجة، التوضيح | BR-7.6، 7.7 |
+
+**كما نُفِّذت (الوحدة ٦):** `cmd_fraud_flag_raise` و`cmd_fraud_flag_escalate` و`cmd_fraud_flag_resolve`، و`cmd_clip_suspend` و`cmd_clip_reinstate`، و`cmd_clip_reverse` (تأخذ البلاغ المؤكَّد ومفتاح عدم التكرار).
 
 ### 3.7 المال
 

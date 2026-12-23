@@ -125,10 +125,10 @@ describe('a campaign file, from the browser to a download', () => {
 describe('the functions that hold the secret key', () => {
   it('refuse a path that no upload has, and any other bucket', async () => {
     for (const [bucket, path] of [['other', `${campaignId}/${campaignId}`], [BUCKET, campaignId], [BUCKET, `${campaignId}/../x`]] as const) {
-      await expect(readUploadHead(bucket, path)).rejects.toThrow('not the path of a campaign upload');
-      await expect(discardUpload(bucket, path)).rejects.toThrow('not the path of a campaign upload');
-      await expect(attestUpload(bucket, path, 'image/png', 10)).rejects.toThrow('not the path of a campaign upload');
-      await expect(signDownload(bucket, path, 'x', 'image/png')).rejects.toThrow('not the path of a campaign upload');
+      await expect(readUploadHead(bucket, path)).rejects.toThrow('not the path of an upload');
+      await expect(discardUpload(bucket, path)).rejects.toThrow('not the path of an upload');
+      await expect(attestUpload(bucket, path, 'image/png', 10)).rejects.toThrow('not the path of an upload');
+      await expect(signDownload(bucket, path, 'x', 'image/png')).rejects.toThrow('not the path of an upload');
     }
   });
 });

@@ -117,7 +117,8 @@ view_snapshots              -- السجل التاريخي للمشاهدات، 
   id, clip_id, views bigint check (views >= 0),
   source snapshot_source ('api','manual'), captured_at, recorded_by,
   evidence_file_id → files,                       -- إلزامي عند manual
-  status ('recorded','approved','rejected'), approved_by, approved_at, note text
+  status ('recorded','approved','rejected'), approved_by, approved_at, note text,
+  counted boolean                                 -- هل وقعت القراءة داخل نافذة الاحتساب (BR-4.5)
   check (source = 'api' or evidence_file_id is not null)
 
 fraud_flags
@@ -162,7 +163,15 @@ ledger_balances             -- رصيد كل حساب، يُحدَّث في مع
 
 reward_accruals             -- ما احتُسب لكل مقطع
   clip_id pk, reserved bigint default 0, accrued bigint default 0, released bigint default 0,
-  reversed bigint default 0, last_snapshot_id
+  reversed bigint default 0, uncovered bigint default 0, last_snapshot_id
+
+reward_holds                -- كل احتساب ينتظر مدته ثم يُتاح أو يُعكس، ولا يُعاد كتابته
+  id, clip_id, campaign_id, clipper_id, snapshot_id, accrual_txn_id, amount bigint check (amount > 0),
+  status ('held','released','reversed'), release_at, released_at, release_txn_id, reversal_id, is_simulated
+
+reward_reversals            -- عكس مكافأة مقطع، لا يُعدَّل
+  id, clip_id, campaign_id, clipper_id, flag_id unique, idempotency_key unique, reason_code, note,
+  from_pending, from_available, shortfall, txn_id, swept_txn_id, reversed_by, is_simulated, at
 
 funding_records             -- تمويل الحملة من العميل
   id, campaign_id, amount bigint, method ('simulated','bank_transfer','provider'),
