@@ -148,8 +148,11 @@ export async function proof(db: Db, by: string, clip: string, mime = 'image/png'
 export const RECORD = 'public.cmd_view_reading_record($1, $2, $3, $4)';
 export const APPROVE = 'public.cmd_view_reading_approve($1, null)';
 
-/** A reading entered by the first reviewer. */
-export async function record(db: Db, people: Staff, clip: string, views: number, at: Date = new Date(Date.now() - 1000)): Promise<string> {
+/**
+ * A reading entered by the first reviewer, taken a minute ago: the database measures "not in the
+ * future" from the start of the transaction, which on a slow machine is seconds behind the clock.
+ */
+export async function record(db: Db, people: Staff, clip: string, views: number, at: Date = new Date(Date.now() - 60_000)): Promise<string> {
   const path = await proof(db, people.reviewer, clip);
   return (await run<{ snapshot_id: string }>(db, people.reviewer, RECORD, [clip, views, at.toISOString(), path])).snapshot_id;
 }

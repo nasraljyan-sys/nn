@@ -4,7 +4,7 @@
 
 ## الخلاصة بالعربية
 
-- **أين نحن:** المرحلة ٤ (التنفيذ)، مستمرة دون اعتمادات وسيطة. الوحدات ١ إلى ٣ معتمدة. **الوحدات ٤ إلى ٨ أُغلقت ببواباتها ولم تعتمدها أنت بعد.** التالية: الوحدة ٩ (الدفتر المالي والتقارير).
+- **أين نحن:** المرحلة ٤ (التنفيذ)، مستمرة دون اعتمادات وسيطة. الوحدات ١ إلى ٣ معتمدة. **الوحدات ٤ إلى ٩ أُغلقت ببواباتها ولم تعتمدها أنت بعد.** التالية: الوحدة ١٠ (الإشعارات والدعم).
 - **الملاحظات الأمنية الثلاث أُصلحت**، ولكل منها اختبار فشل قبل الإصلاح ونجح بعده.
 - **كل المبالغ محاكاة، والنظام غير منشور، ولا ربط حقيقياً بأي منصة أو مزود دفع.**
 - **قرارات مؤقتة تنتظر مراجعتك:** القسم ٦. **أسئلة مفتوحة:** القسم ٨، وأقربها أثراً: هل يجوز أن يكون الشخص نفسه عضواً في فريق عميل وكليبراً؟
@@ -19,13 +19,14 @@
 | 6 views and rewards | Closed by its gate; not yet approved | `MODULE-06-REPORT.md` |
 | 7 clipper and client dashboards, appeals | Closed by its gate; not yet approved | `MODULE-07-REPORT.md` |
 | 8 administration | Closed by its gate; not yet approved | `MODULE-08-REPORT.md` |
-| 9–12 | Not started | — |
+| 9 ledger and reports | Closed by its gate; not yet approved | `MODULE-09-REPORT.md` |
+| 10–12 | Not started | — |
 
 Branch: `claude/sharp-newton-sby8nt` (the only branch to push to; no pull request unless asked).
 
 ## 2. Last full gates
 
-Module 8's final tree, 23 Dec 2026: `npm run verify` exit 0 (801 unit, 1,089 database, build); `npm run test:stack` 1,829 of 1,829; every end-to-end specification passed, in two runs.
+Module 9's final tree, 23 Dec 2026: 810 unit, 1,157 database and 1,915 stack tests, types, lint, conventions and build all pass; every end-to-end specification passed, in two runs (83).
 
 ## 6. Provisional decisions — need the owner's confirmation
 
@@ -149,6 +150,21 @@ Taken to keep the work moving (D12). Each is easy to change and none is recorded
 109. A campaign can be handed to another campaign manager until it is settled or cancelled; it changes who is told, not who may act.
 110. The operations room shows each role only its own queues; the money and running campaigns go to campaign managers and finance.
 
+**Module 9, withdrawals, refunds, reports and the ledger**
+111. The only payout method is the simulated one: a name, no IBAN. One method is in use at a time; one that replaces another waits 48 hours (setting). A clipper turns on the second step of sign-in before adding one.
+112. One open withdrawal for each clipper; the daily limit counts requests that succeeded.
+113. Whoever accepted any of the clipper's clips whose reward was released takes no part in approving or paying that clipper. The approver counts as the preparer; somebody else pays.
+114. Any open flag, a clip on hold with released rewards, a clipper who is not in good standing, or the general freeze stops approving and paying. Refusing always works and returns the whole amount.
+115. A reversal that needs money already being withdrawn waits until finance refuses that withdrawal.
+116. What is left goes back to the client, or on to their next campaign, by two people; one open refund for each client.
+117. One non-tax invoice when a campaign is funded and a credit note for what is left at settlement. VAT on that remainder is left to the accountant.
+118. Only the owner corrects the ledger, always against `adjustments`, and only on five kinds of account (client funding, client refundable, clipper available, agency fees, VAT).
+119. After settlement the owner alone pays what an accepted appeal is still owed, once.
+120. Reports and invoices are printed or saved as PDF from the browser; the server makes no PDF.
+121. A report lists at most 500 clips and says so. The ledger export covers at most 400 days and is audited.
+122. The ledger check runs at most hourly and tells finance once for each new difference; clean results are kept 90 days.
+123. Every member of a client reads its reports; fee, VAT and total only with the billing permission.
+
 **Working method**
 39. The working papers of the module in progress are kept in `docs/build/` so that work can resume from GitHub. A module's folder is removed when the module closes.
 40. A module's own migrations may be corrected in place until its report is committed; migrations of closed modules are never edited (developer guide).
@@ -162,9 +178,9 @@ Taken to keep the work moving (D12). Each is easy to change and none is recorded
 ## 7. Known limits found so far (to be confirmed in the module report)
 
 - Hosting: the project-wide upload limit of a hosted storage service must be at least the largest configured limit (1,024 MB for video). This may need a paid plan; **not confirmed, nothing chosen or spent**.
-- Money recorded against one campaign of a client can fund another campaign of the same client, because confirmation checks the client's funding balance. Correcting a funding record is Module 9.
+- Money recorded against one campaign of a client can fund another campaign of the same client, because confirmation checks the client's funding balance.
 - After a file is removed, its signed upload address stays alive for up to 2 hours and can still store an object at that path; nothing can be registered there any more, the object counts against the campaign's limit until it is swept after 6 hours.
-- No attempt limit on attaching an upload, although each attach makes one secret-key read of storage. `GET /api/files/<id>` writes its opening record even when reached by a cross-site navigation. The funding card's "simulated" mark follows the ledger's current mode rather than a flag on each transaction: Module 9 must carry the flag per transaction.
+- No attempt limit on attaching an upload, although each attach makes one secret-key read of storage. `GET /api/files/<id>` writes its opening record even when reached by a cross-site navigation.
 - No rate limit on actions other than uploads (creating drafts, links, clients, decisions).
 - The list of pending clipper applications stops at 200 rows.
 - The sign-in, sign-up, password and two-step pages keep the plain browser title "Clip Mode".
@@ -174,11 +190,13 @@ Taken to keep the work moving (D12). Each is easy to change and none is recorded
 - **Module 5:** noted by the database reader, not counted as findings: a client's members can also read `link_named_account`, `review_started_at`, `resubmission_count` and `fix_deadline` directly from the clips table (the same class as decision 66); a claim on a handle whose check is pending never lapses, and a refused holder may ask for a check again at once, so a squatter keeps a handle until the agency suspends them; the client's opinion can be rewritten without limit, each time adding rows; a note made only of line breaks passes the "reason required" check, because the text cleaner trims spaces only.
 - **Module 5, address forms:** whether Instagram and Snapchat serve the same clip under more than one code is not known; check the platforms by hand before real rewards depend on the duplicate rule. The accepted forms of all five platforms were written from knowledge, not checked online (decision 59).
 
-- **Module 6:** after a reversal with a shortfall, the clip's reward card still shows the missing part as "available" (cannot happen until withdrawals exist: Module 9 must settle it). The moment of a reading is chosen by whoever enters it; only the second person's look at the proof checks it. The release task runs from the scheduler, or when an agency campaign page is opened.
+- **Module 6:** the moment of a reading is chosen by whoever enters it; only the second person's look at the proof checks it. The release task runs from the scheduler, or when an agency campaign page is opened.
 
-- **Module 7:** a client's overview works out its figures on every visit, not measured on thousands of clips. No «paid this month» until Module 9.
+- **Module 7:** a client's overview works out its figures on every visit, not measured on thousands of clips.
 
 - **Module 8:** periodic work, the deletion of proofs included, runs when the operations room or a campaign page is opened. The audit log shows field names as the database has them. Speed not measured on large data.
+
+- **Module 9:** an amount paid for an accepted appeal is not taken back when the same clip is reversed later; the owner corrects it by hand. Speed of the hourly check and of reports not measured on a large ledger.
 
 ## 8. Questions still open from earlier reports
 
@@ -193,9 +211,10 @@ Taken to keep the work moving (D12). Each is easy to change and none is recorded
 
 ## 9. Exact next step
 
-1. **Module 9** (ledger and reports), migrations from `0025`: payout methods, withdrawals with separation of duties, refund and correction of funding, invoices marked non-tax, the campaign's final report, the ledger with export, and reconciliation. Journey r1 to the settlement; two money passes.
-2. Module 9 must also pay `appeals.owed` once, handle a reversal with a shortfall, carry the simulated flag per transaction, and open the three withdrawal settings in `internal.setting_rules()`.
-3. Modules 10 to 12 in the roadmap's order, the same way. Still in force: no real payments, no real platform or provider connection, no deployment, no paid tools (`CLAUDE.md` §3).
+1. **Module 10** (notifications and support), migrations from `0028`: the notifications page of each panel, every event of BUSINESS-RULES §9 to the right person only, templates (`template.save`), support tickets and the client's messages, the learning centre. The mail adapter is built and stays off until a provider is approved.
+2. Module 11: adapters only. Nothing is connected without the owner's approval and developer accounts.
+3. Module 12: all tests together, performance on large data, restore from a backup, operations guide, acceptance list. Still in force: no real payments, no real platform or provider connection, no deployment, no paid tools (`CLAUDE.md` §3).
+4. After every push, look at the result of the automatic check on GitHub.
 
 ## 10. Resuming the environment
 

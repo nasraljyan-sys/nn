@@ -226,12 +226,12 @@ test.describe('the public site', () => {
   test('a section that is not built yet says so, and an unknown one is not found', async ({ page }) => {
     const owner = await makeBrandOwner();
     await signIn(page, owner.email);
-    await page.getByRole('link', { name: ar.panel.brand.sections.reports.nav }).click();
-    await expect(page).toHaveURL(/\/brand\/reports$/);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(ar.panel.brand.sections.reports.nav);
+    await page.getByRole('link', { name: ar.panel.brand.sections.notifications.nav }).click();
+    await expect(page).toHaveURL(/\/brand\/notifications$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(ar.panel.brand.sections.notifications.nav);
     await expect(page.getByText(ar.panel.planned.chip)).toBeVisible();
-    await expect(page.getByText(ar.panel.brand.sections.reports.what)).toBeVisible();
-    await expect(page.getByRole('link', { name: ar.panel.brand.sections.reports.nav })).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByText(ar.panel.brand.sections.notifications.what)).toBeVisible();
+    await expect(page.getByRole('link', { name: ar.panel.brand.sections.notifications.nav })).toHaveAttribute('aria-current', 'page');
 
     expect((await page.goto('/brand/nothing-here'))?.status()).toBe(404);
     expect((await page.goto('/admin/campaigns'))?.status()).toBe(404);
