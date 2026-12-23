@@ -1,0 +1,13 @@
+Q4 accept true
+Q4 join own client campaign {"ok":true,"rows":[{"value":""}]}
+Q4 submit true 
+Q4 own opinion approve {"ok":true,"rows":[{"value":""}]}
+Q4 competitor clip opinion {"ok":true,"rows":[{"value":""}]}
+Q4 reads competitors [{"handle":"why.clips","status":"submitted","reason_code":null},{"handle":"handle_X","status":"submitted","reason_code":null}]
+Q4 queue as reviewer [{"own_clip":false,"opinion":"reject"},{"own_clip":true,"opinion":"approve"}]
+Q4 reviewer invited true 
+Q4 reviewer accepts true
+Q4 reviewer gives the client opinion {"ok":true,"rows":[{"value":""}]}
+Q4 reviewer decides {"ok":true,"rows":[{"value":""}]}
+Q4 rows [{"who":"clipperY","reviewer_side":"brand","decision":"approve"},{"who":"reviewer","reviewer_side":"brand","decision":"approve"},{"who":"reviewer","reviewer_side":"agency","decision":"approve"}]
+Q5 memberA [{"clipper_id":"9224dec2-ed0e-48f8-96a6-55d7631b2480","social_account_id":"d7270622-638e-4aee-a419-c74c9721eb47","link_named_account":false,"review_started_at":null,"resubmission_count":0,"fix_deadline":null}]

@@ -1,0 +1,126 @@
+{
+ "module": 5,
+ "title": "Clip review",
+ "sp": "<scratch>/m5",
+ "brief": "<scratch>/m5/brief.md",
+ "builtSoFar": "<scratch>/m5/built-so-far.md",
+ "defaultModel": "SET_BY_LEAD",
+ "refs": [
+  "<scratch>/m5/lead-notes.md (about 125 lines — read all of it: its last two sections outrank the brief)",
+  "<scratch>/work/lean-rules.md (about 80 lines — read all of it: how this project works now, and the security rules learned from the last module's review — they apply to your slice)",
+  "<scratch>/m5/d0-contract.md (the exact database contract of this module — read it first; where the brief differs, the contract and the tree win)",
+  "<scratch>/m4/ui-kit.md (the components and patterns that exist; grep it for the component you need)",
+  "<scratch>/m5/ground.md (570 lines — background only; grep it when a rule's wording matters)",
+  "<scratch>/m5/security-db-findings.md (the three open findings of the database security read with the lead's rulings — the slice S-db fixes them; the screen slices only need to know they exist)"
+ ],
+ "devUrl": "http://localhost:3100",
+ "ownMigrations": "Module 5's migrations (20261222001800 and 001900) are changed in this stage only by the slice S-db. Screen slices do not change the database: a defect you prove in it is reported to the lead with the exact call that shows it. Migrations up to 20261222001700 are never edited.",
+ "slices": [
+  {
+   "id": "S-db",
+   "title": "fix the three findings of the database security read",
+   "stage": 4,
+   "phase": "Database",
+   "exclusive": false,
+   "look": false,
+   "model": "session",
+   "depends_on": [
+    "D0a",
+    "D0b",
+    "F1a",
+    "F1b"
+   ],
+   "owns": [
+    "platform/supabase/migrations/20261222001800_clip_submission.sql (finding 3 only)",
+    "platform/supabase/migrations/20261222001900_clip_review.sql (findings 1 and 2)",
+    "platform/supabase/tests/{clip-links,clip-submission.test,clip-review.test}.ts (tests for the fixes; sample ids the fix makes invalid)",
+    "platform/lib/clips/link.ts and platform/tests/unit/{clip-link,clip-validation}.test.ts (the TypeScript twin of the address reader follows the shared list)",
+    "platform/tests/support/clip-world.ts (only sampleLink: a YouTube sample id must end in a canonical character)",
+    "platform/lib/supabase/database.types.ts (generated; expected unchanged — do not regenerate it in this stage)",
+    "<scratch>/m5/d0-contract.md (the refusal list of cmd_clip_client_review; what clip_detail gives a clipper)"
+   ],
+   "notes": "A security read of Module 5's database found three defects. Read the findings file first (<scratch>/m5/security-db-findings.md), with the lead's rulings at its end: the rulings decide what is fixed and how. Fix all three at the root, each proven by a test that fails before your fix and passes after it; reproduce before you change anything (the reader's probe scripts are beside the findings file, under review/). Other engineers are building the screens in this tree at the same time and look at them through the shared local stack: do NOT run 'npx supabase db reset', 'npm run db:types', 'npm run test:stack', 'npm run build' or 'npm run test:e2e'. Your proof is the database tests ('npm run test:db', which builds its own database from the migrations) and the unit tests; judge 'npm run typecheck' and 'npm run lint' by your own files only. The lead resets the stack and runs the gates after this stage. FINDING 1 (cmd_clip_client_review, migration 001900): the client's opinion can be written by a person with a stake on the other side. Refuse with FORBIDDEN, after the checks that answer NOT_FOUND to a stranger and before any state check: (a) when the caller is agency staff (authz.is_agency()), even if that person is also a member of the client — the agency decides, it gives no opinion; (b) when the caller is a clipper with a stake in that campaign: the clip's own clipper, anyone with a clip in the campaign, anyone with a participation row in it in any state. Do not change cmd_campaign_join (Module 4's command; whether one person may be on both sides is the owner's open question). Tests, added to the BR-3.7 test: a member with review_clips who is the clip's clipper is refused on the own clip and on a competitor's clip of the same campaign; an agency reviewer who is also a member of the client with review_clips is refused, and still decides as the agency; an ordinary member with review_clips still gives the opinion. The contract file gains FORBIDDEN in the command's ordered refusal list, with these two causes. FINDING 2 (clip_detail and the reason shown in the lists, migration 001900): a clipper must never read a review row that is not a decision addressed to them. For every audience that is not the agency, the rounds of clip_detail list only rows whose decision is approve, request_changes or reject, and the reason code that clipper_clips and brand_clips show comes from the latest of those three decisions only — never from a suspend or reinstate row, which Module 6 will write with an internal note. Test: a suspend row written by hand as the database owner (with a note, and a reason code if the table allows one) on an approved clip is absent from the clipper's clip_detail (no decision, no note, no code), leaves reason_code in clipper_clips and brand_clips as it was, and is still in the agency's clip_detail. Check clip_review_queue and clip_counts for the same question and say what you found. FINDING 3 (internal.parse_clip_url, migration 001800, and its TypeScript twin lib/clips/link.ts): a YouTube id is 64 bits in 11 base64url characters, so its last character carries only 4 bits and is one of A E I M Q U Y c g k o s w 0 4 8; an id ending in any other character is not an id the platform gives out and may be served as an alias of a real one — one video under up to four keys, which breaks the duplicate rule (BR-3.2). Accept only a canonical last character, ([A-Za-z0-9_-]{10}[AEIMQUYcgkosw048]), in every YouTube form; any other 11-character id is refused with the reason the reader already gives for an id that is not in an accepted form (refused, never repaired into its canonical neighbour). In supabase/tests/clip-links.ts add one refused row per YouTube form with a non-canonical last character and keep every accepted YouTube row canonical (today the list uses Zx9-Kq_7Tba, which is not canonical); the unit test of lib/clips/link.ts runs over the same list, so the twin must give the same answers. tests/support/clip-world.ts builds YouTube sample links from random characters (sampleLink): make the last character canonical, and correct any other sample id the rule now refuses (grep supabase/tests, tests and components for youtube and youtu.be). Do not change the Instagram and Snapchat rules: whether those platforms serve aliases is recorded as an open check for the owner. Definition of done: each new test fails on the unfixed code and passes after; 'npm run test:db' passes whole, three runs in a row; the unit tests of your files pass; your report lists for each finding the test that proves it, what else you checked for the same kind of defect, and anything you could not check."
+  },
+  {
+   "id": "U1",
+   "title": "the clipper's clips",
+   "stage": 4,
+   "phase": "Screens",
+   "exclusive": false,
+   "look": true,
+   "depends_on": [
+    "F1b",
+    "F2"
+   ],
+   "owns": [
+    "platform/app/[locale]/(panel)/clipper/clips/**",
+    "platform/app/[locale]/(panel)/clipper/campaigns/[id]/page.tsx and clipper/campaigns/page.tsx (only the changes the brief names)",
+    "platform/components/clipper-clips/**",
+    "platform/lib/i18n/messages/{ar,en}/clipperClips.json",
+    "platform/tests/unit/clipper-clips.test.ts (optional)"
+   ],
+   "notes": "You are the brief's slice U1 (Part D.1). Lean rules apply (work/lean-rules.md), and the last section of lead-notes ('Lean build') outranks Parts E and F of the brief. Model your pages on Module 4's pages of the same panel (their layout, one blue stage, section order, empty states) and build them from F2's components. Every action you offer is carried out once and refused once in the browser; each page is looked at once in Arabic at 390 and once in English at 1440. Guards: the page's guard and the database command agree; a person who may not open the page gets not-found. Other slices work beside you (three more screen slices and one database fix): do not run 'npx supabase db reset', 'npm run db:types', 'npm run test:stack', 'npm run build' or 'npm run test:e2e'; judge 'npm run typecheck' and 'npm run lint' by your own files (the others' half-written files may fail). The database fix does not change any signature or row shape; it adds one refusal to the client's opinion (FORBIDDEN for agency staff and for a clipper with a stake in the campaign) — show it with the ordinary sentence of that code."
+  },
+  {
+   "id": "U2",
+   "title": "the agency's review queue and clip page",
+   "stage": 4,
+   "phase": "Screens",
+   "exclusive": false,
+   "look": true,
+   "depends_on": [
+    "F1b",
+    "F2"
+   ],
+   "owns": [
+    "platform/app/[locale]/(panel)/admin/review/**",
+    "platform/app/[locale]/(panel)/admin/campaigns/[id]/page.tsx (only the change the brief names)",
+    "platform/components/admin-review/**",
+    "platform/lib/i18n/messages/{ar,en}/adminReview.json",
+    "platform/tests/unit/admin-review.test.ts (optional)"
+   ],
+   "notes": "You are the brief's slice U2 (Part D.2). Lean rules apply (work/lean-rules.md), and the last section of lead-notes ('Lean build') outranks Parts E and F of the brief. Model your pages on Module 4's pages of the same panel (their layout, one blue stage, section order, empty states) and build them from F2's components. Every action you offer is carried out once and refused once in the browser; each page is looked at once in Arabic at 390 and once in English at 1440. Guards: the page's guard and the database command agree; a person who may not open the page gets not-found. The reviewer's name and any note written for the agency never reach a page a clipper or a client can open. Other slices work beside you (three more screen slices and one database fix): do not run 'npx supabase db reset', 'npm run db:types', 'npm run test:stack', 'npm run build' or 'npm run test:e2e'; judge 'npm run typecheck' and 'npm run lint' by your own files (the others' half-written files may fail). The database fix does not change any signature or row shape; it adds one refusal to the client's opinion (FORBIDDEN for agency staff and for a clipper with a stake in the campaign) — show it with the ordinary sentence of that code."
+  },
+  {
+   "id": "U3",
+   "title": "social accounts, the clipper's side and the agency's",
+   "stage": 4,
+   "phase": "Screens",
+   "exclusive": false,
+   "look": true,
+   "depends_on": [
+    "F1b",
+    "F2"
+   ],
+   "owns": [
+    "platform/app/[locale]/(panel)/clipper/accounts/**",
+    "platform/app/[locale]/(panel)/admin/accounts/**",
+    "platform/components/accounts/**",
+    "platform/lib/i18n/messages/{ar,en}/accounts.json",
+    "platform/tests/unit/accounts.test.ts (optional)"
+   ],
+   "notes": "You are the brief's slice U3 (Part D.3). Lean rules apply (work/lean-rules.md), and the last section of lead-notes ('Lean build') outranks Parts E and F of the brief. Model your pages on Module 4's pages of the same panel (their layout, one blue stage, section order, empty states) and build them from F2's components. Every action you offer is carried out once and refused once in the browser; each page is looked at once in Arabic at 390 and once in English at 1440. Guards: the page's guard and the database command agree; a person who may not open the page gets not-found. The other screen slices are being built at the same time: where the brief says 'as batch A does', follow Module 4's pages and F2's components instead. Other slices work beside you (three more screen slices and one database fix): do not run 'npx supabase db reset', 'npm run db:types', 'npm run test:stack', 'npm run build' or 'npm run test:e2e'; judge 'npm run typecheck' and 'npm run lint' by your own files (the others' half-written files may fail). The database fix does not change any signature or row shape; it adds one refusal to the client's opinion (FORBIDDEN for agency staff and for a clipper with a stake in the campaign) — show it with the ordinary sentence of that code."
+  },
+  {
+   "id": "U4",
+   "title": "the client's clips",
+   "stage": 4,
+   "phase": "Screens",
+   "exclusive": false,
+   "look": true,
+   "depends_on": [
+    "F1b",
+    "F2"
+   ],
+   "owns": [
+    "platform/app/[locale]/(panel)/brand/clips/**",
+    "platform/app/[locale]/(panel)/brand/campaigns/[id]/page.tsx (only the change the brief names)",
+    "platform/components/brand-clips/**",
+    "platform/lib/i18n/messages/{ar,en}/brandClips.json",
+    "platform/tests/e2e/site.spec.ts and any other existing browser check that expects /brand/clips to be 'not built' (move it to /brand/reports — lead-notes point 3)",
+    "platform/tests/unit/brand-clips.test.ts (optional)"
+   ],
+   "notes": "You are the brief's slice U4 (Part D.4). Lean rules apply (work/lean-rules.md), and the last section of lead-notes ('Lean build') outranks Parts E and F of the brief. Model your pages on Module 4's pages of the same panel (their layout, one blue stage, section order, empty states) and build them from F2's components. Every action you offer is carried out once and refused once in the browser; each page is looked at once in Arabic at 390 and once in English at 1440. Guards: the page's guard and the database command agree; a person who may not open the page gets not-found. The client never sees a clipper's name, handle-to-person link beyond what Part A.3 allows, the reviewer's identity, or a note written for the clipper; the client's opinion is offered only on a campaign whose terms ask for it and never decides. The other screen slices are being built at the same time: where the brief says 'as batch A does', follow Module 4's pages and F2's components instead. You build /brand/clips, which existing browser checks expect to be 'not built': move those checks to /brand/reports in the same change (grep tests/e2e for brand/clips). Other slices work beside you (three more screen slices and one database fix): do not run 'npx supabase db reset', 'npm run db:types', 'npm run test:stack', 'npm run build' or 'npm run test:e2e'; judge 'npm run typecheck' and 'npm run lint' by your own files (the others' half-written files may fail). The database fix does not change any signature or row shape; it adds one refusal to the client's opinion (FORBIDDEN for agency staff and for a clipper with a stake in the campaign) — show it with the ordinary sentence of that code."
+  }
+ ]
+}

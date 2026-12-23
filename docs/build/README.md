@@ -22,6 +22,10 @@ Everything marked PROVISIONAL here is listed in `PROGRESS.md` for the owner's re
 | `m<N>/brief.md` | The build brief: common rules, then one part per slice, then the slice table |
 | `m<N>/d0-contract.md` | Exact signatures of what the module's database slice added |
 | `m<N>/built-so-far.md` | What the finished slices of the module really put in the tree, and their notes to the next slices |
+| `m<N>/next-steps.md` | Where the module's build stopped and the exact order from there (written at a pause) |
+| `m<N>/security-db-findings.md` | The findings of the module's database security read with the lead's rulings; `m<N>/review/` holds the reader's probe scripts and their output |
+| `m<N>/launch/*.json` | The arguments prepared for the launches still to come, one file per launch of a script in `pipeline/` |
+| `m<N>/plan-result.json` | The planner's own summary of a brief: slices, provisional decisions, follow-ups, unresolved points |
 
 A module's folder is removed when the module closes; its report in `docs/reports/` replaces it.
 
@@ -35,7 +39,39 @@ same files are here, under `docs/build/`.
 2. **Build** in stages: database → server layer → shared components → all the screens at once →
    integration with the gate's browser journey and the quality checks. Finished stages are verified,
    committed and pushed one by one.
-3. **One security-and-money pass** reads the result; what it finds is fixed once, each fix with a test
-   that failed before it. Modules 6 and 9 get a second reader on the money path.
+3. **The security-and-money read** is made in two halves: one reader on the module's database as
+   soon as it is complete, one on the application layer when the screens exist. What they find is
+   fixed once per half, each fix with a test that failed before it. Modules 6 and 9 get a second
+   reader on the money path.
 4. **Gates**: `npm run verify` and `npm run verify:stack` in `platform/`.
 5. **Report** in `docs/reports/`, `PROGRESS.md` and `CLAUDE.md` §7 updated, push, CI checked.
+
+## Restoring the scratch folder
+
+The scripts in `pipeline/` and the launch files read their papers from a scratch folder outside the
+repository (written `<scratch>` in these files). On a new machine, choose a folder outside the
+repository, put its path in `SP`, and from the repository's root run:
+
+```bash
+mkdir -p "$SP/work" "$SP/m4" "$SP/m5" "$SP/m6" "$SP/run"
+```
+
+```bash
+cp docs/build/pipeline/* "$SP/work/" && cp docs/build/ui-kit.md "$SP/m4/ui-kit.md"
+```
+
+```bash
+cp -r docs/build/m5/. "$SP/m5/" && cp -r docs/build/m6/. "$SP/m6/" && cp docs/build/m5/launch/*.json "$SP/work/"
+```
+
+```bash
+grep -rl '<scratch>' "$SP" | xargs sed -i "s#<scratch>#$SP#g"
+```
+
+Then, in each launch file, set `defaultModel` (stored as `SET_BY_LEAD`) to the lighter model used
+for ordinary slices; `"model": "session"` on a slice means the session's own model. A launch is one
+run of the named script with the file's content as its arguments. After a stage, the slices' reports
+are turned into `built-so-far.md` with `reports-to-md.py <scratch>/m<N> <the runs' journals>`, and
+the papers are copied back here by hand (replace the scratch path by `<scratch>` again; nothing
+that names a model, a session or a key is ever copied into the repository).
+

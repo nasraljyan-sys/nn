@@ -1,16 +1,20 @@
 # PROGRESS — Clip Mode
 
-> Checkpoint written on **23 December 2026, 20:00 UTC**: Module 4 closed, Module 5's database built. Work continues without intermediate approvals (`CLAUDE.md` D12) and in the lean way the owner asked for (D13).
+> Checkpoint written on **23 December 2026, 20:30 UTC**, at a pause the owner asked for. Module 4 is closed. Module 5 is built up to its screens (database, server layer, shared components: verified, committed, pushed), with **three security findings on its database still open**. Module 6 has a draft plan on paper and no code. **Nothing is running; the working tree is clean.** Work resumes at §9 when the owner says so, without intermediate approvals (`CLAUDE.md` D12) and in the lean way (D13).
 > Read this together with `CLAUDE.md` before resuming. Nothing here is a new decision: decisions live in `CLAUDE.md` §2. Everything in §6 is **provisional** and waits for the owner's review.
 
 ## الخلاصة بالعربية
 
-- **أين نحن:** المرحلة ٤ (التنفيذ). **الوحدة ٤ — الحملات أُغلقت ببوابتها** (اختباراتها ناجحة وتقريرها مكتوب) ولم تعتمدها أنت بعد. **الوحدة ٥ — مراجعة المقاطع** بدأت بقاعدة بياناتها. الوحدات ١ و٢ و٣ معتمدة.
+- **توقّف العمل بطلبك** في ٢٣ ديسمبر ٢٠٢٦: لا شيء يعمل في الخلفية، وكل ما اكتمل مُختبَر ومدفوع إلى GitHub، وشجرة العمل نظيفة. يُستأنف من القسم ٩ حين تطلب.
+- **أين نحن:** المرحلة ٤ (التنفيذ). **الوحدة ٤ — الحملات أُغلقت ببوابتها** ولم تعتمدها أنت بعد. **الوحدة ٥ — مراجعة المقاطع في منتصفها:** قاعدة البيانات كاملة، وطبقة الخادم والمكوّنات المشتركة مبنية؛ **الشاشات والرحلة في المتصفح والتقرير لم تُبنَ بعد.** الوحدات ١ و٢ و٣ معتمدة.
+- **ثلاث ملاحظات أمنية مفتوحة في قاعدة بيانات الوحدة ٥، لم تُصلح بعد** (أول ما يُصلح عند الاستئناف، كلٌّ باختبار يفشل قبل الإصلاح): (١) رأي العميل في مقطع يستطيع أن يكتبه صاحب المقطع نفسه، أو موظف في الوكالة، إذا كان عضواً في فريق العميل؛ (٢) قارئ تفاصيل المقطع سيُظهر للكليبر ملاحظة التعليق الداخلية حين تبدأ الوحدة ٦ بكتابتها (لا يحدث اليوم)؛ (٣) معرّف مقطع يوتيوب يُقبل بأي حرف أخير، فقد يُسلَّم المقطع نفسه بأكثر من رابط — لم يُتحقق من سلوك المنصة. النظام غير منشور وكل المبالغ محاكاة. التفاصيل: `docs/build/m5/security-db-findings.md`.
+- **الوحدة ٦ (المشاهدات والمكافآت):** كُتبت خطتها على الورق فقط (`docs/build/m6/`)؛ لم أراجعها بعد ولم تُكتب لها أي شيفرة، ولا تبدأ قبل اجتياز الوحدة ٥ بوابتها.
 - **ما في الوحدة ٤:** صفحات الحملات للعميل وللوكالة وللكليبر، صفحتا العملاء والكليبرز، مسار رفع الملفات وتنزيلها، التمويل المحاكى، ورحلتا المتصفح ر١ (الجزء الأول) ور٥ كاختبارات دائمة. التفاصيل وما لم يُختبر في `docs/reports/MODULE-04-REPORT.md`. **لم ينظر إنسان إلى هذه الصفحات بعد.**
 - **طريقة العمل اختُصرت بطلبك (D13):** خطة واحدة قصيرة لكل وحدة، مراجعة واحدة للأمان والمال بدل مراجعات متعددة، ولا اختبارات تعيد إثبات ما ثبت. لم يُمسّ: الأمان، دقة المال، الاختبارات الأساسية لكل بوابة، التصميم المعتمد.
 - **مراجعة الأمان للوحدة ٤:** وجدت أربعة عيوب حقيقية أُصلحت كلها باختبارات تثبتها: ملف يبقى متاحاً لمن رفعه بعد خروجه من فريق العميل (حرج)، فاصلة عشرية تُحذف فيتضاعف المبلغ، مسار ملف يمكن تسجيله مرتين، وتنزيل من التخزين مباشرة دون تسجيل الفتح. كل المبالغ محاكاة، فلم يتأثر مال حقيقي.
-- **قرارات مؤقتة تنتظر مراجعتك:** القسم ٦، وأهمها في المال: (٤) و(٧) و(٩). **أسئلة مفتوحة قديمة:** القسم ٨.
-- **توقّف العمل مرتين** عند حدّ الاستخدام؛ لم يُفقد شيء، وأوراق العمل محفوظة في `docs/build/` ليُستأنف العمل من GitHub وحده.
+- **قرارات مؤقتة تنتظر مراجعتك:** القسم ٦ (٧٤ بنداً)، وأهمها في المال: (٤) و(٧) و(٩)؛ ومن الجديد: (٦٠) و(٦٦) و(٧٣) و(٧٤). **أسئلة مفتوحة قديمة:** القسم ٨، ومنها سؤال صار له أثر عملي: هل يجوز أن يكون الشخص نفسه عضواً في فريق عميل وكليبراً؟
+- **نتائج الاختبارات عند التوقف:** القسم ٥. اختبارات GitHub ناجحة على كل ما دُفع من الوحدة ٥.
+- **أوراق العمل** محفوظة في `docs/build/` ليُستأنف العمل من GitHub وحده: الملاحظات الأمنية، الخطوات التالية، وملفات التشغيل الجاهزة.
 
 ## 1. Where the project stands
 
@@ -19,10 +23,11 @@
 | Phase | 4 — implementation, module by module (`docs/specs/IMPLEMENTATION-ROADMAP.md`) |
 | Modules 1–3 | Approved (22 and 23 Dec 2026) |
 | **Module 4 — campaigns** | **Closed by its gate on 23 Dec 2026; not yet approved by the owner.** Report: `docs/reports/MODULE-04-REPORT.md` |
-| **Module 5 — clip review** | **In progress.** Plan final (`docs/build/m5/brief.md`, `lead-notes.md`); database slice first |
-| Modules 6–12 | Not started |
+| **Module 5 — clip review** | **In progress, paused at the owner's request.** Built, verified and pushed: the database (both halves), the server layer, the shared components. Not built yet: the screens, the integration with the browser journey, the report. **Three security findings on the database are open** (§5; `docs/build/m5/security-db-findings.md`). Exact next steps: §9 and `docs/build/m5/next-steps.md` |
+| Modules 6–12 | Not started. Module 6 has a draft plan on paper (`docs/build/m6/`), not yet checked by the lead; no code |
 | Branch | `claude/sharp-newton-sby8nt` (the only branch to push to; no pull request unless asked) |
-| Commits of Module 4 | `a158eb1` database · `43f2173` and `5459d3a` server layer · `728d341` shared components · `9eed33a` agency campaign pages · `e831264` client, clipper and people pages · `03317dd` integration · `4d9147d` stack tests · `f7df13a` and `ba7469d` browser journeys, report and documents · the closing commit after them |
+| Commits of Module 4 | `a158eb1` database · `43f2173` and `5459d3a` server layer · `728d341` shared components · `9eed33a` agency campaign pages · `e831264` client, clipper and people pages · `03317dd` integration · `4d9147d` stack tests · `f7df13a` and `ba7469d` browser journeys, report and documents · `d30af2b` security fixes and close · `3799512` a browser-test fix (waiting for sign-out) |
+| Commits of Module 5 so far | `a2fe17d` database, first half · `76879f0` database, second half · `029fc52` server layer, pure part · `fa3c73d` actions, loaders and shared components · the commit that carries this checkpoint (papers only) |
 
 Module 4 scope (roadmap §3): create a draft and upload raw content, by the client or by the agency on the client's behalf · the whole lifecycle (BR-2) and instruction versions · client management in the admin panel · a clipper joining a campaign and accepting its terms. Gate: BR-2 and BR-8 tests, and the first part of journey ر١.
 
@@ -60,10 +65,36 @@ The module's working papers were removed from `docs/build/` at the close; the re
 - **Done so far: the database, both halves.** **D0a** — migration `20261222001800_clip_submission.sql`: the reader of clip addresses for the five platforms, the duplicate rule, submission, social accounts and their manual check. **D0b** — migration `20261222001900_clip_review.sql`: start of review (a soft claim), the three decisions with reason codes, the fix window and resubmission, the client's optional opinion, the expiry task, and the readers for the three sides. 65 new database tests (969 in all); the two-session tests prove that equivalent links leave one clip, two reviewers leave one decision, and an expiry against a resubmission has one winner. `npm run verify` passes; stack 1,739. The exact contract: `docs/build/m5/d0-contract.md`.
 - **F1a** — the pure part of the server layer: 15 new refusal codes with their sentences in both languages, the input rules for clips and social accounts, the hints on a pasted link (they give the database's answer on every row of the shared list of 150 forms), the vocabulary of clip and account states and what each side is offered. 192 new unit tests (723 in all); `npm run verify` passes. The agency menu gains "Accounts" (not built yet) and shows the review queue to the campaign manager too.
 - **F1b ‖ F2** — the nine clip and account actions and the loaders (each action: input checked, attempts counted for submission, one command under the person's own session), the expiry run joined to the periodic work, a test world that makes clips in every state through the real commands, and the shared clip components (state chips, the external link, the decision dialog, the history of rounds, time left) shown in `/dev/components`. `npm run verify` passes: 753 unit tests, 969 database tests, build.
-- Stages, each verified, committed and pushed: **D0a** database, first half (links, submission, social accounts; migration `20261222001800`) → **D0b** second half (review, client opinion, expiry, readers; `20261222001900`) → **F1a** server layer, pure part → **F1b** actions and loaders ‖ **F2** shared components → **U1–U4** the screens, all at once → **IT** integration, the journey and quality checks ‖ **R1** documents ‖ one security pass → close.
+- **State at the pause.** Done, each verified, committed and pushed: **D0a** → **D0b** → **F1a** → **F1b ‖ F2**. Then one reader made the **security read of the database** (review only, on its own copy): three findings, none fixed yet (§5). **Not done:** the fix of those findings (slice S-db), the screens **U1–U4** (the clipper's clips; the agency's review queue and clip page; social accounts on both sides; the client's clips), **IT** (integration, the gate journey `tests/e2e/clips.spec.ts`, the quality checks, both gates), **R1** (the report and the documents), the security read of the application layer, and the close. Until the screens exist, the new menu entries open the "not built yet" page and nothing in the application can submit or review a clip.
+- The order from here, the launch files prepared for it and what to carry into the report: `docs/build/m5/next-steps.md` and `docs/build/m5/launch/`.
 - The lean rules every slice follows: `docs/build/pipeline/lean-rules.md`.
 
 ## 5. Test results at this checkpoint
+
+### At the pause — Module 5 in progress (tree of `fa3c73d`)
+
+Run by the lead on 23 December 2026 after each slice, in `platform/`.
+
+| Check | Command | Result |
+|---|---|---|
+| Types, lint, conventions, unit tests, database tests, production build | `npm run verify` | Exit 0 — 2,088 message keys in both languages; unit 753 of 753 (38 files); database 969 of 969 (10 files); build passes |
+| Real local auth, Data API and storage | `npm run test:stack` | 1,739 of 1,739 — last run on the tree of `76879f0` by the engineer of the database's second half. **Not run again** after the three application slices, which add no stack test; CI's `stack` job runs it on every push |
+| Browser suite | `npm run test:e2e` | Not run locally as a whole since the sign-out fix (the four sign-in files then passed, 25 tests). CI's `stack` job runs the whole suite on every push (next line). No browser test of Module 5 exists yet: its screens are not built |
+| GitHub CI | on every push under `platform/` | `a2fe17d`, `76879f0`, `029fc52`: `verify`, `stack` and Cloudflare Pages green. `fa3c73d` (the newest commit that touches `platform/`): `verify`, `stack` and Cloudflare Pages green |
+
+**Security read of Module 5's database (one reader, review only, probes on a private database).** It read both migrations and what they call, and probed as each kind of person. It found the grants, the hidden columns, the address reader (ports, user names before the host, look-alike characters, schemes, tracking parameters), the submission and account commands, the review commands and the readers sound, and it reported **three findings, all open at this pause** — none is fixed, and they are the first thing to fix (§9):
+
+1. **Major — the client's opinion can be written by a person with a stake on the other side.** `cmd_clip_client_review` asks only whether the caller is a member of the client with the permission. A member who is also a clipper in that campaign can give "the client's opinion" on their own clip and on a competitor's; an agency reviewer who is also a member of the client can write both the client's opinion and the agency's decision. Proven with the real commands.
+2. **Major, latent — `clip_detail` gives the clipper the note of every agency-side review row.** No command writes a suspension row today; Module 6 will, with a required internal note, and the clipper under investigation would then read it. Proven with a row written by hand.
+3. **Major, not verified against the platform — a YouTube id is accepted with any last character.** The id's encoding allows only 16 last characters; the others may be served as aliases of a real id, so one video could be submitted under up to four keys and break the duplicate rule (BR-3.2). What the database does is proven; what the platform does is not (no outside call was made). The same question is open for Instagram codes and Snapchat ids.
+
+A fourth point is a hand-off, not a defect of Module 5: when Module 6 starts writing view readings, clippers and clients must not be able to read who recorded a reading. The lead's rulings on all four are at the end of `docs/build/m5/security-db-findings.md`; the reader's probe scripts are in `docs/build/m5/review/`.
+
+What this read did **not** reach: it made no concurrency probe of its own (it relied on the module's two-session tests); it called the database as the API role but not through the Data API itself; it did not read `internal.campaign_for_manager`; it only skimmed the commands that suspend a clipper or a client; it could not check how the platforms treat id aliases. **The application layer of Module 5 has not had its security read yet** (planned beside the integration slice).
+
+What else is not covered at this pause: the actions and loaders of Module 5 have not run inside the application (no page uses them yet; one script ran them against the local services as the right and the wrong person); the limit on submission attempts was not filled against the real services; the scheduled expiry job was confirmed to exist exactly once but not observed firing; the shared components were looked at in the gallery only (Arabic at 390, English at 1440) by an automated engineer agent, not by a human.
+
+### Module 4's final tree (unchanged since its close)
 
 Run locally on 23 December 2026 on the final tree of Module 4 (the closing commit), after the security fixes, by the engineer who made the fixes. Before the fixes both gates had passed twice on `ba7469d` (the journeys' engineer and the lead: 497 unit, 901 database, 1,725 stack, 61 browser).
 
@@ -167,6 +198,11 @@ Taken to keep the work moving (D12). Each is easy to change and none is recorded
 69. Notification titles for accepted, needs-a-change, rejected and expired clips are drafts in both languages.
 70. The consent text for linking a social account is a draft (version `draft-2026-12`, marked as draft wording on the screen) and needs legal review before launch. The words for clip states, account states and refusals are provisional in both languages.
 71. Refused attempts to add a social account are not limited, only accepted ones (10 a day): an approved clipper could test many names and learn which are already linked. The names are public; an attempt limit would need a new setting.
+72. In a clip's history the client's word reads as an opinion ("the client would accept / would reject"), never as a decision, and an expired clip reads "fix time ran out" under "the system" without repeating the reason.
+73. **Ruling taken, fix not applied yet** (security finding 1): the client's opinion is refused to agency staff, even when they are also members of the client, and to a clipper with a stake in that campaign (a clip or a participation in it). Joining a campaign of one's own client stays allowed until the owner answers the open question in §8.
+74. **Ruling taken, fix not applied yet** (security finding 3): a YouTube id must end in one of the 16 characters its encoding allows; any other is refused, never repaired. This comes from knowledge of the encoding, not from a check against the platform.
+
+**Module 6 — planned only.** Its planning pass proposes nineteen provisional decisions (P1–P19: one rounding point, the reserve while a clip is under review, one hold per accrual, the reversal's order of sources, who records and who approves a reading, where proofs live and who opens them, and others). They are in `docs/build/m6/plan-result.json` and Part A.2 of `docs/build/m6/brief.md`, not yet checked by the lead, and will be listed here when the module's database is built.
 
 **Working method**
 39. The working papers of the module in progress are kept in `docs/build/` so that work can resume from GitHub. A module's folder is removed when the module closes.
@@ -190,11 +226,15 @@ Taken to keep the work moving (D12). Each is easy to change and none is recorded
 - Statements in the approved specifications that disagree with the code and were left as they are (the specifications are the owner's): API-SPECIFICATION §1 names `lib/services/commands` and §2 says every command that changes money or state accepts an idempotency key (in Module 4 only the funding record takes one; the other commands are guarded by the campaign's state); DATABASE-SCHEMA shows the rewards budget and the fee as required although they are empty until terms are set; several specification files still say "awaiting approval" although D11 approved them; BR-2.1 asks for a raw file while a link is also accepted (decision 1).
 - Later modules: notifications to participants and the client for several events (10), invoices at funding and refund of the remainder (9), settings screen (8), ban and reassigning a manager (8), top-up or extension of a running campaign, virus scanning.
 
+- **Module 5, open at the pause:** the three security findings of §5 are not fixed. Noted by the same reader, not counted as findings: a client's members can also read `link_named_account`, `review_started_at`, `resubmission_count` and `fix_deadline` directly from the clips table (the same class as decision 66); a claim on a handle whose check is pending never lapses, and a refused holder may ask for a check again at once, so a squatter keeps a handle until the agency suspends them; the client's opinion can be rewritten without limit, each time adding rows; a note made only of line breaks passes the "reason required" check, because the text cleaner trims spaces only.
+- **Module 5, address forms:** whether Instagram and Snapchat serve the same clip under more than one code is not known; check the platforms by hand before real rewards depend on the duplicate rule. The accepted forms of all five platforms were written from knowledge, not checked online (decision 59).
+- `docs/specs/SECURITY-PLAN.md` §3.6 has no line yet for the new secret-key function `runDueClips` (it closes clips whose time to fix ran out; the system's act, no person's); the report slice adds it.
+
 ## 8. Questions still open from earlier reports
 
 - A staging Supabase project and a mail provider, or continue locally for now.
 - Making the repository private.
-- May one person be both a member of a client and a clipper (currently allowed).
+- May one person be both a member of a client and a clipper (currently allowed). It now has a practical effect: security finding 1 of Module 5 (§5) is what that allows today; the ruling in decision 73 closes the opinion, not the joining.
 - Minimum clipper age (setting defaults to 18) and the legal review of the terms and privacy texts.
 - Approval of the site copy, contact details and commercial registration number.
 - Logo colour and which digits to display.
@@ -203,10 +243,16 @@ Taken to keep the work moving (D12). Each is easy to change and none is recorded
 
 ## 9. Exact next step
 
-1. **Module 5, slice D0a** — the first half of the database as `docs/build/m5/lead-notes.md` defines it ("Decisions taken after the draft brief", point 1) from Part D0 of `docs/build/m5/brief.md`. If migration `20261222001800_clip_submission.sql` is in the tree uncommitted, continue from it. Checks: `npx supabase db reset`, `npm run db:types`, `npm run test:db`, `npm run typecheck`, `npm run lint`, `npm run test:stack`; commit; push.
-2. **D0b**, then the stages of §4 in order. After the screens: `npm run verify` and `npm run verify:stack` once, the report `docs/reports/MODULE-05-REPORT.md`, this file, `CLAUDE.md` §7, removal of `docs/build/m5`, push, CI.
-3. **Module 6** (views and rewards, the most sensitive): one planning pass (`docs/build/pipeline/module-brief.js`, stage `plan`) once Module 5's database contract exists; its gate needs the whole calculation table, property tests, concurrency and idempotency tests, and a security review of the code.
-4. Modules 7 to 12 in the roadmap's order, the same way.
+Nothing is running and nothing is half-written: every stage listed as done in §4 is committed and pushed, and the tree is clean. Resume in this order.
+
+1. **Bring the environment back** (§10) and restore the build's scratch folder from `docs/build/` (the commands are in `docs/build/README.md`, "Restoring the scratch folder").
+2. **Module 5 — fix the three database findings and build the screens, together:** one launch of `docs/build/pipeline/module-build.js` with `docs/build/m5/launch/args-m5-sdb-u.json` (slice S-db fixes the findings, each with a test that fails first; slices U1–U4 build the screens). Read `docs/build/m5/security-db-findings.md` with its rulings first. Safer and slower: S-db alone, then U1–U4.
+3. **Verify that stage by hand:** `npx supabase db reset`, `npm run db:types` (expect no change), `npm run verify`, `npm run test:stack`; read the diffs of the fixes; commit; push.
+4. **IT ‖ R1 ‖ the security read of the application layer:** `module-build.js` with `launch/args-m5-it-r1.json`, and beside it `module-review.js` with `launch/args-m5-review-secapp.json` (review only).
+5. **Fix once** what that read finds (each fix with a test that fails first), then both gates: `npm run verify` and `LC_ALL=C.UTF-8 npm run verify:stack`.
+6. **Close Module 5:** fill the report's two placeholders in `docs/reports/MODULE-05-REPORT.md` (gate results, security pass), update this file and `CLAUDE.md` §7, remove `docs/build/m5`, commit, push, check CI.
+7. **Module 6** (views and rewards, the most sensitive): read the draft brief in `docs/build/m6/` against Module 5's final database and correct it (`docs/build/m6/lead-notes.md` says what to check); then its eleven slices in order — the database in three steps, one after the other, with the whole calculation table, the property tests and the concurrency and idempotency tests; two security readers on the money path before its gate.
+8. Modules 7 to 12 in the roadmap's order, the same way. Still in force: no real payments, no real platform or provider connection, no deployment, no paid tools (`CLAUDE.md` §3).
 
 ## 10. Resuming the environment
 
@@ -242,4 +288,4 @@ npm run verify:stack
 - `npm run test:stack` and `npm run verify:stack` empty the local Supabase database; tests make their own people and campaigns (`platform/tests/support/campaign-world.ts`).
 - If the type check reports message keys that do exist as missing, the incremental cache `platform/tsconfig.tsbuildinfo` is stale: delete it and run again.
 - Secrets are never committed: `platform/.env.local` is generated locally and ignored by git.
-- The working papers and the orchestration scripts are in `docs/build/` (see its README).
+- The working papers and the orchestration scripts are in `docs/build/` (see its README). The scripts read their papers from a scratch folder outside the repository; `docs/build/README.md` gives the commands that rebuild it, and the prepared launch files are in `docs/build/m5/launch/`.

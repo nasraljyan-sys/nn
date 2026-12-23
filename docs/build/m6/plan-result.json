@@ -1,0 +1,278 @@
+{
+ "brief_path": "<scratch>/m6/brief.md",
+ "summary": "The Module 6 build brief is written: 371 lines (limit 600), Part A 81 lines (limit 120), at <scratch>/m6/brief.md. Nothing inside the repository was changed.\n\nWhat it specifies:\n- Part A: scope and hand-offs to Modules 7-11, 19 PROVISIONAL decisions each tied to a rule, ONE lock order (clip -> campaign -> reading -> flags -> accrual row -> holds -> ledger balances -> campaign stats -> clipper stats), a state x role table with the command behind every action, vocabulary and tones in both languages, and the files nobody may change.\n- Part D0, in three sequential halves with one migration each: D0a readings with proof and second-person approval (own private bucket `view-proofs`); D0b the engine (one rounding point `internal.reward_target`, reserve, accrual, one hold per accrual, release task `rewards_run_due` + pg_cron job); D0c flags, suspend/reinstate, reversal to the halala, two more settle blockers. Every command has its exact signature, callers, refusal codes in order, audit and notification rows; one table per command of permission / locks / exactly-once rule for the two security readers.\n- Essential tests by rule id: the full calculation table as 17 rows with expected halalas (reserve, both caps, budget remainder), property invariants after every step of seeded random sequences, idempotency, and 13 concurrency tests K1-K13.\n- Parts B, C, U, T, F: six new error codes with Arabic and English sentences, Zod schemas, ten server actions, loaders, six shared components, five agency pages in three screen slices, one journey file, one stack file, the report, 11 slices and 10 open risks.\n\nHonest account of what I ran: read-only commands only (grep, ls, sed, wc, git status) on the specs, migrations, lib, components and tests. I ran no test, no build, no npm script and no SQL probe, so every expected figure in the calculation table is computed by hand from the BR-5 formula, not observed. Names I could not confirm are marked with a warning sign in the brief (exact exports of Module 5's `components/clips/*` and `tests/support/clip-world.ts`). Nothing from memory was used (the snapshot held no notes). Connector tools that became available mid-task were not used.",
+ "corrections": [
+  "Module 5's expiry task `internal.clips_run_due` is restated in D0b to lock campaign rows before stats rows: without it the engine and the task wait on each other in a circle (deadlock); test K7 covers it.",
+  "`view_snapshots` read policy narrowed and its grant turned into a column list: Module 1 let a clipper and a client's members read unapproved readings and staff ids, which breaks BR-4.3 and lean security rule 2.",
+  "Finance removed from `clip_reward_detail`: the reader returns flags, which the existing `fraud_flags_read` policy does not give finance; finance uses `reward_holds_list` and `reward_totals` only.",
+  "`internal.rewards_run_due` takes an optional cut-off time (`p_now`): tests and the property generator need to stand after a hold without rewriting stored times; the job and the public command pass nothing.",
+  "`internal.reward_terms` moved from D0b to D0a so that `cmd_view_reading_approve` can refuse `TERMS_INCOMPLETE` in the half that builds it.",
+  "Concurrency test K1 asserts 'the rest recorded as not counted', not TEST-PLAN §3.5's 'the rest refused': BR-5.2 says a reading is counted as far as the budget goes, so approvals succeed and 40 clips carry `uncovered`.",
+  "`cmd_clip_reverse` takes a confirmed flag, not a clip id as API-SPECIFICATION §3.6 words it: a reversal must point at the decision that justifies it and one flag funds one reversal (R1 corrects the sentence).",
+  "Terms-snapshot risk downgraded after checking migration 0015: `cmd_campaign_publish_terms` always writes the full snapshot, so only hand-made fixtures lack `pricing_model`.",
+  "Clipper nav item `earnings` re-numbered from Module 6 to Module 7: this module builds no clipper screen (ROADMAP gives the clipper's money view to Module 7).",
+  "Signals `shared_account` and `duplicate_link` are hand-raised only: the commands that detect them refuse and roll back, so no flag row could survive; no automatic check is claimed.",
+  "No TypeScript copy of the formula and no unit test of amounts: pages show only figures a reader returned, so there is one place where rounding happens.",
+  "Module 5 component names un-marked where the tree now shows them (`components/clips/clip-link.tsx`, `handle.tsx`, `status-chips.tsx`); their exact exports stay marked unverified."
+ ],
+ "slices": [
+  {
+   "id": "D0a",
+   "title": "Database: view readings with proof and their approval",
+   "stage": 1,
+   "phase": "Database",
+   "owns": [
+    "platform/supabase/migrations/20261222002000_view_readings.sql",
+    "platform/supabase/tests/view-readings.test.ts",
+    "platform/supabase/tests/access-matrix.ts (handed on to D0b)",
+    "platform/supabase/tests/world.ts (handed on to D0b)",
+    "platform/lib/supabase/database.types.ts (handed on to D0b)",
+    "<scratch>/m6/d0-contract.md (handed on to D0b)"
+   ],
+   "depends_on": [],
+   "exclusive": true,
+   "look": false
+  },
+  {
+   "id": "D0b",
+   "title": "Database: calculation engine, reserve, holds and the release task",
+   "stage": 2,
+   "phase": "Database",
+   "owns": [
+    "platform/supabase/migrations/20261222002100_reward_engine.sql",
+    "platform/supabase/tests/rewards.test.ts",
+    "platform/supabase/tests/rewards-concurrency.test.ts",
+    "platform/supabase/tests/access-matrix.ts (received from D0a, handed on to D0c)",
+    "platform/supabase/tests/world.ts (received from D0a, handed on to D0c)",
+    "platform/lib/supabase/database.types.ts (received from D0a, handed on to D0c)",
+    "<scratch>/m6/d0-contract.md (received from D0a, handed on to D0c)",
+    "expected values in earlier platform/supabase/tests/*.test.ts only where the new reserve correctly changes them, each listed in the contract"
+   ],
+   "depends_on": [
+    "D0a"
+   ],
+   "exclusive": true,
+   "look": false
+  },
+  {
+   "id": "D0c",
+   "title": "Database: fraud flags, suspension, reversal, property tests",
+   "stage": 3,
+   "phase": "Database",
+   "owns": [
+    "platform/supabase/migrations/20261222002200_fraud_reversal.sql",
+    "platform/supabase/tests/fraud.test.ts",
+    "platform/supabase/tests/fraud-concurrency.test.ts",
+    "platform/supabase/tests/rewards-properties.test.ts",
+    "platform/supabase/tests/access-matrix.ts (received from D0b)",
+    "platform/supabase/tests/world.ts (received from D0b)",
+    "platform/lib/supabase/database.types.ts (received from D0b)",
+    "<scratch>/m6/d0-contract.md (received from D0b)",
+    "expected values in earlier platform/supabase/tests/*.test.ts only where the two new settle blockers correctly change them"
+   ],
+   "depends_on": [
+    "D0b"
+   ],
+   "exclusive": true,
+   "look": false
+  },
+  {
+   "id": "F1a",
+   "title": "Server layer, pure part: errors, validation, vocabulary, types, texts",
+   "stage": 4,
+   "phase": "Foundation",
+   "owns": [
+    "platform/lib/errors.ts",
+    "platform/lib/validation/rewards.ts",
+    "platform/lib/rewards/{vocabulary,types,narrow,tones,offers}.ts",
+    "platform/lib/dates.ts",
+    "platform/lib/i18n/messages/{ar,en}/{errors,fieldErrors,campaigns,rewards}.json",
+    "platform/lib/i18n/messages/{ar,en}/{rewardParts,adminViews,adminFlags,adminRewards}.json (created empty, then handed to F2, U1, U2, U3)",
+    "platform/lib/i18n/messages/index.ts",
+    "platform/tests/unit/{reward-validation,reward-narrow,reward-offers,reward-texts}.test.ts",
+    "platform/tests/unit/dates.test.ts",
+    "platform/tests/unit/errors.test.ts"
+   ],
+   "depends_on": [
+    "D0c"
+   ],
+   "exclusive": true,
+   "look": false
+  },
+  {
+   "id": "F1b",
+   "title": "Server layer, database part: actions, loaders, proof check, release task call, test world",
+   "stage": 5,
+   "phase": "Foundation",
+   "owns": [
+    "platform/lib/rewards/{actions,data,proof}.ts",
+    "platform/lib/supabase/system.ts",
+    "platform/lib/campaigns/upkeep.ts",
+    "platform/tests/unit/campaign-upkeep.test.ts",
+    "platform/tests/support/reward-world.ts"
+   ],
+   "depends_on": [
+    "F1a"
+   ],
+   "exclusive": false,
+   "look": false
+  },
+  {
+   "id": "F2",
+   "title": "Shared reward components and their gallery",
+   "stage": 5,
+   "phase": "Foundation",
+   "owns": [
+    "platform/components/rewards/**",
+    "platform/components/dev/reward-gallery.tsx",
+    "platform/app/[locale]/(dev)/dev/components/page.tsx",
+    "platform/lib/i18n/messages/{ar,en}/rewardParts.json"
+   ],
+   "depends_on": [
+    "F1a"
+   ],
+   "exclusive": false,
+   "look": true
+  },
+  {
+   "id": "U1",
+   "title": "Screens: readings queue and a clip's readings (/admin/views)",
+   "stage": 6,
+   "phase": "Screens",
+   "owns": [
+    "platform/app/[locale]/(panel)/admin/views/**",
+    "platform/components/admin-views/**",
+    "platform/lib/i18n/messages/{ar,en}/adminViews.json"
+   ],
+   "depends_on": [
+    "F1b",
+    "F2"
+   ],
+   "exclusive": false,
+   "look": true
+  },
+  {
+   "id": "U2",
+   "title": "Screens: flags queue and a clip's case (/admin/flags)",
+   "stage": 6,
+   "phase": "Screens",
+   "owns": [
+    "platform/app/[locale]/(panel)/admin/flags/**",
+    "platform/components/admin-flags/**",
+    "platform/lib/i18n/messages/{ar,en}/adminFlags.json"
+   ],
+   "depends_on": [
+    "F1b",
+    "F2"
+   ],
+   "exclusive": false,
+   "look": true
+  },
+  {
+   "id": "U3",
+   "title": "Screen: rewards on hold (/admin/rewards)",
+   "stage": 6,
+   "phase": "Screens",
+   "owns": [
+    "platform/app/[locale]/(panel)/admin/rewards/**",
+    "platform/components/admin-rewards/**",
+    "platform/lib/i18n/messages/{ar,en}/adminRewards.json"
+   ],
+   "depends_on": [
+    "F1b",
+    "F2"
+   ],
+   "exclusive": false,
+   "look": true
+  },
+  {
+   "id": "IT",
+   "title": "Integration and tests: nav, journey, quality checks, stack test, both gates once",
+   "stage": 7,
+   "phase": "Integration",
+   "owns": [
+    "platform/lib/panel/nav.ts",
+    "platform/tests/unit/panel-nav.test.ts",
+    "platform/tests/unit/panel-metadata.test.ts",
+    "platform/tests/e2e/rewards.spec.ts",
+    "platform/tests/e2e/quality.spec.ts",
+    "platform/tests/e2e/site.spec.ts",
+    "platform/tests/stack/view-proof.test.ts",
+    "any Module 6 file a gate fails on, each listed in its report"
+   ],
+   "depends_on": [
+    "U1",
+    "U2",
+    "U3"
+   ],
+   "exclusive": true,
+   "look": true
+  },
+  {
+   "id": "R1",
+   "title": "Documents: module report, developer guide, sentences that became false",
+   "stage": 7,
+   "phase": "Documents",
+   "owns": [
+    "docs/reports/MODULE-06-REPORT.md",
+    "platform/docs/DEVELOPER-GUIDE.md",
+    "platform/README.md",
+    "docs/specs/{SECURITY-PLAN,API-SPECIFICATION,DATABASE-SCHEMA}.md (only the named sentences)"
+   ],
+   "depends_on": [
+    "U1",
+    "U2",
+    "U3"
+   ],
+   "exclusive": false,
+   "look": false
+  }
+ ],
+ "provisional_decisions": [
+  "P1 One rounding only: floor(views x rate / 1000) on the clip's cumulative approved views, floored once to whole halalas; the fraction stays in the campaign budget; no TypeScript copy of the formula (BR-5.7).",
+  "P2 Terms come from the clip's own instructions version snapshot; a version without a pricing model computes nothing and approving a reading for it is refused.",
+  "P3 `min_views_mode` is read from settings at each run; changing it never deducts an amount already counted.",
+  "P4 The earning window is judged by the moment the number was read (`captured_at`); a later reading is approved but not counted (BR-4.5).",
+  "P5 While a clip is under review its potential reward is moved from the budget to the reserve; acceptance turns it into the accrual, rejection or expiry returns it (BR-5.4).",
+  "P6 Each accrual is one hold with its own release time; the task releases it only when the clip is accepted, has no open flag, and its clipper has no open high-severity flag.",
+  "P7 What the budget cannot cover is recorded as not counted and is picked up only on that clip's next run, not automatically when money returns to the budget.",
+  "P8 With `require_dual_control` on, the person who recorded a reading cannot approve it, and the person who raised a flag by hand can neither confirm it nor reverse on it; with the setting off it is allowed and the audit row says the same person did both.",
+  "P9 Recording, approving and rejecting readings need the reviewer role; escalating and resolving flags, suspending, reinstating and reversing need the campaign manager role; any agency role may raise a flag.",
+  "P10 A reading can be recorded for any clip not rejected or reversed, but none is approved while the clip is suspended.",
+  "P11 The ladder is flag -> suspend (needs an open flag) -> decide every flag -> reinstate or reverse (needs a confirmed flag and a suspended clip); a suspension has no timer because no duration setting exists.",
+  "P12 A reversal takes held amounts from the clipper's pending balance and released amounts from the available balance as far as it goes, records any shortfall, and writes a rejection-style review row so the clipper reads the reason.",
+  "P13 A reversal on an already settled campaign sends the returned amount on to the client's refundable balance in the same transaction.",
+  "P14 Settling a campaign is also blocked by a reading still awaiting approval and by a suspended clip.",
+  "P15 Proofs live in their own private bucket, images and video only; a proof is opened by current agency staff only, never by the client or the clipper.",
+  "P16 Automatic signals built: views dropped (always) and unusual jump (only if a threshold is set; none is, so it is off). Engagement ratio, shared account and duplicate link are raised by hand only.",
+  "P17 Direct reading of view readings: staff see all rows; the clipper and the client see only approved rows and never who entered or approved them, the proof or the note.",
+  "P18 New editable starting value: at most 120 proof uploads per person per hour. Technical ceilings, not business figures: a view count up to 1,000,000,000,000 and 500 holds per task run.",
+  "P19 The client is notified when 70% and 90% of the campaign budget is used; the engine writes those rows.",
+  "The clipper's `earnings` section is re-numbered to Module 7.",
+  "Holds of a suspended clipper account still release (BR-8.4), and `payouts_frozen` is not applied to release: it belongs to withdrawals in Module 9."
+ ],
+ "database_followups": [
+  "Audience proof (BR-4.7): a clipper's upload and the reviewer's check are not built; left to Module 7 with the clipper's clip page.",
+  "Clipper-level flags (no clip) and the clipper-wide stop: the table allows them, no command here writes them; Module 8.",
+  "A timed suspension and the written question to the clipper (first steps of BR-7.3) need a duration setting and Module 10's messages.",
+  "Automatic `shared_account` and `duplicate_link` signals need the refusing Module 5 commands to record outside their rolled-back transaction.",
+  "No sweep that picks up `uncovered` amounts when a reversal or top-up refills the budget.",
+  "A reversal shortfall after a withdrawal is only recorded and notified; the correcting entry through `adjustments` is Module 9's.",
+  "Readers and policies for what the clipper and the client see (held, available, effective CPM through `internal.effective_cpm`) are Module 7's; only the base policies exist.",
+  "Platform readings (`source = 'api'`) and their sync task are Module 11's; the engine already takes the source from the row.",
+  "`fraud_thresholds` has no editor and no values; the jump signal stays off until Module 8 gives the owner a place to set it.",
+  "The `internal.clipper_flag_open` hook exists but nothing calls it until withdrawals (BR-6.20, Module 9)."
+ ],
+ "unresolved": [
+  "Not verified by running anything: every expected halala figure in the calculation table was computed by hand from BR-5; D0b's test run is the first real check.",
+  "Exact exports of Module 5's `components/clips/*` and `tests/support/clip-world.ts` were not read (Module 5 is still being built in the same tree); F1b and F2 read them first.",
+  "The hook on `clips` runs inside Module 5's commands and inside older fixtures that insert clips: earlier database tests may see a reserve or a new settle blocker; D0b and D0c must list each changed expectation.",
+  "Five functions of earlier modules are restated in new migrations (`upload_bucket_sync`, `cmd_file_release`, `upload_orphans`, `clips_run_due`, `cmd_campaign_settle`): each must be copied from its latest definition with only the stated addition; Module 5's own later changes to them, if any land after this brief, must be merged.",
+  "The slices D0a, D0b, D0c share four files (access matrix, test world, generated types, contract) passed hand to hand in sequential stages; if the workflow requires strictly disjoint ownership, give them to one combined D0 slice run in three steps.",
+  "Whether a reversal's `reject` review row reads sensibly on Module 5's clipper page under the `reversed` state is only checked in journey step b5.",
+  "A reviewer chooses the capture time of a reading; only the second person's look at the proof checks it, and a wrong time can move a reading across the window's end.",
+  "BR-3.10 (clip deleted from the platform) is handled only by a hand-raised flag and suspension; the rule's outcome for money already pending needs the owner's decision.",
+  "Owner decisions still open that this module touches: the proof-upload limit starting value, whether the same person may ever approve their own reading, and who besides agency staff may see a proof.",
+  "Hosted storage: a second bucket with video proofs needs the same project-wide upload limit Module 4 already flagged."
+ ]
+}

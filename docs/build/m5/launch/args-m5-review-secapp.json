@@ -1,0 +1,68 @@
+{
+ "module": 5,
+ "title": "Clip review (application layer)",
+ "sp": "<scratch>/m5",
+ "brief": "<scratch>/m5/brief.md",
+ "refs": [
+  "<scratch>/m5/d0-contract.md (the exact signatures, refusal codes and row shapes of Module 5's database)",
+  "<scratch>/m5/lead-notes.md (the provisional decisions: what is meant, so that an intended behaviour is not reported as a defect)",
+  "<scratch>/work/lean-rules.md (its section 'Security rules learned the hard way': the five kinds of defect the last module's pass found — look for each of them here)",
+  "<scratch>/m5/built-so-far.md (what each slice built, in its own words)",
+  "/home/user/nn/docs/specs/BUSINESS-RULES.md (section 3, BR-3, and BR-1.3) and /home/user/nn/docs/specs/SECURITY-PLAN.md (grep them)",
+  "/home/user/nn/PROGRESS.md (sections 6 and 7: provisional decisions and known limits — a recorded limit is not a finding)"
+ ],
+ "devUrl": "http://localhost:3100",
+ "base": "d30af2b",
+ "scope": "everything under platform/ changed since commit d30af2b outside platform/supabase/migrations — the application layer of Module 5: the server actions and loaders (lib/clips/**, the additions to lib/supabase/system.ts, lib/campaigns/upkeep.ts, lib/errors.ts, lib/validation/clips.ts), the link parser's TypeScript twin, the shared clip components (components/clips/**), the clipper's, the agency's and the client's new pages with their components and texts, the navigation (lib/panel/nav.ts), and the tests. The database (migrations 20261222001800 and 001900) had its own security pass when it was built: it is in scope only where the application relies on it wrongly or a probe shows a real defect in it.",
+ "ownMigrations": "Migrations 20261222001800 and 20261222001900 are this module's own: a defect proven in them is corrected in place (then 'npx supabase db reset', 'npm run db:types' and the database tests), keeping the complete revoke/grant block last in 001900. Migrations up to 20261222001700 belong to closed modules and are never edited.",
+ "rounds": 1,
+ "defaultModel": "SET_BY_LEAD",
+ "gate": false,
+ "verify": false,
+ "fix": false,
+ "dimensions": [
+  {
+   "key": "secapp",
+   "title": "Security of the application layer: actions, loaders, pages and the submitted address",
+   "model": "session",
+   "focus": "Read as an attacker who holds an account of each kind — anonymous visitor, applicant, approved clipper, suspended clipper, a client's owner, a client's member with and without each permission, a member of another client or of a client on hold, each agency role — and wants: (a) the SUBMITTED ADDRESS to do harm: is it ever fetched by the server (any fetch, HEAD, redirect follow, preview, oEmbed, image or metadata lookup — there must be none: SECURITY-PLAN 3.4), is it or a handle ever rendered as markup or placed in an href or src without a scheme and host check (javascript:, data:, a look-alike host, an address with userinfo), does a link to a clip or to a profile open with rel noopener noreferrer, can a pasted profile address or handle carry markup into a page, a title or a notification; does the TypeScript parser agree with the database's for every form in supabase/tests/clip-links.ts, and what happens where they disagree (the database must be the authority and the form must not promise otherwise); (b) to READ what is not theirs through a page, a loader, a browser-tab title, an error sentence, a redirect, a count, a not-found that differs from a forbidden: another clipper's clips or accounts, the reviewer's name or id as a clipper or a client (in props sent to the browser too — read what each client component receives, not only what it shows), a note meant for the clipper as a client, a clipper's identity as a client beyond Part A.3 of the brief, clips of another client's campaign, the two agency queues without the role; (c) to DO what is not theirs: for every server action in lib/clips/*actions*.ts, is what the page guards also enforced by the database command behind it, is any id from the address or from a hidden field trusted (clip id, campaign id, account id, round, reason code, org_id, locale), can a form field steer a redirect, a revalidated path or a rate-limit bucket, can a reason code that must never be chosen by hand (R6) be sent, can a review be sent for a state that takes none; (d) to misuse the SECRET KEY: every function added to lib/supabase/system.ts and every caller — can a person's input choose what it does, and can any import chain bring it into code sent to the browser; who can trigger the expiry run and how often; (e) to REPEAT an act: double clicks and replayed forms on submit, resubmit, review, client opinion, add account, request check, verify; the attempt limits and what they count; (f) to break the page's defences: any dangerouslySetInnerHTML, any new exception to the content security policy, open redirects after an action; (g) HONESTY: no view number, no reward amount and no thumbnail of a real clip may appear in this module — any number shown about a clip must be a count of rows, never something that reads like a measured view or an earned amount; demo data marked as such. Spend your effort first on (a) and (b), then (c) and (d), then the rest. Report only what is real and matters: critical = access control, exposure of data, or a state a clip must never reach; major = a business rule of BR-3 or an honesty label broken. Minor and cosmetic points are not wanted. This is one bounded pass: return at most twelve findings, the most serious first, each with the exact file and line and either a probe that shows it (preferred: a small script as one of the personas) or the code path that proves it. In 'covered', list function by function what you read and probed and, plainly, every function or policy you did NOT get to."
+  }
+ ],
+ "areas": [
+  {
+   "key": "db",
+   "title": "Database",
+   "paths": [
+    "platform/supabase/**"
+   ]
+  },
+  {
+   "key": "server",
+   "title": "Server layer",
+   "paths": [
+    "platform/lib/**",
+    "platform/app/api/**",
+    "platform/proxy.ts"
+   ]
+  },
+  {
+   "key": "screens",
+   "title": "Screens, components and texts",
+   "paths": [
+    "platform/app/[locale]/**",
+    "platform/components/**",
+    "platform/lib/i18n/messages/**"
+   ]
+  },
+  {
+   "key": "tests",
+   "title": "Tests and documents",
+   "paths": [
+    "platform/tests/**",
+    "docs/**",
+    "platform/docs/**"
+   ]
+  }
+ ],
+ "noBrowser": "Another engineer is writing and running the browser tests in this tree right now: create no file anywhere inside the repository (no throwaway spec either), do not use port 3000, and do not rely on the shared Supabase services (the Data API on port 54321, its database on 54322): they may be emptied at any moment. Scripts of your own go under <scratch>/m5/review/ ; a database of your own is TEST_DATABASE_NAME=clipmode_secapp_test. Reading the code path end to end is the main method of this pass."
+}

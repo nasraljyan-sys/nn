@@ -1,0 +1,15 @@
+P1 transition {"ok":false,"code":"permission denied for schema internal","sqlstate":"42501"}
+P1 run_due {"ok":false,"code":"permission denied for schema internal","sqlstate":"42501"}
+P1 cmd_run_due_clips {"ok":false,"code":"permission denied for function cmd_run_due_clips","sqlstate":"42501"}
+P1 hidden col {"ok":false,"code":"permission denied for table clips","sqlstate":"42501"}
+P1 whole row {"ok":false,"code":"permission denied for table clips","sqlstate":"42501"}
+P1 filter {"ok":false,"code":"permission denied for table clips","sqlstate":"42501"}
+P1 reviews {"ok":true,"rows":[]}
+P1 snapshots (who recorded) {"ok":true,"rows":[{"recorded_by":"2f38672b-281c-47fd-a933-af798e58045a"}]}
+P1 snapshots brand {"ok":true,"rows":[{"recorded_by":"2f38672b-281c-47fd-a933-af798e58045a"}]}
+P2 invite {"ok":true,"rows":[{"value":{"token":"9d9dfc2a150152d87230e8e5a4708e8c0272cc77e9ff0e3a56171872db2b79b4","expires_at":"2026-12-30T20:05:55.221124+00:00","invitation_id":"6ae492b3-947f-4d97-bb9d-6fa6862c87e8"}}]}
+P2 accept {"ok":true,"rows":[{"value":{"aal":"aal1","email":"clipperx-a6077082@example.test","brands":[{"roles":["brand_member"],"org_id":"bc983b3c-1a1d-48bb-8404-367b0e509539","name_ar":"العلامة أ","name_en":null,"permissions":{"review_clips":true}}],"locale":"ar","status":"active","clipper":{"status":"appro
+P2 own opinion {"ok":true,"rows":[{"value":""}]}
+P2 queue [{"clip_id":"5181bea9-dae6-4fd3-96a0-a7aba65d93d1","opinion":"approve"},{"clip_id":"af6e4622-15ae-4444-bba5-14a2915ac2e1","opinion":null},{"clip_id":"f57f0393-f272-47e1-90e9-8afae19b88c0","opinion":"approve"}]
+P2 reviews [{"by_the_clipper":true,"reviewer_side":"brand","decision":"approve"}]
+P3 [{"at":"2026-12-23T20:05:55.378305+00:00","note":null,"side":"agency","by_name":null,"decision":"approve","by_system":false,"reason_code":null,"reason_label_ar":null,"reason_label_en":null},{"at":"2026-12-23T20:05:55.381933+00:00","note":"internal: views from a bot farm, signal F-12","side":"agency","by_name":null,"decision":"suspend","by_system":false,"reason_code":null,"reason_label_ar":null,"reason_label_en":null}]
