@@ -96,7 +96,7 @@ test.describe('reference screenshots', () => {
         await signIn(brandPage, owner.email);
         await shoot(brandPage, locale, width, [
           ['brand-home', '/brand'],
-          ['brand-section-not-built', '/brand/clips'],
+          ['brand-section-not-built', '/brand/reports'],
         ]);
         await brandPage.context().close();
 
@@ -113,7 +113,7 @@ test.describe('reference screenshots', () => {
         await shoot(adminPage, locale, width, [
           ['admin-home', '/admin'],
           ['admin-requests', '/admin/requests'],
-          ['admin-section-not-built', '/admin/review'],
+          ['admin-section-not-built', '/admin/settings'],
         ]);
         await adminPage.context().close();
       }

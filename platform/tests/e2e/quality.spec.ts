@@ -5,7 +5,8 @@ import { randomUUID } from 'node:crypto';
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { campaignScenes } from '../support/campaign-scenes';
-import { agencyMember, expect, grantOwner, makeApplicant, makeBrandOwner, makeClipper, PASSWORD, press, setUpAuthenticator, signIn, stackPool, test, uniqueEmail, visitor, watchConsole } from './fixtures';
+import { clipAt, verifiedAccount } from '../support/clip-world';
+import { agencyMember, as, expect, grantOwner, makeApplicant, makeBrandOwner, makeClipper, PASSWORD, press, setUpAuthenticator, signIn, stackPool, test, uniqueEmail, visitor, watchConsole } from './fixtures';
 
 const WIDTHS = [360, 768, 1440];
 
@@ -157,6 +158,37 @@ test.describe('quality of every screen', () => {
       await signIn(applicant, (await makeApplicant()).email);
       await check(applicant, '/clipper/campaigns', locale);
       await applicant.context().close();
+    });
+
+    test(`clips and accounts, for all three (${locale})`, async ({ page, browser }) => {
+      test.setTimeout(240_000);
+      const { campaignId, clipId: waiting, people, orgId } = await clipAt('submitted', { opinion: 'reject' });
+      const world = { campaignId, orgId, people } as never;
+      const { clipId: toFix } = await clipAt('needs_changes', { world });
+      const { clipId: rejected } = await clipAt('rejected', { world });
+      await verifiedAccount(people.clipper, 'youtube');
+      const add = (platform: string, handle: string) => as<{ account_id: string }>(people.clipper, 'cmd_social_account_add', { p_platform: platform, p_handle: handle, p_consent_version: 'test' });
+      await add('snapchat', `snap_${Date.now().toString().slice(-8)}`);
+      const { account_id: asked } = await add('instagram', `insta_${Date.now().toString().slice(-8)}`);
+      await as(people.clipper, 'cmd_social_account_request_check', { p_account: asked });
+
+      await signIn(page, people.clipper.email);
+      for (const path of ['/clipper/clips', '/clipper/clips/submit', `/clipper/clips/${toFix}`, `/clipper/clips/${rejected}`, '/clipper/accounts', `/clipper/campaigns/${campaignId}`]) await check(page, path, locale);
+
+      const { page: client } = await visitor(browser);
+      await signIn(client, people.client.email);
+      await check(client, '/brand/clips', locale);
+      await client.context().close();
+
+      const { page: reviewer } = await visitor(browser);
+      await agencyMember(reviewer, ['reviewer']);
+      for (const path of ['/admin/review', `/admin/review/${waiting}`, '/admin/accounts']) await check(reviewer, path, locale);
+      await reviewer.setViewportSize({ width: 360, height: 800 });
+      await reviewer.goto(`${locale === 'en' ? '/en' : ''}/admin/review/${waiting}`);
+      await press(reviewer.locator('main [aria-haspopup="dialog"]').last());
+      await expect(reviewer.getByRole('dialog')).toBeVisible();
+      expect(await violations(reviewer), `${locale} rejection dialog`).toEqual([]);
+      await reviewer.context().close();
     });
 
     test(`clipper and agency screens (${locale})`, async ({ page, browser }) => {

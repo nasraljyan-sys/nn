@@ -294,6 +294,18 @@ only the campaign bucket today; widen that check deliberately, never with a free
 - A new dashboard section: add or update its line in `lib/panel/nav.ts` (`built: true` when
   its page exists) and its texts under `panel.<panel>.sections.<key>`.
 
+### 4.1 Clips and social accounts
+
+- A submitted address is text. The database reads it (`function`), `lib/clips/link.ts`
+  gives the same reading as a hint, and both are tested on one list (`supabase/tests/clip-links.ts`):
+  change the three together. Nothing on the server ever opens such an address.
+- Show it with `components/clips/clip-link.tsx` only: a plain link in a new tab, no preview.
+- A clip changes state through `internal.clip_transition` and nothing else.
+- A clip is read through the reader of the side that asks (`clip_review_queue`, `clip_detail`,
+  `clipper_clips`, `brand_clips`), never from the table.
+- A decision that needs a reason uses `DecisionDialog` with `reasonsFor(decision, side, codes)`.
+- Tests get a clip in any state from `clipAt()` in `tests/support/clip-world.ts`.
+
 ## 5. Texts
 
 - No text in a component. Each section of the interface has its own pair of files:
