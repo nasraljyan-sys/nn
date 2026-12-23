@@ -14,11 +14,11 @@ import { FileField } from '@/components/ui/field';
 const MB = 1024 * 1024;
 
 /**
- * The proof of a reading: one picture or recording, sent to private storage as soon as it is
+ * A proof (of a reading, or of a clip's audience): one picture or recording, sent to private storage as soon as it is
  * chosen. What the form then posts is where it was put (`name="proof"`), never the file; the
  * server looks inside it before the reading is recorded.
  */
-export function ProofField({ clipId, rules, error }: { clipId: string; rules: UploadRules; error?: string }) {
+export function ProofField({ clipId, rules, error, label, hint }: { clipId: string; rules: UploadRules; error?: string; label?: string; hint?: string }) {
   const t = useTranslations('adminViews.proof');
   const locale = useLocale();
   const reasonOf = useRefusalText();
@@ -66,8 +66,8 @@ export function ProofField({ clipId, rules, error }: { clipId: string; rules: Up
       <FileField
         id={`${id}-proof`}
         name="proof_file"
-        label={t('label')}
-        hint={t('hint', { image: formatFileSize(rules.limits_mb.image * MB, locale), video: formatFileSize(rules.limits_mb.video * MB, locale) })}
+        label={label ?? t('label')}
+        hint={hint ?? t('hint', { image: formatFileSize(rules.limits_mb.image * MB, locale), video: formatFileSize(rules.limits_mb.video * MB, locale) })}
         accept={rules.types.join(',')}
         error={path === '' ? error : undefined}
         required

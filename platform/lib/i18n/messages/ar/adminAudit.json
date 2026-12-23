@@ -105,7 +105,13 @@
     "template_reset": "أُعيد نص إشعار جاهز",
     "article_saved": "حُفظت مادة محتوى",
     "article_published": "نُشرت مادة محتوى",
-    "article_unpublished": "أُلغي نشر مادة محتوى"
+    "article_unpublished": "أُلغي نشر مادة محتوى",
+    "audience_accepted": "قُبل إثبات جمهور",
+    "audience_refused": "لم يُقبل إثبات جمهور",
+    "audience_sent": "أُرسل إثبات جمهور",
+    "erasure_cancelled": "أُلغي طلب حذف حساب",
+    "erasure_done": "حُذف حساب",
+    "erasure_requested": "طُلب حذف حساب"
   },
   "groups": {
     "campaign": "الحملات",
@@ -131,7 +137,9 @@
     "ledger": "الدفتر المالي",
     "ticket": "الدعم",
     "article": "المحتوى",
-    "template": "نصوص الإشعارات"
+    "template": "نصوص الإشعارات",
+    "audience": "إثباتات الجمهور",
+    "erasure": "حذف الحسابات"
   },
   "title": "سجل التدقيق",
   "lead": "من فعل ماذا ومتى، في كل عملية حساسة.",

@@ -1,13 +1,16 @@
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import { clipAudience } from '@/lib/audience/data';
 import { requireClipper } from '@/lib/auth/guards';
 import { pageStart, type PageProps } from '@/lib/auth/page';
+import { uploadRules } from '@/lib/campaigns/data';
 import { clipDetail, clipTitle } from '@/lib/clips/data';
 import { clipperClipView } from '@/lib/clips/offers';
 import { clipResults } from '@/lib/results/data';
 import { namedIn, panelMetadata } from '@/lib/panel/metadata';
 import { isUuid } from '@/lib/validation/campaigns';
 import { MyAppeal } from '@/components/appeals/my-appeal';
+import { AudienceCard } from '@/components/audience/audience-card';
 import { ClipStage } from '@/components/clipper-clips/clip-stage';
 import { ResubmitForm } from '@/components/clipper-clips/resubmit-form';
 import { ClipFacts } from '@/components/clips/clip-facts';
@@ -35,7 +38,7 @@ export default async function ClipperClipPage(props: PageProps<{ id: string }>) 
   const id = params.id;
   const context = await requireClipper(`/clipper/clips/${id}`);
   if (!isUuid(id)) notFound();
-  const [detail, results] = await Promise.all([clipDetail(id), clipResults(id)]);
+  const [detail, results, audience, rules] = await Promise.all([clipDetail(id), clipResults(id), clipAudience(id), uploadRules()]);
   if (detail?.audience !== 'clipper' || !results) notFound();
   const { clip, campaign, account, rounds } = detail;
   const view = clipperClipView(detail, new Date());
@@ -82,6 +85,7 @@ export default async function ClipperClipPage(props: PageProps<{ id: string }>) 
           </Card>
         </section>
       ) : null}
+      <AudienceCard side="clipper" clipId={id} audience={audience} rules={rules} locale={locale} />
       {earned ? <ClipResultsCard results={results} locale={locale} /> : null}
       <Card title={t('clip')}>
         <ClipLink url={clip.url} platform={clip.platform} />

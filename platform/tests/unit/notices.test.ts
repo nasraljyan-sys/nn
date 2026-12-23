@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { messages } from '@/lib/i18n/messages';
 import { eventKeyOf, eventKinds, eventPanels, linkOf } from '@/lib/notices/vocabulary';
@@ -12,11 +12,16 @@ vi.mock('@/lib/env.server', () => ({ serverEnv: () => env }));
 const { deliverEmails } = await import('@/lib/notices/deliver');
 
 const sql = readFileSync('supabase/migrations/20261222002800_notices_support.sql', 'utf8');
+// The latest migration that writes the list of events.
+const events = readdirSync('supabase/migrations')
+  .sort()
+  .map((name) => readFileSync(`supabase/migrations/${name}`, 'utf8'))
+  .findLast((text) => text.includes('function internal.notification_events()')) as string;
 const id = 'b3b2c1a0-1111-4222-8333-444455556666';
 
 describe('the events a person is told of', () => {
   it('are those of the database, each with its name in both languages', () => {
-    const list = sql.slice(sql.indexOf('function internal.notification_events()'));
+    const list = events.slice(events.indexOf('function internal.notification_events()'));
     const inDatabase = [...list.slice(0, list.indexOf('$$;')).matchAll(/\('([a-z_]+\.[a-z_0-9]+)', '([a-z]+)'/g)];
     expect(inDatabase.map(([, kind]) => kind).sort()).toEqual([...eventKinds].sort());
     expect([...new Set(inDatabase.map(([, , panel]) => panel))].sort()).toEqual([...eventPanels].sort());

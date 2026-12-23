@@ -310,6 +310,11 @@ export async function buildWorld(db: Db, existingUsers: Partial<World['users']> 
     );
   }
   await db.query(`insert into public.platform_reads (clip_id) select id from public.clips limit 1`);
+  // The clipper's proof of audience: theirs, and still only the agency's to open.
+  const audience = await id(db, `insert into public.files (bucket, path, mime, size_bytes, purpose) values ('view-proofs', 'world/audience', 'video/mp4', 1, 'audience_proof') returning id`);
+  label(audience, 'fAudience');
+  await db.query(`insert into public.audience_proofs (clip_id, file_id) values ($1, $2)`, [clipIds.X, audience]);
+  await db.query(`insert into public.erasure_requests (user_id) values ($1)`, [users.clipperX]);
   await db.query(`insert into public.email_deliveries (notification_id) select id from public.notifications where user_id = $1`, [users.ownerA]);
   await db.query(`insert into public.notification_templates (key, subject_ar, body_ar) values ('test.template', 'عنوان', 'نص')`);
   await db.query(

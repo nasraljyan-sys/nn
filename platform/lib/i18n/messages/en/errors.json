@@ -88,5 +88,6 @@
   "WITHDRAWAL_BELOW_MINIMUM": "The amount is below the least that can be withdrawn.",
   "BALANCE_INSUFFICIENT": "The amount is more than the balance.",
   "REFUND_OPEN": "This client has a refund that is not finished. Complete or cancel it first.",
-  "NOTHING_DUE": "Nothing is due now: either it was paid, or the campaign is not settled yet."
+  "NOTHING_DUE": "Nothing is due now: either it was paid, or the campaign is not settled yet.",
+  "ERASURE_BLOCKED": "The account cannot be erased until its balance, withdrawal, appeal or unsettled campaign is finished."
 }

@@ -25,6 +25,8 @@ import type { Database } from './database.types';
  *     what became of each. Called only by lib/notices/deliver.ts.
  *   - claimPlatformReads, platformReadDone: the clips whose turn it is to be read from their
  *     platform, and what it answered. Called only by lib/platforms/sync.ts.
+ *   - closeLogin: removing the sign-in of a person whose account the owner has just erased (BR §10).
+ *     Called only by lib/account/actions.ts, with a person the database itself named.
  *   - listStaleUploads, runDueCampaigns, runDueClips, runDueRewards, runReconciliation: periodic work nobody in
  *     particular asks for. Called only by lib/campaigns/upkeep.ts, which also uses discardUpload.
  * Payment webhooks will be added here in their module.
@@ -307,4 +309,22 @@ export async function platformReadDone(clipId: string, answer: { views: number; 
   });
   if (error) console.error('platform reading not recorded', error.message);
   return data === 'approved' || data === 'waiting';
+}
+
+/**
+ * Removes the sign-in of an erased person: the email, the password and every session. Needs the
+ * secret key: only the sign-in service holds them. The row itself stays, emptied, because the
+ * books point at it. True when nothing is left and that is written down; the owner's list offers
+ * it again otherwise.
+ */
+export async function closeLogin(userId: string): Promise<boolean> {
+  const system = systemClient();
+  const { error } = await system.auth.admin.deleteUser(userId, true);
+  if (error && error.status !== 404) {
+    console.error('sign-in not removed', error.message);
+    return false;
+  }
+  const { data, error: unnoted } = await system.rpc('cmd_login_closed', { p_user: userId });
+  if (unnoted) console.error('removal of a sign-in not recorded', unnoted.message);
+  return data === true;
 }

@@ -174,8 +174,15 @@ test.describe('quality of every screen', () => {
       const { account_id: asked } = await add('instagram', `insta_${Date.now().toString().slice(-8)}`);
       await as(people.clipper, 'cmd_social_account_request_check', { p_account: asked });
 
+      // The campaign asks about the audience: one clip with an empty form, one with a proof to judge.
+      await stackPool().query(`update public.campaigns set audience_rule = '"نصف المشاهدين على الأقل في السعودية"' where id = $1`, [campaignId]);
+      await stackPool().query(
+        `with f as (insert into public.files (bucket, path, campaign_id, mime, size_bytes, purpose) values ('view-proofs', $1 || '/quality', $2, 'video/mp4', 1000, 'audience_proof') returning id)
+         insert into public.audience_proofs (clip_id, file_id, note) select $1::uuid, id, 'آخر 28 يوماً' from f`,
+        [waiting, campaignId],
+      );
       await signIn(page, people.clipper.email);
-      for (const path of ['/clipper/clips', '/clipper/clips/submit', `/clipper/clips/${toFix}`, `/clipper/clips/${rejected}`, '/clipper/accounts', `/clipper/campaigns/${campaignId}`]) await check(page, path, locale);
+      for (const path of ['/clipper/clips', `/clipper/clips/${waiting}`, '/clipper/clips/submit', `/clipper/clips/${toFix}`, `/clipper/clips/${rejected}`, '/clipper/accounts', `/clipper/campaigns/${campaignId}`]) await check(page, path, locale);
 
       const { page: client } = await visitor(browser);
       await signIn(client, people.client.email);
@@ -316,7 +323,8 @@ test.describe('quality of every screen', () => {
            '{"goal":"تعريف بالمتجر","platforms":["tiktok","x"],"budget_range":"5k_20k","content_url":"https://example.com/a-long-address/that-must-wrap"}'::jsonb, 'ar')`,
         [uniqueEmail('lead')],
       );
-      for (const path of ['/admin', '/admin/requests', '/admin/team', '/admin/campaigns', '/admin/settings', '/admin/audit', '/account', '/mfa']) await check(admin, path, locale);
+      await stackPool().query('insert into public.erasure_requests (user_id) values ($1)', [clipper.id]);
+      for (const path of ['/admin', '/admin/requests', '/admin/team', '/admin/campaigns', '/admin/settings', '/admin/audit', '/admin/deletions', '/account', '/mfa']) await check(admin, path, locale);
       await admin.setViewportSize({ width: 1440, height: 800 });
       await admin.goto(locale === 'en' ? '/en/admin/requests' : '/admin/requests');
       await admin.locator('main [aria-haspopup="dialog"]').first().click();

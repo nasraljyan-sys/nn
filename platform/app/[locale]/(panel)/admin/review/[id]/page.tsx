@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import { clipAudience } from '@/lib/audience/data';
 import { requireAgency } from '@/lib/auth/guards';
 import { pageStart, type PageProps } from '@/lib/auth/page';
 import { agencyHas } from '@/lib/auth/permissions';
@@ -13,6 +14,7 @@ import { AccountHint } from '@/components/admin-review/account-hint';
 import { ClipStage } from '@/components/admin-review/clip-stage';
 import { ClientOpinion } from '@/components/admin-review/client-opinion';
 import { DecideSection } from '@/components/admin-review/decide-section';
+import { AudienceCard } from '@/components/audience/audience-card';
 import { ClipFacts } from '@/components/clips/clip-facts';
 import { ClipLink } from '@/components/clips/clip-link';
 import { ClipRounds } from '@/components/clips/clip-rounds';
@@ -36,7 +38,7 @@ export default async function ReviewClipPage(props: PageProps<{ id: string }>) {
   await upkeep();
   const detail = await clipDetail(id);
   if (detail?.audience !== 'agency') notFound();
-  const [codes, next] = await Promise.all([reasonCodes(), nextWaitingClip(id)]);
+  const [codes, next, audience] = await Promise.all([reasonCodes(), nextWaitingClip(id), clipAudience(id)]);
   const { clip, campaign, account, clipper, rounds } = detail;
   const offers = agencyClipOffers({ status: clip.status, startedByMe: detail.review_started_by_me, startedByName: detail.review_started_by_name, roles: context.agency_roles });
   const t = await getTranslations('adminReview.clip');
@@ -78,6 +80,7 @@ export default async function ReviewClipPage(props: PageProps<{ id: string }>) {
       <Card title={t('instructions.title', { version: detail.instructions.version })} lead={t('instructions.lead')}>
         <VersionBody version={detail.instructions} locale={locale} />
       </Card>
+      <AudienceCard side="agency" clipId={id} audience={audience} locale={locale} />
       {campaign.client_can_review ? <ClientOpinion detail={detail} locale={locale} /> : null}
       <DecideSection clip={clip} offers={offers} codes={codes} nextId={next} locale={locale} />
       <Card title={t('rounds.title')}>

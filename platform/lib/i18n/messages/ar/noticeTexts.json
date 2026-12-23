@@ -115,6 +115,10 @@
     "ticket_message": "رسالة جديدة في تذكرة",
     "ticket_assigned": "أُسندت تذكرة",
     "ticket_answered": "ردّ الفريق على رسالة",
-    "ticket_resolved": "أُنهيت تذكرة"
+    "ticket_resolved": "أُنهيت تذكرة",
+    "audience_accepted": "قُبل إثبات جمهور",
+    "audience_refused": "لم يُقبل إثبات جمهور",
+    "audience_sent": "إثبات جمهور للمراجعة",
+    "erasure_requested": "طلب حذف حساب"
   }
 }

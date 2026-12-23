@@ -1,10 +1,12 @@
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/lib/i18n/navigation';
+import { myErasure } from '@/lib/account/data';
 import { disableMfaAction } from '@/lib/auth/actions';
 import { requireUser } from '@/lib/auth/guards';
 import { pageStart, type PageProps } from '@/lib/auth/page';
 import { panelMetadata } from '@/lib/panel/metadata';
 import { createClient } from '@/lib/supabase/server';
+import { EraseCard } from '@/components/account/erase-card';
 import { ProfileForm } from '@/components/auth/profile-form';
 import { Card, PanelShell, Stage } from '@/components/panel/panel-shell';
 import { ActionButton } from '@/components/ui/action-button';
@@ -14,12 +16,12 @@ import { StatusChip } from '@/components/ui/status-chip';
 export const generateMetadata = panelMetadata(null, ({ t }) => t('account.eyebrow'));
 
 export default async function AccountPage(props: PageProps) {
-  const { query } = await pageStart(props);
+  const { locale, query } = await pageStart(props);
   const context = await requireUser('/account');
   const t = await getTranslations('account');
   const tc = await getTranslations('auth.common');
   const supabase = await createClient();
-  const { data: profile } = await supabase.from('profiles').select('phone').eq('id', context.user_id).maybeSingle();
+  const [{ data: profile }, erasure] = await Promise.all([supabase.from('profiles').select('phone').eq('id', context.user_id).maybeSingle(), myErasure()]);
   const staff = context.agency_roles.length > 0;
 
   return (
@@ -74,6 +76,7 @@ export default async function AccountPage(props: PageProps) {
           </div>
         </div>
       </Card>
+      {erasure ? <EraseCard erasure={erasure} locale={locale} /> : null}
     </PanelShell>
   );
 }

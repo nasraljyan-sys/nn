@@ -93,7 +93,7 @@ export const fixedSettings = {
 
 /** The first part of an action's name in the audit log. */
 export const auditGroups = [
-  'campaign', 'clip', 'reading', 'reward', 'fraud', 'appeal', 'funding', 'withdrawal', 'payout_method', 'refund', 'invoice', 'ledger', 'clipper', 'social_account', 'client', 'team', 'account', 'setting', 'rejection_reason', 'inquiry', 'ticket', 'article', 'template', 'file',
+  'campaign', 'clip', 'reading', 'reward', 'fraud', 'appeal', 'funding', 'withdrawal', 'payout_method', 'refund', 'invoice', 'ledger', 'clipper', 'social_account', 'client', 'team', 'account', 'setting', 'rejection_reason', 'inquiry', 'ticket', 'article', 'template', 'file', 'audience', 'erasure',
 ] as const;
 
 /** Every action the database writes down. One that is not here is shown by its name. */
@@ -113,6 +113,7 @@ export const auditActions = [
   'template.reset', 'template.saved', 'ticket.assigned', 'ticket.closed', 'ticket.opened', 'ticket.resolved',
   'team.invite_accepted', 'team.invite_revoked', 'team.invited', 'team.member_removed', 'team.member_updated', 'team.owner_granted',
   'withdrawal.approved', 'withdrawal.cancelled', 'withdrawal.paid', 'withdrawal.rejected', 'withdrawal.requested',
+  'audience.accepted', 'audience.refused', 'audience.sent', 'erasure.cancelled', 'erasure.done', 'erasure.requested',
 ] as const;
 export type AuditAction = (typeof auditActions)[number];
 

@@ -20,5 +20,25 @@
   "mfaDisableYes": "Turn it off",
   "cancel": "Cancel",
   "passwordLead": "After the change, your sessions on other devices are closed.",
-  "passwordChange": "Change the password"
+  "passwordChange": "Change the password",
+  "erase": {
+    "title": "Erase your account",
+    "lead": "We erase your name, email, phone, accounts and conversations with support, and close your sign-in for good. The books, the audit trail and the links of clips you published stay, without your name.",
+    "ask": "Ask to erase my account",
+    "question": "Send a request to erase your account? You can take it back until we carry it out.",
+    "yes": "Send the request",
+    "sending": "Sending…",
+    "waiting": "You asked us to erase your account {when}. We carry it out after a review; it cannot be brought back afterwards.",
+    "cancel": "Cancel the request",
+    "cancelling": "Cancelling…",
+    "blocks": "It is carried out once this is finished:",
+    "block": {
+      "balance": "A rewards balance: withdraw it, or write to us if it is below the minimum.",
+      "withdrawal": "A withdrawal that has not been paid yet.",
+      "appeal": "An open appeal, or an amount owed after one.",
+      "campaign": "Clips of yours in a campaign that has not been settled.",
+      "client": "You are the only owner of a client account with a team, a campaign or a balance. Name another owner or write to us.",
+      "staff": "An account of the agency’s team."
+    }
+  }
 }

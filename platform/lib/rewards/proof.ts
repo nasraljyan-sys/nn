@@ -28,17 +28,8 @@ export async function prepareProof(person: PersonClient, input: { clipId: string
   return { ok: true, data: { path, uploadUrl: signed.signedUrl } };
 }
 
-/**
- * Looks inside a proof that was sent, and says what it is. Null when it may be registered.
- *
- * The path comes back from the browser, so the secret key is used only for someone who may
- * record a reading of this clip, and only at a path of this clip. Pointed at another
- * reviewer's upload it records a true statement about it, and the database then refuses the
- * reading. The object is deleted only for a fault of its own — not an accepted type, stored
- * under another, too large — with which nobody could ever register it.
- */
-export async function checkProof(person: PersonClient, clipId: string, path: string): Promise<ErrorCode | null> {
-  if (!isUuid(clipId) || !isUploadPath(path) || !path.startsWith(`${clipId}/`)) return 'UPLOAD_NOT_FOUND';
+/** Whether this person enters readings of the clip. */
+async function mayRecord(person: PersonClient, clipId: string): Promise<ErrorCode | null> {
   const { data, error } = await person.rpc('clip_reward_detail', { p_clip: clipId });
   if (error) {
     console.error('clip not readable', error.message);
@@ -46,7 +37,22 @@ export async function checkProof(person: PersonClient, clipId: string, path: str
   }
   const detail = clipRewardDetailOf(data);
   if (!detail) return 'NOT_FOUND';
-  if (!detail.can.record) return 'FORBIDDEN';
+  return detail.can.record ? null : 'FORBIDDEN';
+}
+
+/**
+ * Looks inside a proof that was sent, and says what it is. Null when it may be registered.
+ *
+ * The path comes back from the browser, so the secret key is used only for someone who may
+ * send a proof for this clip (`may`: a reading's, unless told otherwise), and only at a path of this clip. Pointed at another
+ * reviewer's upload it records a true statement about it, and the database then refuses the
+ * reading. The object is deleted only for a fault of its own — not an accepted type, stored
+ * under another, too large — with which nobody could ever register it.
+ */
+export async function checkProof(person: PersonClient, clipId: string, path: string, may: (person: PersonClient, clipId: string) => Promise<ErrorCode | null> = mayRecord): Promise<ErrorCode | null> {
+  if (!isUuid(clipId) || !isUploadPath(path) || !path.startsWith(`${clipId}/`)) return 'UPLOAD_NOT_FOUND';
+  const refused = await may(person, clipId);
+  if (refused !== null) return refused;
   const upload = await readUploadHead(PROOF_BUCKET, path);
   if (!upload) return 'UPLOAD_NOT_FOUND';
   const type = recogniseFileType(upload.head);

@@ -86,6 +86,8 @@ export const errorCodes = [
   'NOTHING_DUE',
   // The agency's administration (Module 8).
   'SETTING_LOCKED',
+  // Erasing an account (Module 12).
+  'ERASURE_BLOCKED',
 ] as const;
 export type ErrorCode = (typeof errorCodes)[number];
 

@@ -115,6 +115,10 @@
     "ticket_message": "A new message in a ticket",
     "ticket_assigned": "A ticket was assigned",
     "ticket_answered": "The team answered a message",
-    "ticket_resolved": "A ticket was solved"
+    "ticket_resolved": "A ticket was solved",
+    "audience_accepted": "A proof of audience was accepted",
+    "audience_refused": "A proof of audience was not accepted",
+    "audience_sent": "A proof of audience to review",
+    "erasure_requested": "A request to erase an account"
   }
 }

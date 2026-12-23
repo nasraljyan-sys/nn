@@ -1,0 +1,35 @@
+{
+  "title": "Proof of audience",
+  "lead": "This campaign asks for a certain audience. A person reviews the proof; nothing is checked automatically.",
+  "rule": "The campaign’s condition",
+  "status": {
+    "waiting": "Waiting for review",
+    "accepted": "Accepted",
+    "refused": "Not accepted"
+  },
+  "sentOn": "Sent {when}",
+  "answer": "The reviewer’s answer",
+  "decidedOn": "Answered {when}",
+  "decidedBy": "Reviewed by <name></name> {when}",
+  "form": {
+    "file": "The recording or picture",
+    "hint": "Record your account’s analytics, showing where viewers are, the account name and the date. MP4 or MOV up to {video}, or a picture up to {image}.",
+    "note": "A note to the reviewer",
+    "submit": "Send the proof",
+    "sending": "Sending…",
+    "who": "Only the agency’s team sees it, and it is deleted when its keeping period ends."
+  },
+  "none": "The clipper has not sent a proof yet.",
+  "agencyLead": "Look at it before you decide on the clip. Accepting it changes neither the clip’s state nor its reward.",
+  "untitled": "Proof of audience",
+  "removed": "The file was deleted when its keeping period ended.",
+  "accept": "Accept the proof",
+  "acceptAsk": "Does the file prove the campaign’s condition?",
+  "refuse": "Do not accept",
+  "refuseTitle": "Not accepting the proof",
+  "refuseBody": "The clipper gets your reason as written, and may send another proof.",
+  "reason": "Reason",
+  "reasonHint": "For example: the date is not visible in the recording",
+  "saving": "Saving…",
+  "cancel": "Go back"
+}

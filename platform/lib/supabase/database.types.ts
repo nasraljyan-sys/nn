@@ -55,6 +55,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"audience_proofs": {
+                  Row: {
+                    "clip_id": string,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"file_id": string,"id": string,"note": string | null,"status": string,"submitted_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "clip_id": string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"file_id": string,"id"?: string,"note"?: string | null,"status"?: string,"submitted_at"?: string
+                  }
+                  Update: {
+                    "clip_id"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"file_id"?: string,"id"?: string,"note"?: string | null,"status"?: string,"submitted_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "audience_proofs_clip_id_fkey"
+      columns: ["clip_id"]
+isOneToOne: false
+      referencedRelation: "clips"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "audience_proofs_decided_by_fkey"
+      columns: ["decided_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "audience_proofs_file_id_fkey"
+      columns: ["file_id"]
+isOneToOne: true
+      referencedRelation: "files"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"audit_log": {
                   Row: {
                     "action": string,"actor_id": string | null,"actor_role": string | null,"after": Json | null,"at": string,"before": Json | null,"entity": string,"entity_id": string | null,"id": number,"ip": unknown,"request_id": string | null,"user_agent": string | null
@@ -444,6 +476,32 @@ isOneToOne: false
       columns: ["notification_id"]
 isOneToOne: true
       referencedRelation: "notifications"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"erasure_requests": {
+                  Row: {
+                    "closed_at": string | null,"done_by": string | null,"id": string,"login_closed_at": string | null,"requested_at": string,"status": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "closed_at"?: string | null,"done_by"?: string | null,"id"?: string,"login_closed_at"?: string | null,"requested_at"?: string,"status"?: string,"user_id": string
+                  }
+                  Update: {
+                    "closed_at"?: string | null,"done_by"?: string | null,"id"?: string,"login_closed_at"?: string | null,"requested_at"?: string,"status"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "erasure_requests_done_by_fkey"
+      columns: ["done_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "erasure_requests_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
                   ]
@@ -1573,6 +1631,9 @@ isOneToOne: false
               "client_ar": string,"client_en": string,"is_simulated": boolean,"open_refund": boolean,"org_id": string,"refundable": number
             }[]
                            },
+"clip_audience":
+{ Args: { "p_clip": string }; Returns: Json
+                           },
 "clip_counts":
 { Args: { "p_campaign"?: string,"p_org"?: string,"p_side": string }; Returns: Json
                            },
@@ -1630,6 +1691,9 @@ isOneToOne: false
 "cmd_accept_invite":
 { Args: { "p_full_name"?: string,"p_token": string }; Returns: Json
                            },
+"cmd_account_erase":
+{ Args: { "p_request": string }; Returns: string
+                           },
 "cmd_appeal_decide":
 { Args: { "p_appeal": string,"p_note": string,"p_outcome": string }; Returns: Json
                            },
@@ -1647,6 +1711,12 @@ isOneToOne: false
                            },
 "cmd_article_save":
 { Args: { "p_audience": Database["public"]['Enums']["article_audience"],"p_body_ar": string,"p_body_en": string,"p_id": string,"p_sort": number,"p_title_ar": string,"p_title_en": string }; Returns: string
+                           },
+"cmd_audience_proof_decide":
+{ Args: { "p_accepted": boolean,"p_note": string,"p_proof": string }; Returns: undefined
+                           },
+"cmd_audience_proof_submit":
+{ Args: { "p_clip": string,"p_note": string,"p_path": string }; Returns: string
                            },
 "cmd_campaign_activate":
 { Args: { "p_campaign": string }; Returns: undefined
@@ -1779,6 +1849,12 @@ isOneToOne: false
               "body": string,"email": string,"link": string,"locale": string,"notification_id": string,"subject": string
             }[]
                            },
+"cmd_erasure_cancel":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"cmd_erasure_request":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
 "cmd_file_attest":
 { Args: { "p_bucket": string,"p_mime": string,"p_path": string,"p_size": number }; Returns: undefined
                            },
@@ -1814,6 +1890,9 @@ isOneToOne: false
                            },
 "cmd_ledger_export":
 { Args: { "p_from": string,"p_to": string }; Returns: Json
+                           },
+"cmd_login_closed":
+{ Args: { "p_user": string }; Returns: boolean
                            },
 "cmd_notifications_read":
 { Args: { "p_id"?: string,"p_panel"?: string }; Returns: string
@@ -1946,6 +2025,11 @@ isOneToOne: false
 "cmd_withdrawal_request":
 { Args: { "p_amount": number,"p_idempotency_key": string,"p_method": string }; Returns: string
                            },
+"erasure_requests_list":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "blocks": (string)[],"clients": (string)[],"clipper": boolean,"closed_at": string,"email": string,"full_name": string,"login_closed": boolean,"request_id": string,"requested_at": string,"status": string,"user_id": string
+            }[]
+                           },
 "expired_proofs":
 { Args: Record<PropertyKey, never>; Returns: {
               "bucket": string,"file_id": string,"path": string
@@ -1971,6 +2055,9 @@ isOneToOne: false
             }[]
                            },
 "ledger_overview":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"my_erasure":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
 "my_notifications":

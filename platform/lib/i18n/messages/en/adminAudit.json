@@ -105,7 +105,13 @@
     "template_reset": "Notification text restored",
     "article_saved": "Content item saved",
     "article_published": "Content item published",
-    "article_unpublished": "Content item unpublished"
+    "article_unpublished": "Content item unpublished",
+    "audience_accepted": "A proof of audience was accepted",
+    "audience_refused": "A proof of audience was refused",
+    "audience_sent": "A proof of audience was sent",
+    "erasure_cancelled": "A request to erase an account was cancelled",
+    "erasure_done": "An account was erased",
+    "erasure_requested": "An account’s erasure was requested"
   },
   "groups": {
     "campaign": "Campaigns",
@@ -131,7 +137,9 @@
     "ledger": "Ledger",
     "ticket": "Support",
     "article": "Content",
-    "template": "Notification texts"
+    "template": "Notification texts",
+    "audience": "Proofs of audience",
+    "erasure": "Account erasure"
   },
   "title": "Audit log",
   "lead": "Who did what, and when, for every sensitive act.",

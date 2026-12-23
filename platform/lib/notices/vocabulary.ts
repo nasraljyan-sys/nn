@@ -18,7 +18,7 @@ export const eventKinds = [
   'campaign.budget_70', 'campaign.budget_90', 'clip.awaiting_opinion', 'invoice.issued', 'refund.completed', 'refund.carried', 'campaign.cancelled',
   'inquiry.received', 'clipper.applied', 'campaign.submitted', 'campaign.awaiting_funding', 'campaign.funded', 'campaign.pause_requested', 'campaign.assigned',
   'fraud.flag_opened', 'appeal.opened', 'appeal.owed', 'withdrawal.requested', 'payout_method.added', 'refund.requested', 'reward.reversal_shortfall', 'ledger.mismatch',
-  'ticket.opened', 'ticket.message', 'ticket.assigned', 'ticket.answered', 'ticket.resolved',
+  'ticket.opened', 'ticket.message', 'ticket.assigned', 'ticket.answered', 'ticket.resolved', 'audience.accepted', 'audience.refused', 'audience.sent', 'erasure.requested',
 ] as const;
 export type EventKind = (typeof eventKinds)[number];
 

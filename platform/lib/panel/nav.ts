@@ -34,6 +34,7 @@ const admin: NavItem[] = [
   { key: 'team', icon: 'user' },
   { key: 'settings', icon: 'sliders', roles: [] },
   { key: 'audit', icon: 'search', roles: [] },
+  { key: 'deletions', icon: 'bin', roles: [] },
 ];
 
 const brand: NavItem[] = [

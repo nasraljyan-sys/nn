@@ -18,6 +18,7 @@ import ar_adminViews from './ar/adminViews.json';
 import ar_adminWithdrawals from './ar/adminWithdrawals.json';
 import ar_appeals from './ar/appeals.json';
 import ar_application from './ar/application.json';
+import ar_audience from './ar/audience.json';
 import ar_auth from './ar/auth.json';
 import ar_billing from './ar/billing.json';
 import ar_brandCampaigns from './ar/brandCampaigns.json';
@@ -30,6 +31,7 @@ import ar_clipperClips from './ar/clipperClips.json';
 import ar_clipperWithdrawals from './ar/clipperWithdrawals.json';
 import ar_clips from './ar/clips.json';
 import ar_common from './ar/common.json';
+import ar_deletions from './ar/deletions.json';
 import ar_envBanner from './ar/envBanner.json';
 import ar_errors from './ar/errors.json';
 import ar_fieldErrors from './ar/fieldErrors.json';
@@ -72,6 +74,7 @@ import en_adminViews from './en/adminViews.json';
 import en_adminWithdrawals from './en/adminWithdrawals.json';
 import en_appeals from './en/appeals.json';
 import en_application from './en/application.json';
+import en_audience from './en/audience.json';
 import en_auth from './en/auth.json';
 import en_billing from './en/billing.json';
 import en_brandCampaigns from './en/brandCampaigns.json';
@@ -84,6 +87,7 @@ import en_clipperClips from './en/clipperClips.json';
 import en_clipperWithdrawals from './en/clipperWithdrawals.json';
 import en_clips from './en/clips.json';
 import en_common from './en/common.json';
+import en_deletions from './en/deletions.json';
 import en_envBanner from './en/envBanner.json';
 import en_errors from './en/errors.json';
 import en_fieldErrors from './en/fieldErrors.json';
@@ -129,6 +133,7 @@ export const messages = {
     adminWithdrawals: ar_adminWithdrawals,
     appeals: ar_appeals,
     application: ar_application,
+    audience: ar_audience,
     auth: ar_auth,
     billing: ar_billing,
     brandCampaigns: ar_brandCampaigns,
@@ -141,6 +146,7 @@ export const messages = {
     clipperWithdrawals: ar_clipperWithdrawals,
     clips: ar_clips,
     common: ar_common,
+    deletions: ar_deletions,
     envBanner: ar_envBanner,
     errors: ar_errors,
     fieldErrors: ar_fieldErrors,
@@ -185,6 +191,7 @@ export const messages = {
     adminWithdrawals: en_adminWithdrawals,
     appeals: en_appeals,
     application: en_application,
+    audience: en_audience,
     auth: en_auth,
     billing: en_billing,
     brandCampaigns: en_brandCampaigns,
@@ -197,6 +204,7 @@ export const messages = {
     clipperWithdrawals: en_clipperWithdrawals,
     clips: en_clips,
     common: en_common,
+    deletions: en_deletions,
     envBanner: en_envBanner,
     errors: en_errors,
     fieldErrors: en_fieldErrors,

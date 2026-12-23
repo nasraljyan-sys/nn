@@ -67,6 +67,9 @@
       },
       "notifications": {
         "nav": "الإشعارات"
+      },
+      "deletions": {
+        "nav": "طلبات الحذف"
       }
     },
     "home": {
