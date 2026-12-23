@@ -124,6 +124,7 @@
     "text": "Coming in later modules: {items}.",
     "items": {
       "clips": "clips and their review",
+      "appeal": "appealing a rejected clip",
       "views": "views",
       "earnings": "rewards",
       "invoices": "invoices",

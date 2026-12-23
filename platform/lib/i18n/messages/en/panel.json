@@ -30,6 +30,10 @@
         "nav": "Review queue",
         "what": "Submitted clips awaiting a decision: accept, request an edit, or reject with a reason."
       },
+      "accounts": {
+        "nav": "Account checks",
+        "what": "Clippers' accounts waiting for a manual check of who owns them."
+      },
       "views": {
         "nav": "Views",
         "what": "Entering view readings with their proof, and approving them."

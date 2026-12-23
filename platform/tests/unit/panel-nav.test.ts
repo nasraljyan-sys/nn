@@ -28,8 +28,8 @@ describe('dashboard navigation', () => {
   });
 
   it('treats only unbuilt sections as planned', () => {
-    expect(plannedSection('admin', 'review')).toBeTruthy();
-    expect(plannedSection('brand', 'clips')).toBeTruthy();
+    expect(plannedSection('admin', 'views')).toBeTruthy();
+    expect(plannedSection('brand', 'reports')).toBeTruthy();
     expect(plannedSection('clipper', 'earnings')).toBeTruthy();
     expect(plannedSection('admin', 'team')).toBeNull();
     expect(plannedSection('admin', 'requests')).toBeNull();
@@ -69,6 +69,18 @@ describe('dashboard navigation', () => {
     expect(shown(['finance'])).toEqual(['campaigns']);
     expect(shown(['community'])).toEqual(['clippers']);
     expect(shown(['reviewer'])).toEqual([]);
+  });
+
+  it('shows the review queue and the account checks to the roles that work in them', () => {
+    const shown = (roles: string[]) =>
+      navOf('admin', context({ agency_roles: roles as SessionContext['agency_roles'] }))
+        .map((item) => item.key)
+        .filter((key) => key === 'review' || key === 'accounts');
+    expect(shown(['agency_owner'])).toEqual(['review', 'accounts']);
+    expect(shown(['reviewer'])).toEqual(['review', 'accounts']);
+    expect(shown(['campaign_manager'])).toEqual(['review']);
+    expect(shown(['community'])).toEqual(['accounts']);
+    expect(shown(['finance'])).toEqual([]);
   });
 
   it('shows campaigns to every member of a client and to every clipper', () => {

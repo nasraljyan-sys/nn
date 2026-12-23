@@ -106,6 +106,42 @@ Wrong or unclear in the brief:
 - clip-submission.test.ts (D0a's file): one assertion ('nothing goes to the agency or the clipper for a submitted clip') now counts only the test world's people, because my two-session tests commit decision notifications while that file runs. Not weakened for the world it tests.
 - world.ts: clip X gains one brand opinion row, so the access-matrix line for clip_reviews is labelled by clip and side.
 
+## F1a — server layer, pure part — finished
+
+The pure part of Module 5's server layer is built and uncommitted in the working tree.
+
+What exists now:
+- 15 new error codes, plus exact sentences for the four codes whose detail is known.
+- The input schemas for clips and social accounts.
+- lib/clips/{vocabulary,types,tones,narrow,offers,link,time}.ts.
+- The clips texts in both languages, the five empty text sections and the regenerated index.
+- The navigation change (no new entry marked built) and eight unit test files, five new and three changed.
+
+The TypeScript link reader gives the database's expected answer for all 149 rows of clip-links.ts that it can be handed. Typecheck, lint, conventions and the whole unit suite pass. Memory held no notes; nothing here comes from it.
+
+**For other slices:**
+
+- F1b: the schemas answer camelCase names. clipSubmitInput { campaignId, accountId, url }; clipResubmitInput { clipId, note }; clipDecisionInput and clientOpinionInput { clipId, decision, reasonCode, note }; accountAddInput { platform, handle }; accountIdInput { accountId }; accountCheckInput { accountId, verified, note }.
+- F1b: settled() already carries detail, retryAfterSeconds and fields of a refused command through failureOf; nothing to add. submittedOf reads the answer of cmd_clip_submit.
+- F1b: use the functions of lib/clips/narrow.ts on every row (null means unreadable or no access). clipDetailOf(null) is null.
+- F2 and all screens: useFormMessages (and so useAnswer) picks the exact sentence of a known detail by itself. sentenceKeyOf(failure) is there for code that reads the errors texts directly.
+- F2: opinionTone has the key none for a null opinion.
+- U1: readClipLink is for the hint only. fieldOfCode(code) names the field to mark. The sentence of a hint is errors[reading.problem].
+- U1: clipperClipView(detail, now) takes the clipper's detail. submitStandingOf(row, standing, now) needs starts_at too, which clipper_campaigns has.
+- U3: ReasonDialog posts reason, whose shared sentence says 3 to 1,000 characters, but a check note may hold at most 500 (as in the database). Say "at most 500" in the dialog's reasonHint.
+- U3: the limit on adding accounts is per day, so RATE_LIMITED can say up to 1440 minutes.
+- IT: set built: true on admin/review, admin/accounts, brand/clips, clipper/clips and clipper/accounts. panel-nav.test.ts needs no change for that.
+- Module 6: suspend and reinstate review rows are left out of a clip's rounds until reviewDecisions in lib/clips/vocabulary.ts (and the texts under clips.decision and clips.decided) gain them. clips.status already covers suspended and reversed.
+
+**Deviations from the brief:**
+
+- The agency entry accounts was added to the menu without built: true. Reviewer, community and owner now see one more item that opens the planned page, and a campaign manager now sees review. U3 needs the entry for its page titles, because panelMetadata looks the section up in the menu.
+- failureOf also answers fields: { handle | platform: 'INVALID' } when the database refuses with VALIDATION_FAILED and one of those two words as detail (cmd_social_account_add only). Otherwise a pasted address that is not a profile would leave no field marked. Any other detail is still dropped.
+- Beyond the brief's list: vocabulary.ts exports reasonKinds; types.ts exports LinkProblem and Submitted; offers.ts exports clipperClipViews, ClipperClipView, AccountOffer, agencyClipOfferNames and AgencyClipOffer; errors.ts exports the type Refusal.
+- The reason code is matched exactly as posted, not trimmed: ' R1' and 'r1' name reason_code as wrong, as the contract demands.
+- panel-nav.test.ts: the two "planned" expectations moved to admin/views and brand/reports as the brief says, so they hold before and after the integration slice.
+- The Arabic note sentences write 1,000 instead of the brief's 1000, as every other sentence does.
+
 # Notes from the lead
 
 

@@ -1,0 +1,48 @@
+{
+  "status": {
+    "submitted": "بانتظار المراجعة",
+    "in_review": "قيد المراجعة",
+    "needs_changes": "بحاجة لتعديل",
+    "approved": "مقبول",
+    "rejected": "مرفوض",
+    "suspended": "معلَّق للتحقق",
+    "reversed": "أُلغي قبوله"
+  },
+  "accountState": {
+    "unverified": "غير موثَّق",
+    "waiting": "بانتظار التحقق",
+    "refused": "لم يجتز التحقق",
+    "verified": "موثَّق"
+  },
+  "decision": {
+    "approve": "قبول",
+    "request_changes": "طلب تعديل",
+    "reject": "رفض"
+  },
+  "decided": {
+    "approve": "قُبل",
+    "request_changes": "طُلب تعديله",
+    "reject": "رُفض",
+    "expired": "انتهت مهلة التعديل"
+  },
+  "opinion": {
+    "approve": "العميل يقبله",
+    "reject": "العميل يرفضه",
+    "none": "لا رأي للعميل بعد"
+  },
+  "show": {
+    "all": "الكل",
+    "waiting": "بانتظار القرار",
+    "needs_changes": "بحاجة لتعديل",
+    "approved": "مقبولة",
+    "rejected": "مرفوضة",
+    "awaiting": "بانتظار رأيك"
+  },
+  "noReading": "لا قراءة للمشاهدات بعد",
+  "openOn": "افتح المقطع على {platform}",
+  "resubmitted": "أُعيد تسليمه",
+  "consent": {
+    "label": "أوافق على ربط هذا الحساب بملفي في Clip Mode وعلى أن تتحقق الوكالة من ملكيتي له.",
+    "draft": "نص مبدئي ينتظر المراجعة القانونية."
+  }
+}

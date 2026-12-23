@@ -1,5 +1,5 @@
 import type { z } from 'zod';
-import type { ActionFailure, ErrorCode } from '@/lib/errors';
+import type { ActionFailure, ErrorCode, Refusal } from '@/lib/errors';
 import { fieldErrors } from '@/lib/validation/auth';
 
 /**
@@ -8,8 +8,8 @@ import { fieldErrors } from '@/lib/validation/auth';
  * Not a `'use server'` file: these are helpers of the actions, not actions themselves.
  */
 
-/** A refusal. Takes a code, or what `failureOf` made of a database error (a code and, for three codes, its list). */
-export function fail(reason: ErrorCode | { code: ErrorCode; detail?: string }, extra: Partial<ActionFailure> = {}): ActionFailure {
+/** A refusal. Takes a code, or what `failureOf` made of a database error (a code and what is known beside it). */
+export function fail(reason: ErrorCode | Refusal, extra: Partial<ActionFailure> = {}): ActionFailure {
   return typeof reason === 'string' ? { ok: false, code: reason, ...extra } : { ok: false, ...reason, ...extra };
 }
 

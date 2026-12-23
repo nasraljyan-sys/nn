@@ -78,6 +78,14 @@ describe('what a form is told after an action', () => {
     expect(told(failure({ code: 'FORBIDDEN' })).words).toEqual([]);
   });
 
+  it('the exact sentence of a refusal whose detail is known, and the general one otherwise', () => {
+    expect(told(failure({ code: 'SUBMISSIONS_CLOSED', detail: 'paused' })).form).toBe(en.errors.SUBMISSIONS_CLOSED_paused);
+    expect(told(failure({ code: 'CLIP_DUPLICATE', detail: 'own' }), [], 'ar').form).toBe(ar.errors.CLIP_DUPLICATE_own);
+    expect(told(failure({ code: 'SUBMISSIONS_CLOSED' })).form).toBe(en.errors.SUBMISSIONS_CLOSED);
+    expect(told(failure({ code: 'SUBMISSIONS_CLOSED', detail: 'something else' })).form).toBe(en.errors.SUBMISSIONS_CLOSED);
+    expect(told(failure({ code: 'SUBMISSIONS_CLOSED', detail: 'paused' })).words).toEqual([]);
+  });
+
   it('how long to wait, when too many attempts were made', () => {
     expect(told(failure({ code: 'RATE_LIMITED', retryAfterSeconds: 125 })).form).toBe(en.errors.RATE_LIMITED.replace('{minutes}', '3'));
   });

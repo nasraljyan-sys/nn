@@ -1,0 +1,48 @@
+{
+  "status": {
+    "submitted": "Awaiting review",
+    "in_review": "In review",
+    "needs_changes": "Needs a change",
+    "approved": "Accepted",
+    "rejected": "Rejected",
+    "suspended": "On hold for a check",
+    "reversed": "Acceptance reversed"
+  },
+  "accountState": {
+    "unverified": "Not verified",
+    "waiting": "Awaiting a check",
+    "refused": "Check not passed",
+    "verified": "Verified"
+  },
+  "decision": {
+    "approve": "Accept",
+    "request_changes": "Request a change",
+    "reject": "Reject"
+  },
+  "decided": {
+    "approve": "Accepted",
+    "request_changes": "Change requested",
+    "reject": "Rejected",
+    "expired": "Fix time ran out"
+  },
+  "opinion": {
+    "approve": "Client would accept",
+    "reject": "Client would reject",
+    "none": "No client opinion yet"
+  },
+  "show": {
+    "all": "All",
+    "waiting": "Awaiting a decision",
+    "needs_changes": "Needs a change",
+    "approved": "Accepted",
+    "rejected": "Rejected",
+    "awaiting": "Awaiting your opinion"
+  },
+  "noReading": "No view reading yet",
+  "openOn": "Open the clip on {platform}",
+  "resubmitted": "Resubmitted",
+  "consent": {
+    "label": "I agree to link this account to my Clip Mode profile and to the agency checking that I own it.",
+    "draft": "Draft wording, awaiting legal review."
+  }
+}

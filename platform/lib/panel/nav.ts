@@ -26,7 +26,8 @@ const admin: NavItem[] = [
   // Finance opens campaigns too: recording and confirming their funding happens on the campaign's page.
   { key: 'campaigns', icon: 'megaphone', module: 4, built: true, roles: ['campaign_manager', 'finance'] },
   { key: 'clippers', icon: 'users', module: 8, built: true, roles: ['community', 'campaign_manager'] },
-  { key: 'review', icon: 'review', module: 5, roles: ['reviewer'] },
+  { key: 'review', icon: 'review', module: 5, roles: ['reviewer', 'campaign_manager'] },
+  { key: 'accounts', icon: 'link', module: 5, roles: ['reviewer', 'community'] },
   { key: 'views', icon: 'eye', module: 6, roles: ['reviewer'] },
   { key: 'flags', icon: 'flag', module: 6, roles: ['campaign_manager', 'reviewer'] },
   { key: 'appeals', icon: 'scale', module: 8, roles: ['campaign_manager', 'reviewer', 'community'] },

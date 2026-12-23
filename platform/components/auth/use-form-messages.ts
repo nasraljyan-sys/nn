@@ -1,14 +1,16 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { missingWordsOf, type ActionFailure, type MissingWord } from '@/lib/errors';
+import { missingWordsOf, sentenceKeyOf, type ActionFailure, type MissingWord } from '@/lib/errors';
 import type { messages } from '@/lib/i18n/messages';
 
 type FieldName = keyof (typeof messages)['ar']['fieldErrors'];
+/** Every sentence but the one that needs its minutes. */
+type Sentence = Exclude<keyof (typeof messages)['ar']['errors'], 'RATE_LIMITED'>;
 
 /**
  * Turns the outcome of a server action into text: one message for the form, and one per
- * field. Codes are translated here; nothing coming from the server is shown as-is.
+ * field. Codes, and the known details of a code, are translated here; nothing coming from the server is shown as-is.
  *
  * A field the server names always gets a sentence: its own (`fieldErrors.<name>`) when one
  * was written, otherwise the general one — so a wrong field is never left unmarked because
@@ -26,7 +28,7 @@ export function useFormMessages(state: ActionFailure | { ok: true } | null) {
     if (failure.code === 'RATE_LIMITED') {
       formError = tErrors('RATE_LIMITED', { minutes: Math.max(1, Math.ceil((failure.retryAfterSeconds ?? 900) / 60)) });
     } else if (!(failure.code === 'VALIDATION_FAILED' && hasFields)) {
-      formError = tErrors(failure.code);
+      formError = tErrors(sentenceKeyOf(failure) as Sentence);
     }
   }
 

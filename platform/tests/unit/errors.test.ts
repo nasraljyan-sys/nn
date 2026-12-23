@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { detailOf, errorCodeOf, errorCodes, failureOf, missingWords, missingWordsOf } from '@/lib/errors';
+import { detailChoices, detailOf, errorCodeOf, errorCodes, failureOf, missingWords, missingWordsOf, sentenceKeyOf, type ErrorCode } from '@/lib/errors';
 import { messages } from '@/lib/i18n/messages';
 
 const { ar, en } = messages;
@@ -82,6 +82,43 @@ describe('what a refusal lists as missing', () => {
     });
     for (const error of [null, undefined, {}, { message: null }]) expect(failureOf(error), JSON.stringify(error)).toEqual({ code: 'INTERNAL' });
     expect('detail' in failureOf({ message: 'FORBIDDEN', details: 'objective' })).toBe(false);
+  });
+
+  it('is one word that chooses a more exact sentence, for the four codes that have such words', () => {
+    expect(detailChoices).toEqual({
+      CLIP_DUPLICATE: ['own'],
+      SUBMISSIONS_CLOSED: ['paused', 'ended', 'closed'],
+      ACCOUNT_MISMATCH: ['platform', 'handle'],
+      ACCOUNT_TAKEN: ['own'],
+    });
+    for (const [code, words] of Object.entries(detailChoices) as [ErrorCode, readonly string[]][]) {
+      for (const word of words) {
+        expect(failureOf({ message: code, details: word })).toEqual({ code, detail: word });
+        expect(sentenceKeyOf({ code, detail: word })).toBe(`${code}_${word}`);
+      }
+      for (const other of ['somebody', 'OWN', 'own,paused', ' own', '', 'objective', null]) {
+        expect(failureOf({ message: code, details: other }), `${code} ${other}`).toEqual({ code });
+      }
+      expect(sentenceKeyOf({ code }), code).toBe(code);
+      expect(sentenceKeyOf({ code, detail: 'somebody' }), code).toBe(code);
+    }
+    expect(failureOf({ message: 'ACCOUNT_IN_USE', details: 'own' })).toEqual({ code: 'ACCOUNT_IN_USE' });
+    expect(sentenceKeyOf({ code: 'SETTLE_BLOCKED', detail: 'clips_in_review' })).toBe('SETTLE_BLOCKED');
+  });
+
+  it('is the seconds to wait when a limit was met, and only then', () => {
+    expect(failureOf({ message: 'RATE_LIMITED', details: '1' })).toEqual({ code: 'RATE_LIMITED', retryAfterSeconds: 1 });
+    expect(failureOf({ message: 'RATE_LIMITED', details: '86400' })).toEqual({ code: 'RATE_LIMITED', retryAfterSeconds: 86_400 });
+    for (const details of ['0', '-5', '86401', '100000', '1.5', '1e3', ' 60', '60 seconds', '', null, undefined]) {
+      expect(failureOf({ message: 'RATE_LIMITED', details }), String(details)).toEqual({ code: 'RATE_LIMITED' });
+    }
+    expect(failureOf({ message: 'CLIP_DUPLICATE', details: '60' })).toEqual({ code: 'CLIP_DUPLICATE' });
+  });
+
+  it('is the wrong field, when the database judged an account name or a platform', () => {
+    expect(failureOf({ message: 'VALIDATION_FAILED', details: 'handle' })).toEqual({ code: 'VALIDATION_FAILED', fields: { handle: 'INVALID' } });
+    expect(failureOf({ message: 'VALIDATION_FAILED', details: 'platform' })).toEqual({ code: 'VALIDATION_FAILED', fields: { platform: 'INVALID' } });
+    for (const details of ['consent_version', 'decision', 'constructor', '', null]) expect(failureOf({ message: 'VALIDATION_FAILED', details }), String(details)).toEqual({ code: 'VALIDATION_FAILED' });
   });
 
   it('is read back as words, in the order given, unknown ones left out', () => {

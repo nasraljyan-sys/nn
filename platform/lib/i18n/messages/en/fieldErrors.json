@@ -63,5 +63,14 @@
   "commercial_reg": "Shorten the commercial registration number to 40 characters.",
   "vat_number": "Shorten the VAT number to 40 characters.",
   "billing_email": "Enter a valid billing email such as name@example.com",
-  "accept_terms": "Confirm that you have read the instructions and accept them to continue."
+  "accept_terms": "Confirm that you have read the instructions and accept them to continue.",
+  "url": "Paste the clip's full link.",
+  "social_account_id": "Choose the account the clip was published from.",
+  "campaign_id": "Choose the campaign.",
+  "reason_code": "Choose the reason from the list.",
+  "review_note": "Write an explanation of at least 3 characters and at most 1,000.",
+  "resubmit_note": "The note is longer than 1,000 characters.",
+  "platform": "Choose the platform.",
+  "handle": "Write the account name as the platform shows it: Latin letters, digits, dot, dash or underscore.",
+  "account_consent": "Tick the consent to link the account first."
 }

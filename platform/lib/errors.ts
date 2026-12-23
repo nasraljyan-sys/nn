@@ -49,6 +49,22 @@ export const errorCodes = [
   'CAMPAIGN_LOCKED',
   'INVALID_TRANSITION',
   'TERMS_FROZEN',
+  // Clips and social accounts (Module 5).
+  'CLIP_DUPLICATE',
+  'CLIP_LINK_INVALID',
+  'CLIP_LINK_SHORT',
+  'CLIP_LINK_UNSUPPORTED',
+  'PLATFORM_NOT_IN_CAMPAIGN',
+  'NOT_JOINED',
+  'SUBMISSIONS_CLOSED',
+  'ACCOUNT_NOT_VERIFIED',
+  'ACCOUNT_MISMATCH',
+  'FIX_WINDOW_CLOSED',
+  'REASON_INVALID',
+  'CLIENT_REVIEW_OFF',
+  'ACCOUNT_TAKEN',
+  'TOO_MANY_ACCOUNTS',
+  'ACCOUNT_IN_USE',
 ] as const;
 export type ErrorCode = (typeof errorCodes)[number];
 
@@ -66,7 +82,7 @@ export interface ActionFailure {
   retryAfterSeconds?: number;
   /** What the person typed, so the form is not emptied by an error. Never contains a password. */
   values?: Record<string, string>;
-  /** For the three refusals that list what is missing: those words, comma-separated (see `detailOf`). */
+  /** What is missing, comma-separated, or the one word that chooses a more exact sentence (see `detailOf`). */
   detail?: string;
 }
 export type ActionResult<T = undefined> = ({ ok: true } & (T extends undefined ? { data?: undefined } : { data: T })) | ActionFailure;
@@ -101,19 +117,60 @@ export function missingWordsOf(detail: string | null | undefined): MissingWord[]
 }
 
 /**
- * The detail of a refusal, kept only when it is a list of known words under one of the
- * three codes that carry one. Any other detail (a constraint name, a sentence) is dropped.
+ * Codes whose detail is one word that says which case it was. Each case has a sentence of
+ * its own, `errors.<CODE>_<detail>`; without a known word the code's general sentence stands.
+ */
+export const detailChoices: Partial<Record<ErrorCode, readonly string[]>> = {
+  CLIP_DUPLICATE: ['own'],
+  SUBMISSIONS_CLOSED: ['paused', 'ended', 'closed'],
+  ACCOUNT_MISMATCH: ['platform', 'handle'],
+  ACCOUNT_TAKEN: ['own'],
+};
+
+const isChoice = (code: ErrorCode, detail: string): boolean => detailChoices[code]?.includes(detail) === true;
+
+/** The key in the `errors` texts of a refusal's sentence. `RATE_LIMITED` also needs its minutes. */
+export function sentenceKeyOf({ code, detail }: { code: ErrorCode; detail?: string }): string {
+  return detail !== undefined && isChoice(code, detail) ? `${code}_${detail}` : code;
+}
+
+/**
+ * The detail of a refusal, kept only when it is one of its code's choices, or a list of
+ * known words under one of the three codes that carry one. Any other detail (a constraint
+ * name, a sentence) is dropped.
  */
 export function detailOf(code: ErrorCode, details: string | null | undefined): string | undefined {
-  if (!codesWithDetail.includes(code) || typeof details !== 'string') return undefined;
+  if (typeof details !== 'string') return undefined;
+  if (isChoice(code, details)) return details;
+  if (!codesWithDetail.includes(code)) return undefined;
   const items = details.split(',').map((item) => item.trim());
   if (items.length === 0 || items.some((item) => !(missingWords as readonly string[]).includes(item))) return undefined;
   return items.join(',');
 }
 
-/** What an action may say about a refused command: its code and, for the three lists, the words. */
-export function failureOf(error: { message?: string | null; details?: string | null } | null | undefined): { code: ErrorCode; detail?: string } {
+/** Seconds to wait, as the database writes them: a whole number, at most a day. */
+function secondsOf(details: string | null | undefined): number | undefined {
+  const seconds = /^[1-9]\d{0,4}$/.test(details ?? '') ? Number(details) : 0;
+  return seconds >= 1 && seconds <= 86_400 ? seconds : undefined;
+}
+
+/** The fields only the database can judge, and names when it refuses them: whether a pasted address is a profile. */
+const judgedFields: readonly string[] = ['platform', 'handle'];
+
+/** The part of a refusal that comes from the command itself. */
+export type Refusal = Pick<ActionFailure, 'code' | 'detail' | 'retryAfterSeconds' | 'fields'>;
+
+/**
+ * What an action may say about a refused command: its code and, where the detail is known,
+ * the words, the seconds to wait or the field that is wrong. Never the database's text.
+ */
+export function failureOf(error: { message?: string | null; details?: string | null } | null | undefined): Refusal {
   const code = errorCodeOf(error?.message);
+  if (code === 'RATE_LIMITED') {
+    const retryAfterSeconds = secondsOf(error?.details);
+    return retryAfterSeconds === undefined ? { code } : { code, retryAfterSeconds };
+  }
+  if (code === 'VALIDATION_FAILED' && judgedFields.includes(error?.details ?? '')) return { code, fields: { [error?.details ?? '']: 'INVALID' } };
   const detail = detailOf(code, error?.details);
   return detail === undefined ? { code } : { code, detail };
 }

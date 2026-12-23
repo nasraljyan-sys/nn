@@ -1,16 +1,22 @@
 // Written by `npm run i18n:index` from the section files in ./ar and ./en. Do not edit by hand.
 import ar_account from './ar/account.json';
+import ar_accounts from './ar/accounts.json';
 import ar_adminCampaignDeal from './ar/adminCampaignDeal.json';
 import ar_adminCampaigns from './ar/adminCampaigns.json';
 import ar_adminClients from './ar/adminClients.json';
 import ar_adminClippers from './ar/adminClippers.json';
 import ar_adminModel from './ar/adminModel.json';
+import ar_adminReview from './ar/adminReview.json';
 import ar_application from './ar/application.json';
 import ar_auth from './ar/auth.json';
 import ar_brandCampaigns from './ar/brandCampaigns.json';
+import ar_brandClips from './ar/brandClips.json';
 import ar_campaignParts from './ar/campaignParts.json';
 import ar_campaigns from './ar/campaigns.json';
+import ar_clipParts from './ar/clipParts.json';
 import ar_clipperCampaigns from './ar/clipperCampaigns.json';
+import ar_clipperClips from './ar/clipperClips.json';
+import ar_clips from './ar/clips.json';
 import ar_common from './ar/common.json';
 import ar_envBanner from './ar/envBanner.json';
 import ar_errors from './ar/errors.json';
@@ -27,17 +33,23 @@ import ar_site from './ar/site.json';
 import ar_status from './ar/status.json';
 import ar_team from './ar/team.json';
 import en_account from './en/account.json';
+import en_accounts from './en/accounts.json';
 import en_adminCampaignDeal from './en/adminCampaignDeal.json';
 import en_adminCampaigns from './en/adminCampaigns.json';
 import en_adminClients from './en/adminClients.json';
 import en_adminClippers from './en/adminClippers.json';
 import en_adminModel from './en/adminModel.json';
+import en_adminReview from './en/adminReview.json';
 import en_application from './en/application.json';
 import en_auth from './en/auth.json';
 import en_brandCampaigns from './en/brandCampaigns.json';
+import en_brandClips from './en/brandClips.json';
 import en_campaignParts from './en/campaignParts.json';
 import en_campaigns from './en/campaigns.json';
+import en_clipParts from './en/clipParts.json';
 import en_clipperCampaigns from './en/clipperCampaigns.json';
+import en_clipperClips from './en/clipperClips.json';
+import en_clips from './en/clips.json';
 import en_common from './en/common.json';
 import en_envBanner from './en/envBanner.json';
 import en_errors from './en/errors.json';
@@ -57,17 +69,23 @@ import en_team from './en/team.json';
 export const messages = {
   ar: {
     account: ar_account,
+    accounts: ar_accounts,
     adminCampaignDeal: ar_adminCampaignDeal,
     adminCampaigns: ar_adminCampaigns,
     adminClients: ar_adminClients,
     adminClippers: ar_adminClippers,
     adminModel: ar_adminModel,
+    adminReview: ar_adminReview,
     application: ar_application,
     auth: ar_auth,
     brandCampaigns: ar_brandCampaigns,
+    brandClips: ar_brandClips,
     campaignParts: ar_campaignParts,
     campaigns: ar_campaigns,
+    clipParts: ar_clipParts,
     clipperCampaigns: ar_clipperCampaigns,
+    clipperClips: ar_clipperClips,
+    clips: ar_clips,
     common: ar_common,
     envBanner: ar_envBanner,
     errors: ar_errors,
@@ -86,17 +104,23 @@ export const messages = {
   },
   en: {
     account: en_account,
+    accounts: en_accounts,
     adminCampaignDeal: en_adminCampaignDeal,
     adminCampaigns: en_adminCampaigns,
     adminClients: en_adminClients,
     adminClippers: en_adminClippers,
     adminModel: en_adminModel,
+    adminReview: en_adminReview,
     application: en_application,
     auth: en_auth,
     brandCampaigns: en_brandCampaigns,
+    brandClips: en_brandClips,
     campaignParts: en_campaignParts,
     campaigns: en_campaigns,
+    clipParts: en_clipParts,
     clipperCampaigns: en_clipperCampaigns,
+    clipperClips: en_clipperClips,
+    clips: en_clips,
     common: en_common,
     envBanner: en_envBanner,
     errors: en_errors,
