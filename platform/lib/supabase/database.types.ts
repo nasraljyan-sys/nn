@@ -7,14 +7,14 @@ export type Database = {
           Tables: {
             "appeals": {
                   Row: {
-                    "body": string,"clip_id": string,"clipper_id": string,"created_at": string,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"evidence_file_id": string | null,"id": string,"status": Database["public"]['Enums']["appeal_status"]
+                    "body": string,"clip_id": string,"clipper_id": string,"created_at": string,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"evidence_file_id": string | null,"id": string,"owed": number,"review_id": string | null,"status": Database["public"]['Enums']["appeal_status"]
                   }
                   ComputedFields: never
                   Insert: {
-                    "body": string,"clip_id": string,"clipper_id": string,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"evidence_file_id"?: string | null,"id"?: string,"status"?: Database["public"]['Enums']["appeal_status"]
+                    "body": string,"clip_id": string,"clipper_id": string,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"evidence_file_id"?: string | null,"id"?: string,"owed"?: number,"review_id"?: string | null,"status"?: Database["public"]['Enums']["appeal_status"]
                   }
                   Update: {
-                    "body"?: string,"clip_id"?: string,"clipper_id"?: string,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"evidence_file_id"?: string | null,"id"?: string,"status"?: Database["public"]['Enums']["appeal_status"]
+                    "body"?: string,"clip_id"?: string,"clipper_id"?: string,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"evidence_file_id"?: string | null,"id"?: string,"owed"?: number,"review_id"?: string | null,"status"?: Database["public"]['Enums']["appeal_status"]
                   }
                   Relationships: [
                     {
@@ -40,6 +40,12 @@ isOneToOne: false
       columns: ["evidence_file_id"]
 isOneToOne: false
       referencedRelation: "files"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "appeals_review_id_fkey"
+      columns: ["review_id"]
+isOneToOne: false
+      referencedRelation: "clip_reviews"
       referencedColumns: ["id"]
     }
                   ]
@@ -1383,10 +1389,18 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "brand_clips":
+            "appeals_queue":
+{ Args: { "p_show"?: string }; Returns: {
+              "against": string,"appeal_id": string,"body": string,"campaign_code": string,"campaign_id": string,"campaign_settled": boolean,"campaign_title_ar": string,"campaign_title_en": string,"can_decide": boolean,"clip_id": string,"clip_status": Database["public"]['Enums']["clip_status"],"clipper_name": string,"created_at": string,"decided_at": string,"decided_at_original": string,"decided_by_name": string,"decided_by_original": string,"decision_note": string,"decision_note_original": string,"handle": string,"is_simulated": boolean,"owed": number,"own_decision": boolean,"platform": Database["public"]['Enums']["platform_t"],"reason_code": string,"reason_label_ar": string,"reason_label_en": string,"status": Database["public"]['Enums']["appeal_status"],"url": string
+            }[]
+                           },
+"brand_clips":
 { Args: { "p_campaign"?: string,"p_org": string,"p_show"?: string }; Returns: {
               "awaiting_opinion": boolean,"campaign_id": string,"campaign_title_ar": string,"campaign_title_en": string,"client_can_review": boolean,"clip_id": string,"decided_at": string,"handle": string,"opinion": Database["public"]['Enums']["review_decision"],"platform": Database["public"]['Enums']["platform_t"],"reason_code": string,"status": Database["public"]['Enums']["clip_status"],"submitted_at": string,"url": string,"waiting_since": string
             }[]
+                           },
+"brand_performance":
+{ Args: { "p_campaign"?: string,"p_org": string }; Returns: Json
                            },
 "campaign_content":
 { Args: { "p_campaign": string }; Returns: {
@@ -1412,6 +1426,11 @@ isOneToOne: false
 "clip_detail":
 { Args: { "p_clip": string }; Returns: Json
                            },
+"clip_figures":
+{ Args: { "p_clips": (string)[],"p_side": string }; Returns: {
+              "clip_id": string,"earned": number,"figure": Json,"is_simulated": boolean
+            }[]
+                           },
 "clip_review_queue":
 { Args: { "p_campaign"?: string,"p_platform"?: Database["public"]['Enums']["platform_t"],"p_show"?: string }; Returns: {
               "campaign_code": string,"campaign_id": string,"campaign_title_ar": string,"campaign_title_en": string,"client_can_review": boolean,"clip_id": string,"clipper_name": string,"decided_at": string,"fix_deadline": string,"handle": string,"opinion": Database["public"]['Enums']["review_decision"],"platform": Database["public"]['Enums']["platform_t"],"reason_code": string,"resubmission_count": number,"review_started_at": string,"review_started_by_me": boolean,"review_started_by_name": string,"status": Database["public"]['Enums']["clip_status"],"submitted_at": string,"url": string,"waiting_since": string
@@ -1428,9 +1447,20 @@ isOneToOne: false
               "answers": Json,"bio": string,"city": string,"country": string,"created_at": string,"decided_at": string,"decision_note": string,"display_name": string,"email": string,"full_name": string,"id": string,"sample_links": (string)[],"status": Database["public"]['Enums']["application_status"],"user_id": string
             }[]
                            },
+"clipper_clip_results":
+{ Args: { "p_clip": string }; Returns: Json
+                           },
 "clipper_clips":
 { Args: { "p_campaign"?: string,"p_show"?: string }; Returns: {
               "campaign_id": string,"campaign_title_ar": string,"campaign_title_en": string,"clip_id": string,"decided_at": string,"fix_deadline": string,"handle": string,"platform": Database["public"]['Enums']["platform_t"],"reason_code": string,"status": Database["public"]['Enums']["clip_status"],"submitted_at": string,"url": string,"waiting_since": string
+            }[]
+                           },
+"clipper_overview":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"clipper_rewards":
+{ Args: { "p_show"?: string }; Returns: {
+              "amount": number,"campaign_id": string,"campaign_title_ar": string,"campaign_title_en": string,"captured_at": string,"clip_id": string,"clip_status": Database["public"]['Enums']["clip_status"],"created_at": string,"hold_id": string,"is_simulated": boolean,"platform": Database["public"]['Enums']["platform_t"],"release_at": string,"released_at": string,"source": Database["public"]['Enums']["snapshot_source"],"status": string,"views": number
             }[]
                            },
 "clips_due_reading":
@@ -1440,6 +1470,15 @@ isOneToOne: false
                            },
 "cmd_accept_invite":
 { Args: { "p_full_name"?: string,"p_token": string }; Returns: Json
+                           },
+"cmd_appeal_decide":
+{ Args: { "p_appeal": string,"p_note": string,"p_outcome": string }; Returns: Json
+                           },
+"cmd_appeal_open":
+{ Args: { "p_body": string,"p_clip": string }; Returns: string
+                           },
+"cmd_appeal_withdraw":
+{ Args: { "p_appeal": string }; Returns: undefined
                            },
 "cmd_campaign_activate":
 { Args: { "p_campaign": string }; Returns: undefined
