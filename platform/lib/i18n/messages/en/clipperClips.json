@@ -1,1 +1,149 @@
-{}
+{
+  "list": {
+    "title": "My clips",
+    "lead": "Every clip you submitted, and where it stands.",
+    "submit": "Submit a clip",
+    "filter": "State",
+    "submittedOn": "submitted on {date}",
+    "stage": {
+      "fix": "{count, plural, one {1 clip needs a change} other {{shown} clips need a change}}",
+      "fixLead": "Open the clip to read what to fix, and resubmit it before the time runs out.",
+      "waiting": "{count, plural, one {1 clip is awaiting a decision} other {{shown} clips are awaiting a decision}}",
+      "waitingLead": "The agency is reviewing them. The decision appears here.",
+      "accepted": "{count, plural, =0 {None of your clips has been accepted yet} one {1 of your clips was accepted} other {{shown} of your clips were accepted}}",
+      "acceptedLead": "Nothing is waiting for you now.",
+      "none": "No clips yet",
+      "noneLead": "Publish your clip from your verified account, then submit its link here."
+    },
+    "empty": {
+      "title": "Start with your first clip",
+      "accounts": "A clip is taken only from a verified account. Add yours and have it verified first.",
+      "accountsAction": "Add an account",
+      "campaigns": "Join a campaign first, then submit your clip to it.",
+      "campaignsAction": "Browse campaigns",
+      "submit": "Your account is verified and you are in a campaign. Submit the link of your clip.",
+      "submitAction": "Submit a clip",
+      "noneTitle": "No clips here",
+      "noneBody": "Choose another state, or show all your clips.",
+      "showAll": "Show all clips"
+    }
+  },
+  "submit": {
+    "title": "Submit a clip",
+    "lead": "Publish the clip on the platform first, then paste its link here.",
+    "back": "My clips",
+    "stage": {
+      "open": "{count, plural, =0 {No campaign takes clips from you right now} one {1 campaign takes your clips now} other {{shown} campaigns take your clips now}}",
+      "lead": "Check that the clip follows the campaign’s instructions before you submit it.",
+      "none": "Join an open campaign to submit clips to it."
+    },
+    "form": {
+      "title": "The clip",
+      "campaign": "Which campaign is this clip for?",
+      "readTerms": "Read the new version and accept it",
+      "url": "Link of the clip",
+      "urlHint": "The full address of the clip, as the browser shows it.",
+      "recognised": "{platform} clip recognised.",
+      "account": "Which account published it?",
+      "accountHint": "Your verified accounts on the clip’s platform.",
+      "noAccount": "You have no verified account on this campaign’s platforms.",
+      "noAccountOn": "You have no verified account on {platform}.",
+      "toAccounts": "Add an account and have it verified",
+      "submit": "Submit the clip",
+      "pending": "Submitting…",
+      "after": "The agency reviews it and the decision appears in My clips. A link is taken once in the whole network."
+    },
+    "notOpen": {
+      "title": "Campaigns that take no clips from you now",
+      "read": "Open the new version",
+      "paused": "The campaign is paused. It takes clips again once it resumes.",
+      "ended": "The campaign is not running now, so it takes no clips.",
+      "closed": "Most of its budget is spent, so it takes no new clips.",
+      "terms_outdated": "A newer version of the instructions is out. Accept it first, then submit.",
+      "on_hold": "Your account is on hold, so you cannot submit clips now."
+    },
+    "empty": {
+      "campaignsTitle": "Join a campaign first",
+      "campaignsBody": "Every clip is submitted to a campaign you are in.",
+      "campaignsAction": "Browse campaigns",
+      "accountsTitle": "Verify an account first",
+      "accountsBody": "A clip is taken from an account the agency has checked is yours.",
+      "accountsAction": "Open my accounts"
+    }
+  },
+  "page": {
+    "title": "Clip on {platform}",
+    "back": "My clips",
+    "done": {
+      "submitted": "Your clip was submitted. The agency’s decision will appear here."
+    },
+    "clip": "The clip",
+    "instructions": "Instructions",
+    "rounds": {
+      "title": "Decisions",
+      "empty": "No decision yet."
+    },
+    "stage": {
+      "waiting": {
+        "title": "Awaiting review",
+        "body": "The agency has your clip and has not started reviewing it yet."
+      },
+      "in_review": {
+        "title": "In review",
+        "body": "The agency is reviewing your clip now."
+      },
+      "fix": {
+        "title": "Your clip needs a change",
+        "body": "Fix it on the platform, then resubmit it before the time runs out.",
+        "action": "Read what to fix"
+      },
+      "fix_passed": {
+        "title": "The time to fix has run out",
+        "body": "It can no longer be resubmitted, and will be closed as rejected."
+      },
+      "approved": {
+        "title": "Your clip was accepted",
+        "body": "No view reading yet."
+      },
+      "rejected": {
+        "title": "Your clip was rejected",
+        "body": "The reason and the explanation are under Decisions below."
+      },
+      "expired": {
+        "title": "The clip was closed",
+        "body": "The time to fix it ran out before it was resubmitted."
+      },
+      "suspended": {
+        "title": "On hold for a check",
+        "body": "The agency is checking this clip. The outcome will appear here."
+      },
+      "reversed": {
+        "title": "The clip’s acceptance was reversed",
+        "body": "This clip no longer counts among the accepted ones."
+      }
+    },
+    "fix": {
+      "title": "What to fix",
+      "lead": "Fix it on the platform under the same link. The link cannot be changed here.",
+      "note": "Note to the reviewer",
+      "noteHint": "Say what you changed. Whoever reviews the clip reads it.",
+      "submit": "I fixed it, resubmit",
+      "pending": "Resubmitting…",
+      "onHold": "Your account is on hold, so you cannot resubmit now. Contact the agency."
+    }
+  },
+  "campaignCard": {
+    "title": "My clips in this campaign",
+    "none": "You have not submitted a clip to this campaign yet.",
+    "submit": "Submit a clip",
+    "mine": "Open my clips in it",
+    "notOpen": {
+      "not_joined": "You are not in this campaign now, so you cannot submit clips to it.",
+      "paused": "The campaign is paused. It takes clips again once it resumes.",
+      "ended": "The campaign is not running now, so it takes no clips.",
+      "closed": "Most of its budget is spent, so it takes no new clips.",
+      "terms_outdated": "A newer version of the instructions is out. Accept it first, then submit.",
+      "on_hold": "Your account is on hold, so you cannot submit clips now."
+    }
+  }
+}

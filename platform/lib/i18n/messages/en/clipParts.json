@@ -27,5 +27,9 @@
   },
   "instructions": {
     "summary": "The instructions this clip was submitted under (version {version})"
+  },
+  "campaignLine": {
+    "only": "Showing only the clips of <campaign></campaign>.",
+    "all": "Show the clips of every campaign"
   }
 }

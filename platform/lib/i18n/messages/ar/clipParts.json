@@ -27,5 +27,9 @@
   },
   "instructions": {
     "summary": "التعليمات التي سُلّم المقطع وفقها (النسخة {version})"
+  },
+  "campaignLine": {
+    "only": "المعروض مقاطع حملة <campaign></campaign> فقط.",
+    "all": "اعرض مقاطع كل الحملات"
   }
 }

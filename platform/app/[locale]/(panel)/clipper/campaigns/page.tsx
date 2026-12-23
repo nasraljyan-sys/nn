@@ -98,7 +98,7 @@ export default async function ClipperCampaignsPage(props: PageProps) {
           <Pager pathname="/clipper/campaigns" query={{ platform }} page={page} hasPrevious={campaigns.hasPrevious} hasNext={campaigns.hasNext} />
         </>
       ) : null}
-      {standing === 'approved' ? <LaterNote items={['clips', 'earnings']} /> : null}
+      {standing === 'approved' ? <LaterNote items={['earnings']} /> : null}
     </PanelShell>
   );
 }

@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { requireAgency } from '@/lib/auth/guards';
 import { pageStart, type PageProps } from '@/lib/auth/page';
+import { agencyHas } from '@/lib/auth/permissions';
 import {
   agencyCampaign,
   campaignContent,
@@ -15,6 +16,7 @@ import {
   timelineLatest,
   uploadRules,
 } from '@/lib/campaigns/data';
+import { clipCounts } from '@/lib/clips/data';
 import { activationBlockers, agencyOffers } from '@/lib/campaigns/offers';
 import { upkeep } from '@/lib/campaigns/upkeep';
 import { namedIn, panelMetadata } from '@/lib/panel/metadata';
@@ -31,6 +33,7 @@ import { ParticipantsSection } from '@/components/admin-campaigns/participants-s
 import { PauseRequest } from '@/components/admin-campaigns/pause-request';
 import { RequestSection } from '@/components/admin-campaigns/request-section';
 import { sectionsOf, type SectionName } from '@/components/admin-campaigns/sections';
+import { CampaignClipsCard } from '@/components/admin-review/campaign-clips-card';
 import { ActivityList } from '@/components/campaigns/activity-list';
 import { BackLink } from '@/components/campaigns/back-link';
 import { DoneAlert } from '@/components/campaigns/done-alert';
@@ -64,7 +67,7 @@ export default async function AdminCampaignPage(props: PageProps<{ id: string }>
 
   const activityPage = pageParam(query('activity') ?? undefined);
   const peoplePage = pageParam(query('people') ?? undefined);
-  const [content, versions, timeline, pauseRequest, funding, records, rules, participants, defaults] = await Promise.all([
+  const [content, versions, timeline, pauseRequest, funding, records, rules, participants, defaults, clips] = await Promise.all([
     campaignContent(id),
     campaignVersions(id),
     campaignTimeline(id, activityPage),
@@ -75,6 +78,7 @@ export default async function AdminCampaignPage(props: PageProps<{ id: string }>
     // The row of figures is made when the campaign is activated: before that nobody can have joined.
     stats ? campaignParticipants(id, peoplePage) : null,
     campaign.status === 'in_review' ? termsDefaults() : null,
+    stats ? clipCounts({ side: 'agency', campaignId: id }) : null,
   ]);
 
   const now = new Date();
@@ -150,7 +154,8 @@ export default async function AdminCampaignPage(props: PageProps<{ id: string }>
           />
         </Card>
       </section>
-      <LaterNote items={['clips', 'views', 'earnings', 'report', 'top_up', 'funding_correction']} />
+      {clips ? <CampaignClipsCard campaignId={id} counts={clips} canOpen={agencyHas(context, ['reviewer', 'campaign_manager'])} /> : null}
+      <LaterNote items={['views', 'earnings', 'report', 'top_up', 'funding_correction']} />
     </PanelShell>
   );
 }

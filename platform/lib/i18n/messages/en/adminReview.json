@@ -1,1 +1,105 @@
-{}
+{
+  "queue": {
+    "title": "Clip review",
+    "lead": "The clip waiting longest comes first.",
+    "stage": {
+      "waiting": "{count, plural, =0 {Nothing awaits a decision} one {1 clip awaits a decision} other {{shown} clips await a decision}}",
+      "oldest": "The oldest: <since></since>.",
+      "lead": "Open a clip to watch it and decide.",
+      "none": "Clips appear here when clippers submit them."
+    },
+    "filter": {
+      "show": "State",
+      "platform": "Platform",
+      "allPlatforms": "All platforms"
+    },
+    "row": {
+      "decided": "decided on {date}",
+      "onItMe": "You are on it",
+      "onIt": "<name></name> is on it",
+      "review": "Review",
+      "open": "Open"
+    },
+    "empty": {
+      "title": "The queue is clear",
+      "body": "No clip awaits a decision now.",
+      "noneTitle": "No clips here",
+      "noneBody": "Change the state or the platform, or go back to what awaits a decision.",
+      "back": "What awaits a decision"
+    }
+  },
+  "clip": {
+    "title": "Clip by <name></name>",
+    "back": "Review queue",
+    "about": "The clip",
+    "note": "The clipper’s note on resubmitting",
+    "stage": {
+      "submitted": "Awaiting a decision",
+      "in_review": "In review",
+      "needs_changes": "Waiting for the clipper’s fix",
+      "approved": "The clip was accepted",
+      "rejected": "The clip was rejected",
+      "suspended": "On hold for a check",
+      "reversed": "Acceptance reversed",
+      "byMe": "You are on it now.",
+      "by": "<name></name> is on it now.",
+      "toDecide": "Go to the decision"
+    },
+    "account": {
+      "verified": "This account was verified on {date}.",
+      "named": "The submitted link named this account.",
+      "unnamed": "The submitted link named no account.",
+      "look": "A name in a link proves nothing. Open the clip and confirm this account published it; otherwise reject it as not published from the verified account."
+    },
+    "opinion": {
+      "title": "The client’s opinion",
+      "lead": "An opinion is recorded and decides nothing. The agency decides, and need not wait for it."
+    },
+    "decide": {
+      "title": "Decision",
+      "lead": "Accepting and rejecting are final. The clipper reads the reason and the explanation, never who decided.",
+      "start_review": "Start the review",
+      "take": "I will review it",
+      "claiming": "Recording…",
+      "approve": "Accept the clip",
+      "approving": "Accepting…",
+      "approveAsk": "Have you watched the clip and checked the account and the instructions? An acceptance cannot be undone here.",
+      "change": "Request a change",
+      "changeTitle": "What needs to change?",
+      "changeBody": "The clipper fixes the clip under the same link within the time given, and it comes back for review.",
+      "changeYes": "Request the change",
+      "reject": "Reject the clip",
+      "rejectTitle": "Reject the clip",
+      "rejectBody": "This link cannot be submitted again after it is rejected.",
+      "reason": "Reason",
+      "reasonChoose": "Choose the reason",
+      "note": "Explanation",
+      "noteHint": "The clipper reads it as you write it.",
+      "sending": "Recording the decision…",
+      "state": {
+        "submitted": "This clip awaits a decision.",
+        "in_review": "This clip awaits a decision.",
+        "needs_changes": "A change was requested. It comes back for review when the clipper resubmits it, or closes as rejected when the time runs out.",
+        "approved": "This clip was accepted.",
+        "rejected": "This clip was rejected.",
+        "suspended": "This clip is on hold for a check.",
+        "reversed": "This clip’s acceptance was reversed."
+      },
+      "next": "Review the next clip",
+      "clear": "No other clip awaits a decision."
+    },
+    "instructions": {
+      "title": "Instructions (version {version})",
+      "lead": "The version the clip was submitted under, which may not be the latest."
+    },
+    "rounds": {
+      "title": "Decisions and opinions so far",
+      "empty": "Nothing recorded yet."
+    }
+  },
+  "campaignCard": {
+    "title": "The campaign’s clips",
+    "settlement": "The campaign cannot be settled until these clips are decided.",
+    "open": "Open them in the review queue"
+  }
+}

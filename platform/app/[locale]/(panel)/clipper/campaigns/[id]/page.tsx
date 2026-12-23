@@ -7,10 +7,13 @@ import { pageStart, type PageProps } from '@/lib/auth/page';
 import { clipperCampaign, clipperCampaignName, clipperContent } from '@/lib/campaigns/data';
 import { clipperOffers, clipperViewOf } from '@/lib/campaigns/offers';
 import { myClipperProfile } from '@/lib/campaigns/people-data';
+import { clipCounts } from '@/lib/clips/data';
+import { submitStandingOf } from '@/lib/clips/offers';
 import { formatPercent } from '@/lib/format';
 import { myClipperApplication } from '@/lib/panel/data';
 import { namedIn, panelMetadata } from '@/lib/panel/metadata';
 import { isUuid } from '@/lib/validation/campaigns';
+import { CampaignClipsCard } from '@/components/clipper-clips/campaign-clips-card';
 import { JoinForm } from '@/components/clipper-campaigns/join-form';
 import { LeaveCampaign } from '@/components/clipper-campaigns/leave-campaign';
 import { StandingNotice } from '@/components/clipper-campaigns/standing-notice';
@@ -79,7 +82,10 @@ export default async function ClipperCampaignPage(props: PageProps<{ id: string 
   const offers = clipperOffers(view, campaign, now);
   const version = campaign.current_terms_version;
   const joinOffer = version === null ? null : offers.includes('join') ? 'join' : offers.includes('accept_new_version') ? 'accept_new_version' : null;
-  const content = offers.includes('download') ? await clipperContent(id) : null;
+  const [content, counts] = await Promise.all([
+    offers.includes('download') ? clipperContent(id) : null,
+    campaign.participation !== null ? clipCounts({ side: 'clipper', campaignId: id }) : null,
+  ]);
   const tt = await getTranslations('campaigns.terms');
   const tc = await getTranslations('clipperCampaigns.card');
 
@@ -157,7 +163,8 @@ export default async function ClipperCampaignPage(props: PageProps<{ id: string 
         </Card>
       ) : null}
       <LeaveCampaign campaignId={campaign.id} offered={offers.includes('leave')} left={campaign.participation === 'left'} />
-      <LaterNote items={['clips', 'views', 'earnings']} />
+      {counts ? <CampaignClipsCard campaignId={campaign.id} counts={counts} standing={submitStandingOf(campaign, standing, now)} /> : null}
+      <LaterNote items={['views', 'earnings']} />
     </PanelShell>
   );
 }

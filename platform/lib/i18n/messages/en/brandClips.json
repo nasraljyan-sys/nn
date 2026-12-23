@@ -1,1 +1,50 @@
-{}
+{
+  "list": {
+    "title": "Clips",
+    "lead": "The agency decides on every clip. Where a campaign allows it, you give your opinion before that.",
+    "stage": {
+      "awaiting": "{count, plural, one {1 clip awaits your opinion} other {{shown} clips await your opinion}}",
+      "awaitingLead": "Your opinion is optional, and is taken until the agency decides.",
+      "awaitingAction": "Show them",
+      "accepted": "{count, plural, =0 {No clip has been accepted yet} one {1 clip was accepted} other {{shown} clips were accepted}}",
+      "acceptedLead": "{count, plural, one {Out of 1 submitted.} other {Out of {shown} submitted.}}",
+      "none": "No clips yet",
+      "noneLead": "Clips appear here when clippers submit them to your campaigns."
+    },
+    "filter": "State",
+    "submittedOn": "submitted on {date}",
+    "agencyAlone": "For some of these campaigns the agency decides alone, without asking for your opinion.",
+    "noPermission": "You can read the clips. Giving an opinion needs the review-clips permission from the account’s owner.",
+    "opinion": {
+      "approve": "Your side: accept",
+      "reject": "Your side: reject",
+      "none": "No opinion from you"
+    },
+    "accept": "I would accept it",
+    "acceptAsk": "Record that you would accept this clip?",
+    "reject": "I would reject it",
+    "rejectTitle": "Why would you reject it?",
+    "rejectBody": "Your opinion is recorded; the agency takes the decision.",
+    "rejectYes": "Record the opinion",
+    "reason": "Reason",
+    "reasonChoose": "Choose the reason",
+    "note": "Explanation",
+    "noteHint": "The agency reads it; the clipper does not.",
+    "sending": "Recording your opinion…",
+    "empty": {
+      "title": "No clips yet",
+      "body": "Once your campaign runs and clippers submit their clips, you find them here with their links and state.",
+      "noneTitle": "No clips here",
+      "noneBody": "Choose another state, or show all the clips.",
+      "awaitingTitle": "Nothing awaits your opinion",
+      "awaitingBody": "You gave your opinion on everything open to it, or the agency has already decided.",
+      "showAll": "Show all clips"
+    }
+  },
+  "campaignCard": {
+    "title": "This campaign’s clips",
+    "open": "Open the campaign’s clips",
+    "opinionOn": "This campaign asks for your opinion on clips before the agency decides.",
+    "opinionOff": "In this campaign the agency decides alone."
+  }
+}

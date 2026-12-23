@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { requireBrand } from '@/lib/auth/guards';
 import { pageStart, type PageProps } from '@/lib/auth/page';
 import { brandCampaign, campaignContent, campaignFunding, campaignName, campaignTimeline, campaignVersions, timelineLatest, uploadRules } from '@/lib/campaigns/data';
+import { clipCounts } from '@/lib/clips/data';
 import { brandOffers } from '@/lib/campaigns/offers';
 import { namedIn, panelMetadata } from '@/lib/panel/metadata';
 import { isUuid, pageParam } from '@/lib/validation/campaigns';
@@ -16,6 +17,7 @@ import { RequestSection } from '@/components/brand-campaigns/request-section';
 import { sectionsOf, type SectionName } from '@/components/brand-campaigns/sections';
 import { SendForReview } from '@/components/brand-campaigns/send-for-review';
 import { StateNotes } from '@/components/brand-campaigns/state-notes';
+import { CampaignClipsCard } from '@/components/brand-clips/campaign-clips-card';
 import { ActivityList } from '@/components/campaigns/activity-list';
 import { BackLink } from '@/components/campaigns/back-link';
 import { DoneAlert } from '@/components/campaigns/done-alert';
@@ -46,7 +48,7 @@ export default async function BrandCampaignPage(props: PageProps<{ id: string }>
   const { campaign, stats } = found;
 
   const offers = brandOffers({ campaign, brand });
-  const [content, versions, timeline, returned, cancelled, rules, funding] = await Promise.all([
+  const [content, versions, timeline, returned, cancelled, rules, funding, clips] = await Promise.all([
     campaignContent(id),
     campaignVersions(id),
     campaignTimeline(id, pageParam(query('activity') ?? undefined)),
@@ -54,6 +56,7 @@ export default async function BrandCampaignPage(props: PageProps<{ id: string }>
     campaign.status === 'cancelled' && stats === null ? timelineLatest(id, 'state', 'cancelled') : null,
     offers.includes('add_content') ? uploadRules() : null,
     offers.includes('see_funding') ? campaignFunding(id) : null,
+    stats !== null ? clipCounts({ side: 'brand', orgId: brand.org_id, campaignId: id }) : null,
   ]);
 
   // An amount was due only once the terms were approved, not while they were being proposed.
@@ -123,7 +126,8 @@ export default async function BrandCampaignPage(props: PageProps<{ id: string }>
           />
         </Card>
       </section>
-      {stats !== null ? <LaterNote items={['clips', 'views', 'report']} /> : null}
+      {clips ? <CampaignClipsCard campaignId={id} counts={clips} asksOpinion={campaign.client_can_review} /> : null}
+      {stats !== null ? <LaterNote items={['views', 'report']} /> : null}
     </PanelShell>
   );
 }
