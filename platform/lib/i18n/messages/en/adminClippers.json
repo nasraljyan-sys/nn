@@ -1,1 +1,68 @@
-{}
+{
+  "stage": {
+    "title": "Clippers",
+    "lead": "Applications to join the network, and where every clipper in it stands.",
+    "waiting": "{count, plural, =0 {No applications waiting for a decision} one {# application waiting for a decision} other {# applications waiting for a decision}}",
+    "many": "{count} or more applications waiting for a decision",
+    "next": "Applicants do not see campaigns until their application is accepted.",
+    "none": "Every new application appears here until it is decided."
+  },
+  "applications": {
+    "title": "Applications",
+    "lead": "Oldest first. Applicants learn the decision in their dashboard.",
+    "cut": "Only the oldest {count} applications are shown. The next ones appear as these are decided.",
+    "accounts": "Accounts they publish from",
+    "samples": "Samples of their work",
+    "notGiven": "Not given",
+    "accept": "Accept the application",
+    "accepting": "Accepting…",
+    "acceptAsk": "The applicant becomes an approved clipper, sees the open campaigns and can join them. Accept the application?",
+    "acceptNo": "Not yet",
+    "reject": "Reject the application",
+    "rejecting": "Rejecting…",
+    "rejectTitle": "Reject the application",
+    "rejectBody": "<name>{person}</name> will not see campaigns, and can edit the application and apply again.",
+    "rejectReason": "Reason for the rejection",
+    "rejectHint": "The applicant reads it on their application page. Say what is missing for it to be accepted.",
+    "rejectNo": "Go back"
+  },
+  "clippers": {
+    "title": "All clippers",
+    "lead": "Newest accounts first. An “Applicant” is anyone not accepted yet, even if they have sent no application or it was rejected.",
+    "filter": "State",
+    "all": "All",
+    "caption": "Clippers, newest accounts first",
+    "clipper": "Clipper",
+    "status": "State",
+    "reason": "Reason:",
+    "place": "Country and city",
+    "approvedAt": "Accepted on",
+    "notApproved": "Not accepted yet",
+    "noDate": "Not recorded",
+    "notGiven": "Not given",
+    "actions": "Action"
+  },
+  "suspend": {
+    "suspend": "Suspend",
+    "title": "Suspend a clipper",
+    "body": "<name>{person}</name> will not be able to join campaigns or download their content until reinstated. Campaigns they have already joined stay on their record.",
+    "reason": "Reason for the suspension",
+    "hint": "The clipper reads it in their dashboard.",
+    "yes": "Suspend the clipper",
+    "pending": "Suspending…",
+    "no": "Go back",
+    "reinstate": "Reinstate",
+    "reinstating": "Reinstating…",
+    "reinstateAsk": "They become an approved clipper again, and the reason is cleared from their account. Reinstate them?",
+    "reinstateNo": "Not yet"
+  },
+  "empty": {
+    "applicationsTitle": "No applications waiting for a decision",
+    "applicationsBody": "When a clipper applies to join, the application appears here with their accounts and samples.",
+    "clippersTitle": "No clippers yet",
+    "clippersBody": "Everyone who opens a clipper account on the website appears here.",
+    "noneTitle": "No clippers here",
+    "noneBody": "Choose another state, or show all clippers.",
+    "showAll": "Show all clippers"
+  }
+}

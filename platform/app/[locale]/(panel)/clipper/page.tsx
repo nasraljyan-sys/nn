@@ -17,29 +17,39 @@ export default async function ClipperHomePage(props: PageProps) {
   const status = context.clipper?.status ?? 'applied';
   const { application } = status === 'applied' ? await myClipperApplication(context.user_id) : { application: null };
   const applicationSent = application?.status === 'pending';
+  const rejected = application?.status === 'rejected';
 
   return (
     <PanelShell context={context} panel="clipper" current="">
       <PageHeader eyebrow={t('clipper.eyebrow')} title={t('clipper.home.title')} />
       <Stage titleAs="h2" title={t('greeting', { name: context.full_name ?? '' })}>
         <div>
-          <StatusChip tone={tones[status] ?? 'mute'}>
-            {status === 'applied' && !applicationSent ? t('clipper.sections.application.nav') : t(`clipper.status.${status}`)}
+          <StatusChip tone={rejected ? 'no' : (tones[status] ?? 'mute')}>
+            {rejected ? t('clipper.home.rejectedTitle') : status === 'applied' && !applicationSent ? t('clipper.sections.application.nav') : t(`clipper.status.${status}`)}
           </StatusChip>
         </div>
         <p className="text-body max-w-[60ch] text-blue-on">
-          {status === 'applied' && !applicationSent ? t('clipper.home.needApplication') : t(`clipper.statusLead.${status}`)}
+          {rejected ? t('clipper.home.rejectedBody') : status === 'applied' && !applicationSent ? t('clipper.home.needApplication') : t(`clipper.statusLead.${status}`)}
         </p>
         {status === 'applied' ? (
           <div>
             <Link href="/clipper/application" className={buttonClass('on-stage')}>
-              {applicationSent ? t('clipper.home.editApplication') : t('clipper.home.completeApplication')}
+              {rejected ? t('clipper.home.viewApplication') : applicationSent ? t('clipper.home.editApplication') : t('clipper.home.completeApplication')}
             </Link>
           </div>
         ) : null}
       </Stage>
       {status === 'approved' ? (
-        <EmptyState icon="megaphone" title={t('clipper.home.emptyTitle')} body={t('clipper.home.emptyBody')} />
+        <EmptyState
+          icon="megaphone"
+          title={t('clipper.home.emptyTitle')}
+          body={t('clipper.home.emptyBody')}
+          action={
+            <Link href="/clipper/campaigns" className={buttonClass()}>
+              {t('clipper.home.browseCampaigns')}
+            </Link>
+          }
+        />
       ) : null}
     </PanelShell>
   );

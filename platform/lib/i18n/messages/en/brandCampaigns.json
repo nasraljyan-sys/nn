@@ -1,1 +1,184 @@
-{}
+{
+  "home": {
+    "stageLead": "{count, plural, one {You have # campaign.} other {You have # campaigns.}} The campaigns page shows where each one stands and what is waiting for you.",
+    "again": "Request another campaign"
+  },
+  "list": {
+    "title": "Campaigns",
+    "lead": "Your campaigns, from request to settlement.",
+    "new": "New campaign",
+    "caption": "Your campaigns, newest first",
+    "stage": {
+      "first": "Start your first campaign",
+      "firstLead": "You write the request and add the raw footage. The agency then reviews it and agrees the prices and dates with you before the campaign starts.",
+      "drafts": "{count, plural, one {# draft not sent yet} other {# drafts not sent yet}}",
+      "running": "{count, plural, =0 {No campaigns are running now} one {# campaign is running now} other {# campaigns are running now}}",
+      "runningToo": "{count, plural, =0 {No campaigns are running now.} one {# campaign is running now.} other {# campaigns are running now.}} The agency does not review a draft until it is sent.",
+      "noDrafts": "No drafts are waiting to be sent."
+    },
+    "filters": {
+      "label": "Showing",
+      "current": "Current",
+      "past": "Past",
+      "all": "All"
+    },
+    "columns": {
+      "campaign": "Campaign",
+      "status": "State",
+      "platforms": "Platforms",
+      "budget": "Budget",
+      "days": "Dates",
+      "changed": "Last change"
+    },
+    "pauseRequested": "Pause requested",
+    "budgetRequested": "The budget you requested",
+    "budgetProposed": "Rewards budget, not approved yet",
+    "budgetAgreed": "Rewards budget agreed",
+    "period": "<day>{start}</day> <day>to {end}</day>",
+    "noDays": "Not set yet",
+    "empty": {
+      "title": "No campaigns yet",
+      "body": "Your campaigns appear here from the first draft you save, each with its state, budget and dates.",
+      "noPermission": "The organisation's campaigns appear here once they are requested. Requesting a campaign is open to the account owner and to members given the right to request campaigns.",
+      "noneTitle": "No campaigns here",
+      "noneBody": "Choose another group, or show all your campaigns.",
+      "showAll": "Show all campaigns"
+    }
+  },
+  "new": {
+    "title": "New campaign request",
+    "back": "All campaigns",
+    "stageTitle": "Three steps until your request reaches the agency",
+    "steps": {
+      "draft": "Save a draft of the request. You can edit it any time before sending.",
+      "content": "Add the content: at least one item of raw footage, a file or a link.",
+      "send": "Send the request for review."
+    },
+    "cardTitle": "Campaign request",
+    "after": "The budget here is a request, not a commitment. After the review, the agency proposes the prices, the fee and the dates, and you see them on the campaign's page."
+  },
+  "page": {
+    "back": "All campaigns",
+    "done": {
+      "created": "The draft was saved. Add the content now, then send it for review."
+    },
+    "stage": {
+      "eyebrow": "Campaign state",
+      "period": "{start} to {end}",
+      "toSend": "Go to send for review",
+      "clippers": "{count, plural, =0 {No clippers have joined yet} one {# clipper is in the campaign now} other {# clippers are in the campaign now}}",
+      "clippersWere": "{count, plural, =0 {It ended with no clippers in it} one {# clipper was in it when it ended} other {# clippers were in it when it ended}}"
+    },
+    "next": {
+      "draft": "The next step is yours: complete the request, add the raw footage, then send it for review.",
+      "draft_reader": "Next: the request is completed and sent for review by the account owner or a member with the right to request campaigns.",
+      "draft_returned": "The agency returned the request with a note. The next step is yours: change what is needed, then send it again.",
+      "in_review": "Next, for the agency: review the request and set the terms and the instructions. If it needs changes, it comes back to you with a note.",
+      "approved": "Next: the campaign's funding. The agency records the payment and confirms the funding, then activates the campaign once its start date arrives.",
+      "approved_funded": "The funding is confirmed. Next, for the agency: activate the campaign once its start date arrives.",
+      "approved_ended": "The end date passed before the campaign started, so it can only be cancelled.",
+      "active": "The campaign is running and completes by itself after its end date.",
+      "active_pause_requested": "Your request to pause reached the agency. The campaign stays active until the agency answers.",
+      "active_closed": "New submissions closed once the set share of the budget was spent. The campaign completes by itself after its end date.",
+      "paused": "No new clippers can join during the pause. Next, for the agency: resume the campaign or end it.",
+      "completed": "Next, for the agency: settle the campaign and return what is left of its budget to your refundable balance.",
+      "cancelled": "There is no next step. The page stays for reference.",
+      "cancelled_unsettled": "It was cancelled while running. Next, for the agency: settle it and return what is left of its budget to your refundable balance.",
+      "settled": "The campaign was settled and locked, so nothing in it can change. The page stays for reference."
+    },
+    "nav": {
+      "label": "Sections of this page",
+      "request": "Request",
+      "content": "Content",
+      "send": "Send for review",
+      "terms": "Commercial terms",
+      "instructions": "Instructions",
+      "funding": "Funding",
+      "pause": "Request a pause",
+      "cancel": "Cancel",
+      "activity": "History"
+    },
+    "notes": {
+      "returned": "The agency's note on your request",
+      "returnedBy": "Returned on {date} by <name>{person}</name>",
+      "returnedAt": "Returned on {date}",
+      "paused": "Reason for the pause",
+      "cancelled": "Reason for cancelling",
+      "pauseRequest": "Your request to pause is waiting for the agency's answer",
+      "pauseRequestAt": "Sent on {date}"
+    },
+    "request": {
+      "title": "Campaign request",
+      "editTitle": "Request details",
+      "editLead": "You can edit the request while it is a draft."
+    },
+    "content": {
+      "title": "Content",
+      "lead": "The files and links clippers cut from.",
+      "empty": "No files or links yet.",
+      "noRemoval": "You can still add content after sending. Only the agency can remove it.",
+      "released": "What you add now reaches clippers once the agency makes it available.",
+      "over": "The campaign is over, so no more content can be added."
+    },
+    "send": {
+      "title": "Send for review",
+      "missing": "Still missing before it can be sent:",
+      "lead": "Complete what is missing, then send the request. It is sent as it was last saved, so save your changes first.",
+      "ready": "Everything needed is there. The request is sent as it was last saved, and cannot be edited afterwards unless the agency returns it to you.",
+      "send": "Send for review",
+      "sending": "Sending…"
+    },
+    "terms": {
+      "title": "Commercial terms",
+      "unset": "The agency is preparing the commercial terms. They appear here once it sets them.",
+      "proposed": "The agency's proposal. It may change until the campaign is approved."
+    },
+    "instructions": {
+      "title": "Instructions",
+      "lead": "What clippers read and accept before joining.",
+      "unset": "No instructions have been published yet. The agency writes them during the review."
+    },
+    "funding": {
+      "title": "Funding",
+      "simulatedLead": "Every amount here is simulated: no real money has moved.",
+      "due": "Amount due",
+      "wasDue": "Amount that was due",
+      "vat": "VAT",
+      "total": "Total",
+      "receivedTitle": "Amount received",
+      "received": "Received for this campaign",
+      "covered": "Your funding balance covers the total. It is one balance for all your campaigns.",
+      "byAgency": "The agency's finance team records the payment and confirms the funding.",
+      "returnTitle": "What returns to you",
+      "settledOn": "The campaign was settled on {date}, and what was not spent of its budget was added to your refundable balance.",
+      "returnLater": "The campaign was cancelled while running. What was not spent of its budget is added to your refundable balance at settlement.",
+      "returned": "The campaign was cancelled before it ran. Everything received for it returned in full to your refundable balance.",
+      "refundable": "Your refundable balance",
+      "refundableNote": "One balance for all your campaigns, not for this one alone."
+    },
+    "actions": {
+      "pauseTitle": "Request a pause",
+      "pauseLead": "The campaign does not stop at once: your request reaches the agency, which answers it.",
+      "pause": "Request a pause",
+      "pauseDialogTitle": "Request a pause of the campaign",
+      "pauseBody": "The campaign stays active until the agency answers. If it is paused, no new clippers can join until it resumes.",
+      "pauseReason": "Reason for the request",
+      "pauseHint": "The agency reads it.",
+      "pauseYes": "Send the request",
+      "cancelTitle": "Cancel the campaign",
+      "cancelLead": "You can cancel the campaign as long as it has not started. Cancelling is final and needs a written reason.",
+      "cancel": "Cancel the campaign",
+      "cancelling": "Cancelling…",
+      "cancelDialogTitle": "Cancel the campaign",
+      "cancelBody": "The campaign ends and cannot be reopened.",
+      "cancelFunded": "All funding received for this campaign returns in full to your refundable balance.",
+      "cancelIfFunded": "If a payment was received for this campaign, it returns in full to your organisation's refundable balance.",
+      "cancelReason": "Reason for cancelling",
+      "cancelHint": "The agency reads it.",
+      "cancelNo": "Keep the campaign"
+    },
+    "activity": {
+      "title": "Campaign history"
+    }
+  }
+}

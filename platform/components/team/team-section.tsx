@@ -27,6 +27,7 @@ export async function TeamSection({
   inviteRoles,
   invitePermissions,
   reauthPath,
+  membersEmpty,
 }: {
   orgId: string;
   kind: 'agency' | 'brand';
@@ -40,6 +41,8 @@ export async function TeamSection({
   invitePermissions: readonly string[];
   /** Where to prove identity again when the database asks for it (agency team changes). */
   reauthPath?: string;
+  /** What to say while nobody has joined yet: a client the agency has just added has no members. */
+  membersEmpty?: string;
 }) {
   const t = await getTranslations('team');
   const tr = await getTranslations('roles');
@@ -83,6 +86,7 @@ export async function TeamSection({
             </Link>
           </p>
         ) : null}
+        {membersEmpty && members?.length === 0 ? <Alert tone="info">{membersEmpty}</Alert> : null}
         <ul className="flex flex-col divide-y divide-line-soft">
           {(members ?? []).map((member) => (
             <li key={member.membership_id} className="flex flex-wrap items-start justify-between gap-4 py-4">
