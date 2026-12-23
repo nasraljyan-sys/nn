@@ -1,9 +1,11 @@
 // Every screen of this module, in both languages and at both ends of the width range:
 // automated accessibility rules, direction, no sideways scrolling, no console or
 // content-security errors. (TEST-PLAN §6 and §7.)
+import { randomUUID } from 'node:crypto';
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
-import { expect, grantOwner, makeBrandOwner, makeClipper, PASSWORD, setUpAuthenticator, signIn, stackPool, test, uniqueEmail, watchConsole } from './fixtures';
+import { campaignScenes } from '../support/campaign-scenes';
+import { agencyMember, expect, grantOwner, makeApplicant, makeBrandOwner, makeClipper, PASSWORD, press, setUpAuthenticator, signIn, stackPool, test, uniqueEmail, visitor, watchConsole } from './fixtures';
 
 const WIDTHS = [360, 768, 1440];
 
@@ -11,9 +13,13 @@ async function check(page: Page, path: string, locale: 'ar' | 'en'): Promise<voi
   const problems = watchConsole(page);
   const response = await page.goto(locale === 'en' ? `/en${path === '/' ? '' : path}` : path);
   expect(response?.status(), `${locale} ${path}`).toBeLessThan(400);
+  // Not some other page it led to.
+  expect(new URL(page.url()).pathname).toBe(locale === 'en' ? `/en${path === '/' ? '' : path}` : path);
   await expect(page.locator('html')).toHaveAttribute('lang', locale);
   await expect(page.locator('html')).toHaveAttribute('dir', locale === 'ar' ? 'rtl' : 'ltr');
   await expect(page.locator('h1')).toHaveCount(1);
+  // What opens on demand is part of the screen: a form under "change", an earlier version.
+  await page.locator('main details').evaluateAll((folds) => folds.forEach((fold) => ((fold as HTMLDetailsElement).open = true)));
 
   for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: 800 });
@@ -37,6 +43,15 @@ async function violations(page: Page): Promise<string[]> {
   );
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
   return results.violations.map((violation) => `${violation.id}: ${violation.nodes.map((node) => node.target.join(' ')).join(', ')}`);
+}
+
+/** Opens the dialog of a section of a campaign's page and checks it as it stands open. */
+async function dialogIsSound(page: Page, path: string, section: string, locale: 'ar' | 'en'): Promise<void> {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto(locale === 'en' ? `/en${path}` : path);
+  await press(page.locator(`${section} [aria-haspopup="dialog"]`));
+  await expect(page.getByRole('dialog')).toBeVisible();
+  expect(await violations(page), `${locale} ${path} with its dialog open`).toEqual([]);
 }
 
 const everyLocale = ['ar', 'en'] as const;
@@ -94,6 +109,54 @@ test.describe('quality of every screen', () => {
       await page.getByRole('listitem').filter({ hasText: owner.email }).getByRole('button').first().click();
       const editor = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
       expect(editor.violations.map((violation) => violation.id)).toEqual([]);
+    });
+
+    test(`the client's campaigns (${locale})`, async ({ page, browser }) => {
+      test.setTimeout(150_000);
+      const { client, suspended, campaigns } = await campaignScenes();
+      await signIn(page, client.email);
+      const all = ['draft', 'returned', 'proposed', 'approved', 'active', 'cancelled'] as const;
+      for (const path of ['/brand/campaigns', '/brand/campaigns/new', ...all.map((name) => `/brand/campaigns/${campaigns[name]}`)]) await check(page, path, locale);
+      await dialogIsSound(page, `/brand/campaigns/${campaigns.approved}`, '#cancel', locale);
+
+      const { page: closed } = await visitor(browser);
+      await signIn(closed, suspended.email);
+      await check(closed, '/account/suspended', locale);
+      await closed.context().close();
+    });
+
+    test(`the agency's clients, clippers and campaigns (${locale})`, async ({ page, browser }) => {
+      test.setTimeout(240_000);
+      const { client, campaigns } = await campaignScenes();
+      await agencyMember(page, ['campaign_manager']);
+      const seen = ['inReview', 'proposed', 'active'] as const;
+      for (const path of ['/admin/clients', `/admin/clients/${client.orgId}`, '/admin/campaigns', '/admin/campaigns/new', ...seen.map((name) => `/admin/campaigns/${campaigns[name]}`)]) await check(page, path, locale);
+      await dialogIsSound(page, `/admin/campaigns/${campaigns.inReview}`, '#request', locale);
+
+      const { page: finance } = await visitor(browser);
+      await agencyMember(finance, ['finance']);
+      for (const name of ['approved', 'completed'] as const) await check(finance, `/admin/campaigns/${campaigns[name]}`, locale);
+      await finance.context().close();
+
+      await makeApplicant();
+      await makeClipper('suspended');
+      const { page: community } = await visitor(browser);
+      await agencyMember(community, ['community']);
+      await check(community, '/admin/clippers', locale);
+      await community.context().close();
+    });
+
+    test(`a clipper's campaigns (${locale})`, async ({ page, browser }) => {
+      test.setTimeout(150_000);
+      const { clipper, campaigns } = await campaignScenes();
+      await signIn(page, clipper.email);
+      const all = ['open', 'active', 'termsChanged', 'removed', 'completed'] as const;
+      for (const path of ['/clipper/campaigns', ...all.map((name) => `/clipper/campaigns/${campaigns[name]}`)]) await check(page, path, locale);
+
+      const { page: applicant } = await visitor(browser);
+      await signIn(applicant, (await makeApplicant()).email);
+      await check(applicant, '/clipper/campaigns', locale);
+      await applicant.context().close();
     });
 
     test(`clipper and agency screens (${locale})`, async ({ page, browser }) => {
@@ -158,6 +221,8 @@ test.describe('quality of every screen', () => {
   });
 
   test('every response carries the security headers, with a fresh nonce each time', async ({ request }) => {
+    // Files travel between the browser and storage, so a page may talk to that one other place.
+    const storage = new URL(process.env.SUPABASE_URL!).origin;
     const nonces = new Set<string>();
     for (const path of ['/', '/login', '/en/signup', '/admin', '/nothing-here']) {
       const response = await request.get(path, { maxRedirects: 0 });
@@ -165,7 +230,7 @@ test.describe('quality of every screen', () => {
       const policy = headers['content-security-policy'] ?? '';
       expect(policy, path).toContain("default-src 'self'");
       expect(policy, path).toContain("frame-ancestors 'none'");
-      expect(policy, path).toContain("connect-src 'self'");
+      expect(policy.split(';').map((directive) => directive.trim()), path).toContain(`connect-src 'self' ${storage}`);
       expect(policy, path).toMatch(/script-src 'self' 'nonce-[A-Za-z0-9+/=_-]{16,}' 'strict-dynamic'/);
       expect(policy, path).not.toContain("'unsafe-eval'");
       expect(policy.match(/script-src[^;]*/)![0], path).not.toContain("'unsafe-inline'");
@@ -178,6 +243,15 @@ test.describe('quality of every screen', () => {
       expect(headers['x-powered-by'], path).toBeUndefined();
     }
     expect(nonces.size).toBe(5);
+  });
+
+  test('the address of a file is neither stored nor passed on', async ({ request }) => {
+    // Without a session: the answer leads to the sign-in page, under the headers every answer of this address has.
+    const response = await request.get(`/api/files/${randomUUID()}`, { maxRedirects: 0 });
+    expect(response.status()).toBe(303);
+    expect(new URL(response.headers().location!, 'http://127.0.0.1').pathname).toBe('/login');
+    expect(response.headers()['referrer-policy']).toBe('no-referrer');
+    expect(response.headers()['cache-control']).toBe('no-store');
   });
 
   test('a form posted from another site is refused', async ({ request }) => {

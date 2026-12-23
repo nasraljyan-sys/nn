@@ -1,0 +1,56 @@
+# Lean rules — how the remaining modules are built (owner's instruction of 23 Dec 2026, decision D13)
+
+The owner asked to speed the work up: less repeated planning, fewer reviews, no redundant tests; working
+modules first. **Never cut:** security, the accuracy of money, the essential tests of each gate, the
+approved design. These rules outrank any heavier instruction in an older brief.
+
+## What every slice does
+
+1. **Build the thing first.** Read only what your slice needs: the part of the brief that names you, the
+   contract file of the module's database, and the files you will change. Do not survey the repository.
+2. **Decide small things yourself** and list them in your report (one line each). Stop only for a rule of
+   CLAUDE.md, real money, a secret, or something irreversible.
+3. **Run only your own checks while you work:** `npx vitest run --project unit <your test files>`,
+   `npx eslint <your files>`, `npm run typecheck`, `npm run check:conventions`; a database slice runs the
+   database tests of its own files. **Do not run the full gates** (`npm run verify`, `npm run verify:stack`,
+   the whole browser suite) unless your slice is told it is the one that runs them: the lead runs each gate
+   once per stage.
+4. **Look at each screen once:** Arabic at 390 wide and English at 1440, with realistic data, plus one
+   empty state and one refused form where the page has them. Carry out each action once and have it
+   refused once. No matrix of persons × states × widths.
+5. **Report in at most 40 lines:** what exists now, what you checked (command → result), what you did not,
+   decisions for the owner. No narrative.
+
+## Tests that are essential (always written)
+
+- **Database tests** for every business rule of the module (the rule's number in the test's name), for who
+  may call each command and who may not, and a line in `supabase/tests/access-matrix.ts` for every new
+  table, view and function.
+- **Money** (modules 6 and 9 above all): the whole calculation table of the specification, property tests
+  (no negative balance, every entry balanced, the sum of parts equals the whole in whole halalas),
+  idempotency (the same key twice changes nothing), and concurrency (two sessions at once) for every
+  command that moves or reserves money.
+- **Unit tests** for pure logic only: parsers, calculations, validation limits, offer tables.
+- **One browser journey per journey of the module's gate**, written against the pages as a person uses
+  them, and the quality checks (no accessibility violation, no sideways scroll, no console error) for
+  each new page in both languages.
+
+## Tests that are not written any more
+
+- A second layer that proves again what the database tests prove (a stack-test file per module). The
+  access matrix already runs through the real Data API in `tests/stack/direct-api.test.ts`; add a stack
+  test only for something that exists only outside the database (an upload, a route handler, a header).
+- Unit tests that mock the database to restate an action's argument mapping.
+- Reference screenshots of every state, and running a passing suite again "to be sure".
+
+## Reviews
+
+- One security-and-money pass per module by one reader, on the code that decides access or amounts;
+  modules 6 and 9 get a second reader on the money path. No style, wording or test-quality review rounds.
+- What that pass finds is fixed once and proven by a test where the defect was real.
+
+## Design
+
+- The approved direction (decision D10) and `docs/specs/DESIGN-SYSTEM.md` hold without exception: one
+  blue stage per screen, the shared components of `components/ui/**` and of earlier modules before any new
+  one, logical CSS only, every word from the message files in both languages, Latin digits.

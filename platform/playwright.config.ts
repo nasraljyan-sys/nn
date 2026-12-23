@@ -30,6 +30,10 @@ export default defineConfig({
     trace: 'off',
     screenshot: 'only-on-failure',
     ...devices['Desktop Chrome'],
+    // Where the shell names no language, Chromium takes file names for ASCII and a download
+    // with an Arabic name arrives as plain "download". The browser is told, whatever the
+    // shell says, so the journeys read the name a person would get.
+    launchOptions: { env: { ...process.env, LC_ALL: 'C.UTF-8' } },
   },
   webServer: {
     command: 'npm run start',

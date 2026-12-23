@@ -77,11 +77,48 @@ The draft is `brief-draft.md` in this folder; its Part D0 is the database specif
    the access matrix follows. This narrows what Module 1's matrix allowed (it is the safe direction) and is
    reported to the owner.
 3. **The repository stays green on every commit.** The menu entries of the new sections are marked built only by
-   the integration slice, when every page exists; the slice that first builds a page some existing browser check
-   expects to be "not built" moves that check in the same change. The brief's reviewer checks
-   `tests/e2e/site.spec.ts` and `quality.spec.ts` and writes the exact rule into the brief.
+   the integration slice (IT), when every page exists; the slice that first builds a page some existing browser check
+   expects to be "not built" (U4 builds `/brand/clips`) moves that check to a section that is still planned
+   (`/brand/reports`) in the same change, in `tests/e2e/site.spec.ts` and wherever else grep finds it.
 4. The submission limit as the draft has it (P23) is accepted: the command counts accepted clips, the server
    action counts attempts. Known limit: a direct call that is refused is not counted.
 5. The arrows of `clips_guard` are checked word for word against BR-3 in `docs/specs/BUSINESS-RULES.md` by the
    engineer of D0a before they are written; an arrow the rules do not have is left out and said in the contract.
 6. Handle rule, claim lapse, verification code and notification kinds as the draft has them (P29–P31, P27).
+
+## Lean build (decision D13, 23 Dec) — this section outranks Parts E and F of the brief
+
+The owner asked for faster work: less planning, fewer reviews, no redundant tests. So:
+
+- **The draft brief is the brief** (`brief.md`); no review stage follows. It was written by reading, before
+  the database existed: where it disagrees with the tree or with `d0-contract.md`, the tree and the
+  contract win. The engineer who meets a difference follows them and says so in one line.
+- **`work/lean-rules.md` applies to every slice** and outranks every heavier demand of the brief ("every
+  page as every persona at both widths", "passes three times in a row", reference screenshots, a look-spec
+  that drives every target, unit tests that mock the database to restate an action's mapping).
+- **Stages:** D0a → D0b (database, each alone) → F1a → F1b ‖ F2 → U1 ‖ U2 ‖ U3 ‖ U4 (one batch; the
+  brief's "batch B models its pages on batch A" becomes: all four follow Module 4's pages and F2's
+  components) → IT ‖ R1 → the lead closes.
+- **IT replaces I1, T1 and T2** (one engineer, alone in the tree):
+  1. integration as E.1 steps 1 to 4 and 6 (texts in step, the five menu entries per role, the moved
+     "not built" check, the cross-slice points) — step 5's walk is cut to: each page seen once in Arabic at
+     390 and once in English at 1440;
+  2. one journey file `tests/e2e/clips.spec.ts`: (a) a clipper adds an account, the agency verifies it,
+     the clipper submits a link, the reviewer asks for a change, the clipper resubmits, the reviewer
+     accepts; (b) a rejection whose reason the clipper reads, and a duplicate link refused in its second
+     form; (c) the client's optional opinion on a campaign that asks for it, and that it does not decide;
+     (d) who opens the two agency queues and who gets not-found. No second spec file;
+  3. the quality checks (accessibility, sideways scroll, console) for each new page in
+     `tests/e2e/quality.spec.ts`; **no reference screenshots**;
+  4. one small stack file `tests/stack/clip-submit.test.ts` for what exists only outside the database:
+     the submit action with a loopback address is refused and a listener opened by the test receives no
+     request (TEST-PLAN §7), and the attempt limit of the action refuses after its bucket is full. It ends
+     with `afterAll(emptyStack)`. Everything else the brief lists under T1 is proven by the database tests
+     of D0a and D0b (who may call what, `SETTLE_BLOCKED` through the real command, the expiry run) and by
+     `tests/stack/direct-api.test.ts`, which reads the access matrix.
+  IT runs `npm run verify` and `npm run verify:stack` once each at its end.
+- **R1** writes `docs/reports/MODULE-05-REPORT.md` (Arabic, at most about 150 lines, with a section "ما
+  اختُصر" naming what this lean build left out) and the additions to `platform/docs/DEVELOPER-GUIDE.md`;
+  it corrects `docs/specs` and `platform/README.md` only where a sentence became false.
+- **One security pass** (who reads and decides what on clips, accounts and reviews; the submitted address
+  never fetched or rendered as markup) runs beside IT; what it finds is fixed once.

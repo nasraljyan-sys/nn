@@ -83,7 +83,8 @@ campaign_terms_versions     -- تعليمات الحملة بإصدارات لا
   change_note text, published_by, published_at, unique (campaign_id, version)
 
 campaign_assets             -- المحتوى الخام والمرفقات
-  id, campaign_id, file_id → files, kind ('raw','brief','brand','other'), title, visible_to_clippers boolean
+  id, campaign_id, file_id → files أو url text (واحد منهما فقط), kind ('raw','brief','brand','other'), title,
+  visible_to_clippers boolean, added_by → profiles
 
 campaign_participants       -- انضمام الكليبر
   id, campaign_id, clipper_id, status ('joined','left','removed'),

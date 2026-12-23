@@ -144,10 +144,10 @@ the second regenerates `lib/supabase/database.types.ts`, which is committed.
 - **The browser does not talk to Supabase.** Pages and actions run on the server with the
   person's own session (`lib/supabase/server.ts`), so Row Level Security filters everything
   they read. The one exception is a file upload, which goes straight to storage with a
-  one-time signed address the server issues.
+  one-time signed address the server issues (§3.1).
 - **The secret key** is used only in `lib/supabase/system.ts`, through named functions
   (`countAttempt`, `submitInquiry`, …). Adding one is a visible change: say why in its
-  comment, and list it in `docs/specs/SECURITY-PLAN.md`.
+  comment, and list it in the table of `docs/specs/SECURITY-PLAN.md` §3.6.
 - **A server action** (`'use server'`, in `lib/<area>/actions.ts`) always does the same
   four things: validate with Zod → count the attempt where a limit applies (`countAttempt`)
   → `supabase.rpc('cmd_…')` → translate the outcome into a stable code with
@@ -155,6 +155,13 @@ the second regenerates `lib/supabase/database.types.ts`, which is committed.
   `ActionFailure` with `code`, `fields`, `values`, `detail`), then
   `revalidatePath('/', 'layout')`. It never returns database text. See
   `lib/site/actions.ts` for the shortest complete example.
+- **`lib/action-helpers.ts`** holds the parts every action repeats; it is not a
+  `'use server'` file. `fieldsOf(form, names)` reads the named fields as a schema takes them,
+  `parse(schema, form, input)` answers `{ data }` or `{ failure }` with the wrong fields and
+  what was typed, `typed(form)` gives back what was typed, and `fail(code)` builds a refusal.
+  For a refused command use `fail(failureOf(error))`: it keeps the `detail` list of the three
+  codes that have one. `lib/campaigns/command.ts` (`runCommand`, `plain`) joins these steps
+  for an action that is one form and one command.
 - **Input rules** live in `lib/validation/<area>.ts` and are the same on the server for
   every caller. Money typed by a person is parsed with `parseAmountToHalalas` (never
   `parseFloat`); every amount is a whole number of halalas everywhere.
@@ -167,7 +174,49 @@ the second regenerates `lib/supabase/database.types.ts`, which is committed.
   A page someone may not open answers "not found".
 - **Route handlers** (`app/api/...`) are for what a form cannot do: file links, exports,
   scheduled jobs. They check the session themselves and answer with the same codes.
-- Times are stored in UTC and shown in Riyadh time (`lib/format.ts`).
+- Times are stored in UTC and shown in Riyadh time (`lib/format.ts`). A day a person chooses
+  is a Riyadh day: `lib/dates.ts` turns it into the moments it starts and ends.
+
+### 3.1 Files: the way in and the way out
+
+The way in, in order. The steps are in `lib/campaigns/uploads.ts`; the actions that count the
+attempts and check the input are in `lib/campaigns/content-actions.ts`.
+
+1. `prepareUpload` calls `cmd_campaign_prepare_upload` with the person's session. The
+   database checks the right, the type, the declared size and the room left, writes a
+   **ticket** for that person and a random path (`<campaign>/<uuid>`, 15 minutes), and the
+   server signs an upload address for exactly that path. Storage asks for the ticket.
+2. The browser sends the bytes: `PUT` to the signed address, by `XMLHttpRequest`, which can
+   report progress (`components/campaigns/content-uploader.tsx`). One address takes one file.
+3. `attachUpload` checks that the path belongs to the campaign and that the person can see a
+   campaign which still takes content, before the secret key is used.
+4. `readUploadHead` reads the first 32 bytes and the real size with the secret key.
+   `recogniseFileType` must find one of the accepted types, **and the one the object was
+   stored as**. The browser's word is never used.
+5. `attestUpload` (`cmd_file_attest`) records the recognised type and the real size. Without
+   it the database registers nothing.
+6. `cmd_campaign_add_asset`, with the person's session, checks that the object is theirs and
+   creates the `files` row and the content item.
+
+`discardUpload` deletes an object only after `cmd_file_release` answered `true`, which it
+never does for a registered file. Before the database has confirmed the owner, `attachUpload`
+deletes only for a fault of the object itself (its type or size); any other refusal deletes
+nothing, so that nobody can destroy somebody else's upload. What is left behind is swept:
+`upkeep()` (`lib/campaigns/upkeep.ts`) removes objects without a record older than 6 hours,
+at most 10 a run and one run every 5 minutes per server process, when an agency campaign page
+opens. It also completes the campaigns that are due.
+
+The way out is `GET /api/files/[id]` → `openFile`: `cmd_file_open` decides who may have the
+file **and records the opening**, then the server signs a download address good for 60
+seconds and redirects to it, with `Cache-Control: no-store` and `Referrer-Policy:
+no-referrer` (the second is also set in `next.config.ts`, whose general rule would otherwise
+win). Somebody else's file and a missing one are the same 404. Link to it with a plain anchor
+(`FileLink`), never `Link`: a prefetch would count as an opening. Always sign with the
+`download` option: a stored file is downloaded, never shown in a page.
+
+A module with uploads of its own (proof of a view count, a ticket attachment) follows the
+same steps with its own bucket, path rule and commands. The functions of `system.ts` accept
+only the campaign bucket today; widen that check deliberately, never with a free-form path.
 
 ## 4. Screens
 
@@ -182,9 +231,25 @@ the second regenerates `lib/supabase/database.types.ts`, which is committed.
   `AmountField` / `SelectField` / `TextAreaField` / `FileField` / `Check` / `ChoiceGroup`,
   `SubmitButton`, `ActionButton`, `ConfirmDialog`, `Alert`, `StatusChip`, `BudgetBar`,
   `Tabs`, `Disclosure`, `SourcedNumber`, `DemoChip`, `SimulatedChip`, `Icon`.
+- `components/campaigns/` holds what the three dashboards share about campaigns, and most of
+  it serves any module: `Amount` (every amount of money, with its simulated mark), `Period`
+  (a range of days; the line breaks between the two days, never inside one), `SectionNav`
+  (the menu of a long page; each `id` is a card's), `Pager`, `FilterLinks`,
+  `DefinitionList`, `ReasonDialog` (an act that needs a written reason), `CommandButton` (one
+  act, with a confirmation and the list of what is missing), `DoneAlert`, `BackLink`,
+  `DayField`. `Fold` opens and closes at every width; `Disclosure` is the menu button of
+  small screens. `/dev/components?campaign=<id>` shows the uploader with a real campaign.
 - Forms are client components using `useActionState` and
   `components/auth/use-form-messages.ts`, which turns a failure into one message for the
-  form and one per field, and gives back what the person typed.
+  form and one per field, and gives back what the person typed. When a form sends fields it
+  does not show, use `useAnswer` instead; `useFirstError` takes the focus to the first refused
+  field (both in `components/campaigns/use-answer.ts`).
+- **Every dashboard page has its own tab title**, through `lib/panel/metadata.ts`:
+  `export const generateMetadata = panelMetadata({ panel, section }, ({ t }) => …)`, with
+  `namedIn(locale, name)` when the page is about one campaign or client, and
+  `plannedMetadata(panel)` for sections not built yet. The helper first checks that the
+  person may open the section, because a title also reaches the "not found" page: without the
+  check, that page would name something the person may not see.
 - **No `style` attribute** — the Content-Security-Policy forbids it. Computed values go
   through `ScopedRules` or SVG attributes.
 - **Logical CSS only** (`ms-`, `pe-`, `start-`, `text-start`); no colour outside the design
@@ -193,6 +258,14 @@ the second regenerates `lib/supabase/database.types.ts`, which is committed.
   text: class `num` for figures, `dir="ltr"` or `<bdi>` for the rest. Digits are Latin in
   both languages. Amounts through `formatAmount`, counts through `formatCount`, dates
   through `formatDate`.
+- A value that is always left to right (email, handle, link) on a line or in a column of its
+  own is written `<span><bdi dir="ltr">…</bdi></span>`. `dir="ltr"` on the outer element
+  pushes the value to the far edge of an Arabic page, and a `bdi` placed directly in a flex
+  column becomes a block and does the same. A name or title that may be in the other
+  language's script goes through `LocalText`; text a person typed once, through `FreeText`
+  (`components/campaigns/long-text.tsx`).
+- In a Tailwind arbitrary selector an underscore means a space: `[name=fee_type]` silently
+  matches nothing. Match the beginning of the name instead (`[name^=fee]`).
 - **Honesty labels are part of the screen:** every view count shows its source and when it
   was read (`SourcedNumber`); every simulated amount carries `SimulatedChip`; anything that
   is sample data carries `DemoChip`. A feature that is not built says so — it is never
@@ -223,6 +296,10 @@ npm run i18n:index
 - Arabic is written first, plainly, for someone who is not a developer; English says the
   same thing. No competitor's wording. Legal and marketing copy are drafts until the owner
   approves them.
+- Wording that is the same everywhere: a confirming button repeats the act, without "Yes,";
+  the neutral way out of a dialog is `campaignParts.goBack` («تراجع» / "Go back"), because
+  "Cancel" beside a campaign reads as cancelling the campaign; money that returns to a client
+  is «الرصيد القابل للاسترداد» / "the client's refundable balance".
 
 ## 6. Tests through the running system
 
@@ -236,6 +313,19 @@ npm run i18n:index
 - Stack tests prove that calling the Data API or storage directly meets the same refusals
   as the application. `tests/support/stack.ts` has the helpers (`createAccount`, `signIn`,
   `addAuthenticator`, `rest`, `stackPool`).
+- `tests/support/campaign-world.ts` makes people and campaigns through the real commands, for
+  stack tests and journeys alike: `campaignAt(state, options)` walks a campaign to any state
+  (or to `joined`); `agencyPerson(roles)`, `clientWithOwner()`, `clientMember(orgId,
+  permissions)` and `clipperPerson(status)` return a person with a live session;
+  `as(who, command, args)` runs a command as that person, and `refusal(who, command, args)`
+  returns the code it was refused with, or null. `tests/support/sample-files.ts` has one
+  small valid file of each accepted type, and files that lie about theirs.
+- **A stack test file that leaves campaigns behind ends with `afterAll(emptyStack)`**
+  (`tests/support/stack.ts`): a campaign that changed state cannot be deleted, and
+  `direct-api.test.ts` compares every row there is, whichever file runs first. Never call
+  `emptyStack` from a browser test: the journeys share one database.
+- Unit tests render a component with `renderWithTexts` (`tests/unit/with-texts.ts`), or
+  `renderServer` (`tests/unit/server-texts.ts`) when it is an async server component.
 - Journeys use `tests/e2e/fixtures.ts`: every test is a different visitor (its own address,
   so request limits do not collide), people are created directly in the database unless the
   journey is about creating them (`makeBrandOwner`, `makeClipper`, `agencyOwner`,
@@ -249,6 +339,19 @@ npm run i18n:index
 - Journeys run against `npm run build` followed by `npm run start`. Never start the server
   with `-H 127.0.0.1` (Arabic pages then redirect in a loop). `NEXT_PUBLIC_APP_ENV` is
   fixed at build time.
+
+### 6.1 Traps while working
+
+- Open the development server as `http://localhost:<port>`, never by IP address: under
+  `127.0.0.1` it refuses its own connection, and no page runs its JavaScript. Forms still
+  post, so it looks half broken. The production build has no such limit.
+- The development server's content policy is looser than production's. A `style` attribute
+  that works there is still refused in production.
+- When the type checker reports a text key that does exist, its cache is stale: delete
+  `platform/tsconfig.tsbuildinfo` and run it again.
+- `npm run test:stack` and `npm run verify:stack` empty the shared local database. Nothing
+  made by hand in it survives.
+- There is no formatter here. Never run one: match the lines around yours.
 
 ## 7. The gates
 

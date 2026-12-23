@@ -15,7 +15,8 @@
 import { randomUUID } from 'node:crypto';
 import { dayEndIso, dayStartIso, todayInRiyadh } from '../../lib/dates';
 import type { Database } from '../../lib/supabase/database.types';
-import { addAuthenticator, createAccount, signIn, stackPool, type Session } from './stack';
+import type { SampleFile } from './sample-files';
+import { addAuthenticator, adminClient, createAccount, signIn, stackPool, type Session } from './stack';
 
 type Enums = Database['public']['Enums'];
 type AgencyRole = Exclude<Enums['member_role'], 'brand_owner' | 'brand_member'>;
@@ -56,10 +57,10 @@ export async function agencyPerson(roles: AgencyRole[]): Promise<WorldPerson> {
 }
 
 /** A new client organisation and its owner. */
-export async function clientWithOwner(name = 'عميل الاختبار'): Promise<WorldClient> {
+export async function clientWithOwner(name = 'عميل الاختبار', nameEn = 'Test client'): Promise<WorldClient> {
   const { id: orgId } = await one<{ id: string }>(
-    `insert into public.organizations (type, name_ar, name_en) values ('brand', $1, 'Test client') returning id`,
-    [name],
+    `insert into public.organizations (type, name_ar, name_en) values ('brand', $1, $2) returning id`,
+    [name, nameEn],
   );
   const owner = await person('world-client', 'نورة المالكة', (id) =>
     stackPool().query(`insert into public.memberships (user_id, org_id, roles) values ($1, $2, '{brand_owner}')`, [id, orgId]),
@@ -140,6 +141,16 @@ export interface CampaignOptions {
   /** Joins once the campaign is active. Made when the target is `joined`. */
   clipper?: WorldPerson;
   title?: string;
+  /** The English title. Without it a campaign given a `title` has none. */
+  titleEn?: string;
+  /** What the link to raw footage is called. */
+  footage?: string;
+  /** Where that link leads. */
+  footageUrl?: string;
+  objective?: string;
+  category?: string;
+  /** Replaces the instructions clippers accept: any of `p_body_ar`, `p_body_en`, `p_requirements`. */
+  instructions?: Record<string, unknown>;
   /** Changes to `worldTerms()`. */
   terms?: Record<string, unknown>;
   /** The state a `cancelled` campaign was cancelled in. */
@@ -178,16 +189,16 @@ export async function campaignAt(target: CampaignTarget, options: CampaignOption
   const campaignId = await as<string>(client, 'cmd_campaign_create_draft', {
     p_org_id: client.orgId,
     p_title_ar: options.title ?? 'حملة الاختبار',
-    p_title_en: options.title ? null : 'Test campaign',
-    p_objective: 'تعريف المشاهدين بالبودكاست الجديد',
+    p_title_en: options.titleEn ?? (options.title ? null : 'Test campaign'),
+    p_objective: options.objective ?? 'تعريف المشاهدين بالبودكاست الجديد',
     p_audience_note: null,
-    p_category: 'بودكاست',
+    p_category: options.category ?? 'بودكاست',
     p_platforms: ['tiktok', 'youtube'],
     p_requested_budget: 1_000_000,
   });
   const campaign = { p_campaign: campaignId };
   const world: CampaignWorld = { campaignId, orgId: client.orgId, people };
-  await as(client, 'cmd_campaign_add_link', { ...campaign, p_url: 'https://example.com/raw/episode-12', p_kind: 'raw', p_title: 'الحلقة ١٢' });
+  await as(client, 'cmd_campaign_add_link', { ...campaign, p_url: options.footageUrl ?? 'https://example.com/raw/episode-12', p_kind: 'raw', p_title: options.footage ?? 'الحلقة ١٢' });
 
   // How far along the straight path to go before the last step, if there is one.
   const furthest = target === 'cancelled' ? (options.cancelFrom ?? 'active') : (order.find((state) => state === target) ?? 'active');
@@ -201,6 +212,7 @@ export async function campaignAt(target: CampaignTarget, options: CampaignOption
       p_body_ar: 'قصّ المقطع كما هو دون تغيير في كلام الضيف، واذكر اسم البودكاست.',
       p_body_en: 'Cut the clip as it is, without changing what the guest says, and name the podcast.',
       p_requirements: { hashtags: ['podcast'], disclosure: true },
+      ...options.instructions,
       p_change_note: null,
       p_changes: {},
     });
@@ -231,4 +243,26 @@ export async function campaignAt(target: CampaignTarget, options: CampaignOption
     }
   }
   return world;
+}
+
+/**
+ * Puts a real file into a campaign the way a browser and the server do it together: a place
+ * for it, the bytes to storage, what the server found inside, and then the item. The server's
+ * own look inside the file is tested in tests/stack/upload-path.test.ts; here its answer is
+ * taken from the sample. Returns the item's id.
+ */
+export async function addFile(who: WorldPerson, campaignId: string, sample: SampleFile, item: { kind: Enums['asset_kind']; title: string }): Promise<string> {
+  const { bucket, path } = await as<{ bucket: string; path: string }>(who, 'cmd_campaign_prepare_upload', {
+    p_campaign: campaignId,
+    p_mime: sample.mimeType,
+    p_size: sample.buffer.length,
+  });
+  const files = who.session.client.storage.from(bucket);
+  const place = await files.createSignedUploadUrl(path);
+  if (place.error) throw new Error(`upload address: ${place.error.message}`);
+  const sent = await files.uploadToSignedUrl(path, place.data.token, new Blob([new Uint8Array(sample.buffer)], { type: sample.mimeType }));
+  if (sent.error) throw new Error(`upload: ${sent.error.message}`);
+  const found = await adminClient().rpc('cmd_file_attest', { p_bucket: bucket, p_path: path, p_mime: sample.mimeType, p_size: sample.buffer.length });
+  if (found.error) throw new Error(`cmd_file_attest: ${found.error.message}`);
+  return as<string>(who, 'cmd_campaign_add_asset', { p_campaign: campaignId, p_path: path, p_kind: item.kind, p_title: item.title });
 }

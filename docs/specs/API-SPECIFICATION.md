@@ -8,7 +8,7 @@
 | الطبقة | من يستخدمها | الشكل |
 |---|---|---|
 | **أوامر واستعلامات داخلية** | واجهات النظام نفسها | دوال خادم (Server Actions) تستدعي طبقة الخدمات |
-| **`/api/v1`** | رفع الملفات، الاستدعاءات الواردة (webhooks)، المهام المجدولة، وتكاملات مستقبلية | HTTP + JSON |
+| **`/api/v1`** | الاستدعاءات الواردة (webhooks)، المهام المجدولة، وتكاملات مستقبلية | HTTP + JSON |
 
 الطبقتان تستدعيان **الأوامر نفسها** في `lib/services/commands`. لا منطق عمل في طبقة النقل.
 
@@ -38,12 +38,12 @@
 | 401 | `UNAUTHENTICATED` | لا جلسة |
 | 403 | `FORBIDDEN` | الدور لا يملك هذا الفعل |
 | 404 | `NOT_FOUND` | غير موجود **أو لا تملك رؤيته** (لا تمييز بينهما) |
-| 409 | `INVALID_TRANSITION` | انتقال حالة غير مسموح |
+| 409 | `INVALID_STATE` | الحالة الحالية لا تسمح بهذا الأمر (`INVALID_TRANSITION` من حارس الجدول نفسه، إن وصل إليه انتقال غير مسموح) |
 | 409 | `CLIP_DUPLICATE` | الرابط مسلَّم من قبل |
 | 409 | `SUBMISSIONS_CLOSED` | التسليم مغلق |
 | 409 | `INSUFFICIENT_BUDGET` / `INSUFFICIENT_BALANCE` | لا رصيد كافٍ |
 | 409 | `DUAL_CONTROL_REQUIRED` | يلزم معتمِد آخر |
-| 409 | `OPEN_BLOCKERS` | لا تسوية وفيها مراجعات أو اعتراضات مفتوحة |
+| 409 | `SETTLE_BLOCKED` | لا تسوية وفيها مراجعات أو اعتراضات مفتوحة |
 | 422 | `EVIDENCE_REQUIRED` / `REASON_REQUIRED` | ينقص إثبات أو سبب |
 | 429 | `RATE_LIMITED` | تجاوز حد الطلبات |
 | 500 | `INTERNAL` | خطأ داخلي؛ لا تفاصيل للمستخدم، والمعرّف `request_id` للتتبع |
@@ -74,7 +74,7 @@
 |---|---|---|---|
 | `campaign.createDraft` | معلن بصلاحية `request_campaign`، أو وكالة نيابةً (`org_id`) | العنوان، الهدف، المنصات، الميزانية المطلوبة | — |
 | `campaign.updateDraft` | صاحبها أو وكالة | — | في «مسودة» فقط |
-| `campaign.addAsset` / `removeAsset` | صاحبها أو وكالة | `file_id`، النوع | — |
+| `campaign.addAsset` / `addLink` / `removeAsset` | صاحبها أو وكالة | مسار ملف رُفع وفحصه الخادم، أو رابط؛ النوع، العنوان | — |
 | `campaign.submitForReview` | صاحبها أو وكالة | — | BR-2.1 |
 | `campaign.returnToDraft` | `campaign_manager` | ملاحظة | BR-2.2 |
 | `campaign.setCommercialTerms` | `campaign_manager` | التسعير، الحدود، الرسوم، التواريخ، `client_can_review` | في «قيد المراجعة» فقط |
@@ -85,7 +85,7 @@
 | `campaign.requestPause` | معلن | سبب | BR-2.11؛ ينشئ إشعاراً لا انتقالاً |
 | `campaign.complete` | `campaign_manager` أو مهمة مجدولة | — | BR-2.7 |
 | `campaign.cancel` | حسب الحالة | سبب | BR-2.9، BR-2.10 |
-| `campaign.settle` | `finance` | `idempotency_key` | BR-2.8 |
+| `campaign.settle` | `finance` | `campaign_id` (الحملة نفسها مفتاح عدم التكرار) | BR-2.8 |
 
 ### 3.3 الكليبرز
 
@@ -132,12 +132,12 @@
 
 ### 3.7 المال
 
-كل أمر هنا يلزمه `idempotency_key`.
+كل أمر هنا يلزمه `idempotency_key`، إلا `funding.confirm`: مفتاحه الحملة نفسها، فلا تُموَّل مرتين.
 
 | الأمر | من | المدخلات | القاعدة |
 |---|---|---|---|
 | `funding.record` | `finance` | `campaign_id`، المبلغ، الطريقة، المرجع | BR-6.1 |
-| `funding.confirm` | `finance` | `funding_id` | BR-6.2 |
+| `funding.confirm` | `finance` | `campaign_id` | BR-6.2 |
 | `reward.releaseDue` | مهمة مجدولة | — | BR-5.5، BR-6.6 |
 | `payoutMethod.add` | كليبر | الاسم، IBAN | يُشفَّر؛ يُعرض آخر 4 فقط |
 | `withdrawal.request` | كليبر | المبلغ، الوسيلة | BR-6.8، 6.18 إلى 6.20 |
@@ -178,14 +178,14 @@
 
 | المسار | الطريقة | الغرض | الحماية |
 |---|---|---|---|
-| `/files/upload-url` | POST | رابط رفع موقّع بعد فحص النوع والحجم والصلاحية | جلسة |
-| `/files/{id}/download-url` | GET | رابط تنزيل موقّع قصير العمر | جلسة + صلاحية على الملف |
 | `/reports/{campaign_id}.pdf` | GET | التقرير الختامي | جلسة + صلاحية |
 | `/exports/ledger.csv` | GET | تصدير الدفتر | `finance`، المالك |
 | `/oauth/{platform}/callback` | GET | عودة ربط الحساب | حالة موقّعة (`state`) |
 | `/webhooks/payments/{provider}` | POST | إشعارات مزود الدفع | توقيع المزود + عدم تكرار |
 | `/cron/{job}` | POST | تشغيل المهام المجدولة | سر في الترويسة، من المجدول فقط |
 | `/health` | GET | فحص الجاهزية | عام، بلا بيانات |
+
+**الملفات (كما نُفِّذت في الوحدة ٤، خارج `/api/v1`):** رابط الرفع الموقّع يطلبه أمر داخلي (Server Action) لا نقطة HTTP. التنزيل من `GET /api/files/{id}`: جلسة وصلاحية على الملف، والرد تحويل (303) إلى رابط يعمل 60 ثانية، أو 404 لمن لا يملك رؤيته. التفصيل في [SECURITY-PLAN §3.5](SECURITY-PLAN.md).
 
 ## 6. حدود الطلبات
 

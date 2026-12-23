@@ -4,19 +4,25 @@
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
-import { test as base, expect, type Page } from '@playwright/test';
+import { test as base, expect, type Browser, type BrowserContextOptions, type Locator, type Page } from '@playwright/test';
+import { createTranslator } from 'next-intl';
 import { createAccount, latestEmail, PASSWORD, stackPool } from '../support/stack';
 import { totp } from '../support/totp';
 
 export { expect, PASSWORD, latestEmail, stackPool };
+/** Campaigns already in a given state, for the tests that are not about getting there. */
+export * from '../support/campaign-world';
+
+/** (198.18.0.0/15 is reserved for testing.) */
+const newAddress = (): string => {
+  const part = () => Math.floor(Math.random() * 254) + 1;
+  return `198.18.${part()}.${part()}`;
+};
 
 export const test = base.extend<{ visitorAddress: string }>({
   // Each test is a different visitor: request limits are counted per address, and every
-  // journey here would otherwise share 127.0.0.1. (198.18.0.0/15 is reserved for testing.)
-  visitorAddress: async ({}, provide) => {
-    const part = () => Math.floor(Math.random() * 254) + 1;
-    await provide(`198.18.${part()}.${part()}`);
-  },
+  // journey here would otherwise share 127.0.0.1.
+  visitorAddress: async ({}, provide) => provide(newAddress()),
   context: async ({ context, visitorAddress }, provide) => {
     await context.setExtraHTTPHeaders({ 'x-forwarded-for': `${visitorAddress}, 10.0.0.1` });
     await provide(context);
@@ -48,10 +54,38 @@ export async function makeBrandOwner(orgName = 'علامة الاختبار'): P
   return { ...owner, orgId: rows[0].id };
 }
 
-export async function makeClipper(status: 'applied' | 'approved' = 'approved'): Promise<Person> {
-  const clipper = await person('clipper', 'ريان الكليبر');
-  await stackPool().query(`insert into public.clipper_profiles (user_id, display_name, status) values ($1, $2, $3)`, [clipper.id, clipper.name, status]);
+/** A member of a client with exactly these permissions; none, unless they are given. */
+export async function makeBrandMember(orgId: string, permissions: Array<'request_campaign' | 'review_clips' | 'view_billing' | 'manage_team'> = []): Promise<Person> {
+  const member = await person('member', 'خالد العضو');
+  await stackPool().query(`insert into public.memberships (user_id, org_id, roles, permissions) values ($1, $2, '{brand_member}', $3)`, [
+    member.id,
+    orgId,
+    JSON.stringify(Object.fromEntries(permissions.map((permission) => [permission, true]))),
+  ]);
+  return member;
+}
+
+export async function makeClipper(status: 'applied' | 'approved' | 'suspended' = 'approved', name = 'ريان الكليبر'): Promise<Person> {
+  const clipper = await person('clipper', name);
+  await stackPool().query(`insert into public.clipper_profiles (user_id, display_name, status, suspension_reason) values ($1, $2, $3, $4)`, [
+    clipper.id,
+    clipper.name,
+    status,
+    status === 'suspended' ? 'مقاطع منشورة من حساب لا يخصّه' : null,
+  ]);
   return clipper;
+}
+
+/** Somebody whose complete application waits for the agency's decision. */
+export async function makeApplicant(name = 'لمى المتقدمة'): Promise<Person> {
+  const applicant = await makeClipper('applied', name);
+  await stackPool().query(`update public.clipper_profiles set country = 'السعودية', city = 'جدة', bio = 'أقصّ حلقات البودكاست منذ سنتين.' where user_id = $1`, [applicant.id]);
+  await stackPool().query(`insert into public.clipper_applications (user_id, answers, sample_links) values ($1, $2, $3)`, [
+    applicant.id,
+    JSON.stringify({ accounts: [{ platform: 'tiktok', handle: '@lama.clips' }] }),
+    ['https://example.com/clips/lama-1'],
+  ]);
+  return applicant;
 }
 
 /** The agency owner, signed in on `page` with the second step set up. */
@@ -68,8 +102,8 @@ export async function agencyOwner(page: Page): Promise<{ email: string; secret: 
 }
 
 /** A member of the agency with the given roles, signed in on `page` with the second step set up. */
-export async function agencyMember(page: Page, roles: string[]): Promise<Person> {
-  const member = await person('agency', 'فهد الفريق');
+export async function agencyMember(page: Page, roles: string[], name = 'فهد الفريق'): Promise<Person> {
+  const member = await person('agency', name);
   await stackPool().query(
     `insert into public.memberships (user_id, org_id, roles) select $1, id, $2::public.member_role[] from public.organizations where type = 'agency'`,
     [member.id, roles],
@@ -79,6 +113,13 @@ export async function agencyMember(page: Page, roles: string[]): Promise<Person>
   await setUpAuthenticator(page);
   await expect(page).toHaveURL(/\/admin$/);
   return member;
+}
+
+/** Another person's browser: their own session, address and page errors. The caller closes it, or lets the test end. */
+export async function visitor(browser: Browser, options: BrowserContextOptions = {}): Promise<{ page: Page; problems: string[] }> {
+  const context = await browser.newContext({ extraHTTPHeaders: { 'x-forwarded-for': `${newAddress()}, 10.0.0.1` }, ...options });
+  const page = await context.newPage();
+  return { page, problems: watchConsole(page) };
 }
 
 /** Runs `npm run owner:grant` exactly as the person installing the system would. */
@@ -163,6 +204,49 @@ function load(locale: string): Messages {
 /** The interface texts themselves, so a test never repeats a sentence that may be reworded. */
 export const ar = load('ar');
 export const en = load('en');
+
+/**
+ * An interface text as a reader sees it: found by its full key (`campaigns.status.draft`),
+ * its placeholders and plurals filled in, and its tags reduced to what they hold. An
+ * `<amount></amount>` holds nothing: the page puts the figure there, and here `amount` does.
+ */
+export function say(locale: 'ar' | 'en', key: string, { amount = '', ...values }: Record<string, string | number> = {}): string {
+  const fail = (error: Error) => {
+    throw error;
+  };
+  const translate = createTranslator({ locale, messages: (locale === 'ar' ? ar : en) as Record<string, unknown>, timeZone: 'Asia/Riyadh', onError: fail });
+  // Every tag the interface texts use; what is not in a text is ignored.
+  const inside = (chunks: string) => chunks;
+  const tags = { name: inside, day: inside, amount: () => String(amount), requests: inside };
+  return (translate as unknown as { markup: (key: string, values: object) => string }).markup(key, { ...tags, ...values });
+}
+
+/** The status chip beside a page's heading. */
+export const stateChip = (page: Page, text: string): Locator => page.locator('main header').getByText(text, { exact: true });
+
+/**
+ * Clicks once the page's own script has taken the control over. A button that only a script
+ * answers (opening a dialog, asking "are you sure") does nothing before that, and the server's
+ * HTML shows it earlier. React marks what it has taken over; there is nothing to see otherwise.
+ */
+export async function press(control: Locator): Promise<void> {
+  await expect
+    .poll(() => control.evaluate((element) => Object.keys(element).some((key) => key.startsWith('__reactProps$'))), { message: `${control} never answers` })
+    .toBe(true);
+  await control.click();
+}
+
+/**
+ * Reaches `target` with the Tab key alone, from wherever the focus is, and says so when it
+ * cannot. Pressing Enter or Space is left to the test.
+ */
+export async function tabTo(page: Page, target: Locator): Promise<void> {
+  for (let presses = 0; presses < 150; presses += 1) {
+    if (await target.evaluate((element) => element === document.activeElement)) return;
+    await page.keyboard.press('Tab');
+  }
+  throw new Error(`the Tab key does not reach ${target}`);
+}
 
 /** The error shown by the page itself (Next.js keeps an empty announcer with the same role). */
 export const alertOf = (page: Page) => page.locator('main').getByRole('alert');

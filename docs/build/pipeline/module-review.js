@@ -14,6 +14,9 @@ export const meta = {
 // Models: a dimension's or an area's own `model` wins, then args.defaultModel; 'session' or nothing means the
 // session's own model. Effort is 'high' unless args.effort says otherwise. With args.gate === false the
 // gatekeeper is left out: the lead runs both gates.
+// Lean modes: args.verify === false leaves the verifiers out (the fixer investigates each point first, and
+// unconfirmed minor points are dropped); args.fix === false stops after the review and returns the findings;
+// args.findings (an array from such a run) skips the review and goes straight to the fixes.
 const A = args
 const LEAN = (model) => {
   const m = model || A.defaultModel
@@ -40,7 +43,7 @@ Rules for everyone in this run:
 const READ_ONLY = `
 You change NO repository file in this task. You may probe to prove a point:
 - SQL against a database of your own: in /home/user/nn/platform run  TEST_DATABASE_NAME=clipmode_<yourkey>_test node scripts/db.mjs reset  (it builds that database from the migrations), then connect with psql using the same server as TEST_DATABASE_URL in platform/.env.local, or write a small script under ${A.sp}/review/. The tests in platform/supabase/tests show how to act as a persona (set the role and the JWT claims).
-- Requests and a browser against the development server at ${A.devUrl}: a throwaway Playwright spec at platform/tests/e2e/zz-look-<yourkey>.spec.ts (git-ignored; delete it before you finish), run alone with  APP_ORIGIN=${A.devUrl} npx playwright test tests/e2e/zz-look-<yourkey>.spec.ts --trace off --output ${A.sp}/review/pw-<yourkey>  . It may import platform/tests/e2e/fixtures.ts to create people. Screenshots go under ${A.sp}/review/shots-<yourkey>/ ; look at them with the Read tool.
+${A.noBrowser ? `- Requests with curl against the development server at ${A.devUrl}: headers, redirects, what a route answers without a session or with a wrong id. ${A.noBrowser}` : `- Requests and a browser against the development server at ${A.devUrl}: a throwaway Playwright spec at platform/tests/e2e/zz-look-<yourkey>.spec.ts (git-ignored; delete it before you finish), run alone with  APP_ORIGIN=${A.devUrl} npx playwright test tests/e2e/zz-look-<yourkey>.spec.ts --trace off --output ${A.sp}/review/pw-<yourkey>  . It may import platform/tests/e2e/fixtures.ts to create people. Screenshots go under ${A.sp}/review/shots-<yourkey>/ ; look at them with the Read tool.`}
 - Never run: npm run build, npm run verify, npm run test:stack, npm run test:e2e, npx supabase db reset, npm run db:reset, or the database tests without your own TEST_DATABASE_NAME.
 `
 
@@ -145,7 +148,8 @@ for (let round = 1; round <= A.rounds; round += 1) {
     ? `\nTHIS IS REVIEW ROUND ${round}. An earlier round already found and fixed the points below; do not report them again. Look for what was missed, and for anything the fixes themselves broke — the files changed by the fixes deserve the closest reading: ${[...new Set(history.flatMap((h) => h.files))].join(', ')}\nAlready handled:\n${seen.map((f) => `- ${f.file}:${f.line} ${f.title}`).join('\n')}\n`
     : ''
 
-  const found = await parallel(
+  const handed = Array.isArray(A.findings) && round === 1
+  const found = handed ? [] : await parallel(
     dims.map((d) => () =>
       agent(
         `${COMMON}${READ_ONLY}
@@ -160,13 +164,16 @@ Be thorough inside your angle rather than shallow across others. Say what you di
   )
 
   const reviews = found.filter(Boolean)
-  const fresh = reviews.flatMap((r) => r.findings)
-  log(`round ${round}: ${fresh.length} findings (${reviews.map((r) => `${r.dim.key}:${r.findings.length}`).join(' ')})`)
-  if (!fresh.length) break
+  const fresh = handed ? A.findings : reviews.flatMap((r) => r.findings)
+  log(handed ? `round ${round}: ${fresh.length} findings handed in` : `round ${round}: ${fresh.length} findings (${reviews.map((r) => `${r.dim.key}:${r.findings.length}`).join(' ')})`)
+  if (!fresh.length) {
+    if (A.fix === false) return { review_only: true, covered: reviews.map((r) => ({ angle: r.dim.key, covered: r.covered })), actionable: [], all: [] }
+    break
+  }
 
   // One verifier per reviewer's batch, so more findings do not mean a verifier per finding.
   const batches = reviews.flatMap((r) => chunk(r.findings, 14).map((b, i) => ({ key: `${r.dim.key}${i ? `-${i + 1}` : ''}`, title: r.dim.title, model: r.dim.model, findings: b })))
-  const judged = await parallel(
+  const judged = handed || A.verify === false ? [] : await parallel(
     batches.map((b) => () =>
       agent(
         `${COMMON}${READ_ONLY}
@@ -186,10 +193,10 @@ ${b.findings.map(show).join('\n\n')}`,
 
   const verdictOf = {}
   for (const j of judged.filter(Boolean)) for (const v of j.verdicts) verdictOf[v.id] = v
-  const actionable = fresh
+  const actionable = handed ? fresh.map((f) => ({ status: 'unverified', note: 'not verified by a second reader — reproduce it before changing anything', ...f })) : fresh
     .map((f) => {
       const v = verdictOf[f.id]
-      if (!v) return { ...f, status: 'unverified', note: 'no verdict was returned — investigate before changing anything' }
+      if (!v) return { ...f, status: 'unverified', note: 'not verified by a second reader — reproduce it before changing anything' }
       if (v.verdict === 'refuted') return null
       return { ...f, severity: v.severity, status: v.verdict, note: `${v.reason}${v.fix_note ? ` | Fix note: ${v.fix_note}` : ''}` }
     })
@@ -200,6 +207,7 @@ ${b.findings.map(show).join('\n\n')}`,
   const dropped = fresh.length - actionable.length - refuted.length
   log(`round ${round}: ${actionable.length} to act on, ${refuted.length} refuted, ${dropped} unconfirmed minor points dropped`)
   seen.push(...fresh)
+  if (A.fix === false) return { review_only: true, covered: reviews.map((r) => ({ angle: r.dim.key, covered: r.covered })), actionable, all: fresh }
   if (!actionable.length) {
     history.push({ round, found: fresh.length, acted: 0, refuted: refuted.map((f) => `${f.id} ${f.title}: ${verdictOf[f.id].reason}`), outcomes: [], files: [] })
     break
