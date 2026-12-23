@@ -28,12 +28,25 @@ describe('dashboard navigation', () => {
   });
 
   it('treats only unbuilt sections as planned', () => {
-    expect(plannedSection('admin', 'campaigns')).toBeTruthy();
+    expect(plannedSection('admin', 'review')).toBeTruthy();
+    expect(plannedSection('brand', 'clips')).toBeTruthy();
+    expect(plannedSection('clipper', 'earnings')).toBeTruthy();
     expect(plannedSection('admin', 'team')).toBeNull();
     expect(plannedSection('admin', 'requests')).toBeNull();
     expect(plannedSection('admin', 'nothing')).toBeNull();
     expect(plannedSection('admin', '')).toBeNull();
     expect(plannedKeys('clipper')).not.toContain('application');
+  });
+
+  it('counts the sections of the campaigns module as built', () => {
+    for (const key of ['clients', 'campaigns', 'clippers']) {
+      expect(plannedSection('admin', key), key).toBeNull();
+      expect(plannedKeys('admin')).not.toContain(key);
+    }
+    expect(plannedSection('brand', 'campaigns')).toBeNull();
+    expect(plannedSection('clipper', 'campaigns')).toBeNull();
+    expect(plannedKeys('brand')).not.toContain('campaigns');
+    expect(plannedKeys('clipper')).not.toContain('campaigns');
   });
 
   it('shows the agency sections by role', () => {
@@ -45,6 +58,25 @@ describe('dashboard navigation', () => {
     expect(keys(['campaign_manager'])).toContain('requests');
     expect(keys(['community'])).toContain('requests');
     expect(keys(['finance'])).not.toContain('requests');
+  });
+
+  it('shows clients, campaigns and clippers to the roles that work in them', () => {
+    const keys = (roles: string[]) => navOf('admin', context({ agency_roles: roles as SessionContext['agency_roles'] })).map((item) => item.key);
+    const shown = (roles: string[]) => ['clients', 'campaigns', 'clippers'].filter((key) => keys(roles).includes(key));
+    expect(shown(['agency_owner'])).toEqual(['clients', 'campaigns', 'clippers']);
+    expect(shown(['campaign_manager'])).toEqual(['clients', 'campaigns', 'clippers']);
+    // Finance records and confirms a campaign's funding on the campaign's own page.
+    expect(shown(['finance'])).toEqual(['campaigns']);
+    expect(shown(['community'])).toEqual(['clippers']);
+    expect(shown(['reviewer'])).toEqual([]);
+  });
+
+  it('shows campaigns to every member of a client and to every clipper', () => {
+    expect(navOf('brand', context({})).map((item) => item.key)).toContain('campaigns');
+    for (const status of ['applied', 'approved', 'suspended']) {
+      const keys = navOf('clipper', context({ clipper: { status, display_name: 'x' } as SessionContext['clipper'] })).map((item) => item.key);
+      expect(keys, status).toContain('campaigns');
+    }
   });
 
   it('shows the application to a clipper only while it awaits a decision', () => {

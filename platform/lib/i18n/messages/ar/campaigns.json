@@ -1,0 +1,136 @@
+{
+  "status": {
+    "draft": "مسودة",
+    "in_review": "قيد المراجعة",
+    "approved": "معتمدة",
+    "active": "نشطة",
+    "paused": "متوقفة مؤقتاً",
+    "completed": "مكتملة",
+    "cancelled": "ملغاة",
+    "settled": "مسوّاة مالياً"
+  },
+  "pricing": {
+    "cpm": "لكل ألف مشاهدة",
+    "fixed": "مبلغ ثابت لكل مقطع",
+    "hybrid": "ثابت مع مبلغ لكل ألف مشاهدة"
+  },
+  "fee": {
+    "percent": "نسبة من ميزانية المكافآت",
+    "fixed": "مبلغ ثابت",
+    "percent_min": "نسبة بحدّ أدنى"
+  },
+  "kind": {
+    "raw": "مادة خام",
+    "brief": "موجز",
+    "brand": "هوية العلامة",
+    "other": "أخرى"
+  },
+  "participant": {
+    "joined": "منضم",
+    "left": "غادر",
+    "removed": "أُبعد"
+  },
+  "clipperStatus": {
+    "applied": "متقدّم",
+    "approved": "معتمد",
+    "suspended": "موقوف مؤقتاً",
+    "banned": "محظور"
+  },
+  "clientStatus": {
+    "active": "نشط",
+    "suspended": "موقوف مؤقتاً"
+  },
+  "completion": {
+    "manual": "أنهتها الوكالة",
+    "ended": "بلغت تاريخ نهايتها",
+    "budget_exhausted": "استُنفدت ميزانيتها"
+  },
+  "funding": {
+    "none": "لم تُحدَّد الشروط بعد",
+    "awaiting": "بانتظار الدفعة",
+    "partial": "وصل جزء من المبلغ",
+    "ready": "وصل المبلغ وينتظر التأكيد",
+    "funded": "مموَّلة"
+  },
+  "record": {
+    "pending": "مسجَّلة",
+    "confirmed": "مؤكَّدة",
+    "failed": "لم تكتمل"
+  },
+  "method": {
+    "simulated": "محاكاة",
+    "bank_transfer": "تحويل بنكي",
+    "provider": "مزوّد دفع"
+  },
+  "vatBase": {
+    "fee_only": "على العمولة فقط",
+    "full": "على كامل المبلغ",
+    "undecided": "لم يُحدَّد أساس الضريبة بعد، فلم تُحتسب"
+  },
+  "side": {
+    "agency": "الوكالة",
+    "brand": "العميل",
+    "system": "النظام"
+  },
+  "activity": {
+    "created": "أُنشئت مسودة الحملة",
+    "created_on_behalf": "أُنشئت مسودة الحملة نيابةً عن العميل",
+    "state": "تغيّرت حالة الحملة",
+    "draft_updated": "عُدّلت بيانات المسودة",
+    "content_added": "{has, select, both {أُضيف إلى المحتوى: <name>{subject}</name> ({kind})} subject {أُضيف إلى المحتوى: <name>{subject}</name>} kind {أُضيف إلى المحتوى: {kind}} other {أُضيف عنصر إلى المحتوى}}",
+    "content_removed": "{has, select, both {حُذف من المحتوى: <name>{subject}</name> ({kind})} subject {حُذف من المحتوى: <name>{subject}</name>} kind {حُذف من المحتوى: {kind}} other {حُذف عنصر من المحتوى}}",
+    "content_shown": "{has, select, both {أُتيح للكليبرز: <name>{subject}</name> ({kind})} subject {أُتيح للكليبرز: <name>{subject}</name>} kind {أُتيح للكليبرز: {kind}} other {أُتيح عنصر من المحتوى للكليبرز}}",
+    "content_hidden": "{has, select, both {أُخفي عن الكليبرز: <name>{subject}</name> ({kind})} subject {أُخفي عن الكليبرز: <name>{subject}</name>} kind {أُخفي عن الكليبرز: {kind}} other {أُخفي عنصر من المحتوى عن الكليبرز}}",
+    "terms_set": "حُدّدت الشروط التجارية",
+    "instructions_published": "{has, select, version {نُشرت النسخة {version} من التعليمات} other {نُشرت نسخة من التعليمات}}",
+    "pause_requested": "طُلب إيقاف الحملة مؤقتاً",
+    "pause_request_dismissed": "صُرف النظر عن طلب الإيقاف المؤقت",
+    "submissions_closed": "أُغلق استقبال المقاطع الجديدة بعد صرف النسبة المحدّدة من الميزانية",
+    "funding_recorded": "سُجّلت دفعة من العميل",
+    "funding_confirmed": "أُكّد تمويل الحملة",
+    "funding_refunded": "أُعيد التمويل إلى رصيد العميل القابل للاسترداد",
+    "participant_removed": "{has, select, subject {أُبعد الكليبر <name>{subject}</name> من الحملة} other {أُبعد كليبر من الحملة}}",
+    "settled": "سُوّيت الحملة مالياً",
+    "other": "إجراء آخر على الحملة"
+  },
+  "missing": {
+    "objective": "هدف الحملة",
+    "requested_budget": "الميزانية المطلوبة",
+    "raw_content": "مادة خام واحدة على الأقل، ملفاً أو رابطاً",
+    "commercial_terms": "الشروط التجارية",
+    "instructions": "نسخة أولى من التعليمات",
+    "clips_in_review": "مقاطع ما زالت قيد المراجعة",
+    "open_appeals": "اعتراضات مفتوحة",
+    "reserved_balance": "مبالغ محجوزة لم تُحسم بعد",
+    "earning_window": "مدة احتساب المشاهدات لم تنتهِ بعد"
+  },
+  "terms": {
+    "requested_budget": "الميزانية المطلوبة",
+    "objective": "هدف الحملة",
+    "audience_note": "الجمهور المستهدف",
+    "category": "التصنيف",
+    "platforms": "المنصات",
+    "pricing_model": "نموذج التسعير",
+    "rate_per_1000": "المبلغ لكل ألف مشاهدة",
+    "fixed_reward": "المبلغ الثابت لكل مقطع",
+    "rewards_budget": "ميزانية المكافآت",
+    "fee_model": "عمولة الوكالة",
+    "fee_amount": "مبلغ العمولة",
+    "min_views": "الحد الأدنى للمشاهدات",
+    "clip_cap": "سقف المقطع",
+    "clipper_cap": "سقف الكليبر",
+    "noCap": "بلا سقف",
+    "starts_at": "تاريخ البداية",
+    "ends_at": "تاريخ النهاية",
+    "review_reserve_pct": "نسبة الحجز للمقاطع قيد المراجعة",
+    "close_submissions_pct": "نسبة الصرف التي يُغلق عندها استقبال المقاطع",
+    "earning_window_days": "مدة احتساب المشاهدات",
+    "hold_days": "مدة الحجز قبل إتاحة المبلغ",
+    "days": "{count, plural, =0 {0 يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يوماً} other {# يوم}}",
+    "client_can_review": "مراجعة العميل للمقاطع",
+    "audience_rule": "شرط الجمهور",
+    "yes": "نعم",
+    "no": "لا",
+    "notSet": "لم يُحدَّد بعد"
+  }
+}

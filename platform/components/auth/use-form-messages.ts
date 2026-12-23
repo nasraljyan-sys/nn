@@ -1,18 +1,19 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import type { ActionFailure } from '@/lib/errors';
+import { missingWordsOf, type ActionFailure, type MissingWord } from '@/lib/errors';
+import type { messages } from '@/lib/i18n/messages';
 
-const fieldNames = [
-  'email', 'password', 'full_name', 'org_name', 'phone', 'roles', 'code',
-  'goal', 'platforms', 'budget_range', 'content_url', 'message', 'subject', 'consent',
-  'display_name', 'country', 'city', 'bio', 'accounts', 'sample_links', 'age', 'terms',
-] as const;
-type FieldName = (typeof fieldNames)[number];
+type FieldName = keyof (typeof messages)['ar']['fieldErrors'];
 
 /**
  * Turns the outcome of a server action into text: one message for the form, and one per
  * field. Codes are translated here; nothing coming from the server is shown as-is.
+ *
+ * A field the server names always gets a sentence: its own (`fieldErrors.<name>`) when one
+ * was written, otherwise the general one — so a wrong field is never left unmarked because
+ * nobody listed its name here. `detailWords` are the things a refusal lists as missing
+ * (sending for review, approving, settling); each has a text under `campaigns.missing`.
  */
 export function useFormMessages(state: ActionFailure | { ok: true } | null) {
   const tErrors = useTranslations('errors');
@@ -29,9 +30,12 @@ export function useFormMessages(state: ActionFailure | { ok: true } | null) {
     }
   }
 
-  const fieldError = (name: string): string | undefined =>
-    failure?.fields?.[name] && (fieldNames as readonly string[]).includes(name) ? tFields(name as FieldName) : undefined;
+  const fieldError = (name: string): string | undefined => {
+    if (!failure?.fields?.[name]) return undefined;
+    return tFields.has(name as FieldName) ? tFields(name as FieldName) : tFields('invalid');
+  };
   const valueOf = (name: string, fallback = ''): string => failure?.values?.[name] ?? fallback;
+  const detailWords: MissingWord[] = missingWordsOf(failure?.detail);
 
-  return { formError, fieldError, valueOf, failure };
+  return { formError, fieldError, valueOf, failure, detailWords };
 }

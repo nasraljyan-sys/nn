@@ -22,9 +22,10 @@ export interface NavItem {
 const admin: NavItem[] = [
   { key: '', icon: 'grid', module: 8, built: true },
   { key: 'requests', icon: 'inbox', module: 8, built: true, roles: ['campaign_manager', 'community'] },
-  { key: 'clients', icon: 'building', module: 4, roles: ['campaign_manager'] },
-  { key: 'campaigns', icon: 'megaphone', module: 4, roles: ['campaign_manager'] },
-  { key: 'clippers', icon: 'users', module: 8, roles: ['community'] },
+  { key: 'clients', icon: 'building', module: 4, built: true, roles: ['campaign_manager'] },
+  // Finance opens campaigns too: recording and confirming their funding happens on the campaign's page.
+  { key: 'campaigns', icon: 'megaphone', module: 4, built: true, roles: ['campaign_manager', 'finance'] },
+  { key: 'clippers', icon: 'users', module: 8, built: true, roles: ['community', 'campaign_manager'] },
   { key: 'review', icon: 'review', module: 5, roles: ['reviewer'] },
   { key: 'views', icon: 'eye', module: 6, roles: ['reviewer'] },
   { key: 'flags', icon: 'flag', module: 6, roles: ['campaign_manager', 'reviewer'] },
@@ -42,7 +43,7 @@ const admin: NavItem[] = [
 
 const brand: NavItem[] = [
   { key: '', icon: 'home', module: 7, built: true },
-  { key: 'campaigns', icon: 'megaphone', module: 4 },
+  { key: 'campaigns', icon: 'megaphone', module: 4, built: true },
   { key: 'clips', icon: 'clip', module: 5 },
   { key: 'reports', icon: 'columns', module: 9 },
   { key: 'billing', icon: 'receipt', module: 9 },
@@ -54,7 +55,7 @@ const brand: NavItem[] = [
 const clipper: NavItem[] = [
   { key: '', icon: 'home', module: 7, built: true },
   { key: 'application', icon: 'file', module: 7, built: true },
-  { key: 'campaigns', icon: 'megaphone', module: 4 },
+  { key: 'campaigns', icon: 'megaphone', module: 4, built: true },
   { key: 'clips', icon: 'clip', module: 5 },
   { key: 'earnings', icon: 'wallet', module: 6 },
   { key: 'withdrawals', icon: 'upload', module: 9 },

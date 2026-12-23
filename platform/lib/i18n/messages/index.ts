@@ -1,8 +1,16 @@
 // Written by `npm run i18n:index` from the section files in ./ar and ./en. Do not edit by hand.
 import ar_account from './ar/account.json';
+import ar_adminCampaignDeal from './ar/adminCampaignDeal.json';
+import ar_adminCampaigns from './ar/adminCampaigns.json';
+import ar_adminClients from './ar/adminClients.json';
+import ar_adminClippers from './ar/adminClippers.json';
 import ar_adminModel from './ar/adminModel.json';
 import ar_application from './ar/application.json';
 import ar_auth from './ar/auth.json';
+import ar_brandCampaigns from './ar/brandCampaigns.json';
+import ar_campaignParts from './ar/campaignParts.json';
+import ar_campaigns from './ar/campaigns.json';
+import ar_clipperCampaigns from './ar/clipperCampaigns.json';
 import ar_common from './ar/common.json';
 import ar_envBanner from './ar/envBanner.json';
 import ar_errors from './ar/errors.json';
@@ -19,9 +27,17 @@ import ar_site from './ar/site.json';
 import ar_status from './ar/status.json';
 import ar_team from './ar/team.json';
 import en_account from './en/account.json';
+import en_adminCampaignDeal from './en/adminCampaignDeal.json';
+import en_adminCampaigns from './en/adminCampaigns.json';
+import en_adminClients from './en/adminClients.json';
+import en_adminClippers from './en/adminClippers.json';
 import en_adminModel from './en/adminModel.json';
 import en_application from './en/application.json';
 import en_auth from './en/auth.json';
+import en_brandCampaigns from './en/brandCampaigns.json';
+import en_campaignParts from './en/campaignParts.json';
+import en_campaigns from './en/campaigns.json';
+import en_clipperCampaigns from './en/clipperCampaigns.json';
 import en_common from './en/common.json';
 import en_envBanner from './en/envBanner.json';
 import en_errors from './en/errors.json';
@@ -41,9 +57,17 @@ import en_team from './en/team.json';
 export const messages = {
   ar: {
     account: ar_account,
+    adminCampaignDeal: ar_adminCampaignDeal,
+    adminCampaigns: ar_adminCampaigns,
+    adminClients: ar_adminClients,
+    adminClippers: ar_adminClippers,
     adminModel: ar_adminModel,
     application: ar_application,
     auth: ar_auth,
+    brandCampaigns: ar_brandCampaigns,
+    campaignParts: ar_campaignParts,
+    campaigns: ar_campaigns,
+    clipperCampaigns: ar_clipperCampaigns,
     common: ar_common,
     envBanner: ar_envBanner,
     errors: ar_errors,
@@ -62,9 +86,17 @@ export const messages = {
   },
   en: {
     account: en_account,
+    adminCampaignDeal: en_adminCampaignDeal,
+    adminCampaigns: en_adminCampaigns,
+    adminClients: en_adminClients,
+    adminClippers: en_adminClippers,
     adminModel: en_adminModel,
     application: en_application,
     auth: en_auth,
+    brandCampaigns: en_brandCampaigns,
+    campaignParts: en_campaignParts,
+    campaigns: en_campaigns,
+    clipperCampaigns: en_clipperCampaigns,
     common: en_common,
     envBanner: en_envBanner,
     errors: en_errors,

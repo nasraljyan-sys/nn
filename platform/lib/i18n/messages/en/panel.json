@@ -84,7 +84,7 @@
       "stageNone": "Nothing is waiting for you in what has been built so far.",
       "openRequests": "Open the requests",
       "emptyTitle": "The monitoring board is built in the “Admin dashboard” module",
-      "emptyBody": "Working now: requests from the site, the agency team and its roles, and your account. Every other section in the menu opens a page saying what will appear there and when."
+      "emptyBody": "Working now: requests from the site, clients, campaigns, clipper applications, the agency team and its roles, and your account. Sections not built yet open a page saying what will appear there and when."
     }
   },
   "brand": {
@@ -126,8 +126,10 @@
       "title": "Overview",
       "stageLead": "No campaigns yet. When your first one starts, what was paid out of its budget and its approved views appear here.",
       "emptyTitle": "Start by requesting a campaign",
-      "emptyBody": "Requesting a campaign from inside the dashboard is built in the “Campaigns” module. Until then, send your request through the site form and it reaches the campaign manager.",
-      "emptyAction": "Request a campaign"
+      "emptyBody": "Say what you want from the campaign, its platforms and the budget you have in mind, then send the request. The agency team reviews it and agrees its terms with you before it starts.",
+      "emptyAction": "New campaign request",
+      "openCampaigns": "Open your campaigns",
+      "noPermission": "Requesting a campaign is open to the account owner and to members given the right to request campaigns."
     }
   },
   "clipper": {
@@ -190,8 +192,12 @@
       "completeApplication": "Complete your application",
       "editApplication": "Review your application",
       "needApplication": "You have not completed your application yet. The team does not start reviewing before it is complete.",
-      "emptyTitle": "No open campaigns yet",
-      "emptyBody": "Campaigns, clip submission and earnings are built in the next modules. When a campaign opens to you, it appears here."
+      "emptyTitle": "Start with the open campaigns",
+      "emptyBody": "Read each campaign's terms and instructions and join the ones that suit you. Submitting clips and earnings are built in the next modules, and appear here when they are ready.",
+      "rejectedTitle": "Your application was not accepted",
+      "rejectedBody": "The team's note is on the application page, where you can also send a new application.",
+      "viewApplication": "Open the application page",
+      "browseCampaigns": "Browse campaigns"
     }
   },
   "menuOpen": "Menu",
@@ -210,5 +216,9 @@
     "8": "Admin dashboard",
     "9": "Ledger and reports",
     "10": "Notifications and support"
+  },
+  "error": {
+    "title": "This page could not be shown",
+    "retry": "Try again"
   }
 }

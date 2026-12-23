@@ -2,7 +2,8 @@ import 'server-only';
 import { notFound, redirect as plainRedirect } from 'next/navigation';
 import { getLocale } from 'next-intl/server';
 import { redirect } from '@/lib/i18n/navigation';
-import { getSessionState, type AgencyRole, type BrandMembership, type SessionContext } from './context';
+import { getSessionState, suspendedBrandsOf, type AgencyRole, type BrandMembership, type BrandPermission, type SessionContext } from './context';
+import { brandCan } from './permissions';
 
 /**
  * Page-level access checks. They decide what a person is shown; they are not what keeps
@@ -43,10 +44,22 @@ export async function requireAgency(nextPath: string, roles?: AgencyRole[]): Pro
   return context;
 }
 
-export async function requireBrand(nextPath: string): Promise<{ context: SessionContext; brand: BrandMembership }> {
+/**
+ * A member of a client organisation; they act for the first one. With `permission`, a
+ * member who lacks it gets "not found" (the client's owner always passes). Someone whose
+ * only organisation is on hold is told so, instead of being shown a page that does not exist.
+ */
+export async function requireBrand(
+  nextPath: string,
+  permission?: BrandPermission,
+): Promise<{ context: SessionContext; brand: BrandMembership }> {
   const context = await requireUser(nextPath);
   const [brand] = context.brands;
-  if (!brand) notFound();
+  if (!brand) {
+    if (suspendedBrandsOf(context).length > 0) return go('/account/suspended');
+    notFound();
+  }
+  if (permission && !brandCan(brand, permission)) notFound();
   return { context, brand };
 }
 

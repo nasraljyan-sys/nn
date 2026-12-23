@@ -1,0 +1,136 @@
+{
+  "status": {
+    "draft": "Draft",
+    "in_review": "In review",
+    "approved": "Approved",
+    "active": "Active",
+    "paused": "Paused",
+    "completed": "Completed",
+    "cancelled": "Cancelled",
+    "settled": "Settled"
+  },
+  "pricing": {
+    "cpm": "Per 1,000 views",
+    "fixed": "Fixed amount per clip",
+    "hybrid": "Fixed plus per 1,000 views"
+  },
+  "fee": {
+    "percent": "Percentage of the rewards budget",
+    "fixed": "Fixed amount",
+    "percent_min": "Percentage with a minimum"
+  },
+  "kind": {
+    "raw": "Raw footage",
+    "brief": "Brief",
+    "brand": "Brand assets",
+    "other": "Other"
+  },
+  "participant": {
+    "joined": "Joined",
+    "left": "Left",
+    "removed": "Removed"
+  },
+  "clipperStatus": {
+    "applied": "Applicant",
+    "approved": "Approved",
+    "suspended": "Suspended",
+    "banned": "Banned"
+  },
+  "clientStatus": {
+    "active": "Active",
+    "suspended": "Suspended"
+  },
+  "completion": {
+    "manual": "Ended by the agency",
+    "ended": "Reached its end date",
+    "budget_exhausted": "Budget used up"
+  },
+  "funding": {
+    "none": "Terms not set yet",
+    "awaiting": "Awaiting payment",
+    "partial": "Partly received",
+    "ready": "Received, awaiting confirmation",
+    "funded": "Funded"
+  },
+  "record": {
+    "pending": "Recorded",
+    "confirmed": "Confirmed",
+    "failed": "Not completed"
+  },
+  "method": {
+    "simulated": "Simulated",
+    "bank_transfer": "Bank transfer",
+    "provider": "Payment provider"
+  },
+  "vatBase": {
+    "fee_only": "On the fee only",
+    "full": "On the full amount",
+    "undecided": "The VAT basis is not decided yet, so VAT was not calculated"
+  },
+  "side": {
+    "agency": "Agency",
+    "brand": "Client",
+    "system": "System"
+  },
+  "activity": {
+    "created": "The campaign draft was created",
+    "created_on_behalf": "The campaign draft was created on the client's behalf",
+    "state": "The campaign's state changed",
+    "draft_updated": "The draft's details were edited",
+    "content_added": "{has, select, both {Added to the content: <name>{subject}</name> ({kind})} subject {Added to the content: <name>{subject}</name>} kind {Added to the content: {kind}} other {An item was added to the content}}",
+    "content_removed": "{has, select, both {Removed from the content: <name>{subject}</name> ({kind})} subject {Removed from the content: <name>{subject}</name>} kind {Removed from the content: {kind}} other {An item was removed from the content}}",
+    "content_shown": "{has, select, both {Shown to clippers: <name>{subject}</name> ({kind})} subject {Shown to clippers: <name>{subject}</name>} kind {Shown to clippers: {kind}} other {A content item was shown to clippers}}",
+    "content_hidden": "{has, select, both {Hidden from clippers: <name>{subject}</name> ({kind})} subject {Hidden from clippers: <name>{subject}</name>} kind {Hidden from clippers: {kind}} other {A content item was hidden from clippers}}",
+    "terms_set": "The commercial terms were set",
+    "instructions_published": "{has, select, version {Version {version} of the instructions was published} other {A version of the instructions was published}}",
+    "pause_requested": "A pause of the campaign was requested",
+    "pause_request_dismissed": "The pause request was dismissed",
+    "submissions_closed": "New submissions were closed: the set share of the budget was spent",
+    "funding_recorded": "A payment from the client was recorded",
+    "funding_confirmed": "The campaign's funding was confirmed",
+    "funding_refunded": "The funding was returned to the client's refundable balance",
+    "participant_removed": "{has, select, subject {Clipper <name>{subject}</name> was removed from the campaign} other {A clipper was removed from the campaign}}",
+    "settled": "The campaign was settled",
+    "other": "Another step on the campaign"
+  },
+  "missing": {
+    "objective": "The campaign's objective",
+    "requested_budget": "The requested budget",
+    "raw_content": "At least one item of raw footage, a file or a link",
+    "commercial_terms": "The commercial terms",
+    "instructions": "A first version of the instructions",
+    "clips_in_review": "Clips still in review",
+    "open_appeals": "Open appeals",
+    "reserved_balance": "Reserved amounts not yet resolved",
+    "earning_window": "The earning window has not ended yet"
+  },
+  "terms": {
+    "requested_budget": "Requested budget",
+    "objective": "Objective",
+    "audience_note": "Target audience",
+    "category": "Category",
+    "platforms": "Platforms",
+    "pricing_model": "Pricing model",
+    "rate_per_1000": "Rate per 1,000 views",
+    "fixed_reward": "Fixed reward per clip",
+    "rewards_budget": "Rewards budget",
+    "fee_model": "Agency fee",
+    "fee_amount": "Fee amount",
+    "min_views": "Minimum views",
+    "clip_cap": "Cap per clip",
+    "clipper_cap": "Cap per clipper",
+    "noCap": "No cap",
+    "starts_at": "Start date",
+    "ends_at": "End date",
+    "review_reserve_pct": "Reserve for clips in review",
+    "close_submissions_pct": "Budget share at which submissions close",
+    "earning_window_days": "Earning window",
+    "hold_days": "Hold period before an amount is released",
+    "days": "{count, plural, one {# day} other {# days}}",
+    "client_can_review": "Client reviews clips",
+    "audience_rule": "Audience condition",
+    "yes": "Yes",
+    "no": "No",
+    "notSet": "Not set yet"
+  }
+}
