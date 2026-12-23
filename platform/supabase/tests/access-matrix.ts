@@ -107,11 +107,10 @@ export const matrix: Rule[] = [
     label: ROW,
     see: [[[...AGENCY, ...BRAND_A, ...CLIPPERS, 'ownerB', 'owner_aal1', 'outsider', 'suspendedA'], ['row']]],
   },
-  {
-    object: 'clip_reviews',
-    label: lab('clip_id'),
-    see: [[AGENCY, 'all'], [BRAND_A, ['X']], ['ownerB', ['Y']], ['clipperX', ['X']], ['clipperY', ['Y']]],
-  },
+  // The agency only — rows of either side (clip X holds one of each). The table carries who
+  // decided and what was written to whom; the clipper and the client's members read what is
+  // theirs through clip_detail(), clipper_clips() and brand_clips().
+  { object: 'clip_reviews', label: `${lab('clip_id')} || ':' || reviewer_side::text`, see: [[AGENCY, 'all']] },
   {
     object: 'view_snapshots',
     label: lab('clip_id'),
@@ -220,12 +219,17 @@ export const clipperCampaignForbiddenColumns = ['fee_amount', 'fee_model', 'rewa
 export const callable: Record<'anon' | 'authenticated' | 'service_role_only', string[]> = {
   anon: ['invite_preview', 'signup_options'],
   authenticated: [
+    'brand_clips',
     'campaign_content',
     'campaign_funding',
     'campaign_participants_list',
     'campaign_timeline',
+    'clip_counts',
+    'clip_detail',
+    'clip_review_queue',
     'clipper_application_options',
     'clipper_applications_list',
+    'clipper_clips',
     'cmd_accept_invite',
     'cmd_campaign_activate',
     'cmd_campaign_add_asset',
@@ -253,6 +257,10 @@ export const callable: Record<'anon' | 'authenticated' | 'service_role_only', st
     'cmd_client_create',
     'cmd_client_set_status',
     'cmd_client_update',
+    'cmd_clip_client_review',
+    'cmd_clip_resubmit',
+    'cmd_clip_review',
+    'cmd_clip_start_review',
     'cmd_clip_submit',
     'cmd_clipper_decide_application',
     'cmd_clipper_reinstate',
@@ -262,6 +270,7 @@ export const callable: Record<'anon' | 'authenticated' | 'service_role_only', st
     'cmd_funding_confirm',
     'cmd_funding_record',
     'cmd_invite_member',
+    'cmd_rejection_reason_save',
     'cmd_remove_member',
     'cmd_revoke_invite',
     'cmd_social_account_add',
@@ -285,6 +294,7 @@ export const callable: Record<'anon' | 'authenticated' | 'service_role_only', st
     'cmd_file_release',
     'cmd_rate_limit',
     'cmd_run_due_campaigns',
+    'cmd_run_due_clips',
     'cmd_submit_inquiry',
     'upload_orphans',
   ],

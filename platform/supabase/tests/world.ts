@@ -225,6 +225,8 @@ export async function buildWorld(db: Db, existingUsers: Partial<World['users']> 
     );
     clipIds[who] = clip;
     await db.query(`insert into public.clip_reviews (clip_id, reviewer_id, reviewer_side, decision) values ($1, $2, 'agency', 'approve')`, [clip, users.reviewer]);
+    // The client's opinion on clip X, so that the matrix shows who reads a row of either side.
+    if (who === 'X') await db.query(`insert into public.clip_reviews (clip_id, reviewer_id, reviewer_side, decision) values ($1, $2, 'brand', 'approve')`, [clip, owner]);
     const evidence = await file('ev', users.reviewer, null, null);
     await db.query(
       `insert into public.view_snapshots (clip_id, views, source, captured_at, recorded_by, evidence_file_id)

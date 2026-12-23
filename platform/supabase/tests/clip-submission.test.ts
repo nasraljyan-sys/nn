@@ -649,8 +649,8 @@ describe('BR §9 · clips awaiting the client\'s opinion', () => {
       await db.query(`update public.organizations set status = 'suspended' where id = $1`, [world.orgs.A]);
       await submit(5);
       expect(await told()).toEqual([]);
-      // Nothing goes to the agency or to the clipper for a submitted clip.
-      expect((await db.query(`select 1 from public.notifications where kind like 'clip.%' and kind <> 'clip.awaiting_opinion'`)).rowCount).toBe(0);
+      // Nothing goes to the agency or to the clipper for a submitted clip (the world's people: other test files commit decisions of their own).
+      expect((await db.query(`select 1 from public.notifications where kind like 'clip.%' and kind <> 'clip.awaiting_opinion' and user_id = any ($1::uuid[])`, [Object.values(world.users)])).rowCount).toBe(0);
     });
   });
 });

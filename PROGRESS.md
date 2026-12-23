@@ -1,6 +1,6 @@
 # PROGRESS — Clip Mode
 
-> Checkpoint written on **23 December 2026, 18:49 UTC**, at the close of Module 4. Work continues without intermediate approvals (`CLAUDE.md` D12) and in the lean way the owner asked for (D13).
+> Checkpoint written on **23 December 2026, 20:00 UTC**: Module 4 closed, Module 5's database built. Work continues without intermediate approvals (`CLAUDE.md` D12) and in the lean way the owner asked for (D13).
 > Read this together with `CLAUDE.md` before resuming. Nothing here is a new decision: decisions live in `CLAUDE.md` §2. Everything in §6 is **provisional** and waits for the owner's review.
 
 ## الخلاصة بالعربية
@@ -57,7 +57,7 @@ The module's working papers were removed from `docs/build/` at the close; the re
 ## 4. Module 5 — in progress
 
 - Plan: `docs/build/m5/brief.md` (written by reading, before the database existed: where it differs from the tree or from the database contract, those win) and `docs/build/m5/lead-notes.md` (the provisional decisions, and in its last section the lean build that outranks the brief's Parts E and F). Requirements map: `docs/build/m5/ground.md`.
-- **Done so far: D0a** (migration `20261222001800_clip_submission.sql`: the link reader for the five platforms, the duplicate rule, submission, social accounts and their manual check; 44 new database tests, 948 in all; stack 1,739).
+- **Done so far: the database, both halves.** **D0a** — migration `20261222001800_clip_submission.sql`: the reader of clip addresses for the five platforms, the duplicate rule, submission, social accounts and their manual check. **D0b** — migration `20261222001900_clip_review.sql`: start of review (a soft claim), the three decisions with reason codes, the fix window and resubmission, the client's optional opinion, the expiry task, and the readers for the three sides. 65 new database tests (969 in all); the two-session tests prove that equivalent links leave one clip, two reviewers leave one decision, and an expiry against a resubmission has one winner. `npm run verify` passes; stack 1,739. The exact contract: `docs/build/m5/d0-contract.md`.
 - Stages, each verified, committed and pushed: **D0a** database, first half (links, submission, social accounts; migration `20261222001800`) → **D0b** second half (review, client opinion, expiry, readers; `20261222001900`) → **F1a** server layer, pure part → **F1b** actions and loaders ‖ **F2** shared components → **U1–U4** the screens, all at once → **IT** integration, the journey and quality checks ‖ **R1** documents ‖ one security pass → close.
 - The lean rules every slice follows: `docs/build/pipeline/lean-rules.md`.
 
@@ -75,7 +75,7 @@ Run locally on 23 December 2026 on the final tree of Module 4 (the closing commi
 | Real local auth, Data API and storage | `npm run test:stack` | 1,727 of 1,727 (144 are Module 4's: commands 59, refusals per role 60, upload path 25) |
 | Browser suite on the production build | `npm run test:e2e` | 61 passed, 6 skipped (the reference screenshots, which run only on request) |
 | GitHub CI | on every push under `platform/` | `03317dd`, `4d9147d` and `ba7469d`: `verify`, `stack` and Cloudflare Pages green. `d30af2b` (Module 4's closing commit): `verify` and Cloudflare Pages green; **`stack` failed on one browser test of Module 2** (`mfa.spec.ts`, two-step verification): the test navigated right after clicking sign-out, and on the CI machine the navigation overtook the sign-out. The fault was in the test, not in the product (the same test file passed on every earlier commit and locally). The tests now wait for the sign-in page after signing out (`signOut` in `tests/e2e/fixtures.ts`), and the step that used to depend on that race now asks for a private page on purpose; the result of the commit that carries this fix is in the line below |
-| GitHub CI after the fix | the commit after `d30af2b` | not known when this was written — check `gh api repos/<owner>/<repo>/commits/<sha>/check-runs` |
+| GitHub CI after the fix | `a2fe17d` (the sign-out fix `3799512` and Module 5's first database slice) | `verify`, `stack` and Cloudflare Pages green |
 
 **Security-and-money pass (one reader, the server layer of Module 4).** One reader read the upload and download path, the secret-key functions, the server actions and the money fields, with probes on a private database. It found **four real defects, all fixed before the module closed, each with a test that failed before the fix and passes after it**: (1) critical — whoever uploaded a campaign file could still open it after leaving the client's team or while the client was on hold (`files_read`, `cmd_file_open`): a campaign file now belongs to the client, not to the uploader; (2) major — `lib/money.ts` dropped every comma, so `1,5` was read as 15.00 SAR and a fee of `2,5` as 25 percent: a comma or a space is now accepted only as well-formed thousands grouping and anything else is refused with a sentence that says how to write a fraction; (3) major — between removing an item and deleting its object the same path could be registered again: `cmd_campaign_add_asset` now requires and consumes the caller's upload ticket, so a path is registered once, ever; (4) major — the storage read policy let anyone who could see a file's row fetch the object directly with no `file.opened` record: the policy is gone, nobody signed in reads the bucket, and the server signs the 60-second link (`signDownload` in `lib/supabase/system.ts`) only after `cmd_file_open` has agreed and written the record. All money in this module is simulated; nothing real was affected. The gates above were run after the fixes by the engineer who made them. **The pass was bounded and did not reach:** the uploader, draft, join and reason-dialog components; the agency's client and clipper pages; the join, leave and remove-participant commands, the campaign timeline and `session_context`; the tests themselves. Minor points it noted and that were left as they are: no attempt limit on attaching an upload although each attach makes one secret-key read; `GET /api/files/<id>` writes its record even when reached by a cross-site navigation; the funding card's "simulated" mark follows the ledger's current mode rather than a flag on each transaction (Module 9 must carry the flag per transaction).
 
@@ -150,6 +150,19 @@ Taken to keep the work moving (D12). Each is easy to change and none is recorded
 36. New reason code R7 "not published from the verified account"; the window-expired code R6 can never be chosen by hand.
 37. A new agency menu entry for verifying social accounts by hand (reviewer and community).
 38. "Same social account" for staff (BR-1.3) cannot be enforced, because staff handles are not stored: reported, not built.
+
+**Module 5 — taken while its database was built**
+59. The accepted forms of a clip address were written from knowledge of the five platforms, not checked online (the list is `platform/supabase/tests/clip-links.ts`, 150 forms). An address that is not in an accepted form is refused with its reason, never repaired; a reason code is compared exactly as sent.
+60. Nobody outside the agency can read who checked a social account or who opened a clip for review, not even as an id in the table (column-level grants; stricter than Module 1's matrix).
+61. A decision on a clip that nobody opened is recorded as passing through "in review", because BR-3 draws no direct arrow from "submitted" to a decision.
+62. Starting values, all editable settings: 10 accounts per clipper; 10 account additions a day; 120 submission attempts an hour.
+63. One handle rule for the five platforms: 2 to 60 letters, digits, dot, underscore, hyphen.
+64. A direct caller can learn whether a link was already submitted (never by whom); attempts are limited in the application only.
+65. The client has a list of its clips but no page for a single clip, and never reads the note written to the clipper, only the decision and the reason code. A note written with an acceptance is shown to the clipper like every agency note.
+66. A client's members can still read the internal ids of a clip's clipper and account directly from the clips table (Module 1's grant); the ids resolve to nothing a client can read.
+67. An expired clip is rejected with reason R6 and R6's label as its note; R6 cannot be switched off or change kind, and a reason a decision already carries cannot change kind. The reason list is managed by the campaign manager and the owner through a command; its screen belongs to the settings of Module 8.
+68. The expiry task runs every 5 minutes where the scheduler exists; a resubmission after the deadline is refused even if the task has not run yet. The claim of a person who later left the agency still shows on a clip they opened.
+69. Notification titles for accepted, needs-a-change, rejected and expired clips are drafts in both languages.
 
 **Working method**
 39. The working papers of the module in progress are kept in `docs/build/` so that work can resume from GitHub. A module's folder is removed when the module closes.

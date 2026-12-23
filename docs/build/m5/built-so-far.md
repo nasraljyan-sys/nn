@@ -55,6 +55,57 @@ Memory: no notes existed; nothing here came from memory.
 - Host www.youtube-nocookie.com accepted next to youtube-nocookie.com; link rows carry `handle`, refusals carry `why`.
 - Test file is named clip-submission.test.ts as assigned, not clips.test.ts as ground §7.1 says.
 
+## D0b — Module 5 database, second half: review, client opinion, expiry, readers — finished
+
+Migration 0019 is written and applies on both the test database and the local stack; all required checks pass. Nothing is committed. Memory held no notes.
+
+Tests are in clip-review.test.ts (21). Counts per command or reader are the tests that prove it; some tests cover two.
+- cmd_clip_review: 4 — the three decisions from submitted and in_review (one review row, one audit row, one notification to the clipper only, counters follow); reason refusals; who may call; two reviewers at the same moment.
+- cmd_clip_start_review: 2 — soft claim (taken once, blocks nobody, cleared on a new round); who may call.
+- cmd_clip_resubmit: 4 — deadline from the setting, first submission, address and instructions version kept; refusals (deadline passed before the task ran, not theirs, suspended, wrong state, long note); two two-session tests.
+- cmd_clip_client_review: 2 — who may give an opinion, CLIENT_REVIEW_OFF, validation, status never changes, nothing left after losing the permission, the membership or the client's standing; the agency's decision stands, both rows kept, opinion resets per round.
+- internal.clips_run_due and cmd_run_due_clips (service_role only): 4 — R6 with no reviewer, clipper told, second run returns 0, completed and cancelled campaigns; the table refuses any other row without a reviewer; expiry against resubmission in two sessions (12 clips; last run 5 resubmitted, 7 expired, each exactly once); a held clip is not undone and a clip the task holds is not resubmitted.
+- cmd_rejection_reason_save: 1 — manager and owner only; R6 and a kind in use are kept.
+- BR-3.8 review after pause, closing, completion and cancellation, and a fix from a clipper who left: 1. BR-2.8 SETTLE_BLOCKED through the real submit command: 1.
+- Readers: clip_review_queue 1, clip_detail 1, clipper_clips 1, brand_clips 1, clip_counts 2 (inside the clipper and client tests), direct read of clip_reviews 1 plus its access-matrix line.
+
+Mutation check: with the row lock taken out of cmd_clip_review the two-reviewers test fails; the lock is restored. On the local stack cron.job holds exactly one clipmode-clips-due; scheduling it again still leaves one.
+
+Wrong or unclear in the brief:
+- "Settles once every clip is decided" is not quite true. A clip accepted moments ago still blocks settlement with earning_window (Module 4's rule). The test shows clips_in_review disappearing once all are decided or expired, then moves submitted_at back 40 days before the settle succeeds.
+- Part D0 gives the client and the clipper a direct read of clip_reviews; lead-notes point 2 says staff only. I followed the lead notes.
+- Part D0 asks for clip_detail as an sql function; it is plpgsql.
+
+**For other slices:**
+
+- Code against <scratch>/m5/d0-contract.md: Part 2 holds signatures, ordered refusal codes, row shapes with nullability, audit actions, notification kinds and links, and the who-may-do-what table. Part 1's Grants section is corrected: the block is at the end of 0019.
+- .from('clip_reviews') returns [] for clients and clippers (no error). Use clip_detail, clipper_clips, brand_clips.
+- clip_detail returns null for a client: there is no client page for a single clip. The client reads only brand_clips and clip_counts('brand', ...).
+- Never select * on clips: review_started_by and resubmit_note have no column grant. They come only from clip_review_queue and clip_detail.
+- The generator types every reader column as non-null; the contract names the nullable ones (campaign_title_en, review_started_*, fix_deadline, decided_at, opinion, reason_code).
+- Send reason codes untouched from the chosen option. Change request = active fixable; rejection = active reject + fraud without R6; client's rejection = active reject without R6.
+- An acceptance note is optional and is shown to the clipper like every agency note.
+- reason_code in the lists is the latest agency row's code: a resubmitted clip back in review still shows its earlier F-code until the next decision.
+- Add runDueClips to lib/supabase/system.ts calling cmd_run_due_clips() (service_role only) and put it in upkeep() beside the campaigns task; the plain test database has no pg_cron.
+- Test world: clip X now has a brand 'approve' opinion row; readers show opinion = 'approve' for it.
+- Database tests that count rows across the whole database will break: the two-session tests of both Module 5 files commit clips, reviews and notifications. Scope counts to the world's ids.
+- Module 6: a completed campaign with a freshly accepted clip stays SETTLE_BLOCKED on earning_window after every clip is decided.
+
+**Deviations from the brief:**
+
+- clip_reviews direct read is agency staff only (lead-notes point 2), not Part D0's 'client members as today, the clipper its agency rows'. Clippers and clients read decisions through the readers.
+- clip_detail is plpgsql, not sql: two audiences read more clearly as branches.
+- The four list readers have no limit inside; the application pages with ranges and uses clip_counts for totals.
+- A reason code is compared exactly as sent, never trimmed or upper-cased (rule: never guess what a person typed). ' R1' and 'r1' are REASON_INVALID.
+- cmd_rejection_reason_save requires labels of at least 3 characters: R6's label becomes the note of an expired clip and the table requires 3. VALIDATION_FAILED carries detail decision/code/label_ar/label_en; INVALID_STATE carries kind/active.
+- clips_run_due locks the counter rows of everything it will close, in order, before closing the first clip, to avoid a deadlock with single-clip commands.
+- Added internal helpers clip_opinion, clip_reason, clip_show_statuses, clip_reason_for (granted to nobody).
+- clip_counts: p_org and p_campaign narrow on every side; a brand call naming a client that is not the caller's returns null.
+- review_started_by/at stay on the row after an acceptance or rejection; they are cleared on a change request and on resubmission.
+- 0018: only the closing revoke/grant block was removed and 3 header comment lines reworded. No functional change and no defect found in it.
+- clip-submission.test.ts (D0a's file): one assertion ('nothing goes to the agency or the clipper for a submitted clip') now counts only the test world's people, because my two-session tests commit decision notifications while that file runs. Not weakened for the world it tests.
+- world.ts: clip X gains one brand opinion row, so the access-matrix line for clip_reviews is labelled by clip and side.
+
 # Notes from the lead
 
 
@@ -82,4 +133,15 @@ Memory: no notes existed; nothing here came from memory.
 - A browser test of Module 2 was racy (`mfa.spec.ts`: a navigation right after the sign-out click). The
   fixtures now have `signOut(page)`, which waits for the sign-in page. **Use it; never click sign-out and
   navigate at once.**
+
+## After D0b (the lead's checks and rulings)
+
+- `npm run verify` exit 0 on the tree with both migrations (unit 531, database 969, build). CI is green
+  on the commit that carries D0a.
+- Rulings on D0b's deviations, all accepted: `clip_reviews` is read directly by agency staff only;
+  `clip_detail` returns null for a client (the client reads `brand_clips` and `clip_counts` only — there is
+  no client page for a single clip); the four list readers have no limit inside (pages use ranges and
+  `clip_counts`); a reason code is sent untouched from the chosen option.
+- The database is complete for this module. The contract file `d0-contract.md` (both parts) is what the
+  application is built against; where it and the brief differ, the contract and the migrations win.
 

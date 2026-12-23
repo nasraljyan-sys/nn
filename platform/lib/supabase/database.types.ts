@@ -257,14 +257,14 @@ isOneToOne: false
                   ]
                 },"clip_reviews": {
                   Row: {
-                    "at": string,"clip_id": string,"decision": Database["public"]['Enums']["review_decision"],"id": string,"note": string | null,"reason_code": string | null,"reviewer_id": string,"reviewer_side": Database["public"]['Enums']["review_side"]
+                    "at": string,"clip_id": string,"decision": Database["public"]['Enums']["review_decision"],"id": string,"note": string | null,"reason_code": string | null,"reviewer_id": string | null,"reviewer_side": Database["public"]['Enums']["review_side"]
                   }
                   ComputedFields: never
                   Insert: {
-                    "at"?: string,"clip_id": string,"decision": Database["public"]['Enums']["review_decision"],"id"?: string,"note"?: string | null,"reason_code"?: string | null,"reviewer_id": string,"reviewer_side": Database["public"]['Enums']["review_side"]
+                    "at"?: string,"clip_id": string,"decision": Database["public"]['Enums']["review_decision"],"id"?: string,"note"?: string | null,"reason_code"?: string | null,"reviewer_id"?: string | null,"reviewer_side": Database["public"]['Enums']["review_side"]
                   }
                   Update: {
-                    "at"?: string,"clip_id"?: string,"decision"?: Database["public"]['Enums']["review_decision"],"id"?: string,"note"?: string | null,"reason_code"?: string | null,"reviewer_id"?: string,"reviewer_side"?: Database["public"]['Enums']["review_side"]
+                    "at"?: string,"clip_id"?: string,"decision"?: Database["public"]['Enums']["review_decision"],"id"?: string,"note"?: string | null,"reason_code"?: string | null,"reviewer_id"?: string | null,"reviewer_side"?: Database["public"]['Enums']["review_side"]
                   }
                   Relationships: [
                     {
@@ -1253,7 +1253,12 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "campaign_content":
+            "brand_clips":
+{ Args: { "p_campaign"?: string,"p_org": string,"p_show"?: string }; Returns: {
+              "awaiting_opinion": boolean,"campaign_id": string,"campaign_title_ar": string,"campaign_title_en": string,"client_can_review": boolean,"clip_id": string,"decided_at": string,"handle": string,"opinion": Database["public"]['Enums']["review_decision"],"platform": Database["public"]['Enums']["platform_t"],"reason_code": string,"status": Database["public"]['Enums']["clip_status"],"submitted_at": string,"url": string,"waiting_since": string
+            }[]
+                           },
+"campaign_content":
 { Args: { "p_campaign": string }; Returns: {
               "added_by_name": string,"added_by_side": string,"created_at": string,"file_id": string,"id": string,"kind": Database["public"]['Enums']["asset_kind"],"mime": string,"size_bytes": number,"title": string,"url": string,"visible_to_clippers": boolean
             }[]
@@ -1271,12 +1276,28 @@ isOneToOne: false
               "actor_name": string,"actor_side": string,"amount": number,"at": string,"content_kind": Database["public"]['Enums']["asset_kind"],"from_status": Database["public"]['Enums']["campaign_status"],"kind": string,"on_behalf": boolean,"reason": string,"simulated": boolean,"subject": string,"terms_version": number,"to_status": Database["public"]['Enums']["campaign_status"]
             }[]
                            },
+"clip_counts":
+{ Args: { "p_campaign"?: string,"p_org"?: string,"p_side": string }; Returns: Json
+                           },
+"clip_detail":
+{ Args: { "p_clip": string }; Returns: Json
+                           },
+"clip_review_queue":
+{ Args: { "p_campaign"?: string,"p_platform"?: Database["public"]['Enums']["platform_t"],"p_show"?: string }; Returns: {
+              "campaign_code": string,"campaign_id": string,"campaign_title_ar": string,"campaign_title_en": string,"client_can_review": boolean,"clip_id": string,"clipper_name": string,"decided_at": string,"fix_deadline": string,"handle": string,"opinion": Database["public"]['Enums']["review_decision"],"platform": Database["public"]['Enums']["platform_t"],"reason_code": string,"resubmission_count": number,"review_started_at": string,"review_started_by_me": boolean,"review_started_by_name": string,"status": Database["public"]['Enums']["clip_status"],"submitted_at": string,"url": string,"waiting_since": string
+            }[]
+                           },
 "clipper_application_options":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
 "clipper_applications_list":
 { Args: { "p_status"?: Database["public"]['Enums']["application_status"] }; Returns: {
               "answers": Json,"bio": string,"city": string,"country": string,"created_at": string,"decided_at": string,"decision_note": string,"display_name": string,"email": string,"full_name": string,"id": string,"sample_links": (string)[],"status": Database["public"]['Enums']["application_status"],"user_id": string
+            }[]
+                           },
+"clipper_clips":
+{ Args: { "p_campaign"?: string,"p_show"?: string }; Returns: {
+              "campaign_id": string,"campaign_title_ar": string,"campaign_title_en": string,"clip_id": string,"decided_at": string,"fix_deadline": string,"handle": string,"platform": Database["public"]['Enums']["platform_t"],"reason_code": string,"status": Database["public"]['Enums']["clip_status"],"submitted_at": string,"url": string,"waiting_since": string
             }[]
                            },
 "cmd_accept_invite":
@@ -1360,6 +1381,18 @@ isOneToOne: false
 "cmd_client_update":
 { Args: { "p_billing_email": string,"p_commercial_reg": string,"p_name_ar": string,"p_name_en": string,"p_org_id": string,"p_vat_number": string }; Returns: undefined
                            },
+"cmd_clip_client_review":
+{ Args: { "p_clip": string,"p_decision": Database["public"]['Enums']["review_decision"],"p_note"?: string,"p_reason_code"?: string }; Returns: undefined
+                           },
+"cmd_clip_resubmit":
+{ Args: { "p_clip": string,"p_note"?: string }; Returns: undefined
+                           },
+"cmd_clip_review":
+{ Args: { "p_clip": string,"p_decision": Database["public"]['Enums']["review_decision"],"p_note"?: string,"p_reason_code"?: string }; Returns: undefined
+                           },
+"cmd_clip_start_review":
+{ Args: { "p_clip": string }; Returns: undefined
+                           },
 "cmd_clip_submit":
 { Args: { "p_campaign": string,"p_social_account": string,"p_url": string }; Returns: Json
                            },
@@ -1396,6 +1429,9 @@ isOneToOne: false
 "cmd_rate_limit":
 { Args: { "p_bucket": string,"p_subject": string }; Returns: Json
                            },
+"cmd_rejection_reason_save":
+{ Args: { "p_active": boolean,"p_code": string,"p_kind": Database["public"]['Enums']["reason_kind"],"p_label_ar": string,"p_label_en": string,"p_sort": number }; Returns: undefined
+                           },
 "cmd_remove_member":
 { Args: { "p_membership_id": string }; Returns: undefined
                            },
@@ -1403,6 +1439,9 @@ isOneToOne: false
 { Args: { "p_invitation_id": string }; Returns: undefined
                            },
 "cmd_run_due_campaigns":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"cmd_run_due_clips":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
 "cmd_social_account_add":
