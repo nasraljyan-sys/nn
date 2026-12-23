@@ -1,15 +1,15 @@
 # PROGRESS — Clip Mode
 
-> Checkpoint written on **23 December 2026, 17:15 UTC**, near the end of Module 4. Work continues without intermediate approvals (`CLAUDE.md` D12).
+> Checkpoint written on **23 December 2026, 18:49 UTC**, at the close of Module 4. Work continues without intermediate approvals (`CLAUDE.md` D12) and in the lean way the owner asked for (D13).
 > Read this together with `CLAUDE.md` before resuming. Nothing here is a new decision: decisions live in `CLAUDE.md` §2. Everything in §6 is **provisional** and waits for the owner's review.
 
 ## الخلاصة بالعربية
 
-- **أين نحن:** المرحلة ٤ (التنفيذ)، في آخر خطوات **الوحدة ٤ — الحملات**. الوحدات ١ و٢ و٣ معتمدة. الوحدات ٤ فما بعدها تُنفَّذ تباعاً دون اعتمادات وسيطة (D12) ولم تعتمدها أنت بعد.
-- **ما اكتمل من الوحدة ٤:** قاعدة البيانات، وأساس الخادم (الأفعال ومسار رفع الملفات وتنزيلها)، والمكوّنات المشتركة، وكل الشاشات: صفحات الحملات للمعلن وللإدارة وللكليبر، وصفحتا العملاء والكليبرز في لوحة الإدارة، ثم خطوة التكامل التي وحّدت الصياغة والسلوك بين اللوحات الثلاث. البوابتان `npm run verify` و`npm run verify:stack` ناجحتان على آخر ما دُفع.
-- **ما بقي لإغلاق الوحدة ٤:** اختبارات أوامر الحملات عبر الخدمات الحقيقية (تُكتب الآن)، ثم رحلتا المتصفح ر١ (الجزء الأول) ور٥ كاختبارات دائمة، ثم تقرير الوحدة، ثم المراجعة المستقلة وإصلاح ما تجده. **الوحدة لم تُغلق بعد**، ولا يُقال عنها مكتملة قبل ذلك.
-- **الوحدة ٥ (مراجعة المقاطع):** خريطة المتطلبات جاهزة، وموجز البناء يُكتب الآن. لا شيفرة بعد.
-- **قرارات مؤقتة تنتظر مراجعتك:** القسم ٦ (أُضيفت إليه قرارات بناء الشاشات، من ٤١ إلى ٥٢). **أسئلة مفتوحة قديمة:** القسم ٨.
+- **أين نحن:** المرحلة ٤ (التنفيذ). **الوحدة ٤ — الحملات أُغلقت ببوابتها** (اختباراتها ناجحة وتقريرها مكتوب) ولم تعتمدها أنت بعد. **الوحدة ٥ — مراجعة المقاطع** بدأت بقاعدة بياناتها. الوحدات ١ و٢ و٣ معتمدة.
+- **ما في الوحدة ٤:** صفحات الحملات للعميل وللوكالة وللكليبر، صفحتا العملاء والكليبرز، مسار رفع الملفات وتنزيلها، التمويل المحاكى، ورحلتا المتصفح ر١ (الجزء الأول) ور٥ كاختبارات دائمة. التفاصيل وما لم يُختبر في `docs/reports/MODULE-04-REPORT.md`. **لم ينظر إنسان إلى هذه الصفحات بعد.**
+- **طريقة العمل اختُصرت بطلبك (D13):** خطة واحدة قصيرة لكل وحدة، مراجعة واحدة للأمان والمال بدل مراجعات متعددة، ولا اختبارات تعيد إثبات ما ثبت. لم يُمسّ: الأمان، دقة المال، الاختبارات الأساسية لكل بوابة، التصميم المعتمد.
+- **مراجعة الأمان للوحدة ٤:** وجدت أربعة عيوب حقيقية أُصلحت كلها باختبارات تثبتها: ملف يبقى متاحاً لمن رفعه بعد خروجه من فريق العميل (حرج)، فاصلة عشرية تُحذف فيتضاعف المبلغ، مسار ملف يمكن تسجيله مرتين، وتنزيل من التخزين مباشرة دون تسجيل الفتح. كل المبالغ محاكاة، فلم يتأثر مال حقيقي.
+- **قرارات مؤقتة تنتظر مراجعتك:** القسم ٦، وأهمها في المال: (٤) و(٧) و(٩). **أسئلة مفتوحة قديمة:** القسم ٨.
 - **توقّف العمل مرتين** عند حدّ الاستخدام؛ لم يُفقد شيء، وأوراق العمل محفوظة في `docs/build/` ليُستأنف العمل من GitHub وحده.
 
 ## 1. Where the project stands
@@ -18,27 +18,27 @@
 |---|---|
 | Phase | 4 — implementation, module by module (`docs/specs/IMPLEMENTATION-ROADMAP.md`) |
 | Modules 1–3 | Approved (22 and 23 Dec 2026) |
-| **Module 4 — campaigns** | **In progress, not closed.** Database, server layer, shared components, every screen and the integration step are done and pushed; both gates pass. Remaining: stack tests, browser journeys, report, review (§3) |
-| Module 5 — clip review | Ground map and provisional decisions ready; the build brief is being drafted (`docs/build/m5/`). No code |
+| **Module 4 — campaigns** | **Closed by its gate on 23 Dec 2026; not yet approved by the owner.** Report: `docs/reports/MODULE-04-REPORT.md` |
+| **Module 5 — clip review** | **In progress.** Plan final (`docs/build/m5/brief.md`, `lead-notes.md`); database slice first |
 | Modules 6–12 | Not started |
 | Branch | `claude/sharp-newton-sby8nt` (the only branch to push to; no pull request unless asked) |
-| Commits of Module 4 | `a158eb1` database · `43f2173` and `5459d3a` server layer · `728d341` shared components · `9eed33a` agency campaign pages · `e831264` client, clipper and people pages · `03317dd` integration |
+| Commits of Module 4 | `a158eb1` database · `43f2173` and `5459d3a` server layer · `728d341` shared components · `9eed33a` agency campaign pages · `e831264` client, clipper and people pages · `03317dd` integration · `4d9147d` stack tests · `f7df13a` and `ba7469d` browser journeys, report and documents · the closing commit after them |
 
 Module 4 scope (roadmap §3): create a draft and upload raw content, by the client or by the agency on the client's behalf · the whole lifecycle (BR-2) and instruction versions · client management in the admin panel · a clipper joining a campaign and accepting its terms. Gate: BR-2 and BR-8 tests, and the first part of journey ر١.
 
 ## 2. Module 4 — what exists
 
 ### Database (`platform/supabase/migrations/20261222001400` … `001700`)
-Every write goes through a `cmd_*` function that checks the caller itself; signed-in users have SELECT only. The exact contract of the newest additions is `docs/build/m4/d0-contract.md`.
+Every write goes through a `cmd_*` function that checks the caller itself; signed-in users have SELECT only. The contract is the migrations themselves and the generated `lib/supabase/database.types.ts`.
 
-- **Content and uploads (0014).** A content item is an uploaded file or an external link. Private bucket `campaign-assets`; accepted types MP4, QuickTime, JPEG, PNG, WebP, PDF. A file can be stored **only at a path prepared for that person a short time before** (upload ticket), the bucket's size limit and type list follow the settings, and the number of items per campaign is a setting (`campaign_content_max_items`, default 50). The server must attest the real type and size before a file is registered. `cmd_file_open` records every opening of a stored file before a download link is signed. `upload_rules()` lets a form state the limits first. A server-only reader lists stray objects for clean-up.
+- **Content and uploads (0014).** A content item is an uploaded file or an external link. Private bucket `campaign-assets`; accepted types MP4, QuickTime, JPEG, PNG, WebP, PDF. A file can be stored **only at a path prepared for that person a short time before** (upload ticket), the bucket's size limit and type list follow the settings, and the number of items per campaign is a setting (`campaign_content_max_items`, default 50). The server must attest the real type and size before a file is registered, and a path is registered **once, ever** (registering consumes the ticket; so does giving the path back). **Nobody signed in reads the bucket**: `cmd_file_open` decides and records every opening, and only then does the server sign a download link. A campaign file belongs to the client: its uploader reads it only while still on the client's active team. `upload_rules()` lets a form state the limits first. A server-only reader lists stray objects for clean-up.
 - **Lifecycle (0015).** The table itself refuses any status change that is not an arrow of BR-2. Commands for draft, submit, return, terms, instruction versions, approve, activate, pause, resume, pause request, complete, cancel, settle; join, leave, remove participant. Terms accept an optional audience condition; approval refreshes the snapshot of the current instructions version. `campaign_timeline` tells who did what (draft, content, terms, instructions, pause requests, funding, removals) with the actor's name and side — the basis of journey ر٥.
 - **Clients, clippers, simulated funding (0016).** Create, edit, suspend a client; decide clipper applications, suspend, reinstate; record and confirm **simulated** funding (D7), exactly once per campaign; VAT not computed while its base is undecided.
 - **Changes to earlier modules' objects and the grant block (0017).** `session_context()` reports suspended client accounts; a removed clipper can read why; the audit log records the actor's side.
 
 ### Application (`platform/`)
-- **Server layer.** `lib/errors.ts` (the commands' error codes with a sentence in both languages), `lib/validation/campaigns.ts` (amounts typed in riyals and stored in halalas; a chosen day is a Riyadh day), `lib/campaigns/` (server actions, loaders, `offers.ts`: what each role is offered in each campaign state — pages ask it, the database decides in the end), `lib/auth/` guards, `lib/panel/nav.ts`, and `lib/panel/metadata.ts` (each dashboard page's browser-tab title, which names nothing to a person who may not open the section).
-- **Files.** The browser sends a file straight to private storage at an address the server signed for that person; the server then reads the file's first bytes and real size, refuses anything whose bytes do not match its stored type, and only then registers it. Downloads go through `GET /api/files/[id]`: the database decides and records the opening, and the answer is a redirect to a 60-second address, never cached and with no referrer. The secret key is used only by named functions in `lib/supabase/system.ts`, each bound to the campaign bucket and a checked path.
+- **Server layer.** `lib/errors.ts` (the commands' error codes with a sentence in both languages), `lib/validation/campaigns.ts` (amounts typed in riyals and stored in halalas — a typed amount is never guessed: a comma or a space is accepted only as thousands grouping, a fraction only after a dot; a chosen day is a Riyadh day), `lib/campaigns/` (server actions, loaders, `offers.ts`: what each role is offered in each campaign state — pages ask it, the database decides in the end), `lib/auth/` guards, `lib/panel/nav.ts`, and `lib/panel/metadata.ts` (each dashboard page's browser-tab title, which names nothing to a person who may not open the section).
+- **Files.** The browser sends a file straight to private storage at an address the server signed for that person; the server then reads the file's first bytes and real size, refuses anything whose bytes do not match its stored type, and only then registers it. Downloads go through `GET /api/files/[id]`: the database decides and records the opening under the person's own session, the server then signs a 60-second address for the path the database answered, and the answer is a redirect to it, never cached and with no referrer. The secret key is used only by named functions in `lib/supabase/system.ts`, each bound to the campaign bucket and a checked path.
 - **Shared components** in `components/campaigns/` (status chips, terms list, instructions view, uploader and link form, content list, activity list, amount with its "simulated" mark, pager, filters, reason dialog, command button, day and number fields, period, section menu …), each shown in `/dev/components`.
 - **Client pages:** `/brand/campaigns` (current, past, all), `/brand/campaigns/new`, `/brand/campaigns/[id]` — the request and its content, sending for review with the list of what is missing, the agreed terms and instructions, the funding block for members who may see billing, asking for a pause, cancelling with a reason before the campaign starts.
 - **Agency pages:** `/admin/campaigns`, `/new`, `/[id]` — create on a client's behalf, return, terms, instruction versions, approve, record and confirm **simulated** funding, activate, pause, resume, answer a pause request, complete, cancel, settle, manage content, remove a clipper, read who did what. `/admin/clients`, `/admin/clients/[id]` — add and edit a client, its team and campaigns, put on hold, reactivate. `/admin/clippers` (minimal) — decide applications, suspend, reinstate.
@@ -46,52 +46,43 @@ Every write goes through a `cmd_*` function that checks the caller itself; signe
 - Every amount carries the «محاكاة» / "Simulated" mark, and VAT is a sentence, not a figure, while its base is undecided.
 - Texts: 1,948 keys in each language, all drafts.
 
-## 3. Module 4 — what remains, in order
+## 3. Module 4 — closed
 
-The build brief is `docs/build/m4/brief.md` (Part E describes the remaining slices), `docs/build/m4/lead-notes.md` §5 overrides it where they differ, and `docs/build/m4/built-so-far.md` lists what each finished slice built and left for the next. Each finished stage is verified, committed and pushed.
+Every slice of the module is done and pushed: database, server layer, shared components, the screens of the three dashboards, the integration step, the stack tests (`tests/stack/campaign-commands`, `campaign-refusals`, `upload-path`), the browser journeys (`tests/e2e/campaigns.spec.ts`: journey ر١ first part in 18 steps and a client cancelling an approved, funded campaign; `campaigns-behalf.spec.ts`: journey ر٥ in 10 steps), the quality checks for the new pages, and the report with the documents.
 
-| # | Slice | State |
-|---|---|---|
-| D0 | Database | **Done** (`a158eb1`) |
-| F1a, F1b | Server layer | **Done** (`43f2173`, `5459d3a`) |
-| F2 | Shared campaign components | **Done** (`728d341`) |
-| U3a, U3b | Agency: campaign list, new, campaign page with terms, instructions and funding | **Done** (`9eed33a`) |
-| U1, U2, U4 | Client pages · agency clients and clippers · clipper pages | **Done** (`e831264`) |
-| I1 | Integration: every page as twelve roles in both languages at three widths on the production build; one way of doing each thing across the dashboards | **Done** (`03317dd`) |
-| T1 | Stack tests through the real services: every lifecycle arrow, the refusals per role, the whole upload path and its lies | **Being written** |
-| T2 | Browser journeys ر١ (first part) and ر٥ as permanent tests, quality checks and reference screenshots for the new pages | After T1 |
-| R1 | `docs/reports/MODULE-04-REPORT.md`, stale statements in `docs/specs/`, README, developer guide | After T2 |
-| — | Independent review (security and permissions, business rules, interface and accessibility, tests and documents), fixes, the two gates, push, CI | Closes the module |
+Under D13 the four-angle independent review that was planned became **one security-and-money pass** over the server layer (the upload path, the secret key, who may do and read what, the amounts). It found four real defects, one critical; all four were fixed with tests before the close (§5 and the report). Business rules, interface and test quality were not reviewed by anyone but the engineers who built them and the lead.
 
-Then Module 5 starts with its database slice, and the following modules in the roadmap's order.
+The module's working papers were removed from `docs/build/` at the close; the report replaces them.
 
-## 4. Module 5 — preparation
+## 4. Module 5 — in progress
 
-- `docs/build/m5/ground.md`: every rule that binds the module (BR-3 and the others), what the database already has, what is missing, the link forms of each platform with test links, the screens, and 21 open points.
-- `docs/build/m5/lead-notes.md`: the provisional decisions on those points (summarised in §6).
-- The build brief is being drafted (`docs/build/m5/brief-draft.md` once it exists). It is checked against the code before anything is built from it.
+- Plan: `docs/build/m5/brief.md` (written by reading, before the database existed: where it differs from the tree or from the database contract, those win) and `docs/build/m5/lead-notes.md` (the provisional decisions, and in its last section the lean build that outranks the brief's Parts E and F). Requirements map: `docs/build/m5/ground.md`.
+- Stages, each verified, committed and pushed: **D0a** database, first half (links, submission, social accounts; migration `20261222001800`) → **D0b** second half (review, client opinion, expiry, readers; `20261222001900`) → **F1a** server layer, pure part → **F1b** actions and loaders ‖ **F2** shared components → **U1–U4** the screens, all at once → **IT** integration, the journey and quality checks ‖ **R1** documents ‖ one security pass → close.
+- The lean rules every slice follows: `docs/build/pipeline/lean-rules.md`.
 
 ## 5. Test results at this checkpoint
 
-Run locally on 23 December 2026 on commit `03317dd`.
+Run locally on 23 December 2026 on the final tree of Module 4 (the closing commit), after the security fixes, by the engineer who made the fixes. Before the fixes both gates had passed twice on `ba7469d` (the journeys' engineer and the lead: 497 unit, 901 database, 1,725 stack, 61 browser).
 
 | Check | Command (in `platform/`) | Result |
 |---|---|---|
 | Types, lint | `npm run typecheck`, `npm run lint` | Pass |
 | Conventions | `npm run check:conventions` | Pass — 1,948 message keys in both languages |
-| Unit tests | `npm run test` | 497 of 497 |
-| Database tests | `npm run test:db` | 901 of 901 |
+| Unit tests | `npm run test` | 531 of 531 |
+| Database tests | `npm run test:db` | 904 of 904 |
 | Production build | `npm run build` | Pass |
-| Real local auth, Data API and storage | `npm run test:stack` | 1,583 of 1,583 |
-| Browser suite on the production build | `npm run test:e2e` | 51 passed, 4 skipped (the reference screenshots, which run only on request) |
-| GitHub CI | on every push under `platform/` | `e831264`: `verify` green, `stack` red as expected (before the integration step). `03317dd`: `verify` green; `stack` still running when this was written |
+| Real local auth, Data API and storage | `npm run test:stack` | 1,727 of 1,727 (144 are Module 4's: commands 59, refusals per role 60, upload path 25) |
+| Browser suite on the production build | `npm run test:e2e` | 61 passed, 6 skipped (the reference screenshots, which run only on request) |
+| GitHub CI | on every push under `platform/` | `03317dd` and `4d9147d`: `verify`, `stack` and Cloudflare Pages green. `ba7469d`: `verify` green; `stack` was still running when this was written |
+
+**Security-and-money pass (one reader, the server layer of Module 4).** One reader read the upload and download path, the secret-key functions, the server actions and the money fields, with probes on a private database. It found **four real defects, all fixed before the module closed, each with a test that failed before the fix and passes after it**: (1) critical — whoever uploaded a campaign file could still open it after leaving the client's team or while the client was on hold (`files_read`, `cmd_file_open`): a campaign file now belongs to the client, not to the uploader; (2) major — `lib/money.ts` dropped every comma, so `1,5` was read as 15.00 SAR and a fee of `2,5` as 25 percent: a comma or a space is now accepted only as well-formed thousands grouping and anything else is refused with a sentence that says how to write a fraction; (3) major — between removing an item and deleting its object the same path could be registered again: `cmd_campaign_add_asset` now requires and consumes the caller's upload ticket, so a path is registered once, ever; (4) major — the storage read policy let anyone who could see a file's row fetch the object directly with no `file.opened` record: the policy is gone, nobody signed in reads the bucket, and the server signs the 60-second link (`signDownload` in `lib/supabase/system.ts`) only after `cmd_file_open` has agreed and written the record. All money in this module is simulated; nothing real was affected. The gates above were run after the fixes by the engineer who made them. **The pass was bounded and did not reach:** the uploader, draft, join and reason-dialog components; the agency's client and clipper pages; the join, leave and remove-participant commands, the campaign timeline and `session_context`; the tests themselves. Minor points it noted and that were left as they are: no attempt limit on attaching an upload although each attach makes one secret-key read; `GET /api/files/<id>` writes its record even when reached by a cross-site navigation; the funding card's "simulated" mark follows the ledger's current mode rather than a flag on each transaction (Module 9 must carry the flag per transaction).
 
 What these results do **not** cover:
-- Journeys ر١ (first part) and ر٥ are **not yet permanent browser tests**. Each action of the new pages was carried out once in a browser by the engineer who built the page, and the integration step walked every page as twelve roles on the production build; that is a look, not a regression test.
-- The campaign commands are covered by the database tests; their tests through the real services (T1) are still being written.
+- Under D13 nobody reviewed business rules, interface or test quality independently; only the security-and-money pass above was made.
+- No human has looked at the new pages. The page walk as twelve roles and the screenshots were examined by automated engineer agents.
 - No list was paged in a browser with more than one page of rows, and the fully empty state was seen only on some lists; both are covered by unit tests.
-- Uploads tried in a browser: one MP4, one PNG and one PDF, and one disguised file refused. Not every accepted type, nothing above 50 MiB (the local stack's cap; the video limit setting is 1,024 MB), no browser other than Chromium, nothing against a hosted project.
-- The independent review of the module has not run yet.
+- Uploads tried in a browser: MP4, PNG and PDF, and one disguised file refused. Not every accepted type, nothing above 50 MiB (the local stack's cap; the video limit setting is 1,024 MB), no browser other than Chromium, nothing against a hosted project.
+- No test waits for a download link's 60 seconds to pass and tries it again (TEST-PLAN §4).
 - The scheduled job has not been observed running; only the function it calls is tested.
 - Uploaded files are not scanned for malware (`scan_status` stays `pending`).
 - Notifications exist as rows only (the inbox is Module 10).
@@ -161,15 +152,23 @@ Taken to keep the work moving (D12). Each is easy to change and none is recorded
 **Working method**
 39. The working papers of the module in progress are kept in `docs/build/` so that work can resume from GitHub. A module's folder is removed when the module closes.
 40. A module's own migrations may be corrected in place until its report is committed; migrations of closed modules are never edited (developer guide).
+53. **How D13 is applied** (the team's reading of the owner's instruction, not a decision of the owner): one planning pass per module; one security-and-money pass instead of several review angles (a second reader on the money path for Modules 6 and 9); no test layer that proves again what the database tests prove; no reference screenshots; each gate run once per stage. The rules every slice follows are in `docs/build/pipeline/lean-rules.md`; what a module left out is named in its report.
+54. Module 5: the database is built in two halves (two migrations); review rows (`clip_reviews`) are read directly by agency staff only, and clippers and clients read them through readers that carry no reviewer identity — this narrows what Module 1's access matrix allowed. The module's other provisional decisions are in `docs/build/m5/lead-notes.md`.
+55. A campaign file belongs to the client, not to the person who uploaded it: someone removed from the client's team, or whose client is on hold, can no longer open files they sent; agency staff always can.
+56. Nobody signed in can fetch a campaign file from storage directly; every download goes through the server, which first records who opened the file.
+57. The fraction of an amount is written with a dot. A comma or a space is accepted only as thousands grouping (`1,240.50`, `1 240.50`); `1,5` or `5000,50` is refused with a sentence that says how to write it (12 provisional sentences per language).
+58. A prepared upload path whose file never arrives is remembered for one day after its time ran out (it was two hours), so that a very slow upload can still be attached; it stops counting against the campaign's limit after two hours, as before. A storage path is used once: after an item is removed, the same address can never be registered again.
 
 ## 7. Known limits found so far (to be confirmed in the module report)
 
 - Hosting: the project-wide upload limit of a hosted storage service must be at least the largest configured limit (1,024 MB for video). This may need a paid plan; **not confirmed, nothing chosen or spent**.
 - Money recorded against one campaign of a client can fund another campaign of the same client, because confirmation checks the client's funding balance. Correcting a funding record is Module 9.
-- After `cmd_file_release`, a signed upload address that is still alive (up to 2 hours) can still store an object at the released path; it is counted against the cap again and listed for clean-up, not prevented.
+- After a file is removed, its signed upload address stays alive for up to 2 hours and can still store an object at that path; nothing can be registered there any more, the object counts against the campaign's limit until it is swept after 6 hours.
+- No attempt limit on attaching an upload, although each attach makes one secret-key read of storage. `GET /api/files/<id>` writes its opening record even when reached by a cross-site navigation. The funding card's "simulated" mark follows the ledger's current mode rather than a flag on each transaction: Module 9 must carry the flag per transaction.
 - No rate limit on actions other than uploads (creating drafts, links, clients, decisions).
 - The list of pending clipper applications stops at 200 rows.
 - The sign-in, sign-up, password and two-step pages keep the plain browser title "Clip Mode".
+- Statements in the approved specifications that disagree with the code and were left as they are (the specifications are the owner's): API-SPECIFICATION §1 names `lib/services/commands` and §2 says every command that changes money or state accepts an idempotency key (in Module 4 only the funding record takes one; the other commands are guarded by the campaign's state); DATABASE-SCHEMA shows the rewards budget and the fee as required although they are empty until terms are set; several specification files still say "awaiting approval" although D11 approved them; BR-2.1 asks for a raw file while a link is also accepted (decision 1).
 - Later modules: notifications to participants and the client for several events (10), invoices at funding and refund of the remainder (9), settings screen (8), ban and reassigning a manager (8), top-up or extension of a running campaign, virus scanning.
 
 ## 8. Questions still open from earlier reports
@@ -185,10 +184,10 @@ Taken to keep the work moving (D12). Each is easy to change and none is recorded
 
 ## 9. Exact next step
 
-1. Slice **T1** — `tests/stack/campaign-commands.test.ts`, `campaign-refusals.test.ts`, `upload-path.test.ts` (brief Part E.2). If these files are in the tree uncommitted, continue from them. `npm run test:stack` must pass twice in a row; commit; push.
-2. Slice **T2** — the journeys, quality checks and screenshots of brief Part E.3 (with `lead-notes.md` §5: the client *is* offered cancelling an approved campaign). `npm run verify:stack` must pass; commit; push. Then **R1**, the documents of Part E.4.
-3. Review, fixes, `npm run verify` and `npm run verify:stack`, the module report, this file and `CLAUDE.md` §7, removal of `docs/build/m4`, push, CI.
-4. Module 5: database slice first, from `docs/build/m5/`; then the brief is checked against the finished database, then the build in the same order of slices.
+1. **Module 5, slice D0a** — the first half of the database as `docs/build/m5/lead-notes.md` defines it ("Decisions taken after the draft brief", point 1) from Part D0 of `docs/build/m5/brief.md`. If migration `20261222001800_clip_submission.sql` is in the tree uncommitted, continue from it. Checks: `npx supabase db reset`, `npm run db:types`, `npm run test:db`, `npm run typecheck`, `npm run lint`, `npm run test:stack`; commit; push.
+2. **D0b**, then the stages of §4 in order. After the screens: `npm run verify` and `npm run verify:stack` once, the report `docs/reports/MODULE-05-REPORT.md`, this file, `CLAUDE.md` §7, removal of `docs/build/m5`, push, CI.
+3. **Module 6** (views and rewards, the most sensitive): one planning pass (`docs/build/pipeline/module-brief.js`, stage `plan`) once Module 5's database contract exists; its gate needs the whole calculation table, property tests, concurrency and idempotency tests, and a security review of the code.
+4. Modules 7 to 12 in the roadmap's order, the same way.
 
 ## 10. Resuming the environment
 

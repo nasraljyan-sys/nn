@@ -254,11 +254,29 @@ describe('reading a campaign file', () => {
   let path = '';
   let file = '';
 
-  it('hands out a download link only to someone who may see the file’s record', async () => {
+  it('hands out no download link and no bytes to anyone signed in — not to the uploader, not to someone who may see the file’s record', async () => {
     path = await upload(uploader);
     const link = (who: Session) => who.client.storage.from(BUCKET).createSignedUrl(path, 60, { download: 'episode.png' });
-    // Stored, but not registered yet: there is no record, so nobody is given a link — not even the uploader.
+    /** Every way the storage service offers a signed-in person to reach an object or learn of it. */
+    const reaches = async (who: Session): Promise<string[]> => {
+      const files = who.client.storage.from(BUCKET);
+      const direct = await fetch(`${stack.url}/storage/v1/object/authenticated/${BUCKET}/${path}`, { headers: { authorization: `Bearer ${await who.token()}`, apikey: stack.publishableKey } });
+      await direct.body?.cancel();
+      const [signed, many, bytes, info, listed] = await Promise.all([
+        link(who), files.createSignedUrls([path], 60), files.download(path), files.info(path), files.list(campaign),
+      ]);
+      return [
+        signed.data?.signedUrl ? 'signed a link' : '',
+        many.data?.some((entry) => entry.signedUrl) ? 'signed links' : '',
+        bytes.data ? 'downloaded' : '',
+        direct.ok ? 'fetched' : '',
+        info.data ? 'read its details' : '',
+        (listed.data ?? []).length > 0 ? 'listed the folder' : '',
+      ].filter(Boolean);
+    };
+    // Stored, but not registered yet: nobody is given a link — not even the uploader.
     expect((await link(uploader)).error?.message).toMatch(/not found/i);
+    expect(await reaches(uploader)).toEqual([]);
 
     // The server looks inside the file, then the uploader attaches it.
     expect((await uploader.client.rpc('cmd_file_attest', { p_bucket: BUCKET, p_path: path, p_mime: 'image/png', p_size: PNG.length })).error?.code).toBe('42501');
@@ -270,19 +288,27 @@ describe('reading a campaign file', () => {
     [{ file_id: file }] = await sql<{ file_id: string }>('select file_id from public.campaign_assets where id = $1', [attached.data]) as [{ file_id: string }];
     expect(await sql('select path from internal.upload_tickets where path = $1', [path])).toEqual([]); // the ticket was used up
 
-    const mine = await link(uploader);
-    expect(mine.error).toBeNull();
-    const download = await fetch(mine.data!.signedUrl);
+    // Registered now, and its record is the uploader's and the colleague's to read. Storage
+    // still gives neither of them the file: a link a person signed for themselves, or bytes
+    // fetched with their own token, would be an opening nobody wrote down (SECURITY-PLAN §3.7).
+    expect((await uploader.client.from('files').select('path').eq('id', file)).data).toEqual([{ path }]);
+    expect((await colleague.client.from('files').select('path').eq('id', file)).data).toEqual([{ path }]);
+    for (const who of [uploader, colleague, stranger]) {
+      const refused = await link(who);
+      expect(refused.data).toBeNull();
+      expect(refused.error?.message).toMatch(/not found/i);
+      expect(await reaches(who)).toEqual([]);
+    }
+    expect((await browserClient().storage.from(BUCKET).createSignedUrl(path, 60)).error).not.toBeNull(); // no session at all
+
+    // The way out is the server's: it signs with the secret key, after cmd_file_open (the next
+    // test, and upload-smoke.test.ts through the application's own openFile).
+    const served = await admin.storage.from(BUCKET).createSignedUrl(path, 60, { download: 'episode.png' });
+    expect(served.error).toBeNull();
+    const download = await fetch(served.data!.signedUrl);
     expect(download.status).toBe(200);
     expect(download.headers.get('content-disposition')).toMatch(/^attachment/); // downloaded, never displayed
     expect(Buffer.from(await download.arrayBuffer()).equals(PNG)).toBe(true);
-    expect((await link(colleague)).error).toBeNull(); // the same client
-
-    const refused = await link(stranger);
-    expect(refused.data).toBeNull();
-    expect(refused.error?.message).toMatch(/not found/i);
-    expect((await stranger.client.storage.from(BUCKET).download(path)).error).not.toBeNull();
-    expect((await browserClient().storage.from(BUCKET).createSignedUrl(path, 60)).error).not.toBeNull(); // no session at all
   });
 
   it('answers cmd_file_open for the same people, and writes down each time a file was opened', async () => {

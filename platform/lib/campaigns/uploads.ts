@@ -2,9 +2,9 @@ import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { errorCodeOf, failureOf, type ActionResult, type ErrorCode } from '@/lib/errors';
 import type { Database } from '@/lib/supabase/database.types';
-import { attestUpload, discardUpload, readUploadHead } from '@/lib/supabase/system';
+import { attestUpload, discardUpload, readUploadHead, signDownload } from '@/lib/supabase/system';
 import { isUuid } from '@/lib/validation/campaigns';
-import { CAMPAIGN_BUCKET, downloadName, isUploadPath, recogniseFileType } from './file-type';
+import { CAMPAIGN_BUCKET, isUploadPath, recogniseFileType } from './file-type';
 import { takesContent } from './offers';
 import type { AcceptedType, AssetKind } from './types';
 
@@ -14,8 +14,8 @@ import type { AcceptedType, AssetKind } from './types';
  * it, and only what it recognised is registered.
  *
  * Every function takes the person's own Supabase client first: what they may do is decided
- * by the database under their session. The secret key appears in three named functions of
- * lib/supabase/system.ts and nowhere else.
+ * by the database under their session. The secret key appears in four named functions of
+ * lib/supabase/system.ts and nowhere else: three on the way in, one on the way out.
  */
 
 export type PersonClient = SupabaseClient<Database>;
@@ -118,13 +118,17 @@ export async function attachUpload(
   return { ok: true, data: { assetId } };
 }
 
-/** How long a download address is good for. It is followed at once. */
-const DOWNLOAD_SECONDS = 60;
-
 /**
- * An address to download a stored file from. The database decides who may open it and
- * writes down that they did. The file always arrives as a download with a name: without the
- * `download` option storage would leave it to the browser to show it.
+ * An address to download a stored file from, good for a minute. Two steps, in this order:
+ *
+ *   1. `cmd_file_open` under the person's own session: the database decides who may open
+ *      the file and writes down that they did;
+ *   2. only for what it answered, the server signs the address with the secret key
+ *      (`signDownload`), always as a download with a name.
+ *
+ * Nobody signed in can read the bucket, so there is no other way to a file and no address
+ * without a record. The path that is signed is the one the command answered: nothing from
+ * the request reaches the secret key but the file's id, and that only through the command.
  */
 export async function openFile(person: PersonClient, fileId: string): Promise<ActionResult<{ url: string }>> {
   if (!isUuid(fileId)) return refuse('NOT_FOUND');
@@ -134,11 +138,8 @@ export async function openFile(person: PersonClient, fileId: string): Promise<Ac
   const bucket = fieldOf(data, 'bucket');
   const path = fieldOf(data, 'path');
   const mime = fieldOf(data, 'mime');
-  if (bucket === null || path === null || mime === null) return refuse('INTERNAL');
-  const { data: signed, error: unsigned } = await person.storage.from(bucket).createSignedUrl(path, DOWNLOAD_SECONDS, { download: downloadName(fieldOf(data, 'title'), mime) });
-  if (unsigned || !signed) {
-    console.error('download address not signed', unsigned?.message);
-    return refuse('INTERNAL');
-  }
-  return { ok: true, data: { url: signed.signedUrl } };
+  // Only campaign files are stored today; anything else is a fault of ours, not a file to hand out.
+  if (bucket !== CAMPAIGN_BUCKET || path === null || !isUploadPath(path) || mime === null) return refuse('INTERNAL');
+  const url = await signDownload(bucket, path, fieldOf(data, 'title'), mime);
+  return url === null ? refuse('INTERNAL') : { ok: true, data: { url } };
 }

@@ -2,11 +2,15 @@
 --
 -- A campaign's content is either a file kept in a private bucket or a link to where the
 -- long video already lives. Files follow SECURITY-PLAN §3.5:
---   * the bucket is private; a file is reached only through a signed link that expires;
+--   * the bucket is private and nobody signed in reads it: a file is reached only through
+--     a short-lived link that the server signs after `cmd_file_open` has agreed and
+--     written the opening down;
 --   * the stored name is random — nothing a person typed is part of the path;
 --   * the bucket takes a new object only at a path the database handed out to that same
 --     person a few minutes earlier (an upload ticket), and never more per campaign than
 --     the content limit, so nothing can be stored that was not asked for first;
+--   * a path is registered once, ever: registering uses the ticket up, and so does giving
+--     the path back, so nothing can be registered again at a path whose file was removed;
 --   * a file is registered only after the application server has read its first bytes and
 --     confirmed what it is (`cmd_file_attest`, callable by the server alone), so calling
 --     the database directly cannot register a file whose content was never looked at;
@@ -55,8 +59,11 @@ create table internal.upload_checks (
 --   * A link made in time stays usable for as long as the storage service honours it
 --     (internal.upload_link_lifetime), so a ticket keeps its place in the campaign's count
 --     for that long after it expired, unless the file arrived or the ticket was used.
--- A ticket goes away when the file is attached or released, and old ones when the next
--- upload to the same campaign is prepared.
+--   * The ticket is also what lets the file be registered, once (cmd_campaign_add_asset):
+--     it goes away when the file is attached or the path is released, and no second one is
+--     ever written for the same path. One whose file never arrived is cleared a day after
+--     its time ran out, when the next upload to the same campaign is prepared — long after
+--     it stopped counting, because a slow upload may still be on its way.
 create table internal.upload_tickets (
   path        text primary key,
   campaign_id uuid not null references public.campaigns (id) on delete cascade,
@@ -252,9 +259,15 @@ begin
   return authz.has_agency_role('campaign_manager') or v_org = any (authz.brand_orgs_with('request_campaign'));
 end $$;
 
+-- A campaign's file belongs to the client, not to whoever uploaded it: the uploader reads it
+-- as agency staff or as a member of the client while the client is active, like everyone
+-- else. Having uploaded it gives nothing — otherwise a person removed from the client's
+-- team, or one whose client is on hold, would keep every file they once sent. A file's row
+-- is written when it is attached, so there is no earlier moment at which the uploader alone
+-- would need to read it. Files of other purposes are still their owner's to read.
 drop policy files_read on public.files;
 create policy files_read on public.files for select to authenticated using (
-  owner_user_id = (select authz.uid())
+  (owner_user_id = (select authz.uid()) and purpose <> 'campaign_asset')
   or (select authz.is_agency())
   or org_id = any ((select authz.brand_orgs())::uuid[])
   or authz.clipper_file(id)
@@ -268,14 +281,12 @@ create policy campaign_assets_read on public.campaign_assets for select to authe
 );
 
 -- The bucket itself. Uploading needs a prepared path and the right to add content to that
--- campaign; reading follows the `files` table, so a signed link can be made only by someone
--- who may see the file. Nobody but the server changes or deletes an object: there is no
--- policy for either.
+-- campaign. Nobody signed in reads, changes or deletes an object: there is no policy for
+-- any of the three. A person who could read objects could ask the storage service for a
+-- link or for the bytes with their own session, and that opening would be recorded nowhere;
+-- so the only way out is cmd_file_open, after which the server signs the link (SECURITY-PLAN §3.7).
 create policy campaign_assets_upload on storage.objects for insert to authenticated
   with check (bucket_id = 'campaign-assets' and authz.can_upload_asset(name));
-create policy campaign_assets_download on storage.objects for select to authenticated
-  using (bucket_id = 'campaign-assets'
-         and exists (select 1 from public.files f where f.bucket = 'campaign-assets' and f.path = name));
 
 -- ── Commands ───────────────────────────────────────────────────────────────
 -- Step 1 of an upload: may this person add this kind of file to this campaign? Returns the
@@ -287,6 +298,11 @@ create policy campaign_assets_download on storage.objects for select to authenti
 -- objects in its folder that are not attached to anything, and the tickets that may still
 -- turn into an object are counted together. One at a time per campaign, so two requests
 -- cannot both take the last place.
+--
+-- A ticket stops counting once no upload can start with it any more (its own time plus the
+-- life of a link), but it is kept for a day longer: an upload that started in time may take
+-- hours to arrive, and only its ticket lets the file be registered. One whose file has
+-- arrived is never cleared here; it goes when the file is attached or the path released.
 create function public.cmd_campaign_prepare_upload(p_campaign uuid, p_mime text, p_size bigint) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare
@@ -308,13 +324,15 @@ begin
   end if;
 
   delete from internal.upload_tickets t
-   where t.campaign_id = p_campaign and t.expires_at <= now() - internal.upload_link_lifetime();
+   where t.campaign_id = p_campaign and t.expires_at <= now() - interval '1 day'
+     and not exists (select 1 from storage.objects o
+                      where o.bucket_id = 'campaign-assets' and o.name = t.path);
   select (select count(*) from public.campaign_assets a where a.campaign_id = p_campaign)
        + (select count(*) from storage.objects o
            where o.bucket_id = 'campaign-assets' and o.name like p_campaign::text || '/%'
              and not exists (select 1 from public.files f where f.bucket = o.bucket_id and f.path = o.name))
        + (select count(*) from internal.upload_tickets t
-           where t.campaign_id = p_campaign
+           where t.campaign_id = p_campaign and t.expires_at > now() - internal.upload_link_lifetime()
              and not exists (select 1 from storage.objects o
                               where o.bucket_id = 'campaign-assets' and o.name = t.path))
     into v_taken;
@@ -360,9 +378,18 @@ language sql immutable set search_path = '' as $$
 $$;
 
 -- Step 3: the person who uploaded the file attaches it to the campaign. The server's check
--- and the upload ticket are both used up here. The ticket may have expired by now (a long
--- upload); what matters is that the object exists and belongs to the caller, and an object
--- can only have come to exist at a path that was this person's ticket.
+-- and the upload ticket are both used up here, and both are required.
+--
+-- The ticket is what makes a path good for one registration, ever. Without it, a path whose
+-- item was removed could be registered a second time in the moment before the object is
+-- deleted, and whatever was later stored there would be served under a record that says it
+-- was looked at. A ticket is written once per path (cmd_campaign_prepare_upload, a random
+-- path) and removed here or by cmd_file_release, so after either the path is finished.
+--
+-- The ticket must be the caller's own and still there; it need not be unexpired. Its time
+-- limits when an upload may start (the storage policy asks it when the link is made), and a
+-- large video takes longer to send than that: what matters here is that the object exists,
+-- belongs to the caller, and has not been registered or given back before.
 create function public.cmd_campaign_add_asset(p_campaign uuid, p_path text, p_kind public.asset_kind, p_title text)
 returns uuid
 language plpgsql security definer set search_path = '' as $$
@@ -383,11 +410,14 @@ begin
                      where o.bucket_id = 'campaign-assets' and o.name = p_path and o.owner_id = auth.uid()::text) then
     perform internal.fail('UPLOAD_NOT_FOUND');
   end if;
+  delete from internal.upload_tickets t where t.path = p_path and t.user_id = authz.uid();
+  if not found then
+    perform internal.fail('UPLOAD_NOT_FOUND');   -- registered once already, given back, or never this person's path
+  end if;
   delete from internal.upload_checks u where u.bucket = 'campaign-assets' and u.path = p_path returning * into v_check;
   if not found then
     perform internal.fail('UPLOAD_NOT_FOUND');   -- nobody has looked inside this file
   end if;
-  delete from internal.upload_tickets t where t.path = p_path;
   if (select count(*) from public.campaign_assets a where a.campaign_id = p_campaign) >= internal.content_max_items() then
     perform internal.fail('TOO_MANY_FILES');
   end if;
@@ -506,7 +536,9 @@ begin
 end $$;
 
 -- The application server asks before deleting an object from storage: true when no record
--- points at it any more (an upload that failed its check, or a removed item).
+-- points at it any more (an upload that failed its check, or a removed item). A path given
+-- back is finished: its check and its ticket go, so nothing can be registered there again,
+-- whatever arrives at the address afterwards.
 create function public.cmd_file_release(p_bucket text, p_path text) returns boolean
 language plpgsql security definer set search_path = '' as $$
 begin
@@ -553,9 +585,9 @@ $$;
 
 -- Opening a file. Answers whoever may read the `files` row — the same rule as the
 -- files_read policy above, written again here because this function reads past the policy —
--- and records that they asked (SECURITY-PLAN §3.7: every access to a raw file). The
--- application then asks storage for a short-lived download link with the person's own
--- session, so the bucket's policy is asked once more.
+-- and records that they asked (SECURITY-PLAN §3.7: every access to a raw file). Only then
+-- does the application server sign a short-lived download link for the path answered here.
+-- Nobody signed in can ask storage for one themselves, so there is no link without a record.
 create function public.cmd_file_open(p_file uuid) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare
@@ -568,7 +600,7 @@ begin
   select f.* into v_file
     from public.files f
    where f.id = p_file
-     and (f.owner_user_id = authz.uid()
+     and ((f.owner_user_id = authz.uid() and f.purpose <> 'campaign_asset')
           or authz.is_agency()
           or f.org_id = any (authz.brand_orgs())
           or authz.clipper_file(f.id));

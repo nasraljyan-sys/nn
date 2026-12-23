@@ -437,6 +437,8 @@ describe('the commercial terms', () => {
     expect(accepted({ fee_percent: '100' }).fee_percent).toBe(100);
     expect(accepted({ fee_percent: '12.75' }).fee_percent).toBe(12.75);
     for (const fee_percent of ['', '100.01', '12.345', '-1', 'fifteen', null]) expect(names({ fee_percent }), String(fee_percent)).toEqual(['fee_percent']);
+    // A comma is not a decimal mark: '2,5' is refused, never read as 25.
+    for (const fee_percent of ['2,5', '12,5', '2,50', '٢,٥']) expect(names({ fee_percent }), fee_percent).toEqual(['fee_percent']);
     const result = accepted({ fee_fixed: 'x', fee_minimum: 'y' });
     expect(result.fee_fixed).toBeNull();
     expect(result.fee_minimum).toBeNull();
@@ -767,6 +769,8 @@ describe('a payment being recorded', () => {
 
   it('names the amount or the key when it is wrong', () => {
     for (const amount of ['', '0', '0.001', '1000000000.01', 'all of it', null]) expect(wrong(fundingRecordInput, { ...payment, amount }), String(amount)).toEqual(['amount']);
+    // A comma is not a decimal mark: '5000,50' is refused, never recorded as 500,050.00.
+    for (const amount of ['5000,50', '1,5', '50,00', '23,45']) expect(wrong(fundingRecordInput, { ...payment, amount }), amount).toEqual(['amount']);
     for (const idempotency_key of ['', chars(7), chars(121), 'with space 123', 'under_score_1', null]) {
       expect(wrong(fundingRecordInput, { ...payment, idempotency_key }), String(idempotency_key).slice(0, 20)).toEqual(['idempotency_key']);
     }

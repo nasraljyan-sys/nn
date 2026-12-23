@@ -217,9 +217,36 @@ describe('a path is good for one person, one campaign and one file', () => {
   it('the same file is registered once', async () => {
     const { path, assetId } = await attached(owner, campaignId);
     const items = async () => (await client(owner).from('campaign_assets').select('id, file:files!inner(path)').eq('file.path', path)).data?.map(({ id }) => id);
-    expect((await attach(owner, campaignId, path)).ok).toBe(false);
+    // The path was used up by the first registration: to the database there is no such upload any more.
+    expect(await attach(owner, campaignId, path)).toEqual({ ok: false, code: 'UPLOAD_NOT_FOUND' });
     expect(await items()).toEqual([assetId]);
     expect(await stored(path)).toBe(true);
+    expect(system.discardUpload).not.toHaveBeenCalled();
+  });
+
+  it('a path whose item was removed is finished: nothing is registered there again, before or after the object is deleted', async () => {
+    const { path, uploadUrl } = await prepared(owner, campaignId, 'image/png', png.length);
+    expect((await put(uploadUrl, png, 'image/png')).status).toBe(200);
+    const first = await attach(owner, campaignId, path);
+    if (!first.ok) throw new Error(`attach: ${first.code}`);
+    const records = async () => (await sql('select 1 from public.files where path = $1', [path])).length;
+
+    // The item is removed in the database; the server has not deleted the object yet. A
+    // second attach arriving in that moment found, before, an object to look at and register.
+    await as(owner, 'cmd_campaign_remove_asset', { p_asset: first.data.assetId });
+    expect(await stored(path)).toBe(true);
+    expect(await attach(owner, campaignId, path)).toEqual({ ok: false, code: 'UPLOAD_NOT_FOUND' });
+    expect(await records()).toBe(0);
+    expect(await stored(path)).toBe(true); // refused, and not deleted on the word of this request either
+    expect(await system.discardUpload(BUCKET, path)).toBe(true);
+    expect(await stored(path)).toBe(false);
+
+    // Whatever the old address still takes afterwards, it is never registered.
+    const again = await put(uploadUrl, png, 'image/png');
+    await again.body?.cancel();
+    expect(await attach(owner, campaignId, path)).toEqual({ ok: false, code: 'UPLOAD_NOT_FOUND' });
+    expect(await records()).toBe(0);
+    if (await stored(path)) await system.discardUpload(BUCKET, path);
   });
 
   it('an address takes one file: a second one cannot replace the first', async () => {
@@ -267,6 +294,38 @@ describe('a registered file', () => {
     expect(await actingAs(owner, () => removeAssetAction(null, form))).toEqual({ ok: true });
     expect(await stored(path)).toBe(false);
     expect(await openFile(client(owner), fileId)).toEqual({ ok: false, code: 'NOT_FOUND' });
+  });
+
+  it('leaves storage only through the server: no link for anyone refused, one opening written down for every link made', async () => {
+    const { fileId, path } = await attached(colleague, campaignId);
+    // Whoever may read the record — the uploader, the client's owner, the agency — gets nothing from storage itself.
+    for (const who of [colleague, owner, manager]) {
+      expect((await client(who).from('files').select('path').eq('id', fileId)).data).toEqual([{ path }]);
+      const files = client(who).storage.from(BUCKET);
+      expect((await files.createSignedUrl(path, 60)).data).toBeNull();
+      expect((await files.download(path)).data).toBeNull();
+    }
+    const openings = async () => (await sql<{ actor_id: string }>(`select actor_id from public.audit_log where action = 'file.opened' and entity_id = $1 order by id`, [fileId])).map(({ actor_id }) => actor_id);
+    expect(await openings()).toEqual([]);
+
+    // Refused by the database: the secret key is not used, and nothing is written.
+    vi.clearAllMocks();
+    expect(await openFile(client(stranger), fileId)).toEqual({ ok: false, code: 'NOT_FOUND' });
+    expect(system.signDownload).not.toHaveBeenCalled();
+    expect(await openings()).toEqual([]);
+
+    // Allowed: the record first, then one link, for the path of the record and under the item's name.
+    const opened = await openFile(client(colleague), fileId);
+    if (!opened.ok) throw new Error(`open: ${opened.code}`);
+    expect(await openings()).toEqual([colleague.id]);
+    expect(vi.mocked(system.signDownload).mock.calls).toEqual([[BUCKET, path, null, 'image/png']]);
+    const download = await fetch(opened.data.url);
+    expect(download.status).toBe(200);
+    expect(download.headers.get('content-disposition')).toMatch(/^attachment/);
+    expect(Buffer.from(await download.arrayBuffer()).equals(png)).toBe(true);
+    // The link is the server's and short-lived; it says nothing a person could sign again.
+    const { exp } = JSON.parse(Buffer.from(new URL(opened.data.url).searchParams.get('token')!.split('.')[1]!, 'base64url').toString()) as { exp: number };
+    expect(exp - Date.now() / 1000).toBeLessThanOrEqual(61);
   });
 
   it('is opened by whoever may read it, and each opening is written down', async () => {

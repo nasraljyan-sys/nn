@@ -182,13 +182,13 @@ export async function buildWorld(db: Db, existingUsers: Partial<World['users']> 
     'draftA',
   );
 
-  const file = async (name: string, owner: string, org: string | null, camp: string | null) =>
+  const file = async (name: string, owner: string, org: string | null, camp: string | null, purpose = 'test') =>
     label(
       await id(
         db,
         `insert into public.files (bucket, path, owner_user_id, org_id, campaign_id, mime, size_bytes, purpose)
-         values ('private', $1, $2, $3, $4, 'video/mp4', 1000, 'test') returning id`,
-        [`${name}/${randomUUID()}`, owner, org, camp],
+         values ('private', $1, $2, $3, $4, 'video/mp4', 1000, $5) returning id`,
+        [`${name}/${randomUUID()}`, owner, org, camp, purpose],
       ),
       name,
     );
@@ -248,6 +248,9 @@ export async function buildWorld(db: Db, existingUsers: Partial<World['users']> 
     );
     await db.query(`insert into public.invoice_lines (invoice_id, description_ar, amount) values ($1, 'رسوم', 300000)`, [issued]);
   }
+  // A campaign file of client A whose uploader is not on the client's team (any more): it is
+  // the client's and the agency's to read, and having uploaded it gives its uploader nothing.
+  await file('fLeft', users.applicantZ, orgA, campA, 'campaign_asset');
   const draftInvoice = await id(
     db,
     `insert into public.invoices (org_id, number, kind, subtotal, vat, total) values ($1, $2, 'fee', 100, 0, 100) returning id`,

@@ -43,20 +43,30 @@ function normaliseDigits(input: string): string {
     .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - ARABIC_INDIC_ZERO))
     .replace(/[\u06f0-\u06f9]/g, (d) => String(d.charCodeAt(0) - EXTENDED_ARABIC_INDIC_ZERO))
     .replace(/\u066b/g, '.') // Arabic decimal separator
-    .replace(/[\u066c,\s\u00a0]/g, ''); // thousands separators and spaces
+    .replace(/\u066c/g, ',') // Arabic thousands separator
+    .replace(/[\s\u00a0]/g, ' '); // every kind of space, the non-breaking ones too
 }
+
+// The whole part is plain digits, or digits grouped in thousands: a first group of one to
+// three digits that does not start with zero, then groups of exactly three, all divided by
+// the same mark — a comma or a space. A separator is never simply dropped: a comma is the
+// decimal mark of many keyboards, and "1,5" read as 15 or "5000,50" as 500,050 would be an
+// amount ten or a hundred times the one typed. The fraction follows a dot, nothing else.
+const TYPED_AMOUNT = /^(\d+|[1-9]\d{0,2}([, ])\d{3}(?:\2\d{3})*)(?:\.(\d{1,2}))?$/;
 
 /**
  * Parses what a person types in an amount field ("1,240.5", "1240", or the same in Arabic-Indic digits) into halalas.
  * Returns null for anything that is not a non-negative amount with at most two decimals —
- * it never rounds, because silently changing a typed amount is worse than rejecting it.
+ * it never rounds and never guesses what a separator meant, because silently changing a
+ * typed amount is worse than rejecting it.
  */
 export function parseAmountToHalalas(input: string): Halalas | null {
-  const text = normaliseDigits(input.trim());
-  const match = /^(\d{1,13})(?:\.(\d{1,2}))?$/.exec(text);
+  const match = TYPED_AMOUNT.exec(normaliseDigits(input.trim()));
   if (!match) return null;
-  const whole = Number(match[1]);
-  const fraction = Number((match[2] ?? '').padEnd(2, '0'));
+  const digits = (match[1] ?? '').replace(/[, ]/g, '');
+  if (digits.length > 13) return null;
+  const whole = Number(digits);
+  const fraction = Number((match[3] ?? '').padEnd(2, '0'));
   const halalas = whole * 100 + fraction;
   return Number.isSafeInteger(halalas) ? halalas : null;
 }

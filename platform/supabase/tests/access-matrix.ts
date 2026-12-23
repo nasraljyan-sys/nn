@@ -63,7 +63,8 @@ export const matrix: Rule[] = [
   {
     object: 'files',
     label: lab('id'),
-    see: [[AGENCY, 'all'], [BRAND_A, ['fA', 'fA2']], ['ownerB', ['fB', 'fB2']], ['clipperX', ['fA']], ['clipperY', ['fB']]],
+    // 'fLeft' is a campaign file uploaded by applicantZ, who is not on client A's team: absent from their line on purpose.
+    see: [[AGENCY, 'all'], [BRAND_A, ['fA', 'fA2', 'fLeft']], ['ownerB', ['fB', 'fB2']], ['clipperX', ['fA']], ['clipperY', ['fB']]],
   },
   // Clippers are deliberately absent: the table holds the agency fee and the raw budget.
   { object: 'campaigns', label: lab('id'), see: [[AGENCY, 'all'], [BRAND_A, ['A', 'draftA']], ['ownerB', ['B']]] },

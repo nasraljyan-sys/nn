@@ -7,7 +7,7 @@
 // never changes state, so it can be deleted again.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { attachUpload, openFile, prepareUpload, type PersonClient } from '@/lib/campaigns/uploads';
-import { discardUpload, readUploadHead } from '@/lib/supabase/system';
+import { attestUpload, discardUpload, readUploadHead, signDownload } from '@/lib/supabase/system';
 import type { AcceptedType } from '@/lib/campaigns/types';
 import { clientMember, clientWithOwner, type WorldClient } from '../support/campaign-world';
 import { lies, samples } from '../support/sample-files';
@@ -127,6 +127,8 @@ describe('the functions that hold the secret key', () => {
     for (const [bucket, path] of [['other', `${campaignId}/${campaignId}`], [BUCKET, campaignId], [BUCKET, `${campaignId}/../x`]] as const) {
       await expect(readUploadHead(bucket, path)).rejects.toThrow('not the path of a campaign upload');
       await expect(discardUpload(bucket, path)).rejects.toThrow('not the path of a campaign upload');
+      await expect(attestUpload(bucket, path, 'image/png', 10)).rejects.toThrow('not the path of a campaign upload');
+      await expect(signDownload(bucket, path, 'x', 'image/png')).rejects.toThrow('not the path of a campaign upload');
     }
   });
 });

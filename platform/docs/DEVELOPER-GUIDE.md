@@ -166,7 +166,10 @@ the second regenerates `lib/supabase/database.types.ts`, which is committed.
   for an action that is one form and one command.
 - **Input rules** live in `lib/validation/<area>.ts` and are the same on the server for
   every caller. Money typed by a person is parsed with `parseAmountToHalalas` (never
-  `parseFloat`); every amount is a whole number of halalas everywhere.
+  `parseFloat`); every amount is a whole number of halalas everywhere. A fraction is written
+  with a dot. A comma or a space is read only as well-formed thousands grouping (`1,240.50`);
+  anything else (`1,5`, `5000,50`) is refused, never guessed, and the field's sentence says
+  how to write it.
 - **Reading** goes in `lib/<area>/data.ts`: typed loader functions that select the columns
   a screen needs. A person without access gets nothing back; the page then answers "not
   found".
@@ -197,8 +200,12 @@ attempts and check the input are in `lib/campaigns/content-actions.ts`.
    stored as**. The browser's word is never used.
 5. `attestUpload` (`cmd_file_attest`) records the recognised type and the real size. Without
    it the database registers nothing.
-6. `cmd_campaign_add_asset`, with the person's session, checks that the object is theirs and
-   creates the `files` row and the content item.
+6. `cmd_campaign_add_asset`, with the person's session, checks that the object is theirs,
+   uses up their ticket and the server's check, and creates the `files` row and the content
+   item. **A path is registered once, ever:** the ticket is written once (step 1) and goes
+   here or in `cmd_file_release`, so a path whose item was removed, or that was given back,
+   answers `UPLOAD_NOT_FOUND` whatever is stored at it later. The ticket only has to be there,
+   not unexpired: its 15 minutes limit when an upload may start, not how long it may take.
 
 `discardUpload` deletes an object only after `cmd_file_release` answered `true`, which it
 never does for a registered file. Before the database has confirmed the owner, `attachUpload`
@@ -208,13 +215,23 @@ nothing, so that nobody can destroy somebody else's upload. What is left behind 
 at most 10 a run and one run every 5 minutes per server process, when an agency campaign page
 opens. It also completes the campaigns that are due.
 
-The way out is `GET /api/files/[id]` → `openFile`: `cmd_file_open` decides who may have the
-file **and records the opening**, then the server signs a download address good for 60
-seconds and redirects to it, with `Cache-Control: no-store` and `Referrer-Policy:
-no-referrer` (the second is also set in `next.config.ts`, whose general rule would otherwise
-win). Somebody else's file and a missing one are the same 404. Link to it with a plain anchor
-(`FileLink`), never `Link`: a prefetch would count as an opening. Always sign with the
-`download` option: a stored file is downloaded, never shown in a page.
+The way out is `GET /api/files/[id]` → `openFile`, in two steps. `cmd_file_open`, under the
+person's own session, decides who may have the file **and records the opening**. Only then
+`signDownload` (`system.ts`, the secret key) signs a download address good for 60 seconds,
+for the path the command answered — never for anything taken from the request — and the
+route redirects to it, with `Cache-Control: no-store` and `Referrer-Policy: no-referrer` (the
+second is also set in `next.config.ts`, whose general rule would otherwise win). **Nobody
+signed in reads the bucket**: there is no select policy on its objects, so a person cannot
+sign a link or fetch the bytes with their own session, and there is no address without a
+record. Never add such a policy, and never sign a download anywhere else. Somebody else's
+file and a missing one are the same 404. Link to it with a plain anchor (`FileLink`), never
+`Link`: a prefetch would count as an opening. `signDownload` always passes the `download`
+option: a stored file is downloaded, never shown in a page.
+
+A campaign file belongs to the client, not to whoever uploaded it. `files_read` and
+`cmd_file_open` (the same rule, written twice) let agency staff, the client's members while
+the client is active, and a clipper the file is shown to read it; having uploaded it gives
+nothing, so a person removed from the team loses the files they sent.
 
 A module with uploads of its own (proof of a view count, a ticket attachment) follows the
 same steps with its own bucket, path rule and commands. The functions of `system.ts` accept

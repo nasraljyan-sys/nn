@@ -1,6 +1,6 @@
 import 'server-only';
 import { createClient } from '@supabase/supabase-js';
-import { CAMPAIGN_BUCKET, HEAD_BYTES, isUploadPath } from '@/lib/campaigns/file-type';
+import { CAMPAIGN_BUCKET, HEAD_BYTES, downloadName, isUploadPath } from '@/lib/campaigns/file-type';
 import { serverEnv } from '@/lib/env.server';
 import { errorCodeOf, type ErrorCode } from '@/lib/errors';
 import type { Database } from './database.types';
@@ -16,6 +16,9 @@ import type { Database } from './database.types';
  *   - readUploadHead, attestUpload, discardUpload: looking inside a file that was just
  *     uploaded, saying what it is, and deleting it when it may not stay. Called only by
  *     lib/campaigns/uploads.ts and content-actions.ts.
+ *   - signDownload: the one-minute address a stored file is downloaded from. Nobody signed
+ *     in may read the bucket, so a file leaves only after `cmd_file_open` has agreed and
+ *     written the opening down. Called only by `openFile` in lib/campaigns/uploads.ts.
  *   - listStaleUploads, runDueCampaigns: periodic work nobody in particular asks for.
  *     Called only by lib/campaigns/upkeep.ts, which also uses discardUpload.
  * Payment webhooks will be added here in their module.
@@ -146,6 +149,30 @@ export async function discardUpload(bucket: string, path: string): Promise<boole
   const { error: kept } = await system.storage.from(bucket).remove([path]);
   if (kept) console.error('upload not deleted', kept.message); // the sweep finds it again
   return !kept;
+}
+
+/** How long a download address is good for. It is followed at once. */
+const DOWNLOAD_SECONDS = 60;
+
+/**
+ * An address a stored file can be downloaded from for one minute, or null when none could be
+ * made. Needs the secret key: nobody signed in may read the bucket. If they could, they
+ * would ask storage for the file themselves, and no record of the opening would exist.
+ *
+ * This function decides nothing about who may have the file. Its one caller, `openFile`,
+ * first runs `cmd_file_open` under the person's own session — the database agrees and writes
+ * the opening down — and passes on the bucket and the path of that answer, never anything
+ * from the request. The file always arrives as a download under a name made here from the
+ * item's title: without the `download` option storage would leave it to the browser to show it.
+ */
+export async function signDownload(bucket: string, path: string, title: string | null, mime: string): Promise<string | null> {
+  checkUploadPath(bucket, path);
+  const { data, error } = await systemClient().storage.from(bucket).createSignedUrl(path, DOWNLOAD_SECONDS, { download: downloadName(title, mime) });
+  if (error || !data?.signedUrl) {
+    console.error('download address not signed', error?.message);
+    return null;
+  }
+  return data.signedUrl;
 }
 
 /**

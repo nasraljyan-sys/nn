@@ -46,8 +46,35 @@ describe('parseAmountToHalalas', () => {
     ['١٢٤٠٫٥٠', 124050],
     ['١٬٢٤٠', 124000],
     ['۵۰', 5000],
+    ['12,345', 1234500],
+    ['1,234,567.89', 123456789],
+    ['١٬٢٣٤٬٥٦٧٫٨٩', 123456789],
+    ['٢٫٥', 250],
+    ['1 240.50', 124050],
+    ['1\u00a0234\u00a0567', 123456700],
+    ['0500', 50000],
   ])('%s → %i', (input, expected) => {
     expect(parseAmountToHalalas(input)).toBe(expected);
+  });
+
+  // A comma is the decimal mark of many keyboards. It is read as thousands grouping only where
+  // it can be nothing else; a fraction is written with a dot.
+  it.each(['1,5', '12,50', '2,5', '50,00', '1,2,3', ',5', '1,23,456', '5000,50', '1234,567', '1,2345', '1,240,5', '5,', '1,,240', '٢,٥', '٢٬٥', '1.234,56', '1,240.5,0'])(
+    'refuses %j: a comma that is not thousands grouping',
+    (input) => {
+      expect(parseAmountToHalalas(input)).toBeNull();
+    },
+  );
+
+  it.each(['0,500', '00,500', '1 5', '12 50', '1 240,500', '1,240 500', '1\u00a05'])('refuses %j: grouping that could be read two ways', (input) => {
+    expect(parseAmountToHalalas(input)).toBeNull();
+  });
+
+  it('takes at most thirteen digits before the dot, grouped or not', () => {
+    expect(parseAmountToHalalas('9,999,999,999,999.99')).toBe(999999999999999);
+    expect(parseAmountToHalalas('9999999999999.99')).toBe(999999999999999);
+    expect(parseAmountToHalalas('10,000,000,000,000')).toBeNull();
+    expect(parseAmountToHalalas('10000000000000')).toBeNull();
   });
 
   it.each(['', 'abc', '-5', '1.234', '1..2', '.5', '5.', '1e3', '12 SAR', '99999999999999999999'])(

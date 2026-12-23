@@ -7,7 +7,7 @@ import { errorCodes, type ErrorCode } from '@/lib/errors';
 import { attachUpload, openFile, prepareUpload, type PersonClient } from '@/lib/campaigns/uploads';
 import { samples } from '../support/sample-files';
 
-const system = vi.hoisted(() => ({ readUploadHead: vi.fn(), attestUpload: vi.fn(), discardUpload: vi.fn() }));
+const system = vi.hoisted(() => ({ readUploadHead: vi.fn(), attestUpload: vi.fn(), discardUpload: vi.fn(), signDownload: vi.fn() }));
 vi.mock('@/lib/supabase/system', () => system);
 
 const CAMPAIGN = '3f2a1b4c-5d6e-4f70-8a9b-0c1d2e3f4a5b';
@@ -43,6 +43,7 @@ beforeEach(() => {
   system.readUploadHead.mockReset().mockImplementation(async () => (steps.push('read head'), stored()));
   system.attestUpload.mockReset().mockImplementation(async () => (steps.push('attest'), null));
   system.discardUpload.mockReset().mockImplementation(async () => (steps.push('discard'), true));
+  system.signDownload.mockReset().mockImplementation(async () => (steps.push('sign download'), 'https://storage.test/signed'));
 });
 
 describe('attaching an uploaded file', () => {
@@ -134,10 +135,33 @@ describe('preparing an upload', () => {
 });
 
 describe('opening a file', () => {
-  it('always signs a download with a name, good for a minute', async () => {
-    const { client, calls } = person({ rpc: { data: { bucket: BUCKET, path: PATH, mime: 'image/png', size_bytes: 70, title: 'Logo', campaign_id: CAMPAIGN }, error: null } });
+  const opened = (over: Record<string, unknown> = {}) => ({ data: { bucket: BUCKET, path: PATH, mime: 'image/png', size_bytes: 70, title: 'Logo', campaign_id: CAMPAIGN, ...over }, error: null });
+
+  it('asks the database first, under the person\u2019s session, and only then has the address signed for what it answered', async () => {
+    const { client, calls } = person({ rpc: opened() });
     expect(await openFile(client, OTHER)).toEqual({ ok: true, data: { url: 'https://storage.test/signed' } });
-    expect(calls).toEqual([['cmd_file_open', { p_file: OTHER }], ['sign download', PATH, 60, { download: 'Logo.png' }]]);
+    expect(steps).toEqual(['cmd_file_open', 'sign download']);
+    // The person's own client asks storage for nothing: it could not read the bucket anyway.
+    expect(calls).toEqual([['cmd_file_open', { p_file: OTHER }]]);
+    // The bucket, the path, the title and the type are the command's answer, not the request's.
+    expect(system.signDownload.mock.calls).toEqual([[BUCKET, PATH, 'Logo', 'image/png']]);
+  });
+
+  it('has nothing signed for anyone the database refused: no record, no address', async () => {
+    for (const [message, code] of [['NOT_FOUND', 'P0001'], ['UNAUTHENTICATED', 'P0001'], ['permission denied for function cmd_file_open', '42501'], ['connection lost', undefined]] as const) {
+      const result = await openFile(person({ rpc: { data: null, error: { message, code } } }).client, OTHER);
+      expect(result.ok, message).toBe(false);
+    }
+    expect(system.signDownload).not.toHaveBeenCalled();
+  });
+
+  it('calls an answer it cannot read, a file outside the campaign bucket, or an address that was not signed, a fault of ours', async () => {
+    for (const rpc of [opened({ bucket: 'private' }), opened({ path: '../secret' }), opened({ path: `${PATH}/x` }), opened({ mime: null }), { data: null, error: null }]) {
+      expect(await openFile(person({ rpc }).client, OTHER)).toEqual({ ok: false, code: 'INTERNAL' });
+    }
+    expect(system.signDownload).not.toHaveBeenCalled();
+    system.signDownload.mockResolvedValue(null);
+    expect(await openFile(person({ rpc: opened() }).client, OTHER)).toEqual({ ok: false, code: 'INTERNAL' });
   });
 
   it('tells a missing session from a file that is not theirs, and asks nothing for an id that is not one', async () => {

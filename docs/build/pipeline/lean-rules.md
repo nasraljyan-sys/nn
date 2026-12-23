@@ -49,6 +49,23 @@ approved design. These rules outrank any heavier instruction in an older brief.
   modules 6 and 9 get a second reader on the money path. No style, wording or test-quality review rounds.
 - What that pass finds is fixed once and proven by a test where the defect was real.
 
+## Security rules learned the hard way (Module 4's security pass found each of these)
+
+1. **Having created something is not a permission.** "I uploaded it", "I wrote it", "I am its owner" never
+   grants access by itself: the membership, role or standing that justified the act must still hold at the
+   moment of reading. Test it: the creator removed from the client, the client on hold, the clipper
+   suspended.
+2. **A rule that only a command enforces is not enforced** if a policy lets the same person reach the same
+   thing directly with their own token (the Data API, the storage service). Whatever must be recorded or
+   decided on every access is reachable only through the command; give the direct path no policy.
+3. **Never guess what a person typed.** A number, an amount, a date or a link that is not in an accepted
+   form is refused with a sentence that says how to write it; it is never "cleaned" into something else.
+4. **Two steps in two services are a window.** When a database step and a storage (or any outside) step
+   belong together, the database side is made single-use (a ticket consumed, a tombstone written), so
+   that nothing can slip in between.
+5. **An exactly-once act is exactly-once in the database**, not in the form: a key or a state check that
+   the command itself holds.
+
 ## Design
 
 - The approved direction (decision D10) and `docs/specs/DESIGN-SYSTEM.md` hold without exception: one

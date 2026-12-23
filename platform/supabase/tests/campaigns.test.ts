@@ -107,6 +107,19 @@ async function approved(db: Db, world: World, terms: Record<string, unknown> = {
   return campaign;
 }
 
+/**
+ * A file a person sent and attached, through the three commands. The stored object and the
+ * server's word about it are written here the way storage and the application server would.
+ */
+async function attachedFile(db: Db, world: World, who: keyof World['users'], campaign: string): Promise<{ path: string; asset: string; file: string }> {
+  const { path } = await run<{ path: string }>(db, world, who, `public.cmd_campaign_prepare_upload($1, 'image/png', 1000)`, [campaign]);
+  await db.query(`insert into storage.objects (bucket_id, name, owner_id) values ('campaign-assets', $1, $2)`, [path, world.users[who]]);
+  await db.query(`select public.cmd_file_attest('campaign-assets', $1, 'image/png', 900)`, [path]);
+  const asset = await run<string>(db, world, who, `public.cmd_campaign_add_asset($1, $2, 'raw', 'episode.png')`, [campaign, path]);
+  const { file_id: file } = await one<{ file_id: string }>(db, 'select file_id from public.campaign_assets where id = $1', [asset]);
+  return { path, asset, file };
+}
+
 async function fund(db: Db, world: World, campaign: string): Promise<Record<string, unknown>> {
   const due = (await run<{ due: { total: number } }>(db, world, 'finance', 'public.campaign_funding($1)', [campaign])).due;
   await run(db, world, 'finance', `public.cmd_funding_record($1, $2, 'simulated', 'SIM-1', $3)`, [campaign, due.total, key('fund')]);
@@ -1131,6 +1144,11 @@ describe('campaign content', () => {
       await attest('video/mp4', 480_123);
 
       expect(await add('manager')).toEqual(fails('UPLOAD_NOT_FOUND')); // someone else's upload
+      // … and the ticket has to be the caller's own as well as the object.
+      await db.query(`update internal.upload_tickets set user_id = $2 where path = $1`, [path, world.users.manager]);
+      expect(await add('ownerA')).toEqual(fails('UPLOAD_NOT_FOUND'));
+      await db.query(`update internal.upload_tickets set user_id = $2 where path = $1`, [path, world.users.ownerA]);
+      expect((await db.query(`select 1 from internal.upload_checks where path = $1`, [path])).rowCount).toBe(1); // a refusal uses nothing up
       const other = await newDraft(db, world, 'ownerA');
       expect(await call(db, world, 'ownerA', `public.cmd_campaign_add_asset($1, $2, 'raw', null)`, [other, path])).toEqual(fails('UPLOAD_NOT_FOUND')); // another campaign's path
       // A long upload may finish after the ticket has expired; the file is still its uploader's to attach.
@@ -1160,7 +1178,7 @@ describe('campaign content', () => {
     });
   });
 
-  it('lets the bucket take an upload only at a path prepared for that same person, and hand out only files they may see', async () => {
+  it('lets the bucket take an upload only at a path prepared for that same person, and lets nobody signed in read an object', async () => {
     await inWorld(async (db, world) => {
       const campaign = await active(db, world);
       await run(db, world, 'clipperX', 'public.cmd_campaign_join($1, 1)', [campaign]);
@@ -1218,7 +1236,9 @@ describe('campaign content', () => {
       await run(db, world, 'manager', 'public.cmd_campaign_complete($1)', [campaign]);
       expect(await upload('ownerA', last)).toBe('refused'); // the campaign is over
 
-      // Reading: the world's campaign A has one file shown to clippers (fA) and one kept from them (fA2).
+      // Reading: nobody signed in reads an object, not even one whose record they may read — a
+      // person who could would take the file from storage directly, and no opening would be
+      // written down (SECURITY-PLAN §3.7). The only way out is cmd_file_open.
       for (const label of ['fA', 'fA2', 'fB']) {
         await db.query(
           `insert into storage.objects (bucket_id, name) select 'campaign-assets', f.path from public.files f join test_world.labels l on l.id = f.id where l.label = $1`, [label]);
@@ -1227,12 +1247,22 @@ describe('campaign content', () => {
       const sees = async (who: keyof World['users']) =>
         (await readAs<{ label: string }>(db, world, who,
           `select l.label from storage.objects o join public.files f on f.path = o.name join test_world.labels l on l.id = f.id order by 1`)).map((r) => r.label);
-      expect(await sees('manager')).toEqual(['fA', 'fA2', 'fB']);
-      expect(await sees('ownerA')).toEqual(['fA', 'fA2']);
-      expect(await sees('ownerB')).toEqual(['fB']);
-      expect(await sees('clipperX')).toEqual(['fA']);
-      expect(await sees('clipperY')).toEqual(['fB']);
-      expect(await sees('applicantZ')).toEqual([]);
+      const stored = await db.query(`select 1 from storage.objects where bucket_id = 'campaign-assets'`);
+      expect(stored.rowCount).toBeGreaterThanOrEqual(5); // the three above and the two uploads
+      for (const who of ['owner', 'manager', 'ownerA', 'memberA', 'ownerB', 'clipperX', 'clipperY', 'applicantZ'] as const) {
+        expect(await sees(who), who).toEqual([]);
+        expect(await readAs(db, world, who, 'select name from storage.objects'), who).toEqual([]);
+      }
+      // The record itself is still theirs to read, and the command still opens the file for them.
+      expect((await readAs(db, world, 'ownerA', `select 1 from public.files f join test_world.labels l on l.id = f.id where l.label in ('fA', 'fA2')`)).length).toBe(2);
+      expect((await readAs(db, world, 'clipperX', `select 1 from public.files f join test_world.labels l on l.id = f.id where l.label = 'fA'`)).length).toBe(1);
+      // Nor does anyone signed in change or delete one.
+      for (const who of ['manager', 'ownerA'] as const) {
+        await actAs(db, world.users[who], AGENCY_STAFF.includes(who) ? { aal: 'aal2' } : {});
+        expect((await db.query(`update storage.objects set metadata = '{}' where bucket_id = 'campaign-assets'`)).rowCount, who).toBe(0);
+        expect((await db.query(`delete from storage.objects where bucket_id = 'campaign-assets'`)).rowCount, who).toBe(0);
+        await actAsSystem(db);
+      }
     });
   });
 
@@ -1260,7 +1290,8 @@ describe('campaign content', () => {
       await expire(first, '121 minutes');
       const third = await prepare();
       expect(third).toMatch(new RegExp(`^${campaign}/`));
-      expect(await tickets()).toBe(2); // the dead one was cleared away
+      // It no longer counts, but it is kept: a slow upload may still be on its way, and only its ticket lets the file be registered.
+      expect(await tickets()).toBe(3);
 
       // A file that arrived counts whether attached or not, and not twice with its ticket.
       await db.query(`insert into storage.objects (bucket_id, name, owner_id) values ('campaign-assets', $1, $2)`, [second, world.users.manager]);
@@ -1282,6 +1313,154 @@ describe('campaign content', () => {
       await db.query(`insert into storage.objects (bucket_id, name, owner_id) values ('campaign-assets', $1, $2)`, [fourth, world.users.ownerA]);
       await db.query(`select public.cmd_file_attest('campaign-assets', $1, 'image/png', 900)`, [fourth]);
       expect(await call(db, world, 'ownerA', `public.cmd_campaign_add_asset($1, $2, 'brand', null)`, [campaign, fourth])).toEqual(fails('TOO_MANY_FILES'));
+    });
+  });
+
+  it('registers a path once, ever: not a second time while the item stands, and not again after it was removed', async () => {
+    await inWorld(async (db, world) => {
+      const campaign = await newDraft(db, world);
+      const { path, asset, file } = await attachedFile(db, world, 'ownerA', campaign);
+      const attest = (p = path) => db.query(`select public.cmd_file_attest('campaign-assets', $1, 'image/png', 900)`, [p]);
+      const add = (who: Who = 'ownerA', p = path) => call<string>(db, world, who, `public.cmd_campaign_add_asset($1, $2, 'raw', 'again')`, [campaign, p]);
+      const records = async (p = path) => (await one<{ n: number }>(db, 'select count(*)::int as n from public.files where path = $1', [p])).n;
+      const tickets = async (p = path) => (await one<{ n: number }>(db, 'select count(*)::int as n from internal.upload_tickets where path = $1', [p])).n;
+
+      // A second registration of a path that is registered: refused as an upload that is not
+      // there, even when the server has looked at the object again. One record, the first.
+      expect(await tickets()).toBe(0);
+      await attest();
+      expect(await add()).toEqual(fails('UPLOAD_NOT_FOUND'));
+      expect(await records()).toBe(1);
+      expect((await one<{ id: string }>(db, 'select id from public.files where path = $1', [path])).id).toBe(file);
+
+      // The item is removed. Its object is still in storage for a moment: the server deletes
+      // it only after cmd_file_release. In that moment the same path is offered again.
+      expect(await call(db, world, 'ownerA', 'public.cmd_campaign_remove_asset($1)', [asset])).toEqual(OK);
+      expect(await records()).toBe(0);
+      await attest();
+      expect(await add()).toEqual(fails('UPLOAD_NOT_FOUND'));
+      expect(await add('manager')).toEqual(fails('UPLOAD_NOT_FOUND'));
+      expect(await records()).toBe(0);
+      // … and after the release, and after something new was stored at the same address.
+      expect((await one<{ free: boolean }>(db, `select public.cmd_file_release('campaign-assets', $1) as free`, [path])).free).toBe(true);
+      await db.query(`delete from storage.objects where bucket_id = 'campaign-assets' and name = $1`, [path]);
+      await db.query(`insert into storage.objects (bucket_id, name, owner_id) values ('campaign-assets', $1, $2)`, [path, world.users.ownerA]);
+      await attest();
+      expect(await add()).toEqual(fails('UPLOAD_NOT_FOUND'));
+      expect(await records()).toBe(0);
+      expect(await readAs(db, world, 'ownerA', 'select 1 from public.campaign_content($1)', [campaign])).toEqual([]);
+
+      // A path given back before it was ever attached (the server found the wrong type, say) is finished too.
+      const { path: refused } = await run<{ path: string }>(db, world, 'ownerA', `public.cmd_campaign_prepare_upload($1, 'image/png', 1000)`, [campaign]);
+      await db.query(`insert into storage.objects (bucket_id, name, owner_id) values ('campaign-assets', $1, $2)`, [refused, world.users.ownerA]);
+      expect((await one<{ free: boolean }>(db, `select public.cmd_file_release('campaign-assets', $1) as free`, [refused])).free).toBe(true);
+      expect(await tickets(refused)).toBe(0);
+      await attest(refused);
+      expect(await add('ownerA', refused)).toEqual(fails('UPLOAD_NOT_FOUND'));
+      expect(await records(refused)).toBe(0);
+
+      // A path nobody prepared has no ticket, whoever owns the object that sits there.
+      const unasked = `${campaign}/${randomUUID()}`;
+      await db.query(`insert into storage.objects (bucket_id, name, owner_id) values ('campaign-assets', $1, $2)`, [unasked, world.users.ownerA]);
+      await attest(unasked);
+      expect(await add('ownerA', unasked)).toEqual(fails('UPLOAD_NOT_FOUND'));
+    });
+  });
+
+  it('keeps the ticket of a slow upload until its file can be attached, however long the sending took', async () => {
+    await inWorld(async (db, world) => {
+      const campaign = await newDraft(db, world);
+      const prepare = async () => (await run<{ path: string }>(db, world, 'ownerA', `public.cmd_campaign_prepare_upload($1, 'video/mp4', 900000000)`, [campaign])).path;
+      const expire = (path: string, ago: string) => db.query(`update internal.upload_tickets set expires_at = now() - $2::interval where path = $1`, [path, ago]);
+      const kept = async (path: string) => (await one<{ n: number }>(db, 'select count(*)::int as n from internal.upload_tickets where path = $1', [path])).n === 1;
+      const arrive = (path: string) => db.query(`insert into storage.objects (bucket_id, name, owner_id) values ('campaign-assets', $1, $2)`, [path, world.users.ownerA]);
+      const attach = async (path: string) => {
+        await db.query(`select public.cmd_file_attest('campaign-assets', $1, 'video/mp4', 900000000)`, [path]);
+        return call(db, world, 'ownerA', `public.cmd_campaign_add_asset($1, $2, 'raw', 'long episode')`, [campaign, path]);
+      };
+
+      // Still being sent five hours after its time for starting ran out — long past the life of
+      // the link — while other uploads to the same campaign are prepared.
+      const slow = await prepare();
+      await expire(slow, '5 hours');
+      await prepare();
+      expect(await kept(slow)).toBe(true);
+      await arrive(slow);
+      expect(await attach(slow)).toEqual(OK);
+      expect(await kept(slow)).toBe(false); // used once
+
+      // Arrived, and attached only days later: a ticket whose file is there is never cleared by time.
+      const waiting = await prepare();
+      await arrive(waiting);
+      await expire(waiting, '3 days');
+      await prepare();
+      expect(await kept(waiting)).toBe(true);
+      expect(await attach(waiting)).toEqual(OK);
+
+      // Never sent: cleared a day after its time ran out, the next time an upload is prepared.
+      const abandoned = await prepare();
+      await expire(abandoned, '23 hours');
+      await prepare();
+      expect(await kept(abandoned)).toBe(true);
+      await expire(abandoned, '25 hours');
+      await prepare();
+      expect(await kept(abandoned)).toBe(false);
+    });
+  });
+
+  it('keeps a campaign file with the client: its uploader reads it only while on the client\u2019s team, and only while the client is active', async () => {
+    await inWorld(async (db, world) => {
+      await db.query(`update public.memberships set permissions = '{"request_campaign": true}' where id = $1`, [world.memberships.memberA]);
+      const campaign = await newDraft(db, world);
+      const { file, path } = await attachedFile(db, world, 'memberA', campaign);
+      const fromAgency = await attachedFile(db, world, 'manager', campaign);
+      const open = (who: Who, f = file) => call<{ path: string }>(db, world, who, 'public.cmd_file_open($1)', [f]);
+      const reads = async (who: keyof World['users'], f = file) => (await readAs(db, world, who, 'select id from public.files where id = $1', [f])).length === 1;
+      const openings = async () => (await one<{ n: number }>(db, `select count(*)::int as n from public.audit_log where action = 'file.opened' and entity_id = $1`, [file])).n;
+      const expectOpen = async (who: keyof World['users'], yes: boolean, f = file) => {
+        expect(await reads(who, f), `${who} reads the record`).toBe(yes);
+        const answer = await open(who, f);
+        if (yes) expect(answer, `${who} opens`).toEqual(OK);
+        else expect(answer, `${who} opens`).toEqual(fails('NOT_FOUND'));
+      };
+
+      // On the team: the uploader, the client's owner, a colleague, the agency. Not another client.
+      for (const who of ['memberA', 'ownerA', 'billingA', 'manager'] as const) await expectOpen(who, true);
+      await expectOpen('memberA', true, fromAgency.file); // what the agency added for the client is the client's too
+      await expectOpen('ownerB', false);
+      expect((await open('memberA')).ok && ((await open('memberA')) as { value: { path: string } }).value.path).toBe(path);
+      const before = await openings();
+
+      // Removed from the client's team: the file they sent is not theirs to open, as often as they ask.
+      const membership = await one<Record<string, unknown>>(db, 'select user_id, org_id, roles, permissions from public.memberships where id = $1', [world.memberships.memberA]);
+      await db.query('delete from public.memberships where id = $1', [world.memberships.memberA]);
+      await expectOpen('memberA', false);
+      await expectOpen('memberA', false, fromAgency.file);
+      expect(await readAs(db, world, 'memberA', 'select id from public.files')).toEqual([]);
+      expect(await readAs(db, world, 'memberA', 'select name from storage.objects')).toEqual([]);
+      expect(await openings()).toBe(before); // a refusal is not an opening
+      for (const who of ['ownerA', 'manager'] as const) await expectOpen(who, true);
+
+      // Back on the team, they open it again; with the client on hold nobody of the client does — the uploader included.
+      await db.query('insert into public.memberships (user_id, org_id, roles, permissions) values ($1, $2, $3, $4)', [membership.user_id, membership.org_id, membership.roles, membership.permissions]);
+      await expectOpen('memberA', true);
+      await db.query(`update public.organizations set status = 'suspended' where id = $1`, [world.orgs.A]);
+      for (const who of ['memberA', 'ownerA', 'billingA'] as const) await expectOpen(who, false);
+      for (const who of ['manager', 'owner'] as const) await expectOpen(who, true);
+      await db.query(`update public.organizations set status = 'active' where id = $1`, [world.orgs.A]);
+      await expectOpen('memberA', true);
+
+      // Agency staff who uploaded for a client and then left the agency keep nothing either.
+      await db.query('delete from public.memberships where id = $1', [world.memberships.manager]);
+      expect(await reads('manager', fromAgency.file)).toBe(false);
+      expect(await call(db, world, 'manager', 'public.cmd_file_open($1)', [fromAgency.file])).toEqual(fails('NOT_FOUND'));
+
+      // A file of another purpose is still its owner's to read: the rule above is about campaign files.
+      const own = (await one<{ id: string }>(db,
+        `insert into public.files (bucket, path, owner_user_id, mime, size_bytes, purpose) values ('private', $1, $2, 'image/png', 10, 'test') returning id`,
+        [`own/${randomUUID()}`, world.users.clipperX])).id;
+      await expectOpen('clipperX', true, own);
+      await expectOpen('clipperY', false, own);
     });
   });
 
@@ -1370,7 +1549,7 @@ describe('campaign content', () => {
   it('opens a file only for someone who may read its record, and writes down that they did (SECURITY-PLAN §3.7)', async () => {
     await inWorld(async (db, world) => {
       const files = (await db.query(`select f.id, l.label from public.files f join test_world.labels l on l.id = f.id order by l.label, f.id`)).rows as Array<{ id: string; label: string }>;
-      expect(files.map((f) => f.label)).toEqual(['ev', 'ev', 'fA', 'fA2', 'fB', 'fB2']);
+      expect(files.map((f) => f.label)).toEqual(['ev', 'ev', 'fA', 'fA2', 'fB', 'fB2', 'fLeft']);
       const openings = async () => (await one<{ n: number }>(db, `select count(*)::int as n from public.audit_log where action = 'file.opened'`)).n;
 
       // The rule is the one that guards the `files` table: for every person and every file, the two agree.
@@ -1388,8 +1567,10 @@ describe('campaign content', () => {
           }
         }
       }
-      // 5 staff × 6 files, brand A × 2 (four people), brand B × 2, each clipper's one shown file.
-      expect(opened).toBe(30 + 8 + 2 + 2);
+      // 5 staff × 7 files, brand A × 3 (four people), brand B × 2, each clipper's one shown file.
+      // 'fLeft' is opened by none of them as its uploader: applicantZ, who sent it, is refused.
+      expect(opened).toBe(35 + 12 + 2 + 2);
+      expect(await call(db, world, 'applicantZ', 'public.cmd_file_open($1)', [files.find((f) => f.label === 'fLeft')!.id])).toEqual(fails('NOT_FOUND'));
       expect(await openings()).toBe(opened); // one row for each time a file was opened, none for a refusal
 
       const fA = files.find((f) => f.label === 'fA')!;

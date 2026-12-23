@@ -7,7 +7,9 @@ export const meta = {
   ],
 }
 
-// args: { module, title, sp, stage: 'design' | 'review', scope, gate, journeys, ground, leadNotes,
+// stage 'plan' (lean, decision D13): ONE pass writes the final brief and returns the slices; no ground map,
+// no review stage. args.leanRules is the path of the lean rules file.
+// args: { module, title, sp, stage: 'design' | 'review' | 'plan', scope, gate, journeys, ground, leadNotes, leanRules,
 //         refs: [strings], devUrl, extra, draft, d0Contract, d0Report }
 const A = args
 const SP = A.sp
@@ -32,9 +34,9 @@ Gate: ${A.gate}
 ${A.journeys ? `Journeys this module must make walkable: ${A.journeys}` : ''}
 
 Reference files (for looking things up; accurate unless the tree says otherwise — the code is the truth):
-- ${A.ground} — the ground map of this module: requirements with their rule ids, what exists in the database, the gaps, the screens, the open points, the tests the gate requires.
-- ${A.leadNotes} — the lead's decisions on the open points and further rules. They are binding for the brief; mark them PROVISIONAL in it.
-${(A.refs || []).map((r) => `- ${r}`).join('\n')}
+${A.ground ? `- ${A.ground} — the ground map of this module: requirements with their rule ids, what exists in the database, the gaps, the screens, the open points, the tests the gate requires.
+` : ''}${A.leadNotes ? `- ${A.leadNotes} — the lead's decisions on the open points and further rules. They are binding for the brief; mark them PROVISIONAL in it.
+` : ''}${(A.refs || []).map((r) => `- ${r}`).join('\n')}
 ${A.extra || ''}
 `
 
@@ -102,6 +104,37 @@ const FINAL = {
     unresolved: { type: 'array', items: { type: 'string' } },
   },
   required: ['brief_path', 'summary', 'corrections', 'slices', 'provisional_decisions', 'database_followups', 'unresolved'],
+}
+
+const LEAN_SLICES = `
+SLICES — the lean pattern (the owner's instruction, decision D13; ${A.leanRules} is binding — read it first). You define the exact slices, their file ownership and contents:
+D0 database (alone, first): one new migration ending with the complete revoke/grant block (earlier modules' migrations are never edited), the database tests named by rule id, the access-matrix lines, regenerated types, and the contract file ${SP}/d0-contract.md with every exact signature. When it has more than about eight commands, cut it into two halves D0a and D0b, one migration each, the second depending on the first. Leave it out only if the module needs no database change.
+F1a server layer, pure part (alone): error codes with both sentences, validation, types, pure helpers, navigation, shared text sections, unit tests of pure logic. Then at the same time F1b (server actions, loaders, anything using the secret key, additions to the test world) and F2 (shared components, each shown in /dev/components; leave it out when nothing new is shared). Merge F1a and F1b into one slice F1 when together they are about one engineer's hour.
+U screen slices, ALL at the same time on disjoint files: each owns its page folders, one component folder and one pair of text section files; it only reads F1 and F2. At most about three pages or eight components each.
+IT integration and tests (alone): texts in step, navigation flags, the moved "not built" checks, ONE browser journey file covering the gate's journeys as a person walks them, the quality checks for each new page, and a stack test only for something that exists outside the database. It runs both gates once.
+R1 documents (beside IT): docs/reports/MODULE-${String(A.module).padStart(2, '0')}-REPORT.md in Arabic (at most 150 lines, with a section naming what the lean build left out) and the developer guide; specification files and README only where a sentence became false. CLAUDE.md and PROGRESS.md belong to the lead.
+No file belongs to two slices; every file created or changed belongs to exactly one. Files nobody may change are listed explicitly.
+`
+
+const LEAN_SHAPE = `
+THE BRIEF — each engineer reads Part A and their own slice's section, then builds without talking to the others. Tables, exact names (files, functions, schemas, keys, props), no code, no restating of the developer guide. AT MOST 600 LINES in total:
+Part A — common (at most 120 lines): scope and non-goals (what later modules do and the hooks left for them); the decisions you had to take, each marked PROVISIONAL with the roadmap default or rule it follows; one table state × role → action offered with the database command behind it; vocabulary and tone map.
+Part D0 — the database specification: every command, reader, internal function, trigger, column, constraint, index, setting, policy change, scheduled job and seed row, each with its exact signature, who may call it, what it returns, the refusal codes in the order they are checked, and the audit and notification rows it writes. Then THE ESSENTIAL TESTS by rule id. Where the module moves, reserves or computes money: the complete calculation table of the specification as test rows (inputs → expected whole halalas), the property tests (no negative balance, every entry balanced, parts sum to the whole), idempotency (same key twice), and concurrency (two sessions at once) for every such command.
+Part B — the server layer's contract (tables): error codes with both sentences (Arabic and English); Zod schemas; server actions (form fields, schema, limit bucket, command and argument mapping, result, revalidation or redirect); loaders; exact file lists per slice.
+Part C — shared components: file, props, behaviour, which screens use it. Name the existing components each screen reuses first.
+Part U — one section per screen slice: for each route the guard and roles, loaders, the single Stage's content, the sections in order, the actions per state and role, empty and error states, phone notes, text key groups, exact file list.
+Part T — IT and R1: the journey(s) of the gate as numbered steps with the persona and the assertion of each step; the quality-check list; what is deliberately NOT tested under the lean rules and why that is safe.
+Part F — the slice table (id, title, stage number, owned globs, depends on) and at most ten open risks.
+`
+
+if (A.stage === 'plan') {
+  phase('Design')
+  const plan = await agent(`${RULES}
+YOUR TASK — you are the designer of Module ${A.module}. In ONE pass write its final build brief to ${SP}/brief.md; nobody reviews it after you, the engineers build from it directly. You change no file in the repository; you may run read-only commands (grep, ls, git log) and read-only SQL probes against the local database, nothing that resets or rebuilds anything.
+${LEAN_SLICES}
+${LEAN_SHAPE}
+How to work: read the lean rules, then the sections of the approved specifications that the scope names (docs/specs/BUSINESS-RULES.md first: every rule id of this module must appear in the brief with the command that enforces it and the test that proves it), then what the tree already has for this module (tables and functions in platform/supabase/migrations, pages, components, loaders, text sections, test helpers) so that every name you rely on is one you saw — a name you could not check is marked ⚠ and the engineer of that slice checks it first. Decide open points yourself by the roadmap's defaults (IMPLEMENTATION-ROADMAP §4) and the safest reading of the rules; never invent a price, a fee, a limit or a duration — they are settings. Security is designed in, not reviewed in: for every command say who is checked and how; for every reader say what each role can and cannot see; no secret-key use that a person's input can steer; nothing a person submits is fetched, embedded or rendered as markup. Write the file early (skeleton first) and fill it part by part. Return the path, a summary, the slices exactly as Part F defines them, the provisional decisions, and what is unresolved.`, { label: `plan:m${A.module}-brief`, phase: 'Design', schema: FINAL, ...LEAN })
+  return { plan }
 }
 
 if (A.stage === 'design') {
