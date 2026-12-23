@@ -9,7 +9,15 @@ afterAll(closePool);
 
 const within = (fn: (db: Db, people: Staff) => Promise<void>) => rolledBack(async (db) => fn(db, await staff(db)));
 const on = (db: Db) => db.query(`update public.settings set value = '{"tiktok": true, "every_hours": 24}' where key = 'platform_sync'`);
-const claim = async (db: Db) => (await db.query<{ clip_id: string }>(`select clip_id from public.cmd_platform_reads_claim('tiktok', 50)`)).rows.map((row) => row.clip_id);
+/** Every clip whose turn it is. Other test files leave clips too, more than one claim takes. */
+async function claim(db: Db): Promise<string[]> {
+  const taken: string[] = [];
+  for (;;) {
+    const { rows } = await db.query<{ clip_id: string }>(`select clip_id from public.cmd_platform_reads_claim('tiktok', 50)`);
+    if (rows.length === 0) return taken;
+    taken.push(...rows.map((row) => row.clip_id));
+  }
+}
 const answered = async (db: Db, clip: string, views: number | null, { owner = null, problem = null }: { owner?: boolean | null; problem?: string | null } = {}) =>
   (await one<{ said: string }>(db, 'select public.cmd_platform_read_done($1, $2, $3, $4) as said', [clip, views, owner, problem])).said;
 const flags = async (db: Db, clip: string) =>

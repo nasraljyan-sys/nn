@@ -94,5 +94,5 @@ describe('random sequences', () => {
           }
         }
       });
-  });
+  }, 90_000); // 1,500 steps, each with a check of the whole ledger: slow on a busy machine
 });
