@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { alertOf, ar, expect, followEmailLink, freshCode, grantOwner, makeBrandOwner, PASSWORD, setUpAuthenticator, signIn, stackPool, test, uniqueEmail } from './fixtures';
+import { alertOf, ar, expect, followEmailLink, freshCode, grantOwner, makeBrandOwner, PASSWORD, setUpAuthenticator, signIn, signOut, stackPool, test, uniqueEmail } from './fixtures';
 
 /** Sends a code and waits for the server's answer (the field empties when it arrives). */
 async function submitCode(page: Page, code: string): Promise<void> {
@@ -21,9 +21,15 @@ test.describe('two-step verification', () => {
     const secret = await setUpAuthenticator(page);
     await expect(page).toHaveURL(/\/brand$/);
 
-    await page.getByRole('button', { name: ar.panel.signOut }).click();
-    await signIn(page, owner.email);
-    await expect(page).toHaveURL(/\/mfa\?next=/);
+    await signOut(page);
+    // Asking for a private page while signed out leads to sign-in, and the address asked for is
+    // carried on to the second step.
+    await page.goto('/brand/team');
+    await expect(page).toHaveURL(/\/login\?next=%2Fbrand%2Fteam$/);
+    await page.locator('input[name="email"]').fill(owner.email);
+    await page.locator('input[name="password"]').fill(PASSWORD);
+    await page.locator('main form button[type="submit"]').click();
+    await expect(page).toHaveURL(/\/mfa\?next=%2Fbrand%2Fteam$/);
     // The password alone opens no page.
     for (const path of ['/brand', '/brand/team', '/account']) {
       await page.goto(path);
@@ -54,7 +60,7 @@ test.describe('two-step verification', () => {
     await page.goto('/mfa/setup');
     const secret = await setUpAuthenticator(page);
     await expect(page).toHaveURL(/\/brand$/);
-    await page.getByRole('button', { name: ar.panel.signOut }).click();
+    await signOut(page);
     await signIn(page, owner.email);
     // One attempt was used by the set-up itself; four wrong ones remain.
     for (let attempt = 0; attempt < 4; attempt += 1) {

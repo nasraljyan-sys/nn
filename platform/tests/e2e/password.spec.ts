@@ -1,4 +1,4 @@
-import { alertOf, ar, attemptSignIn, expect, followEmailLink, latestEmail, makeBrandOwner, PASSWORD, signIn, test } from './fixtures';
+import { alertOf, ar, attemptSignIn, expect, followEmailLink, latestEmail, makeBrandOwner, PASSWORD, signIn, signOut, test } from './fixtures';
 
 test.describe('password reset', () => {
   test('the owner of the address chooses a new password; the old one stops working', async ({ page }) => {
@@ -25,7 +25,7 @@ test.describe('password reset', () => {
     await page.getByRole('button', { name: ar.auth.reset.submit }).click();
     await expect(page).toHaveURL(/\/brand$/);
 
-    await page.getByRole('button', { name: ar.panel.signOut }).click();
+    await signOut(page);
     await attemptSignIn(page, owner.email, PASSWORD);
     await expect(alertOf(page)).toHaveText(ar.errors.INVALID_CREDENTIALS);
     await signIn(page, owner.email, newPassword);

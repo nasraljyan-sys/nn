@@ -135,6 +135,16 @@ export async function attemptSignIn(page: Page, email: string, password = PASSWO
   await page.locator('main form button[type="submit"]').click();
 }
 
+/**
+ * Signs out from a dashboard page and waits until the sign-in page is shown. The wait matters: a
+ * navigation started right after the click can overtake the sign-out, and the person is then still
+ * signed in — the sign-in page sends them back to their dashboard and no form ever appears.
+ */
+export async function signOut(page: Page): Promise<void> {
+  await page.getByRole('button', { name: ar.panel.signOut }).click();
+  await expect(page).toHaveURL(/\/login$/);
+}
+
 /** Signs in and waits until the person has been taken away from the sign-in page. */
 export async function signIn(page: Page, email: string, password = PASSWORD, prefix = ''): Promise<void> {
   await attemptSignIn(page, email, password, prefix);

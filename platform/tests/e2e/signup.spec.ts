@@ -1,4 +1,4 @@
-import { alertOf, ar, en, expect, followEmailLink, latestEmail, PASSWORD, setSetting, stackPool, test, uniqueEmail, watchConsole } from './fixtures';
+import { alertOf, ar, en, expect, followEmailLink, latestEmail, PASSWORD, setSetting, signOut, stackPool, test, uniqueEmail, watchConsole } from './fixtures';
 
 test.describe('sign-up', () => {
   test('a brand signs up in Arabic, confirms the email and lands in its dashboard as owner', async ({ page }) => {
@@ -102,7 +102,7 @@ test.describe('sign-up', () => {
       await page.getByRole('button', { name: ar.auth.signupBrand.submit }).click();
       await expect(page.getByRole('heading', { level: 1 }), `round ${round}`).toHaveText(ar.auth.checkEmail.signupTitle);
       if (round === 1) await followEmailLink(page, email, first);
-      if (round === 1) await page.getByRole('button', { name: ar.panel.signOut }).click();
+      if (round === 1) await signOut(page);
     }
     const { rows } = await stackPool().query('select count(*)::int as n from auth.users where email = $1', [email]);
     expect(rows[0].n).toBe(1);
