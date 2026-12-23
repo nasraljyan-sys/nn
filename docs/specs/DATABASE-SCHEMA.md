@@ -223,11 +223,14 @@ files
 notifications
   id, user_id, kind text, title_ar, title_en, body_ar, body_en, link text, read_at, created_at
 notification_templates
-  key text pk, channel ('in_app','email'), subject_ar, subject_en, body_ar, body_en, active
+  key text, channel ('in_app','email'), subject_ar, subject_en, body_ar, body_en, active
+  -- pk (key, channel). صف غير موجود أو غير نشط = النص الجاهز (0028)
+email_deliveries            -- مغلق: لا يقرؤه أحد مسجَّل (0028)
+  notification_id pk, status ('queued','sending','sent','failed'), attempts, claimed_at, sent_at, last_error
 
 support_tickets
   id, opened_by, org_id, campaign_id, clip_id, category, status ('open','pending','resolved','closed'),
-  assigned_to, first_response_at
+  assigned_to, first_response_at, waiting_since
 ticket_messages
   id, ticket_id, author_id, body text, file_id, internal boolean, at
 

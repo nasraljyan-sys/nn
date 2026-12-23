@@ -171,7 +171,9 @@
 | `clipper.ban` / `clipper.unban` | `campaign_manager` / المالك وحده (يعود موقوفاً مؤقتاً) |
 | `campaign.assignManager` | `campaign_manager` |
 | `rejectionReason.save` | `campaign_manager`، المالك |
-| `template.save` | المالك |
+| `template.save` / `template.reset` | المالك |
+
+**كما نُفِّذت (الوحدة ١٠):** `cmd_ticket_open` و`cmd_ticket_reply` (وملاحظة الفريق خيار فيه) و`cmd_ticket_assign` و`cmd_ticket_set_status`، ويجيب عن رسائل العملاء مدير الحملات أيضاً، والمغلقة لا يغلقها إلا الوكالة. `cmd_notifications_read` لإشعار أو لكل إشعارات لوحة. `cmd_template_save` و`cmd_template_reset`: لا تقبل بين قوسين معقوفين إلا `{code}`. `cmd_article_save` و`cmd_article_publish`. القراءة: `my_notifications` و`my_unread` و`my_tickets` و`tickets_queue` و`ticket_detail` و`support_staff` و`notification_templates_list`. البريد: `cmd_emails_claim` و`cmd_email_done` للخادم وحده، ولا يُرسَل شيء ما دام `email_provider` هو `none`.
 
 ## 4. الاستعلامات
 

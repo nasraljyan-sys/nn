@@ -292,6 +292,12 @@ create policy support_tickets_read on public.support_tickets for select to authe
   or assigned_to = (select authz.uid()) and (select authz.is_agency())
   or (select authz.has_agency_role('community', 'campaign_manager'))
 );
+-- A note is about its writer: somebody of the agency who wrote the ticket does not read it either.
+drop policy ticket_messages_read on public.ticket_messages;
+create policy ticket_messages_read on public.ticket_messages for select to authenticated using (
+  exists (select 1 from public.support_tickets t where t.id = ticket_id and (not internal or t.opened_by <> (select authz.uid())))
+  and (not internal or (select authz.is_agency()))
+);
 
 create function internal.ticket_link(p_ticket public.support_tickets) returns text
 language sql immutable set search_path = '' as $$

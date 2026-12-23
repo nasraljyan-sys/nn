@@ -4,7 +4,7 @@
 
 ## الخلاصة بالعربية
 
-- **أين نحن:** المرحلة ٤ (التنفيذ)، مستمرة دون اعتمادات وسيطة. الوحدات ١ إلى ٣ معتمدة. **الوحدات ٤ إلى ٩ أُغلقت ببواباتها ولم تعتمدها أنت بعد.** التالية: الوحدة ١٠ (الإشعارات والدعم).
+- **أين نحن:** المرحلة ٤ (التنفيذ)، مستمرة دون اعتمادات وسيطة. الوحدات ١ إلى ٣ معتمدة. **الوحدات ٤ إلى ١٠ أُغلقت ببواباتها ولم تعتمدها أنت بعد.** التالية: الوحدة ١١ (محوّلات المنصات، دون أي ربط).
 - **الملاحظات الأمنية الثلاث أُصلحت**، ولكل منها اختبار فشل قبل الإصلاح ونجح بعده.
 - **كل المبالغ محاكاة، والنظام غير منشور، ولا ربط حقيقياً بأي منصة أو مزود دفع.**
 - **قرارات مؤقتة تنتظر مراجعتك:** القسم ٦. **أسئلة مفتوحة:** القسم ٨، وأقربها أثراً: هل يجوز أن يكون الشخص نفسه عضواً في فريق عميل وكليبراً؟
@@ -20,13 +20,14 @@
 | 7 clipper and client dashboards, appeals | Closed by its gate; not yet approved | `MODULE-07-REPORT.md` |
 | 8 administration | Closed by its gate; not yet approved | `MODULE-08-REPORT.md` |
 | 9 ledger and reports | Closed by its gate; not yet approved | `MODULE-09-REPORT.md` |
-| 10–12 | Not started | — |
+| 10 notifications and support | Closed by its gate; not yet approved | `MODULE-10-REPORT.md` |
+| 11–12 | Not started | — |
 
 Branch: `claude/sharp-newton-sby8nt` (the only branch to push to; no pull request unless asked).
 
 ## 2. Last full gates
 
-Module 9's final tree, 23 Dec 2026: 810 unit, 1,157 database and 1,915 stack tests, types, lint, conventions and build all pass; every end-to-end specification passed, in two runs (83).
+Module 10, 23 Dec 2026: 817 unit, 1,184 database and 1,949 stack tests, types, lint, conventions and build pass, and the end-to-end run: 87 passed, none failed, 6 skipped (the screenshot tool, which runs on request). The last correction of Module 10 (internal notes) came after the full database and stack runs; the support file was run again after it (11 of 11).
 
 ## 6. Provisional decisions — need the owner's confirmation
 
@@ -165,6 +166,20 @@ Taken to keep the work moving (D12). Each is easy to change and none is recorded
 122. The ledger check runs at most hourly and tells finance once for each new difference; clean results are kept 90 days.
 123. Every member of a client reads its reports; fee, VAT and total only with the billing permission.
 
+**Module 10**
+124. The owner may rewrite the text of any event, with `{code}` as the only variable; an absent or inactive text means the built-in one.
+125. Events cannot be switched off.
+126. An email goes out only for events that have an email text, and only once a provider is chosen (the setting is locked at `none`). The only adapter reaches the local mail catcher.
+127. A ticket is between its writer and the agency: other members of the client do not see it, and a writer who left the client loses access.
+128. Tickets of clippers go to community; those of clients also to campaign managers. Only community, campaign managers and the owner can be assigned.
+129. Whoever answers first holds the ticket.
+130. The writer never sees staff names or internal notes.
+131. Text only, no attachments.
+132. The writer may mark a ticket solved; only the agency closes it.
+133. At most one unread notice for each ticket.
+134. Articles are written by community, saved as drafts and then published; English is optional. The learning centre is for clippers; clients read theirs on the messages page. No article was written in advance.
+135. Clippers are told that a campaign paused, resumed or ended, without the reason.
+
 **Working method**
 39. The working papers of the module in progress are kept in `docs/build/` so that work can resume from GitHub. A module's folder is removed when the module closes.
 40. A module's own migrations may be corrected in place until its report is committed; migrations of closed modules are never edited (developer guide).
@@ -198,6 +213,8 @@ Taken to keep the work moving (D12). Each is easy to change and none is recorded
 
 - **Module 9:** an amount paid for an accepted appeal is not taken back when the same clip is reversed later; the owner corrects it by hand. Speed of the hourly check and of reports not measured on a large ledger.
 
+- **Module 10:** once turned on, emails leave only when an agency page is opened (no scheduler). Invitation links are still handed over by hand.
+
 ## 8. Questions still open from earlier reports
 
 - A staging Supabase project and a mail provider, or continue locally for now.
@@ -211,9 +228,9 @@ Taken to keep the work moving (D12). Each is easy to change and none is recorded
 
 ## 9. Exact next step
 
-1. **Module 10** (notifications and support), migrations from `0028`: the notifications page of each panel, every event of BUSINESS-RULES §9 to the right person only, templates (`template.save`), support tickets and the client's messages, the learning centre. The mail adapter is built and stays off until a provider is approved.
-2. Module 11: adapters only. Nothing is connected without the owner's approval and developer accounts.
-3. Module 12: all tests together, performance on large data, restore from a backup, operations guide, acceptance list. Still in force: no real payments, no real platform or provider connection, no deployment, no paid tools (`CLAUDE.md` §3).
+1. **Module 11**, migration `0029`: the `PlatformAdapter` contract with entering by hand as the default, and a YouTube adapter tested against sample answers and off by default. Nothing is connected without the owner's approval and developer accounts. No payment provider is chosen, so none is written.
+2. Module 12: all tests together, performance on large data, restore from a backup, operations guide, acceptance list.
+3. Still in force: no real payments, no real platform or provider connection, no deployment, no paid tools (`CLAUDE.md` §3).
 4. After every push, look at the result of the automatic check on GitHub.
 
 ## 10. Resuming the environment

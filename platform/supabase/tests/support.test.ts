@@ -225,6 +225,20 @@ describe('support', () => {
       expect(await rowsAs(db, member, 'select id from public.support_tickets', [])).toEqual([]);
     }));
 
+  it('keeps the team’s notes from somebody of the agency who wrote the ticket for a client', () =>
+    within(async (db, people) => {
+      const both = await createUser(db);
+      const brand = await createBrand(db);
+      await db.query(`insert into public.memberships (user_id, org_id, roles) select $1, id, '{community}' from public.organizations where type = 'agency'`, [both]);
+      await db.query(`insert into public.memberships (user_id, org_id, roles) values ($1, $2, '{brand_member}')`, [both, brand]);
+      const id = await run<string>(db, both, OPEN, [brand, 'other', 'سؤال', 'نص الرسالة']);
+      await run(db, people.community, REPLY, [id, 'ملاحظة عنه', true]);
+      const read = 'select body from public.ticket_messages where ticket_id = $1';
+      expect(await rowsAs(db, both, read, [id])).toEqual([{ body: 'نص الرسالة' }]);
+      expect(await rowsAs(db, people.community, read, [id])).toHaveLength(2);
+      expect((await run<{ agency: unknown }>(db, both, 'public.ticket_detail($1)', [id])).agency).toBeNull();
+    }));
+
   it('limits how many tickets a person opens, and stands in the operations room while it waits', () =>
     within(async (db, people) => {
       const who = await clipper(db);
