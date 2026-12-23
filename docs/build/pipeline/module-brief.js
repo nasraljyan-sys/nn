@@ -11,6 +11,10 @@ export const meta = {
 //         refs: [strings], devUrl, extra, draft, d0Contract, d0Report }
 const A = args
 const SP = A.sp
+// The brief is written and checked on the session's own model unless args.model names another;
+// effort 'high' unless args.effort says otherwise.
+const LEAN = { effort: A.effort || 'high' }
+if (A.model && A.model !== 'session') LEAN.model = A.model
 
 const RULES = `
 You are on the team building Clip Mode, in the repository at /home/user/nn (the application is in /home/user/nn/platform). CLAUDE.md is in your context: follow it. Read /home/user/nn/platform/docs/DEVELOPER-GUIDE.md first.
@@ -106,7 +110,7 @@ if (A.stage === 'design') {
 YOUR TASK — you are the designer of Module ${A.module}. Write its build brief to ${SP}/brief-draft.md. You change no file in the repository and run nothing against it.
 ${SLICES}
 ${BRIEF_SHAPE}
-How to work: read the lead's decisions and the ground map in full; then the reference files as each one's line above says. Open repository files only where you need an exact name the references do not give (the code is the truth where a reference and the tree differ; a piece of an earlier module that the references promise but the tree does not have yet is marked ⚠ so that the reviewer checks it later). Then write the brief in one pass, section by section. Return the path, a short summary, your doubts and the provisional decisions.`, { label: `design:m${A.module}-brief`, phase: 'Design', schema: DESIGN_OUT })
+How to work: read the lead's decisions and the ground map in full; then the reference files as each one's line above says. Open repository files only where you need an exact name the references do not give (the code is the truth where a reference and the tree differ; a piece of an earlier module that the references promise but the tree does not have yet is marked ⚠ so that the reviewer checks it later). Then write the brief in one pass, section by section. Return the path, a short summary, your doubts and the provisional decisions.`, { label: `design:m${A.module}-brief`, phase: 'Design', schema: DESIGN_OUT, ...LEAN })
   return { draft }
 }
 
@@ -122,6 +126,6 @@ Check, in this order, and fix what you find directly in the brief:
 3. Security: guards agree with the database; no loader hands a person something the access matrix denies them; ids from the address are resolved only through the person's own session; the secret key is used only in named system functions that cannot be steered by user input; user-supplied links and text are never fetched, embedded or rendered as markup; redirect targets are never built from user text; a double submission cannot double-count; error messages do not reveal what the person may not know exists.
 4. Parallel safety: no file in two slices, no file without an owner (check lib/panel/nav.ts, the message index, tests/e2e/quality.spec.ts, screenshots.spec.ts and site.spec.ts, the gallery page, lib/errors.ts, supabase/tests/access-matrix.ts); every shared name the screen slices need is defined in Parts A–C so nobody has to invent it; each slice is a size one engineer can finish and look at in about an hour — split it if not.
 5. Experience: one Stage per screen with the right content; the next step is obvious for each role and state; empty and error states exist; every form and table works at 360 pixels; honesty labels where needed (demo data, simulation, manual entry, "no reading yet").
-Keep the brief's shape and its limit of 1,100 lines. Do not restyle what is correct. Return the final path, a summary, your corrections, the slices exactly as the final brief defines them (a database slice already built is left out), the provisional decisions, database follow-ups and anything unresolved.`, { label: `revise:m${A.module}-brief`, phase: 'Revise', schema: FINAL })
+Keep the brief's shape and its limit of 1,100 lines. Do not restyle what is correct. Return the final path, a summary, your corrections, the slices exactly as the final brief defines them (a database slice already built is left out), the provisional decisions, database follow-ups and anything unresolved.`, { label: `revise:m${A.module}-brief`, phase: 'Revise', schema: FINAL, ...LEAN })
 
 return { final }

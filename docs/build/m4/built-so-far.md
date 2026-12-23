@@ -47,3 +47,61 @@ Nothing was committed, pushed or stashed. No package was installed, no migration
 - Additions beyond the brief's names: missingWordsOf, lib/campaigns/narrow.ts, activityKeyOf, activityHas, TermsDefaults, SuspendedBrand, suspendedBrandsOf, fieldsOf, the field-name lists (draftFields, termsFields, instructionsFields, clientFields), texts panel.error.title and panel.error.retry, auth.suspended.orgOpenAdmin and orgOpenClipper. The list of accepted file types (acceptedTypes) is declared in lib/campaigns/vocabulary.ts.
 - tests/unit/with-texts.ts is a helper, not a test file: it renders a component with the interface texts for the two rendering tests.
 
+## F1b — server foundation, second half: actions, loaders, upload and download plumbing — finished
+
+Everything the slice owns is built. `npm run verify` passes (404 unit tests, 901 database tests, build), and `npm run test:stack` passed twice in a row (1583 tests), including the upload test against the real storage service.
+
+Built:
+- all server actions of B.3
+- all loaders of B.4
+- the upload and download plumbing of B.5: recognising a file by its first bytes, prepare / attach / open, five new named functions holding the secret key, upkeep, the route GET /api/files/[id], and connect-src widened by exactly the Supabase origin
+- the test support: campaign-world, sample-files, the empty server-only module
+
+The step order and the discard rule of attachUpload are exactly as B.5 states. I see nothing wrong with them. A unit test runs every error code through both refusal points and checks when a file is deleted.
+
+Beyond the permanent tests, I ran two throwaway checks and then deleted them:
+- Every campaign state, almost every loader and every action against the real local database.
+- A browser on the dev server: it sent a file by XMLHttpRequest PUT with progress events, was blocked from another origin, downloaded through the route under an Arabic file name, and another client got 404.
+
+One part of B.5 is not effective: `referrer-policy: no-referrer` on the download route. The route sets it, but next.config.ts overwrites it with strict-origin-when-cross-origin. That file is not mine, so I left it; the storage service sees at most the site's origin, never the page address. The fix is under for_other_slices.
+
+I also ran two browser spec files against the production build: 21 tests passed and 4 failed. The 4 failures are the 404s F1a announced for menu pages that do not exist yet.
+
+Nothing was committed, no package installed, no migration touched, no connector used. Nothing listens on port 3000. No memory note was used.
+
+**For other slices:**
+
+- LEAD, next.config.ts (not my file): its headers() entry for '/:path*' overwrites the Referrer-Policy the download route sets. To make B.5 effective, add after it: { source: '/api/files/:id', headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }] } (I have not tried this). F2 can also put referrerPolicy="no-referrer" on the FileLink anchor.
+- LEAD, stale comment: lib/env.server.ts says the browser never talks to Supabase directly. A campaign file's PUT is now the one exception.
+- R1, security-plan table: new functions in lib/supabase/system.ts are readUploadHead, attestUpload, discardUpload, listStaleUploads and runDueCampaigns. The first three accept only the bucket campaign-assets and a path <uuid>/<uuid>, and throw for anything else.
+- U3a: call `await upkeep()` from lib/campaigns/upkeep.ts on the two agency campaign pages before the loaders. It never throws and runs at most once every five minutes per process.
+- SCREEN SLICES, actions with an answer: setTermsAction is FormState<{ fee_amount }>, publishInstructionsAction FormState<{ version }>, settleCampaignAction FormState<{ returned_to_client }>. All other form actions are plain FormState.
+- SCREEN SLICES, hidden fields: createDraftAction needs org_id, panel ('brand' or 'admin') and locale; createClientAction needs locale. Both redirect to ...?done=created.
+- SCREEN SLICES, loaders: agencyCampaign returns { campaign, client, stats }, with stats null before activation. clipperCampaign returns { kind: 'visible', campaign, versions, removalReason }, { kind: 'gone' } or null. Loaders throw on an unexpected database error, which shows the panel error screen. termsDefaults answers null for anyone but agency staff.
+- SCREEN SLICES: agencyCampaign relies on requireAgency on the page. A client's member could load their own campaign through it, because row-level security lets them read it.
+- F2: file-type.ts is pure and safe in client components; use classOfMime to pick the limit from uploadRules().limits_mb. The hourly limit is 20 prepared files per person (setting rate_limits.file_upload) while a campaign holds 50 items, so a large batch will meet RATE_LIMITED.
+- T1: registering the same path twice answers INTERNAL (the database raises a unique violation, not a code of ours); nothing is deleted. For the case 'campaign full', the owner's file is deleted, as the brief says.
+- T1: campaigns that changed state cannot be deleted again (their history is append-only). direct-api.test.ts checks every row of the same database and the file order is not fixed. upload-smoke and storage.test avoid this by inserting a draft by SQL and deleting it. campaign-commands will leave rows, so check that direct-api still passes whichever runs first; an active campaign visible to all clippers is the likely problem.
+- T1: vitest.config.ts maps server-only to an empty module for all three projects, so server modules import directly.
+- T2: this machine has no LANG set, and Chromium then names a download with an Arabic title just 'download'. Run Playwright with LC_ALL=C.UTF-8 (or set it in playwright.config.ts) for journey step 15, on CI too.
+- T2: quality.spec.ts can now expect exactly connect-src 'self' <origin of SUPABASE_URL> in production.
+- ALL LOOK-SPECS: import campaignAt, clientWithOwner, clientMember, clipperPerson, agencyPerson and as from tests/support/campaign-world.ts. Options: client, manager, finance, clipper, title, terms, cancelFrom. A cancelled campaign is cancelled while running by the agency owner unless cancelFrom says otherwise. sample-files.ts entries have name, mimeType and buffer, as setInputFiles takes them.
+- The shared local database was reset by the last stack run and now holds the rows of direct-api.test.ts and of the browser runs.
+
+**Deviations from the brief:**
+
+- openFile answers { ok: true, data: { url } } or { ok: false, code } instead of the brief's { url } or null. The route has to tell a missing session (go to sign-in) from a file that is not theirs (404), and null cannot say which.
+- prepareUploadAction does not call revalidatePath: nothing a page shows has changed yet, and it would re-read the page in the middle of an upload. attachUploadAction does, on success.
+- An empty file is answered FILE_TYPE_NOT_ALLOWED and deleted, not UPLOAD_NOT_FOUND. Storage answers 416 for the first bytes of an empty object, which is a different answer from a missing one, and nobody could ever register an empty file.
+- publishInstructionsAction answers INVALID_STATE itself for a draft, before checking the note, so the person is not asked for a note on something that would be refused anyway.
+- downloadName first drops a known file extension typed in the title, so 'episode.mp4' downloads as episode.mp4 and not episodemp4.mp4.
+- Extra files beyond the brief's list: lib/campaigns/command.ts (the steps all actions share), paging.ts and read.ts, plus unit tests for uploads, upkeep, paging, actions and the route.
+- agencyPerson also returns the authenticator secret, and every person carries a live session, so tests can call commands directly.
+
+## Lead — changes made after the slices above, and standing notes
+
+- `next.config.ts` now sends `Referrer-Policy: no-referrer` for `/api/files/:id` (checked on the dev server: the route answers 303 with that header; ordinary pages keep `strict-origin-when-cross-origin`). **T2:** assert it in `tests/e2e/quality.spec.ts` next to the other security headers.
+- `lib/env.server.ts`: the comment now names the one case in which the browser talks to storage directly (a campaign file's upload).
+- The dev server is opened as `http://localhost:3100`, never `http://127.0.0.1:3100`.
+- Slices F1a and F1b are committed and pushed; my own runs of `npm run verify` (404 unit tests, 901 database tests, build) and `npm run test:stack` (1,583 tests) passed on them.
+

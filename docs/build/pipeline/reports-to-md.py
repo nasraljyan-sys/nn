@@ -51,6 +51,11 @@ for sid in order:
     if r.get('decisions_for_owner'):
         ledger += ['**Decisions for the owner:**', ''] + [f'- {x.strip()}' for x in r['decisions_for_owner']] + ['']
 
+# what the lead changed or wants every later slice to know (kept by hand beside the reports)
+extra = out / 'lead-additions.md'
+if extra.exists():
+    built += [extra.read_text().strip(), '']
+
 out.mkdir(parents=True, exist_ok=True)
 (out / 'built-so-far.md').write_text('\n'.join(built) + '\n')
 (out / 'lead-ledger.md').write_text('\n'.join(ledger) + '\n')

@@ -8,7 +8,13 @@ try {
 }
 
 export default defineConfig({
-  resolve: { alias: { '@': import.meta.dirname } },
+  resolve: {
+    alias: {
+      '@': import.meta.dirname,
+      // So that a test can load a server module; see the file.
+      'server-only': path.join(import.meta.dirname, 'tests', 'support', 'server-only.ts'),
+    },
+  },
   test: {
     projects: [
       {

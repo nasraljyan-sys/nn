@@ -18,6 +18,14 @@ const intl = createIntlMiddleware(routing);
 
 const PRIVATE = /^\/(?:(?:ar|en)\/)?(admin|brand|clipper|account|welcome|mfa|reset-password)(?:\/|$)/;
 
+/** The origin of the Supabase project, or nothing when the variable is missing or is not a web address. */
+function storageOrigin(): string {
+  const address = process.env.SUPABASE_URL ?? '';
+  if (!URL.canParse(address)) return '';
+  const { protocol, origin } = new URL(address);
+  return protocol === 'https:' || protocol === 'http:' ? ` ${origin}` : '';
+}
+
 function contentSecurityPolicy(nonce: string): string {
   const dev = process.env.NODE_ENV === 'development';
   const https = (process.env.APP_ORIGIN ?? '').startsWith('https://');
@@ -28,8 +36,11 @@ function contentSecurityPolicy(nonce: string): string {
     `style-src 'self'${dev ? ` 'unsafe-inline'` : ` 'nonce-${nonce}'`}`,
     `img-src 'self' data: blob:`,
     `font-src 'self'`,
-    // The browser talks to this server only; Supabase is called from the server.
-    `connect-src 'self'${dev ? ' ws:' : ''}`,
+    // The browser talks to this server, which calls Supabase for it, with one exception: a
+    // campaign file goes straight to storage, to an address the server signs for that one
+    // file. So exactly that origin is added, and only here: nothing stored is ever shown in
+    // a page, and img-src and media-src stay closed to it.
+    `connect-src 'self'${storageOrigin()}${dev ? ' ws:' : ''}`,
     `object-src 'none'`,
     `base-uri 'self'`,
     `form-action 'self'`,

@@ -5,8 +5,10 @@ import { z } from 'zod';
  * Server-side configuration. Read lazily, so a missing variable fails the request that
  * needs it with a clear message instead of failing the build.
  *
- * None of these may ever get a NEXT_PUBLIC_ prefix. The browser never talks to Supabase
- * directly: every call goes through this server (SECURITY-PLAN §3.6).
+ * None of these may ever get a NEXT_PUBLIC_ prefix. The browser does not talk to Supabase
+ * directly: every call goes through this server (SECURITY-PLAN §3.6). The one exception is
+ * a campaign file, which the browser sends straight to private storage, to an address this
+ * server signed for that one file (lib/campaigns/uploads.ts).
  */
 const schema = z.object({
   /** Public address of this application; used in the links sent by email. */

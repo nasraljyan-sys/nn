@@ -19,7 +19,12 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }];
+    return [
+      { source: '/:path*', headers: securityHeaders },
+      // The download route redirects to a signed address in private storage: nothing about
+      // the page the person came from goes with it. A later entry wins for the same header.
+      { source: '/api/files/:id', headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }] },
+    ];
   },
 };
 
