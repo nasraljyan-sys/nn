@@ -22,9 +22,11 @@
     "verify:stack": "npm run test:stack && npm run build && npm run test:e2e",
     "db:reset": "node scripts/db.mjs reset",
     "db:seed": "node scripts/db.mjs seed",
+    "db:bulk": "node scripts/bulk.mjs",
     "db:types": "supabase gen types typescript --local --schema public > lib/supabase/database.types.ts",
     "env:local": "node scripts/local-env.mjs",
     "owner:grant": "node scripts/owner.mjs",
+    "perf": "PERF=1 playwright test tests/e2e/performance.spec.ts --trace off",
     "screenshots": "SCREENSHOTS=1 playwright test tests/e2e/screenshots.spec.ts --trace off"
   },
   "dependencies": {

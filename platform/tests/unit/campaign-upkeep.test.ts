@@ -2,8 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const system = vi.hoisted(() => ({ runDueCampaigns: vi.fn(), runDueClips: vi.fn(), runDueRewards: vi.fn(), listStaleUploads: vi.fn(), discardUpload: vi.fn(), removeExpiredProofs: vi.fn(), runReconciliation: vi.fn() }));
 const deliverEmails = vi.hoisted(() => vi.fn());
+const syncPlatforms = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/supabase/system', () => system);
 vi.mock('@/lib/notices/deliver', () => ({ deliverEmails }));
+vi.mock('@/lib/platforms/sync', () => ({ syncPlatforms }));
 
 const stale = (count: number) => Array.from({ length: count }, (_, index) => ({ bucket: 'campaign-assets', path: `path-${index}` }));
 
@@ -18,6 +20,7 @@ beforeEach(() => {
   system.runDueRewards.mockReset().mockResolvedValue(0);
   system.removeExpiredProofs.mockReset().mockResolvedValue(0);
   deliverEmails.mockReset().mockResolvedValue(0);
+  syncPlatforms.mockReset().mockResolvedValue(0);
   system.runReconciliation.mockReset().mockResolvedValue(undefined);
   system.listStaleUploads.mockReset().mockResolvedValue([]);
   system.discardUpload.mockReset().mockResolvedValue(true);
@@ -58,6 +61,7 @@ describe('upkeep', () => {
     expect(system.removeExpiredProofs).toHaveBeenCalledTimes(1);
     expect(system.runReconciliation).toHaveBeenCalledTimes(1);
     expect(deliverEmails).toHaveBeenCalledTimes(1);
+    expect(syncPlatforms).toHaveBeenCalledTimes(1);
     vi.advanceTimersByTime(1);
     await upkeep();
     expect(system.runDueCampaigns).toHaveBeenCalledTimes(2);
