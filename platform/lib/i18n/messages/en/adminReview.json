@@ -95,11 +95,20 @@
     "rounds": {
       "title": "Decisions and opinions so far",
       "empty": "Nothing recorded yet."
+    },
+    "money": {
+      "title": "Views and flags",
+      "lead": "The clip's view readings and reward, and any flag on it.",
+      "views": "Views and reward",
+      "flags": "Flags"
     }
   },
   "campaignCard": {
     "title": "The campaign’s clips",
     "settlement": "The campaign cannot be settled until these clips are decided.",
-    "open": "Open them in the review queue"
+    "open": "Open them in the review queue",
+    "views": "View readings",
+    "flags": "Flags",
+    "rewards": "Rewards"
   }
 }

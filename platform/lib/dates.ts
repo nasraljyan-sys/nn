@@ -38,6 +38,17 @@ export function dayEndIso(day: string): string {
   return `${checked(day)}T23:59:59${RIYADH_OFFSET}`;
 }
 
+/** `HH:MM`, on a 24-hour clock. */
+export function isTime(value: unknown): value is string {
+  return typeof value === 'string' && /^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(value);
+}
+
+/** A time of a Riyadh day, as the database takes it. */
+export function riyadhMomentIso(day: string, time: string): string {
+  if (!isTime(time)) throw new RangeError('not a time');
+  return `${checked(day)}T${time}:00${RIYADH_OFFSET}`;
+}
+
 /** The Riyadh day a moment falls on. */
 export function riyadhDayOf(value: string | Date): string {
   const time = new Date(value).getTime();

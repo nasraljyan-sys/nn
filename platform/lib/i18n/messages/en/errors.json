@@ -65,5 +65,10 @@
   "ACCOUNT_TAKEN": "This account is linked to another clipper. If it is yours, contact the agency.",
   "ACCOUNT_TAKEN_own": "You already added this account.",
   "TOO_MANY_ACCOUNTS": "You have reached the most accounts allowed. Remove one you do not use first.",
-  "ACCOUNT_IN_USE": "An account that clips were submitted from cannot be removed."
+  "ACCOUNT_IN_USE": "An account that clips were submitted from cannot be removed.",
+  "DUAL_CONTROL_REQUIRED": "This step must be done by someone other than the person who did the one before it.",
+  "CLIP_SUSPENDED": "This clip is on hold for a check; no reading can be approved for it until it is decided.",
+  "FLAG_REQUIRED": "Open a flag on the clip first, then put it on hold.",
+  "FLAGS_OPEN": "The clip still has an open flag. Decide every flag first.",
+  "INVALID_STATE_not_suspended": "Put the clip on hold first, then confirm the flag."
 }

@@ -4,7 +4,7 @@ import { errorCodeOf, failureOf, type ActionResult, type ErrorCode } from '@/lib
 import type { Database } from '@/lib/supabase/database.types';
 import { attestUpload, discardUpload, readUploadHead, signDownload } from '@/lib/supabase/system';
 import { isUuid } from '@/lib/validation/campaigns';
-import { CAMPAIGN_BUCKET, isUploadPath, recogniseFileType } from './file-type';
+import { CAMPAIGN_BUCKET, isUploadBucket, isUploadPath, recogniseFileType } from './file-type';
 import { takesContent } from './offers';
 import type { AcceptedType, AssetKind } from './types';
 
@@ -138,8 +138,8 @@ export async function openFile(person: PersonClient, fileId: string): Promise<Ac
   const bucket = fieldOf(data, 'bucket');
   const path = fieldOf(data, 'path');
   const mime = fieldOf(data, 'mime');
-  // Only campaign files are stored today; anything else is a fault of ours, not a file to hand out.
-  if (bucket !== CAMPAIGN_BUCKET || path === null || !isUploadPath(path) || mime === null) return refuse('INTERNAL');
+  // Only files of the two upload buckets are stored; anything else is a fault of ours, not a file to hand out.
+  if (bucket === null || !isUploadBucket(bucket) || path === null || !isUploadPath(path) || mime === null) return refuse('INTERNAL');
   const url = await signDownload(bucket, path, fieldOf(data, 'title'), mime);
   return url === null ? refuse('INTERNAL') : { ok: true, data: { url } };
 }

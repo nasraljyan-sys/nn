@@ -16,7 +16,8 @@ import { Button } from '@/components/ui/button';
 import { Field, FileField, SelectField } from '@/components/ui/field';
 import { typeNameOf } from './type-names';
 import { UploadRow, type UploadState } from './upload-row';
-import { objectionTo, sendFile, titleOf } from './upload-steps';
+import { answered, objectionTo, sendFile, titleOf } from './upload-steps';
+import { useRefusalText } from './use-refusal-text';
 
 interface Row {
   id: number;
@@ -34,30 +35,6 @@ const refusal = (code: ErrorCode): ActionFailure => ({ ok: false, code });
 /** Refusals of the attempt rather than of the file: the same file may well go through the next time. */
 const worthRetrying: readonly ErrorCode[] = ['UPLOAD_NOT_FOUND', 'INTERNAL', 'UNAUTHENTICATED', 'TOO_MANY_FILES'];
 
-/** A server action does not answer at all when the connection is lost. */
-async function answered<T>(call: Promise<T>): Promise<T | ActionFailure> {
-  try {
-    return await call;
-  } catch {
-    return refusal('UPLOAD_NOT_FOUND');
-  }
-}
-
-/** One sentence for a refusal without a form: the field's own when the server names one. */
-function useReason() {
-  const tErrors = useTranslations('errors');
-  const tFields = useTranslations('fieldErrors');
-  return useCallback(
-    (failure: ActionFailure): string => {
-      const named = failure.code === 'VALIDATION_FAILED' ? Object.keys(failure.fields ?? {})[0] : undefined;
-      if (named !== undefined && tFields.has(named as Parameters<typeof tFields.has>[0])) return tFields(named as Parameters<typeof tFields>[0]);
-      if (failure.code === 'RATE_LIMITED') return tErrors('RATE_LIMITED', { minutes: Math.max(1, Math.ceil((failure.retryAfterSeconds ?? 900) / 60)) });
-      return tErrors(failure.code);
-    },
-    [tErrors, tFields],
-  );
-}
-
 /**
  * Adds files to a campaign's content. Each file goes straight from the browser to private
  * storage, at an address the server signs for that one file; the server then looks inside
@@ -73,7 +50,7 @@ export function ContentUploader({ campaignId, rules, itemsLeft }: { campaignId: 
   const tFields = useTranslations('fieldErrors');
   const locale = useLocale();
   const router = useRouter();
-  const reasonOf = useReason();
+  const reasonOf = useRefusalText();
   const id = useId();
 
   const [rows, setRows] = useState<Row[]>([]);

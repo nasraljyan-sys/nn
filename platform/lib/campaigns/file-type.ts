@@ -15,6 +15,12 @@ import { acceptedTypes } from './vocabulary';
 /** The private bucket every campaign file lives in. Never taken from a caller. */
 export const CAMPAIGN_BUCKET = 'campaign-assets';
 
+/** The private bucket of the proofs of view readings: a screenshot or a screen recording. */
+export const PROOF_BUCKET = 'view-proofs';
+
+/** The only buckets the server's key is used on. */
+export const isUploadBucket = (bucket: string): bucket is typeof CAMPAIGN_BUCKET | typeof PROOF_BUCKET => bucket === CAMPAIGN_BUCKET || bucket === PROOF_BUCKET;
+
 /** How many of a file's first bytes `recogniseFileType` needs. */
 export const HEAD_BYTES = 32;
 
@@ -47,7 +53,7 @@ export function extensionOfMime(mime: string): string | null {
 
 const uploadPath = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
-/** `<campaign id>/<id>`: the only names a campaign's files have. */
+/** `<campaign id>/<id>`, or `<clip id>/<id>` for a proof: the only names an upload has. */
 export function isUploadPath(path: string): boolean {
   return uploadPath.test(path);
 }

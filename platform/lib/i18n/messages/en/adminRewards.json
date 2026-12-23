@@ -1,0 +1,28 @@
+{
+  "title": "Rewards",
+  "lead": "What clips have earned from approved views. Every amount is simulated: no real transfer.",
+  "stage": {
+    "held": "Rewards on hold",
+    "lead": "Made available automatically after the hold, unless a flag or a clip on hold prevents it."
+  },
+  "filter": "Show",
+  "show": {
+    "held": "On hold",
+    "due": "Due",
+    "released": "Available",
+    "reversed": "Reversed",
+    "all": "All"
+  },
+  "dueNote": "Amounts whose time has come but that are not available: either the periodic task has not reached them yet, or the reason on their line prevents it.",
+  "row": {
+    "releasedOn": "Made available {date}",
+    "releaseOn": "Available from {date}",
+    "forViews": "For {shown} approved views",
+    "fixed": "For the accepted clip"
+  },
+  "empty": {
+    "title": "No amounts here",
+    "body": "A reward appears once a reading of an accepted clip is approved."
+  },
+  "closing": "Nothing on this page moves an amount. Withdrawal and payout come in a later module."
+}

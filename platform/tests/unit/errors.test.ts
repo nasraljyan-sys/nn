@@ -51,7 +51,7 @@ describe('what a refusal lists as missing', () => {
     for (const code of lists) for (const word of missingWords) expect(detailOf(code, word), `${code} ${word}`).toBe(word);
   });
 
-  it('is dropped whole when anything in it is not one of the nine words', () => {
+  it('is dropped whole when anything in it is not one of the known words', () => {
     for (const details of [
       'objective,password',
       'Key (id)=(7) already exists.',
@@ -84,12 +84,13 @@ describe('what a refusal lists as missing', () => {
     expect('detail' in failureOf({ message: 'FORBIDDEN', details: 'objective' })).toBe(false);
   });
 
-  it('is one word that chooses a more exact sentence, for the four codes that have such words', () => {
+  it('is one word that chooses a more exact sentence, for the codes that have such words', () => {
     expect(detailChoices).toEqual({
       CLIP_DUPLICATE: ['own'],
       SUBMISSIONS_CLOSED: ['paused', 'ended', 'closed'],
       ACCOUNT_MISMATCH: ['platform', 'handle'],
       ACCOUNT_TAKEN: ['own'],
+      INVALID_STATE: ['not_suspended'],
     });
     for (const [code, words] of Object.entries(detailChoices) as [ErrorCode, readonly string[]][]) {
       for (const word of words) {
@@ -127,8 +128,7 @@ describe('what a refusal lists as missing', () => {
     for (const detail of [undefined, null, '', 'nothing known here']) expect(missingWordsOf(detail), String(detail)).toEqual([]);
   });
 
-  it('has a text in both languages for each of the nine words', () => {
-    expect(missingWords).toHaveLength(9);
+  it('has a text in both languages for each of the words', () => {
     for (const word of missingWords) {
       expect((ar.campaigns.missing as Record<string, string>)[word], `ar ${word}`).toBeTruthy();
       expect((en.campaigns.missing as Record<string, string>)[word], `en ${word}`).toBeTruthy();

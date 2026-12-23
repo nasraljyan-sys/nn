@@ -102,7 +102,9 @@
     "clips_in_review": "مقاطع ما زالت قيد المراجعة",
     "open_appeals": "اعتراضات مفتوحة",
     "reserved_balance": "مبالغ محجوزة لم تُحسم بعد",
-    "earning_window": "مدة احتساب المشاهدات لم تنتهِ بعد"
+    "earning_window": "مدة احتساب المشاهدات لم تنتهِ بعد",
+    "readings_waiting": "قراءات مشاهدات بانتظار الاعتماد",
+    "suspended_clips": "مقاطع معلَّقة لم يُبتّ فيها"
   },
   "terms": {
     "requested_budget": "الميزانية المطلوبة",

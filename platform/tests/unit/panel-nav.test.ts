@@ -28,7 +28,7 @@ describe('dashboard navigation', () => {
   });
 
   it('treats only unbuilt sections as planned', () => {
-    expect(plannedSection('admin', 'views')).toBeTruthy();
+    expect(plannedSection('admin', 'ledger')).toBeTruthy();
     expect(plannedSection('brand', 'reports')).toBeTruthy();
     expect(plannedSection('clipper', 'earnings')).toBeTruthy();
     expect(plannedSection('admin', 'team')).toBeNull();

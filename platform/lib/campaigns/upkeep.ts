@@ -1,8 +1,8 @@
 import 'server-only';
-import { discardUpload, listStaleUploads, runDueCampaigns, runDueClips } from '@/lib/supabase/system';
+import { discardUpload, listStaleUploads, runDueCampaigns, runDueClips, runDueRewards } from '@/lib/supabase/system';
 
 /**
- * The periodic work of campaigns and their clips. There is no scheduler yet, so the agency's
+ * The periodic work of campaigns, their clips and rewards. There is no scheduler yet, so the agency's
  * pages about them set it off; when one exists it calls the same functions and `upkeep` goes.
  */
 
@@ -23,8 +23,8 @@ const EVERY_MS = 5 * 60 * 1000;
 let lastRun: number | null = null;
 
 /**
- * Completes the campaigns that are due, closes the clips whose time to fix has run out and
- * sweeps a few stale uploads, at most once every five minutes in each server process. Waits
+ * Completes the campaigns that are due, closes the clips whose time to fix has run out,
+ * releases the rewards whose hold has ended and sweeps a few stale uploads, at most once every five minutes in each server process. Waits
  * for all of it, so the page that called it shows the result, and never throws: a page does
  * not fail because the housekeeping did.
  */
@@ -32,7 +32,7 @@ export async function upkeep(): Promise<void> {
   const now = Date.now();
   if (lastRun !== null && now - lastRun < EVERY_MS) return;
   lastRun = now; // before the work, so that two pages opened together run it once
-  const results = await Promise.allSettled([runDueCampaigns(), runDueClips(), sweepStaleUploads()]);
+  const results = await Promise.allSettled([runDueCampaigns(), runDueClips(), runDueRewards(), sweepStaleUploads()]);
   for (const result of results) {
     if (result.status === 'rejected') console.error('campaign upkeep failed', result.reason instanceof Error ? result.reason.message : 'unknown');
   }

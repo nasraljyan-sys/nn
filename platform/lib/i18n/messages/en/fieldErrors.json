@@ -72,5 +72,12 @@
   "resubmit_note": "The note is longer than 1,000 characters.",
   "platform": "Choose the platform.",
   "handle": "Write the account name as the platform shows it: Latin letters, digits, dot, dash or underscore.",
-  "account_consent": "Tick the consent to link the account first."
+  "account_consent": "Tick the consent to link the account first.",
+  "views": "Write the view count as a whole number, such as 12500 or 12,500.",
+  "captured_day": "Choose when the reading was taken: not in the future and not before the clip was submitted.",
+  "captured_time": "Write the time on a 24-hour clock, such as 14:30.",
+  "proof": "Attach the proof: a screenshot or a screen recording that shows the view count.",
+  "signal": "Choose the kind of flag from the list.",
+  "severity": "Choose the severity from the list.",
+  "outcome": "Choose the decision: cleared or confirmed."
 }

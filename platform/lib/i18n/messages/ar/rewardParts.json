@@ -1,0 +1,24 @@
+{
+  "case": {
+    "title": "المقطع",
+    "clipper": "الكليبر",
+    "account": "الحساب",
+    "submitted": "سُلّم في",
+    "window": "تُحتسب المشاهدات حتى",
+    "settled": "سُوّيت الحملة",
+    "windowUnknown": "غير محدد"
+  },
+  "reward": {
+    "title": "المكافأة",
+    "holds": "أجزاء المكافأة",
+    "releasedOn": "أُتيح {date}",
+    "releaseOn": "يُتاح {date}",
+    "forViews": "عن {shown} مشاهدة"
+  },
+  "flag": {
+    "raisedBy": "فتحه <name></name> · {when}",
+    "raisedBySystem": "فتحه النظام · {when}",
+    "change": "من {from} إلى {to} مشاهدة",
+    "resolvedBy": "قرار <name></name> · {when}"
+  }
+}

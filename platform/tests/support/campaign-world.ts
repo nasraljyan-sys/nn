@@ -245,6 +245,17 @@ export async function campaignAt(target: CampaignTarget, options: CampaignOption
   return world;
 }
 
+/** Sends a file to a place the database gave this person, and says what the server would have found inside it. */
+export async function sendTo(who: WorldPerson, bucket: string, path: string, sample: SampleFile): Promise<void> {
+  const files = who.session.client.storage.from(bucket);
+  const place = await files.createSignedUploadUrl(path);
+  if (place.error) throw new Error(`upload address: ${place.error.message}`);
+  const sent = await files.uploadToSignedUrl(path, place.data.token, new Blob([new Uint8Array(sample.buffer)], { type: sample.mimeType }));
+  if (sent.error) throw new Error(`upload: ${sent.error.message}`);
+  const found = await adminClient().rpc('cmd_file_attest', { p_bucket: bucket, p_path: path, p_mime: sample.mimeType, p_size: sample.buffer.length });
+  if (found.error) throw new Error(`cmd_file_attest: ${found.error.message}`);
+}
+
 /**
  * Puts a real file into a campaign the way a browser and the server do it together: a place
  * for it, the bytes to storage, what the server found inside, and then the item. The server's
@@ -257,12 +268,6 @@ export async function addFile(who: WorldPerson, campaignId: string, sample: Samp
     p_mime: sample.mimeType,
     p_size: sample.buffer.length,
   });
-  const files = who.session.client.storage.from(bucket);
-  const place = await files.createSignedUploadUrl(path);
-  if (place.error) throw new Error(`upload address: ${place.error.message}`);
-  const sent = await files.uploadToSignedUrl(path, place.data.token, new Blob([new Uint8Array(sample.buffer)], { type: sample.mimeType }));
-  if (sent.error) throw new Error(`upload: ${sent.error.message}`);
-  const found = await adminClient().rpc('cmd_file_attest', { p_bucket: bucket, p_path: path, p_mime: sample.mimeType, p_size: sample.buffer.length });
-  if (found.error) throw new Error(`cmd_file_attest: ${found.error.message}`);
+  await sendTo(who, bucket, path, sample);
   return as<string>(who, 'cmd_campaign_add_asset', { p_campaign: campaignId, p_path: path, p_kind: item.kind, p_title: item.title });
 }

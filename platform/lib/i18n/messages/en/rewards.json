@@ -1,0 +1,60 @@
+{
+  "reading": {
+    "recorded": "Awaiting approval",
+    "approved": "Approved",
+    "uncounted": "Approved, outside the earning window",
+    "rejected": "Rejected"
+  },
+  "source": {
+    "manual": "Entered by hand, with proof",
+    "api": "From the platform"
+  },
+  "views": {
+    "approved": "Approved views",
+    "none": "No approved reading yet",
+    "unit": "views",
+    "readAt": "Read {when}",
+    "by": "Entered by <name></name>",
+    "byMe": "Entered by you",
+    "proof": "Proof of the view count"
+  },
+  "money": {
+    "target": "Due under the terms",
+    "reserved": "Reserved during review",
+    "held": "On hold",
+    "released": "Available",
+    "reversed": "Reversed",
+    "uncovered": "Not counted: the budget ran out"
+  },
+  "hold": {
+    "held": "On hold",
+    "released": "Available",
+    "reversed": "Reversed"
+  },
+  "blocked": {
+    "suspended": "Clip on hold",
+    "flag": "Open flag on the clip",
+    "clipper_flag": "High flag on the clipper"
+  },
+  "flag": {
+    "open": "Open",
+    "cleared": "Cleared",
+    "confirmed": "Confirmed"
+  },
+  "severity": {
+    "low": "Low",
+    "medium": "Medium",
+    "high": "High"
+  },
+  "signal": {
+    "views_dropped": "Views dropped",
+    "views_jump": "Unusual jump",
+    "engagement_ratio": "Engagement out of range",
+    "shared_account": "Shared account",
+    "duplicate_link": "Duplicate link",
+    "clip_removed": "Clip removed from the platform",
+    "other": "Other"
+  },
+  "system": "The system",
+  "simulatedNote": "Every amount is simulated: no real transfer."
+}

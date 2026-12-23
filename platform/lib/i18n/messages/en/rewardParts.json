@@ -1,0 +1,24 @@
+{
+  "case": {
+    "title": "The clip",
+    "clipper": "Clipper",
+    "account": "Account",
+    "submitted": "Submitted",
+    "window": "Views count until",
+    "settled": "The campaign is settled",
+    "windowUnknown": "Not set"
+  },
+  "reward": {
+    "title": "The reward",
+    "holds": "Parts of the reward",
+    "releasedOn": "Made available {date}",
+    "releaseOn": "Available from {date}",
+    "forViews": "for {shown} views"
+  },
+  "flag": {
+    "raisedBy": "Raised by <name></name> · {when}",
+    "raisedBySystem": "Raised by the system · {when}",
+    "change": "From {from} to {to} views",
+    "resolvedBy": "Decided by <name></name> · {when}"
+  }
+}

@@ -65,6 +65,11 @@ export const errorCodes = [
   'ACCOUNT_TAKEN',
   'TOO_MANY_ACCOUNTS',
   'ACCOUNT_IN_USE',
+  // View readings, flags and rewards (Module 6).
+  'DUAL_CONTROL_REQUIRED',
+  'CLIP_SUSPENDED',
+  'FLAG_REQUIRED',
+  'FLAGS_OPEN',
 ] as const;
 export type ErrorCode = (typeof errorCodes)[number];
 
@@ -103,6 +108,8 @@ export const missingWords = [
   'open_appeals',
   'reserved_balance',
   'earning_window',
+  'readings_waiting',
+  'suspended_clips',
 ] as const;
 export type MissingWord = (typeof missingWords)[number];
 
@@ -125,6 +132,7 @@ export const detailChoices: Partial<Record<ErrorCode, readonly string[]>> = {
   SUBMISSIONS_CLOSED: ['paused', 'ended', 'closed'],
   ACCOUNT_MISMATCH: ['platform', 'handle'],
   ACCOUNT_TAKEN: ['own'],
+  INVALID_STATE: ['not_suspended'],
 };
 
 const isChoice = (code: ErrorCode, detail: string): boolean => detailChoices[code]?.includes(detail) === true;
@@ -154,8 +162,8 @@ function secondsOf(details: string | null | undefined): number | undefined {
   return seconds >= 1 && seconds <= 86_400 ? seconds : undefined;
 }
 
-/** The fields only the database can judge, and names when it refuses them: whether a pasted address is a profile. */
-const judgedFields: readonly string[] = ['platform', 'handle'];
+/** The fields only the database can judge, and names when it refuses them: whether a pasted address is a profile, whether a reading's moment fits its clip. */
+const judgedFields: readonly string[] = ['platform', 'handle', 'views', 'captured_at'];
 
 /** The part of a refusal that comes from the command itself. */
 export type Refusal = Pick<ActionFailure, 'code' | 'detail' | 'retryAfterSeconds' | 'fields'>;

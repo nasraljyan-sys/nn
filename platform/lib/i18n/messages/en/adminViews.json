@@ -1,0 +1,87 @@
+{
+  "title": "Views",
+  "lead": "A reading is entered with its proof, then another person approves it. Only then does it count.",
+  "stage": {
+    "waiting": "{count, plural, =0 {No readings awaiting approval} one {1 reading awaiting approval} other {{shown} readings awaiting approval}}",
+    "due": "{count, plural, =0 {No clip's views count at the moment} one {The views of 1 clip still count} other {The views of {shown} clips still count}}"
+  },
+  "filter": "Show",
+  "show": {
+    "waiting": "Awaiting approval",
+    "due": "Clips to read",
+    "approved": "Approved",
+    "rejected": "Rejected"
+  },
+  "row": {
+    "late": "Outside the earning window",
+    "approvedNow": "Approved now: {shown}",
+    "noneYet": "No approved reading yet",
+    "approvedAt": "Approved: {shown}, read {when}",
+    "decided": "Decided by <name></name> · {when}",
+    "open": "Views page",
+    "enter": "Enter a reading",
+    "hasWaiting": "{count, plural, one {1 reading waiting} other {{shown} readings waiting}}",
+    "windowEnds": "Counts until",
+    "lastEntered": "Last entered {when}",
+    "neverEntered": "No reading entered yet"
+  },
+  "empty": {
+    "waiting": "No readings awaiting approval",
+    "due": "No clips to read right now",
+    "approved": "No approved readings here",
+    "rejected": "No rejected readings here",
+    "body": "Readings appear here once they are entered on a clip's page.",
+    "dueBody": "A clip appears here from its submission until its views stop counting.",
+    "toDue": "Clips to read"
+  },
+  "actions": {
+    "approve": "Approve the reading",
+    "approveAsk": "Does the proof show {shown}? It counts as soon as you approve it.",
+    "reject": "Reject the reading",
+    "rejectTitle": "Reject the reading of {shown}",
+    "rejectBody": "The reading stays on record and does not count. Another can be entered in its place.",
+    "reason": "Reason",
+    "reasonHint": "Read by the agency's team.",
+    "cancel": "Cancel",
+    "sending": "Saving…",
+    "why": {
+      "own_entry": "You entered this reading; someone else approves it.",
+      "suspended": "The clip is on hold for a check; no reading can be approved now.",
+      "clip_over": "This clip is no longer accepted; no reading can be approved."
+    }
+  },
+  "proof": {
+    "label": "Proof",
+    "hint": "A PNG, JPEG or WebP picture up to {image}, or an MP4 or MOV screen recording up to {video}, showing the view count and the clip's address or account.",
+    "say": {
+      "sending": "Sending the proof.",
+      "sent": "The proof was sent.",
+      "refused": "The proof was not accepted."
+    }
+  },
+  "form": {
+    "title": "Enter a reading",
+    "lead": "Copy the number as the clip's page shows it. It does not count until another person approves it.",
+    "views": "View count",
+    "viewsHint": "A whole number, such as 12500 or 12,500",
+    "day": "Day of the reading",
+    "time": "Time of the reading",
+    "timeHint": "Riyadh time",
+    "submit": "Record the reading",
+    "sending": "Recording…",
+    "done": "The reading is recorded and waits for another person's approval.",
+    "windowOver": "The earning window is over: a reading is recorded but does not count, unless it was taken before the end."
+  },
+  "clip": {
+    "title": "Views of <name></name>'s clip",
+    "back": "All readings",
+    "approved": "{count, plural, one {1 approved view} other {{shown} approved views}}",
+    "approvedFrom": "{source} · read {when}",
+    "noneBody": "The reward is counted from the first reading approved by someone other than who entered it.",
+    "readings": "All readings",
+    "noReadings": "No reading has been entered for this clip yet.",
+    "flags": "Flags",
+    "toFlags": "Flags page",
+    "noFlags": "No flags on this clip."
+  }
+}

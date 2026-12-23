@@ -1,0 +1,94 @@
+{
+  "title": "Flags",
+  "lead": "A flag is a question about a clip's numbers, not a verdict. A person or the system raises it, and a campaign manager decides it.",
+  "stage": {
+    "open": "{count, plural, =0 {No open flags} one {1 open flag} other {{shown} open flags}}",
+    "high": "{count, plural, one {1 of them is high} other {{shown} of them are high}}",
+    "lead": "While a flag is open, the clip's reward is not made available."
+  },
+  "filter": "Show",
+  "show": {
+    "open": "Open",
+    "confirmed": "Confirmed",
+    "cleared": "Cleared",
+    "all": "All"
+  },
+  "row": {
+    "atStake": "Reward at stake:",
+    "open": "Open the case"
+  },
+  "empty": {
+    "open": "No open flags",
+    "other": "No flags here",
+    "body": "The system raises one when views drop between two readings, and anyone on the team can raise one from a clip's case."
+  },
+  "clip": {
+    "title": "Flags on <name></name>'s clip",
+    "back": "All flags",
+    "flags": "Flags and decisions",
+    "none": "No flags on this clip.",
+    "views": "Views",
+    "toViews": "The clip's readings",
+    "viewsNow": "{count, plural, =0 {No approved reading yet.} one {1 approved view.} other {{shown} approved views.}}",
+    "state": {
+      "clear": "No open flag",
+      "open": "A flag is open",
+      "suspended": "The clip is on hold for a check",
+      "reversed": "The clip's reward was reversed"
+    },
+    "stateBody": {
+      "clear": "Views count and the reward is made available on time.",
+      "open": "Views count, but this clip's reward is not made available until the flag is decided.",
+      "suspended": "No reading is approved and no reward made available until it is reinstated or its reward reversed.",
+      "reversed": "The amount went back to the campaign's budget. Every earlier entry stays on record."
+    }
+  },
+  "freeze": {
+    "suspend": "Put the clip on hold",
+    "suspendTitle": "Put the clip on hold for a check",
+    "suspendBody": "Approving readings and releasing the reward stop. The clipper sees that the clip is on hold.",
+    "reinstate": "Reinstate the clip",
+    "reinstateTitle": "Reinstate the clip",
+    "reinstateBody": "Views count again, and the reward is made available on time.",
+    "hint": "An internal note; the clipper does not see it."
+  },
+  "case": {
+    "sending": "Saving…",
+    "cancel": "Cancel",
+    "note": "Note",
+    "noteHint": "Kept with the decision and read by the agency's team.",
+    "choose": "Choose",
+    "confirm": "Confirm the violation",
+    "confirmTitle": "Confirm the flag",
+    "confirmBody": "Once confirmed, the clip's reward can be reversed. Confirming alone moves no amount.",
+    "clear": "Close without a violation",
+    "clearTitle": "Close the flag without a violation",
+    "clearBody": "The reward is not affected. If the clip is on hold, reinstate it once every flag is closed.",
+    "severity": "Change the severity",
+    "severityTitle": "Change the flag's severity",
+    "severityLabel": "New severity",
+    "severitySave": "Save the severity",
+    "why": {
+      "own_flag": "You raised this flag; someone else confirms the violation.",
+      "not_suspended": "To confirm the violation, put the clip on hold first."
+    },
+    "reverse": "Reverse the reward",
+    "reverseTitle": "Reverse the clip's reward",
+    "reverseBody": "What was counted for this clip goes back to the campaign's budget by an opposite entry, and nothing more is counted for it. What will go back:",
+    "reverseReason": "The violation",
+    "reverseNote": "Explanation",
+    "reverseNoteHint": "The clipper reads this reason and explanation."
+  },
+  "raise": {
+    "title": "Raise a flag",
+    "lead": "It changes neither the clip's state nor any amount. Its reward is not made available until the flag is decided.",
+    "signal": "Kind of flag",
+    "severity": "Severity",
+    "choose": "Choose",
+    "reason": "What did you notice?",
+    "reasonHint": "Read by whoever decides the flag; the clipper does not see it.",
+    "submit": "Raise the flag",
+    "sending": "Saving…",
+    "done": "The flag is raised."
+  }
+}

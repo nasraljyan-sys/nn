@@ -5,8 +5,11 @@ import ar_adminCampaignDeal from './ar/adminCampaignDeal.json';
 import ar_adminCampaigns from './ar/adminCampaigns.json';
 import ar_adminClients from './ar/adminClients.json';
 import ar_adminClippers from './ar/adminClippers.json';
+import ar_adminFlags from './ar/adminFlags.json';
 import ar_adminModel from './ar/adminModel.json';
 import ar_adminReview from './ar/adminReview.json';
+import ar_adminRewards from './ar/adminRewards.json';
+import ar_adminViews from './ar/adminViews.json';
 import ar_application from './ar/application.json';
 import ar_auth from './ar/auth.json';
 import ar_brandCampaigns from './ar/brandCampaigns.json';
@@ -28,6 +31,8 @@ import ar_panel from './ar/panel.json';
 import ar_permissions from './ar/permissions.json';
 import ar_platforms from './ar/platforms.json';
 import ar_requests from './ar/requests.json';
+import ar_rewardParts from './ar/rewardParts.json';
+import ar_rewards from './ar/rewards.json';
 import ar_roles from './ar/roles.json';
 import ar_site from './ar/site.json';
 import ar_status from './ar/status.json';
@@ -38,8 +43,11 @@ import en_adminCampaignDeal from './en/adminCampaignDeal.json';
 import en_adminCampaigns from './en/adminCampaigns.json';
 import en_adminClients from './en/adminClients.json';
 import en_adminClippers from './en/adminClippers.json';
+import en_adminFlags from './en/adminFlags.json';
 import en_adminModel from './en/adminModel.json';
 import en_adminReview from './en/adminReview.json';
+import en_adminRewards from './en/adminRewards.json';
+import en_adminViews from './en/adminViews.json';
 import en_application from './en/application.json';
 import en_auth from './en/auth.json';
 import en_brandCampaigns from './en/brandCampaigns.json';
@@ -61,6 +69,8 @@ import en_panel from './en/panel.json';
 import en_permissions from './en/permissions.json';
 import en_platforms from './en/platforms.json';
 import en_requests from './en/requests.json';
+import en_rewardParts from './en/rewardParts.json';
+import en_rewards from './en/rewards.json';
 import en_roles from './en/roles.json';
 import en_site from './en/site.json';
 import en_status from './en/status.json';
@@ -74,8 +84,11 @@ export const messages = {
     adminCampaigns: ar_adminCampaigns,
     adminClients: ar_adminClients,
     adminClippers: ar_adminClippers,
+    adminFlags: ar_adminFlags,
     adminModel: ar_adminModel,
     adminReview: ar_adminReview,
+    adminRewards: ar_adminRewards,
+    adminViews: ar_adminViews,
     application: ar_application,
     auth: ar_auth,
     brandCampaigns: ar_brandCampaigns,
@@ -97,6 +110,8 @@ export const messages = {
     permissions: ar_permissions,
     platforms: ar_platforms,
     requests: ar_requests,
+    rewardParts: ar_rewardParts,
+    rewards: ar_rewards,
     roles: ar_roles,
     site: ar_site,
     status: ar_status,
@@ -109,8 +124,11 @@ export const messages = {
     adminCampaigns: en_adminCampaigns,
     adminClients: en_adminClients,
     adminClippers: en_adminClippers,
+    adminFlags: en_adminFlags,
     adminModel: en_adminModel,
     adminReview: en_adminReview,
+    adminRewards: en_adminRewards,
+    adminViews: en_adminViews,
     application: en_application,
     auth: en_auth,
     brandCampaigns: en_brandCampaigns,
@@ -132,6 +150,8 @@ export const messages = {
     permissions: en_permissions,
     platforms: en_platforms,
     requests: en_requests,
+    rewardParts: en_rewardParts,
+    rewards: en_rewards,
     roles: en_roles,
     site: en_site,
     status: en_status,

@@ -2,7 +2,6 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { requireAgency } from '@/lib/auth/guards';
 import { pageStart, type PageProps } from '@/lib/auth/page';
-import { agencyHas } from '@/lib/auth/permissions';
 import {
   agencyCampaign,
   campaignContent,
@@ -154,8 +153,8 @@ export default async function AdminCampaignPage(props: PageProps<{ id: string }>
           />
         </Card>
       </section>
-      {clips ? <CampaignClipsCard campaignId={id} counts={clips} canOpen={agencyHas(context, ['reviewer', 'campaign_manager'])} /> : null}
-      <LaterNote items={['views', 'earnings', 'report', 'top_up', 'funding_correction']} />
+      {clips ? <CampaignClipsCard campaignId={id} counts={clips} roles={context.agency_roles} /> : null}
+      <LaterNote items={['report', 'top_up', 'funding_correction']} />
     </PanelShell>
   );
 }

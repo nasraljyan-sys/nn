@@ -102,7 +102,9 @@
     "clips_in_review": "Clips still in review",
     "open_appeals": "Open appeals",
     "reserved_balance": "Reserved amounts not yet resolved",
-    "earning_window": "The earning window has not ended yet"
+    "earning_window": "The earning window has not ended yet",
+    "readings_waiting": "View readings still awaiting approval",
+    "suspended_clips": "Clips on hold that are not yet decided"
   },
   "terms": {
     "requested_budget": "Requested budget",

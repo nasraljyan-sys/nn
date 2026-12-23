@@ -6,6 +6,7 @@ import { agencyHas } from '@/lib/auth/permissions';
 import { upkeep } from '@/lib/campaigns/upkeep';
 import { clipDetail, clipTitle, nextWaitingClip, reasonCodes } from '@/lib/clips/data';
 import { agencyClipOffers } from '@/lib/clips/offers';
+import { Link } from '@/lib/i18n/navigation';
 import { namedIn, panelMetadata } from '@/lib/panel/metadata';
 import { isUuid } from '@/lib/validation/campaigns';
 import { AccountHint } from '@/components/admin-review/account-hint';
@@ -18,8 +19,8 @@ import { ClipRounds } from '@/components/clips/clip-rounds';
 import { ClipStatusChip, ResubmittedChip } from '@/components/clips/status-chips';
 import { BackLink } from '@/components/campaigns/back-link';
 import { VersionBody } from '@/components/campaigns/instructions-view';
-import { LaterNote } from '@/components/campaigns/later-note';
 import { FreeText, LocalText } from '@/components/campaigns/long-text';
+import { buttonClass } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { DemoChip } from '@/components/ui/chips';
 import { PageHeader, PanelShell } from '@/components/panel/panel-shell';
@@ -82,7 +83,18 @@ export default async function ReviewClipPage(props: PageProps<{ id: string }>) {
       <Card title={t('rounds.title')}>
         <ClipRounds rounds={rounds} audience="agency" locale={locale} empty={t('rounds.empty')} />
       </Card>
-      <LaterNote items={['views']} />
+      <Card title={t('money.title')} lead={t('money.lead')}>
+        <div className="flex flex-wrap gap-2">
+          {agencyHas(context, ['reviewer']) ? (
+            <Link href={`/admin/views/${id}`} className={buttonClass('secondary')}>
+              {t('money.views')}
+            </Link>
+          ) : null}
+          <Link href={`/admin/flags/${id}`} className={buttonClass('secondary')}>
+            {t('money.flags')}
+          </Link>
+        </div>
+      </Card>
     </PanelShell>
   );
 }

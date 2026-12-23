@@ -30,6 +30,7 @@ export function ReasonDialog({
   cancel,
   action,
   hidden,
+  children,
 }: {
   trigger: string;
   triggerVariant?: ButtonVariant;
@@ -45,6 +46,8 @@ export function ReasonDialog({
   /** Reads the field `reason` and the hidden fields. */
   action: (state: FormState, form: FormData) => Promise<FormState>;
   hidden: Record<string, string>;
+  /** Fields that belong to the act and always hold a valid value, above the reason. */
+  children?: ReactNode;
 }) {
   const [state, formAction, sending] = useActionState(action, null);
   // A refusal belongs to the attempt it answered: closing the dialog puts it away.
@@ -92,6 +95,7 @@ export function ReasonDialog({
           {Object.entries(hidden).map(([name, value]) => (
             <input key={name} type="hidden" name={name} value={value} />
           ))}
+          {children}
           <TextAreaField
             key={typed}
             id={`${id}-reason`}

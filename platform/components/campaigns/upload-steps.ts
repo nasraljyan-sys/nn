@@ -1,6 +1,6 @@
 import { classOfMime } from '@/lib/campaigns/file-type';
 import type { UploadRules } from '@/lib/campaigns/types';
-import type { ErrorCode } from '@/lib/errors';
+import type { ActionFailure, ErrorCode } from '@/lib/errors';
 
 /** The parts of an upload that can be checked without a browser. ContentUploader puts them together. */
 
@@ -74,4 +74,13 @@ export function sendFile(uploadUrl: string, file: File, { onPercent, signal }: {
     signal.addEventListener('abort', () => request.abort(), { once: true });
     request.send(file);
   });
+}
+
+/** A server action does not answer at all when the connection is lost. */
+export async function answered<T>(call: Promise<T>): Promise<T | ActionFailure> {
+  try {
+    return await call;
+  } catch {
+    return { ok: false, code: 'UPLOAD_NOT_FOUND' };
+  }
 }

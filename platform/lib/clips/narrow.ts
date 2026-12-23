@@ -1,4 +1,5 @@
 import { clipperTermsOf, oneOf } from '@/lib/campaigns/narrow';
+import { shaped, type Fields } from '@/lib/shape';
 import type { ClipperTerms, Platform } from '@/lib/campaigns/types';
 import { campaignStatuses, clipperStatuses, platforms, sides } from '@/lib/campaigns/vocabulary';
 import type {
@@ -20,70 +21,10 @@ import { accountStates, clipStatuses, opinionDecisions, reasonKinds, reviewDecis
 /**
  * Small checks that turn what the database answers about clips into the shapes of types.ts,
  * as lib/campaigns/narrow.ts does for campaigns: every value is looked at, none is trusted
- * to a cast. An answer without something its shape cannot do without reads as null; a value
- * that may be missing, and is not what was expected, reads as null in its place.
+ * to a cast (lib/shape.ts).
  *
  * Pure: the loaders of lib/clips use them, and so may a test.
  */
-
-/** Thrown by `Fields` for a value that must be there; caught by `shaped`, and seen by nobody else. */
-const unreadable = Symbol('unreadable');
-
-/** The named values of one answer. The plain readers insist on a value; the others answer null. */
-class Fields {
-  constructor(private readonly source: Record<string, unknown>) {}
-
-  private need<T>(value: T | null): T {
-    if (value === null) throw unreadable;
-    return value;
-  }
-  textOrNull(name: string): string | null {
-    const value = this.source[name];
-    return typeof value === 'string' && value !== '' ? value : null;
-  }
-  text(name: string): string {
-    return this.need(this.textOrNull(name));
-  }
-  /** A whole number from 0: a count, a version, a position. */
-  count(name: string): number {
-    const value = this.source[name];
-    return this.need(typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : null);
-  }
-  flag(name: string): boolean {
-    const value = this.source[name];
-    return this.need(typeof value === 'boolean' ? value : null);
-  }
-  oneOrNull<const L extends readonly string[]>(name: string, list: L): L[number] | null {
-    return oneOf(list, this.source[name]);
-  }
-  one<const L extends readonly string[]>(name: string, list: L): L[number] {
-    return this.need(oneOf(list, this.source[name]));
-  }
-  /** The values the reader understands; any other entry is left out. */
-  list<T>(name: string, read: (value: unknown) => T | null): T[] {
-    const value = this.source[name];
-    return this.need(Array.isArray(value) ? value : null).flatMap((entry: unknown) => {
-      const item = read(entry);
-      return item === null ? [] : [item];
-    });
-  }
-  part<T>(name: string, read: (value: unknown) => T | null): T {
-    return this.need(read(this.source[name]));
-  }
-}
-
-/** A function that reads one shape, and answers null for anything else. */
-const shaped =
-  <T>(read: (from: Fields) => T) =>
-  (value: unknown): T | null => {
-    if (typeof value !== 'object' || value === null || Array.isArray(value)) return null;
-    try {
-      return read(new Fields(value as Record<string, unknown>));
-    } catch (error) {
-      if (error === unreadable) return null;
-      throw error;
-    }
-  };
 
 const platformOf = (value: unknown): Platform | null => oneOf(platforms, value);
 

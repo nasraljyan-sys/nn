@@ -1,6 +1,6 @@
 import 'server-only';
 import { createClient } from '@supabase/supabase-js';
-import { CAMPAIGN_BUCKET, HEAD_BYTES, downloadName, isUploadPath } from '@/lib/campaigns/file-type';
+import { HEAD_BYTES, downloadName, isUploadBucket, isUploadPath } from '@/lib/campaigns/file-type';
 import { serverEnv } from '@/lib/env.server';
 import { errorCodeOf, type ErrorCode } from '@/lib/errors';
 import type { Database } from './database.types';
@@ -15,12 +15,12 @@ import type { Database } from './database.types';
  *     and the public key may write nothing (migration 0013).
  *   - readUploadHead, attestUpload, discardUpload: looking inside a file that was just
  *     uploaded, saying what it is, and deleting it when it may not stay. Called only by
- *     lib/campaigns/uploads.ts and content-actions.ts.
+ *     lib/campaigns/uploads.ts, content-actions.ts and lib/rewards/proof.ts.
  *   - signDownload: the one-minute address a stored file is downloaded from. Nobody signed
  *     in may read the bucket, so a file leaves only after `cmd_file_open` has agreed and
  *     written the opening down. Called only by `openFile` in lib/campaigns/uploads.ts.
- *   - listStaleUploads, runDueCampaigns, runDueClips: periodic work nobody in particular
- *     asks for. Called only by lib/campaigns/upkeep.ts, which also uses discardUpload.
+ *   - listStaleUploads, runDueCampaigns, runDueClips, runDueRewards: periodic work nobody in
+ *     particular asks for. Called only by lib/campaigns/upkeep.ts, which also uses discardUpload.
  * Payment webhooks will be added here in their module.
  */
 function systemClient() {
@@ -71,14 +71,14 @@ export async function submitInquiry(input: InquiryInput): Promise<boolean> {
   return !error;
 }
 
-// ── Campaign files ───────────────────────────────────────────────────────────
+// ── Uploaded files ───────────────────────────────────────────────────────────
 //
 // Every function below takes a path that at some point came from a browser. It must have
-// the form a campaign's upload has, in the one bucket they live in: with this key, any
-// other name could reach any object of the project.
+// the form an upload has, in one of the two buckets they live in: with this key, any other
+// name could reach any object of the project.
 
 function checkUploadPath(bucket: string, path: string): void {
-  if (bucket !== CAMPAIGN_BUCKET || !isUploadPath(path)) throw new Error('not the path of a campaign upload');
+  if (!isUploadBucket(bucket) || !isUploadPath(path)) throw new Error('not the path of an upload');
 }
 
 export interface UploadHead {
@@ -186,7 +186,7 @@ export async function listStaleUploads(olderThanHours: number): Promise<{ bucket
     console.error('stale uploads not listed', error.message);
     return [];
   }
-  return data.filter(({ bucket, path }) => bucket === CAMPAIGN_BUCKET && isUploadPath(path)).map(({ bucket, path }) => ({ bucket, path }));
+  return data.filter(({ bucket, path }) => isUploadBucket(bucket) && isUploadPath(path)).map(({ bucket, path }) => ({ bucket, path }));
 }
 
 /**
@@ -206,5 +206,15 @@ export async function runDueCampaigns(): Promise<number> {
 export async function runDueClips(): Promise<number> {
   const { data, error } = await systemClient().rpc('cmd_run_due_clips');
   if (error) console.error('due clips not closed', error.message);
+  return data ?? 0;
+}
+
+/**
+ * Makes available the rewards whose hold has ended and that nothing holds back, and says how
+ * many (BR-5.5). Needs the secret key: no person decides it, and none may hurry it.
+ */
+export async function runDueRewards(): Promise<number> {
+  const { data, error } = await systemClient().rpc('cmd_run_due_rewards');
+  if (error) console.error('due rewards not released', error.message);
   return data ?? 0;
 }
