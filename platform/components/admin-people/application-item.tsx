@@ -32,7 +32,9 @@ export async function ApplicationItem({ application, locale }: { application: Ap
             {answers.accounts.map((account, index) => (
               <li key={index} className="flex flex-wrap items-baseline gap-x-2">
                 <span className="text-small text-muted">{tp(account.platform)}</span>
-                <bdi dir="ltr">{account.handle}</bdi>
+                <span className="min-w-0 [overflow-wrap:anywhere]">
+                  <bdi dir="ltr">{account.handle}</bdi>
+                </span>
               </li>
             ))}
           </ul>
@@ -50,15 +52,15 @@ export async function ApplicationItem({ application, locale }: { application: Ap
                 {/* The applicant wrote it: only an ordinary web address becomes a link. */}
                 {httpUrl.safeParse(link).success ? (
                   <a href={link} target="_blank" rel="noopener noreferrer nofollow" className={`inline-flex min-h-11 min-w-0 items-center ${textLinkClass}`}>
-                    <span dir="ltr" className="[overflow-wrap:anywhere]">
-                      {link.replace(/^https?:\/\//i, '')}
+                    <span className="[overflow-wrap:anywhere]">
+                      <bdi dir="ltr">{link.replace(/^https?:\/\//i, '')}</bdi>
                     </span>
                     <span className="sr-only">({tc('newTab')})</span>
                   </a>
                 ) : (
-                  <bdi dir="ltr" className="[overflow-wrap:anywhere]">
-                    {link}
-                  </bdi>
+                  <span className="[overflow-wrap:anywhere]">
+                    <bdi dir="ltr">{link}</bdi>
+                  </span>
                 )}
               </li>
             ))}
@@ -80,8 +82,8 @@ export async function ApplicationItem({ application, locale }: { application: Ap
             <bdi>{application.full_name}</bdi>
           </p>
           <a href={`mailto:${application.email}`} className={`text-small inline-flex min-h-11 items-center ${textLinkClass}`}>
-            <span dir="ltr" className="[overflow-wrap:anywhere]">
-              {application.email}
+            <span className="[overflow-wrap:anywhere]">
+              <bdi dir="ltr">{application.email}</bdi>
             </span>
           </a>
         </div>

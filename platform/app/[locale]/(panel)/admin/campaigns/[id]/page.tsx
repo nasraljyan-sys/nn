@@ -6,6 +6,7 @@ import {
   agencyCampaign,
   campaignContent,
   campaignFunding,
+  campaignName,
   campaignParticipants,
   campaignTimeline,
   campaignVersions,
@@ -16,6 +17,7 @@ import {
 } from '@/lib/campaigns/data';
 import { activationBlockers, agencyOffers } from '@/lib/campaigns/offers';
 import { upkeep } from '@/lib/campaigns/upkeep';
+import { namedIn, panelMetadata } from '@/lib/panel/metadata';
 import { isUuid, pageParam } from '@/lib/validation/campaigns';
 import { FundingSection } from '@/components/admin-campaign-deal/funding-section';
 import { InstructionsSection } from '@/components/admin-campaign-deal/instructions-section';
@@ -28,7 +30,6 @@ import { nextStepOf } from '@/components/admin-campaigns/next-step';
 import { ParticipantsSection } from '@/components/admin-campaigns/participants-section';
 import { PauseRequest } from '@/components/admin-campaigns/pause-request';
 import { RequestSection } from '@/components/admin-campaigns/request-section';
-import { SectionNav } from '@/components/admin-campaigns/section-nav';
 import { sectionsOf, type SectionName } from '@/components/admin-campaigns/sections';
 import { ActivityList } from '@/components/campaigns/activity-list';
 import { BackLink } from '@/components/campaigns/back-link';
@@ -36,6 +37,7 @@ import { DoneAlert } from '@/components/campaigns/done-alert';
 import { LaterNote } from '@/components/campaigns/later-note';
 import { LocalText } from '@/components/campaigns/long-text';
 import { Pager } from '@/components/campaigns/pager';
+import { SectionNav } from '@/components/campaigns/section-nav';
 import { CampaignStatusChip } from '@/components/campaigns/status-chips';
 import { Card } from '@/components/ui/card';
 import { DemoChip } from '@/components/ui/chips';
@@ -43,6 +45,8 @@ import { PageHeader, PanelShell } from '@/components/panel/panel-shell';
 
 /** A list's place in the address; its first page has none. */
 const placeOf = (page: number): string | undefined => (page > 1 ? String(page) : undefined);
+
+export const generateMetadata = panelMetadata<{ id: string }>({ panel: 'admin', section: 'campaigns' }, async ({ locale, params }) => namedIn(locale, isUuid(params.id) ? await campaignName(params.id) : null));
 
 /**
  * The agency's one workplace for a campaign, from the request to the settlement. Campaign
@@ -105,7 +109,7 @@ export default async function AdminCampaignPage(props: PageProps<{ id: string }>
       />
       <DoneAlert done={query('done')} messages={{ created: t('done.created') }} />
       <CampaignStage campaign={campaign} next={nextStepOf({ campaign, offers, funded, blockers })} locale={locale} />
-      <SectionNav sections={sections} />
+      <SectionNav label={t('nav.label')} sections={sections.map((id) => ({ id, label: t(`nav.${id}`) }))} />
       {shows('pause-request') ? <PauseRequest campaign={campaign} askedBy={pauseRequest?.actor_name ?? null} locale={locale} /> : null}
       <RequestSection campaign={campaign} content={content} offers={offers} locale={locale} />
       {shows('terms') ? <TermsSection campaign={campaign} canEdit={offers.includes('set_terms')} defaults={defaults} locale={locale} /> : null}

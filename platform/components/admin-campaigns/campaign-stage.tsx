@@ -1,8 +1,8 @@
 import { getTranslations } from 'next-intl/server';
 import type { CampaignRow } from '@/lib/campaigns/types';
-import { formatDate } from '@/lib/format';
 import type { Locale } from '@/lib/i18n/routing';
 import { FreeText } from '@/components/campaigns/long-text';
+import { Period } from '@/components/campaigns/period';
 import { Stage } from '@/components/ui/stage';
 import type { NextStep } from './next-step';
 
@@ -17,7 +17,9 @@ export async function CampaignStage({ campaign, next, locale }: { campaign: Camp
     <Stage compact titleAs="h2" eyebrow={t('stage.eyebrow')} title={tc(`status.${status}`)}>
       {completion !== null && (status === 'completed' || status === 'settled') ? <p className="text-body font-semibold">{tc(`completion.${completion}`)}</p> : null}
       {campaign.starts_at !== null && campaign.ends_at !== null ? (
-        <p className="text-body font-semibold">{t('stage.period', { start: formatDate(campaign.starts_at, locale), end: formatDate(campaign.ends_at, locale) })}</p>
+        <p className="text-body font-semibold">
+          <Period start={campaign.starts_at} end={campaign.ends_at} locale={locale} />
+        </p>
       ) : null}
       {reason !== null && reasonLabel !== null ? (
         <div className="text-body flex flex-col gap-1">

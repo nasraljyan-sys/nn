@@ -355,24 +355,69 @@ Defects found and fixed while looking:
 - Terms, instructions and funding are hidden on a cancelled campaign that never reached them.
 - Once campaigns exist, the client's home page uses its own text with their number, because the existing panel text says there are none.
 
+## I1 — integration — finished
+
+All six steps of E.1 and every repair item listed for I1 are done, except that I looked at only part of the walk's screenshots myself (see not_done). `npm run verify` passes, and the full browser suite ran once: 51 passed, 4 skipped, 0 failed. The skipped ones are the opt-in reference screenshots.
+
+**The walk.** I ran it on the production build and its content policy, not on the development server. It covered 12 personas, with campaigns in all eight states plus joined, cancelled before running and cancelled as a draft. Every page was opened in Arabic and English at 360, 768 and 1440 px. There were no accessibility violations, no sideways scrolling, no console errors and no blocked content.
+
+**Roles.** The five menu items open only for the roles of A.1. Everyone else gets 404, or `/account/suspended` for a client on hold.
+
+**Hands-on checks on the production build:**
+- **Uploads:** one video, one image and one PDF were uploaded and downloaded by click. An HTML file posing as a PNG was refused, and a stranger asking for a file gets 404.
+- **Reason dialogs:** all ten were refused once with an empty reason and then accepted.
+- **Terms form:** choosing "Per 1,000 views" hides the fixed reward, and every other price and fee combination hides the right fields. No repair was needed.
+- **Early approval:** it is refused with a list of what is missing, and that refusal goes away once something changes.
+- **Clipper pages:** the HTML never contains the rewards budget, the fee or their total.
+
+**Listed repairs:**
+- **Dates:** one `Period` component is now used in all three lists and both stages. A date never breaks inside itself.
+- **Browser titles:** every dashboard page now has its own, older pages included, through one helper (`lib/panel/metadata.ts`). My first version let a "not found" page name a client or campaign to its own members. The helper now checks who may open the section first, and tests cover this.
+- **Titles in the other script:** `LocalText` keeps wrapped lines on the page's own side. I found and fixed the same fault in the clients list, the clipper applications and the account page.
+- **Section menu:** the two copies are now one component.
+- **Two older flaws:** member emails in the team section, and `clipper/application` with JSON null answers, are both fixed. I checked the second with a real rejected applicant.
+
+**Consistency choices, applied everywhere in Module 4:**
+- **Client money:** it is always "the client's refundable balance". The finance cards used to say "to be returned to the client".
+- **Confirm button:** it repeats the act, without "Yes, …".
+- **Neutral way out:** it is "Go back / تراجع", because "Cancel" next to campaign actions read as cancelling the campaign.
+- **Missing items:** the agency's send-for-review and approval cards now show the missing list the way the client's page does. A refusal disappears once the list changes.
+- **Save message in English:** "Your changes were saved." in both places.
+
+**For other slices:**
+
+- T2: no check in quality.spec.ts fails. In screenshots.spec.ts line 81, `brand-section-not-built` still points at /brand/campaigns, which is a built page now; /brand/clips is the not-built page that site.spec.ts uses.
+- T2: some words changed. The confirm buttons are now "أكّد التمويل", "سوِّ الحملة" and "غادر الحملة" without "نعم،". The neutral way out is campaignParts.goBack. The balance label is "رصيد العميل القابل للاسترداد". Read them from the message files in the journeys.
+- T2: that balance label also appears in the text above the settle button. After settling, wait for the green answer (role=status) in #funding, not for the label.
+- Later modules: a new dashboard page takes its tab title with `export const generateMetadata = panelMetadata({ panel, section }, …)` from lib/panel/metadata.ts. For a range of days use components/campaigns/period.tsx, and for a long page's menu components/campaigns/section-nav.tsx. This is worth a line in the developer guide.
+- Later modules: put a value that is always left-to-right (email, handle, link) as `<span><bdi dir="ltr">…</bdi></span>`. Putting dir="ltr" with text-start on the span itself pushes it to the far edge on Arabic pages.
+- Lead: admin/requests/page.tsx still has that older pattern on the sender's email and names inside a flex column. It would only show when a value wraps, and I left it because the file is outside this module's changes.
+- Lead: `npm run test:stack` emptied the local database, so earlier hand-made people and campaigns are gone.
+
+**Deviations from the brief:**
+
+- The walk ran on the production build on port 3000 instead of the development server, so the real content policy applied to every page.
+- I deleted the two old section-menu files, because the request asked for one shared component.
+- I fixed the side the email sits on in the account page. It is an older file, but the fault is the same as the one listed for team-section.
+- Someone who may open campaigns but not create one (finance on /admin/campaigns/new, a client member without the request permission on /brand/campaigns/new) gets a 404 whose tab still says "New campaign". It reveals nothing, so I left it.
+
 ## Lead — changes made after the slices above, and standing notes
 
-- `next.config.ts` now sends `Referrer-Policy: no-referrer` for `/api/files/:id` (checked on the dev server: the route answers 303 with that header; ordinary pages keep `strict-origin-when-cross-origin`). **T2:** assert it in `tests/e2e/quality.spec.ts` next to the other security headers.
-- `lib/env.server.ts`: the comment now names the one case in which the browser talks to storage directly (a campaign file's upload).
+- Every slice up to and including the integration (F1a, F1b, F2, U3a, U3b, U1, U2, U4, I1) is committed and pushed. On that tree the lead's own runs passed: `npm run verify` (1,948 text keys per language, 31 unit files / 497 tests, 8 database files / 901 tests, production build) and `npm run verify:stack` (stack: 3 files / 1,583 tests; browser suite on the production build: 51 passed, 4 skipped — the four of screenshots.spec.ts, which run only with SCREENSHOTS=1).
+- `next.config.ts` sends `Referrer-Policy: no-referrer` for `/api/files/:id` (ordinary pages keep `strict-origin-when-cross-origin`). **T2:** assert it in `tests/e2e/quality.spec.ts` next to the other security headers, together with `connect-src 'self' <Supabase origin>`.
 - The dev server is opened as `http://localhost:3100`, never `http://127.0.0.1:3100`.
-- Every slice up to the screens (F1a, F1b, F2, U3a, U3b, U1, U2, U4) is committed and pushed; my own run of `npm run verify` (1,950 text keys, 490 unit tests, 901 database tests, build) passed on them, and `npm run test:stack` (1,583 tests) on F1b. The browser suite (`npm run test:e2e`) has not been run since the screens were built.
 - Numbers the interface writes are in Latin digits, and so is every number in invented sample text (gallery, look-specs, screenshots). What a person typed is shown as typed.
-- `PageHeader` (components/panel/panel-shell.tsx) takes a node for `eyebrow` and `title`; `Fold` takes an optional `open`. Both changes are committed.
-- A throwaway look-spec left in tests/e2e/ makes `npm run lint` fail for everybody working beside you: keep yours free of lint errors while it exists and delete it before you report.
-- **I1, polish seen by the lead on /admin/campaigns at 1440:** the Dates cell breaks in the middle of a date ("23 Dec / 2026 to 22 / Jan 2027"). Keep each date unbroken (start on one line, "to <end>" on the next, or one unbroken line where there is room), here and in every other list of Module 4 that shows a range of days.
-- **I1:** U3b asks that the first production build be checked for the terms form hiding the figures its chosen pricing model does not use (style rules that depend on the select's value).
-- `TeamSection` (components/team/team-section.tsx) takes an optional `membersEmpty`. Committed.
-- **I1, seen by the lead when looking at the finished screens (repair these as part of the integration):**
-  1. Every page of the dashboards has the same browser title, "Clip Mode". Give each page of Module 4 its own title (the page's name, or the campaign's or client's name on a page about one, followed by the product name), the way the public site's pages set theirs; give the older dashboard pages theirs in the same pass if one helper makes that cheap.
-  2. On a page in one language, a title written in the other script that wraps onto a second line sits at the far edge of its table cell (seen on /en/brand/campaigns with an Arabic campaign title; U2 met the cause: a `bdi` placed directly in a flex column becomes a block — wrap it in a span). Check every list and header of Module 4 in both directions.
-  3. The client's and the agency's campaign pages each have their own copy of the section menu (components/brand-campaigns/section-nav.tsx and components/admin-campaigns/section-nav.tsx). Make it one component in components/campaigns/ if the two are the same in substance.
-  4. U2 reports an older flaw in components/team/team-section.tsx: on Arabic pages a member's email moves away from the right edge when the chips under it are wider than the email.
-  5. F1a reports an older flaw in app/[locale]/(panel)/clipper/application/page.tsx (about line 72): it reads `previous?.answers.accounts` and throws when the stored answers are JSON null.
-  6. F2 asks that one file be sent through the uploader under the production build and its security policy (`npm run build`, `npm run start`), which nobody has done yet.
+- A throwaway look-spec left in tests/e2e/ makes `npm run lint` fail: keep yours free of lint errors while it exists and delete it before you report.
 - If `npm run typecheck` reports message keys that do exist as missing, the incremental cache platform/tsconfig.tsbuildinfo is stale: confirm with `npx tsc --noEmit --incremental false`, delete the cache file and run again.
+- `npm run test:stack` and `npm run verify:stack` empty the shared local database: hand-made people and campaigns do not survive them. Tests make their own through tests/support/campaign-world.ts.
+- What the integration settled, for everyone after it:
+  - Browser-tab titles come from `panelMetadata` (lib/panel/metadata.ts); a range of days from `Period` and a long page's menu from `SectionNav` (both in components/campaigns/).
+  - A value that is always left to right (email, handle, link) is written `<span><bdi dir="ltr">…</bdi></span>`; a title in the other script goes through `LocalText`.
+  - A confirming button repeats the act without "Yes"/«نعم»: «أكّد التمويل», «سوِّ الحملة», «غادر الحملة». The neutral way out of a dialog is `campaignParts.goBack` («تراجع» / "Go back"). The client's returned money is «رصيد العميل القابل للاسترداد» / "the client's refundable balance". Journeys read such words from the message files, never as literals of their own.
+  - After settling, wait for the green answer (`role=status`) inside `#funding`, not for the balance label, which also stands in the text above the button.
+  - tests/e2e/screenshots.spec.ts (about line 81): `brand-section-not-built` still points at /brand/campaigns, a built page now; /brand/clips is the page that is not built (tests/e2e/site.spec.ts already uses it). **T2** corrects it.
+- Still open after the integration (none blocks the module):
+  - The sign-in, sign-up, password and two-step pages keep the plain browser title "Clip Mode".
+  - app/[locale]/(panel)/admin/requests/page.tsx keeps the older `dir="ltr"` pattern on the sender's email; it shows only when the value wraps.
+  - A person who may open campaigns but not create one gets a not-found page whose tab says "New campaign". It reveals nothing.
 

@@ -23,10 +23,18 @@ export function LongText({ ar, en, locale }: { ar: string; en?: string | null; l
   );
 }
 
-/** The same choice for a title or a name inside a line: `title_ar` / `title_en`, `name_ar` / `name_en`. */
+/**
+ * The same choice for a title or a name inside a line: `title_ar` / `title_en`, `name_ar` / `name_en`.
+ * The outer span keeps the side of the page: directly inside a flex box the `bdi` would be a
+ * block of its own direction, and a title that wraps would sit at the far edge.
+ */
 export function LocalText({ ar, en, locale }: { ar: string; en?: string | null; locale: Locale }) {
   const { text, foreign } = pick(ar, en, locale);
-  return <bdi {...(foreign ? { lang: 'ar', dir: 'rtl' as const } : {})}>{text}</bdi>;
+  return (
+    <span>
+      <bdi {...(foreign ? { lang: 'ar', dir: 'rtl' as const } : {})}>{text}</bdi>
+    </span>
+  );
 }
 
 /**

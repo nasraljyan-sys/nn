@@ -146,7 +146,7 @@
       "lead": "After you leave, the campaign's content is no longer available to you. You can join again while it is open.",
       "action": "Leave the campaign",
       "question": "Do you want to leave this campaign?",
-      "yes": "Yes, leave the campaign",
+      "yes": "Leave the campaign",
       "no": "Stay in it",
       "pending": "Leaving…",
       "done": "You left the campaign."

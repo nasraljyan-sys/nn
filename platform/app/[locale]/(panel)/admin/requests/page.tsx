@@ -4,6 +4,7 @@ import { requireAgency } from '@/lib/auth/guards';
 import { pageStart, type PageProps } from '@/lib/auth/page';
 import { formatDate } from '@/lib/format';
 import { listInquiries, type Inquiry } from '@/lib/panel/data';
+import { panelMetadata } from '@/lib/panel/metadata';
 import { updateInquiryAction } from '@/lib/site/actions';
 import { buttonClass } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -20,6 +21,8 @@ const statusTone: Record<Inquiry['status'], ChipTone> = {
   in_progress: 'info',
   closed: 'mute',
 };
+
+export const generateMetadata = panelMetadata({ panel: 'admin', section: 'requests' }, ({ t }) => t('requests.title'));
 
 /**
  * Campaign requests and messages sent from the public site. The people who follow them

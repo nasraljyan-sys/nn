@@ -3,12 +3,15 @@ import { Link } from '@/lib/i18n/navigation';
 import { requireAgency } from '@/lib/auth/guards';
 import { pageStart, type PageProps } from '@/lib/auth/page';
 import { activeClients } from '@/lib/campaigns/people-data';
+import { panelMetadata } from '@/lib/panel/metadata';
 import { BackLink } from '@/components/campaigns/back-link';
 import { DraftForm } from '@/components/campaigns/draft-form';
 import { buttonClass } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { PageHeader, PanelShell, Stage } from '@/components/panel/panel-shell';
+
+export const generateMetadata = panelMetadata({ panel: 'admin', section: 'campaigns' }, ({ t }) => t('adminCampaigns.new.title'));
 
 /** A campaign the agency starts for a client (D3). `?client=<id>` arrives from that client's page. */
 export default async function AdminNewCampaignPage(props: PageProps) {

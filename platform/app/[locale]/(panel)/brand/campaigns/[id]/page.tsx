@@ -2,8 +2,9 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { requireBrand } from '@/lib/auth/guards';
 import { pageStart, type PageProps } from '@/lib/auth/page';
-import { brandCampaign, campaignContent, campaignFunding, campaignTimeline, campaignVersions, timelineLatest, uploadRules } from '@/lib/campaigns/data';
+import { brandCampaign, campaignContent, campaignFunding, campaignName, campaignTimeline, campaignVersions, timelineLatest, uploadRules } from '@/lib/campaigns/data';
 import { brandOffers } from '@/lib/campaigns/offers';
+import { namedIn, panelMetadata } from '@/lib/panel/metadata';
 import { isUuid, pageParam } from '@/lib/validation/campaigns';
 import { ActionsSection } from '@/components/brand-campaigns/actions-section';
 import { InstructionsSection, TermsSection } from '@/components/brand-campaigns/agreement-sections';
@@ -12,7 +13,6 @@ import { ContentSection } from '@/components/brand-campaigns/content-section';
 import { FundingBlock } from '@/components/brand-campaigns/funding-block';
 import { nextStepOf } from '@/components/brand-campaigns/next-step';
 import { RequestSection } from '@/components/brand-campaigns/request-section';
-import { SectionNav } from '@/components/brand-campaigns/section-nav';
 import { sectionsOf, type SectionName } from '@/components/brand-campaigns/sections';
 import { SendForReview } from '@/components/brand-campaigns/send-for-review';
 import { StateNotes } from '@/components/brand-campaigns/state-notes';
@@ -22,11 +22,14 @@ import { DoneAlert } from '@/components/campaigns/done-alert';
 import { LaterNote } from '@/components/campaigns/later-note';
 import { LocalText } from '@/components/campaigns/long-text';
 import { Pager } from '@/components/campaigns/pager';
+import { SectionNav } from '@/components/campaigns/section-nav';
 import { CampaignStatusChip } from '@/components/campaigns/status-chips';
 import { buttonClass } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { DemoChip } from '@/components/ui/chips';
 import { PageHeader, PanelShell } from '@/components/panel/panel-shell';
+
+export const generateMetadata = panelMetadata<{ id: string }>({ panel: 'brand', section: 'campaigns' }, async ({ locale, params }) => namedIn(locale, isUuid(params.id) ? await campaignName(params.id) : null));
 
 /**
  * One campaign for the client's own people: the request they complete and send, then what
@@ -98,7 +101,7 @@ export default async function BrandCampaignPage(props: PageProps<{ id: string }>
         locale={locale}
       />
       <StateNotes campaign={campaign} returned={returned} locale={locale} />
-      <SectionNav sections={sections} />
+      <SectionNav label={t('nav.label')} sections={sections.map((id) => ({ id, label: t(`nav.${id}`) }))} />
       <RequestSection campaign={campaign} canEdit={offers.includes('edit_draft')} locale={locale} />
       <ContentSection campaign={campaign} content={content} rules={rules} offers={offers} locale={locale} />
       {shows('send') ? <SendForReview campaign={campaign} content={content} /> : null}

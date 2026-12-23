@@ -54,7 +54,6 @@
     "campaign": "الحملة",
     "status": "الحالة",
     "days": "المدة",
-    "period": "من <day>{start}</day> إلى <day>{end}</day>",
     "noDays": "لم تُحدَّد بعد",
     "new": "حملة جديدة لهذا العميل",
     "noneTitle": "لا حملات في هذه الصفحة",

@@ -18,7 +18,6 @@
     "budgetAgreed": "Rewards budget agreed",
     "budgetRequested": "Requested by the client",
     "budgetProposed": "Rewards budget, not approved yet",
-    "period": "{start} to {end}",
     "noDays": "Not set yet",
     "emptyTitle": "No campaigns yet",
     "emptyBody": "A campaign appears here when a client requests one, or when it is created on a client's behalf.",
@@ -43,7 +42,6 @@
     },
     "stage": {
       "eyebrow": "Campaign state",
-      "period": "{start} to {end}",
       "returned": "The agency's note when returning it",
       "paused": "Reason for the pause",
       "cancelled": "Reason for cancelling"

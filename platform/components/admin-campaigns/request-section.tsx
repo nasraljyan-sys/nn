@@ -9,13 +9,14 @@ import { Fold } from '@/components/campaigns/fold';
 import { MissingList } from '@/components/campaigns/missing-list';
 import { ReasonDialog } from '@/components/campaigns/reason-dialog';
 import { RequestList } from '@/components/campaigns/terms-list';
+import { Alert } from '@/components/ui/alert';
 import { Card } from '@/components/ui/card';
 import { Step } from './step';
 
 /** What the client asked for; while it is a draft, editing it and sending it on; in review, returning it. */
 export async function RequestSection({ campaign, content, offers, locale }: { campaign: CampaignRow; content: ContentItem[]; offers: readonly AgencyOffer[]; locale: Locale }) {
   const t = await getTranslations('adminCampaigns.page.request');
-  const tc = await getTranslations('common');
+  const tp = await getTranslations('campaignParts');
   const missing = missingForSubmit(campaign, content);
   const { id, title_ar, title_en, objective, audience_note, category, platforms, requested_budget } = campaign;
   return (
@@ -29,8 +30,21 @@ export async function RequestSection({ campaign, content, offers, locale }: { ca
           </Fold>
         ) : null}
         {offers.includes('submit') ? (
-          <Step title={t('submitTitle')} lead={missing.length === 0 ? t('submitNote') : <MissingList title={t('missing')} words={missing} />}>
-            <CommandButton action={submitCampaignAction} hidden={{ campaign_id: id }} label={t('submit')} pending={t('submitting')} variant={missing.length === 0 ? 'primary' : 'secondary'} />
+          <Step title={t('submitTitle')} lead={missing.length === 0 ? t('submitNote') : undefined}>
+            {missing.length > 0 ? (
+              <Alert tone="wait">
+                <MissingList title={t('missing')} words={missing} />
+              </Alert>
+            ) : null}
+            {/* A refusal names what was missing then: once that changes, the button starts afresh without it. */}
+            <CommandButton
+              key={missing.join(' ')}
+              action={submitCampaignAction}
+              hidden={{ campaign_id: id }}
+              label={t('submit')}
+              pending={t('submitting')}
+              variant={missing.length === 0 ? 'primary' : 'secondary'}
+            />
           </Step>
         ) : null}
         {offers.includes('return') ? (
@@ -44,7 +58,7 @@ export async function RequestSection({ campaign, content, offers, locale }: { ca
                 reasonHint={t('returnHint')}
                 confirm={t('returnYes')}
                 pending={t('returning')}
-                cancel={tc('cancel')}
+                cancel={tp('goBack')}
                 action={returnCampaignAction}
                 hidden={{ campaign_id: id }}
               />

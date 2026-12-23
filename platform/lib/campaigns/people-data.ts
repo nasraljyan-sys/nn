@@ -37,6 +37,13 @@ export async function client(id: string): Promise<ClientRow | null> {
   return dataOf('client', await supabase.from('organizations').select(clientColumns).eq('type', 'brand').eq('id', id).maybeSingle());
 }
 
+/** Only what the browser tab says: a name that cannot be read is no reason to fail the page. */
+export async function clientName(id: string): Promise<{ ar: string; en: string | null } | null> {
+  const supabase = await createClient();
+  const { data } = await supabase.from('organizations').select('ar:name_ar, en:name_en').eq('type', 'brand').eq('id', id).maybeSingle();
+  return data;
+}
+
 export async function countClients(status?: ClientStatus): Promise<number> {
   const supabase = await createClient();
   let query = supabase.from('organizations').select('id', { count: 'exact', head: true }).eq('type', 'brand');

@@ -1,10 +1,13 @@
 import { getTranslations } from 'next-intl/server';
 import { requireAgency } from '@/lib/auth/guards';
 import { pageStart, type PageProps } from '@/lib/auth/page';
+import { panelMetadata } from '@/lib/panel/metadata';
 import { createClient } from '@/lib/supabase/server';
 import { agencyRoles } from '@/lib/validation/auth';
 import { PanelShell, Stage } from '@/components/panel/panel-shell';
 import { TeamSection } from '@/components/team/team-section';
+
+export const generateMetadata = panelMetadata({ panel: 'admin', section: 'team' }, ({ t }) => t('team.agencyTitle'));
 
 export default async function AdminTeamPage(props: PageProps) {
   await pageStart(props);

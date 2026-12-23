@@ -91,7 +91,7 @@
       "status": "State",
       "at": "Recorded at"
     },
-    "failedNote": "“Not completed” means the campaign was cancelled before the payment was confirmed; its amount moved to what is to be returned to the client.",
+    "failedNote": "“Not completed” means the campaign was cancelled before the payment was confirmed; its amount moved to the client's refundable balance.",
     "byFinance": "The finance team records the payment and confirms the funding.",
     "amount": "Payment amount",
     "amountHint": "Total due: {total} SAR. Enter what actually arrived, even if it is only a part.",
@@ -103,22 +103,22 @@
     "confirm": "Confirm funding",
     "confirming": "Confirming…",
     "confirmQuestion": "The total is taken from the client's funding balance and set aside for this campaign. This is done once and cannot be undone from here.",
-    "confirmYes": "Yes, confirm funding",
+    "confirmYes": "Confirm funding",
     "confirmed": "The campaign's funding is confirmed. A campaign manager can activate it."
   },
   "settle": {
     "title": "Settlement",
-    "what": "Settling moves what was not spent of the rewards budget to the amount to be returned to the client, then locks the campaign against any change. The agency's fee stays as it is.",
+    "what": "Settling moves what was not spent of the rewards budget to the client's refundable balance, then locks the campaign against any change. The agency's fee stays as it is.",
     "unspent": "Not spent of the budget",
     "byFinance": "The campaign has ended and is waiting for the finance team to settle it.",
     "settledOn": "The campaign was settled on {date} and can no longer be changed.",
-    "refunded": "The campaign was cancelled before it ran, so everything received for it moved to the amount to be returned to the client.",
-    "refundable": "To be returned to the client",
+    "refunded": "The campaign was cancelled before it ran, so everything received for it moved to the client's refundable balance.",
+    "refundable": "The client's refundable balance",
     "refundableNote": "One balance for all of the client's campaigns, not for this one alone.",
     "settle": "Settle the campaign",
     "settling": "Settling…",
     "question": "Settling locks the campaign for good. It cannot be undone.",
-    "yes": "Yes, settle the campaign",
-    "done": "The campaign was settled. Moved to the amount to be returned to the client: <amount></amount>{simulated, select, yes {, simulated} other {}}."
+    "yes": "Settle the campaign",
+    "done": "The campaign was settled. Moved to the client's refundable balance: <amount></amount>{simulated, select, yes {, simulated} other {}}."
   }
 }

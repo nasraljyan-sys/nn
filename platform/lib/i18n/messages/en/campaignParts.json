@@ -1,4 +1,6 @@
 {
+  "goBack": "Go back",
+  "period": "<day>{start}</day> <day>to {end}</day>",
   "draft": {
     "client": "Client",
     "clientChoose": "Choose the client",

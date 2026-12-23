@@ -3,12 +3,15 @@ import { Link } from '@/lib/i18n/navigation';
 import { requireClipper } from '@/lib/auth/guards';
 import { pageStart, type PageProps } from '@/lib/auth/page';
 import { myClipperApplication } from '@/lib/panel/data';
+import { panelMetadata } from '@/lib/panel/metadata';
 import { buttonClass } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { StatusChip, type ChipTone } from '@/components/ui/status-chip';
 import { PageHeader, PanelShell, Stage } from '@/components/panel/panel-shell';
 
 const tones: Record<string, ChipTone> = { applied: 'wait', approved: 'ok', suspended: 'no', banned: 'no' };
+
+export const generateMetadata = panelMetadata({ panel: 'clipper', section: '' }, ({ t }) => t('panel.clipper.home.title'));
 
 export default async function ClipperHomePage(props: PageProps) {
   await pageStart(props);

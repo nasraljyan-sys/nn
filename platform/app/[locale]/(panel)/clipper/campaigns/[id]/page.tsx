@@ -4,11 +4,12 @@ import { getTranslations } from 'next-intl/server';
 import { Link } from '@/lib/i18n/navigation';
 import { requireClipper } from '@/lib/auth/guards';
 import { pageStart, type PageProps } from '@/lib/auth/page';
-import { clipperCampaign, clipperContent } from '@/lib/campaigns/data';
+import { clipperCampaign, clipperCampaignName, clipperContent } from '@/lib/campaigns/data';
 import { clipperOffers, clipperViewOf } from '@/lib/campaigns/offers';
 import { myClipperProfile } from '@/lib/campaigns/people-data';
 import { formatPercent } from '@/lib/format';
 import { myClipperApplication } from '@/lib/panel/data';
+import { namedIn, panelMetadata } from '@/lib/panel/metadata';
 import { isUuid } from '@/lib/validation/campaigns';
 import { JoinForm } from '@/components/clipper-campaigns/join-form';
 import { LeaveCampaign } from '@/components/clipper-campaigns/leave-campaign';
@@ -30,6 +31,8 @@ import { buttonClass } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { DemoChip } from '@/components/ui/chips';
 import { PageHeader, PanelShell, Stage } from '@/components/panel/panel-shell';
+
+export const generateMetadata = panelMetadata<{ id: string }>({ panel: 'clipper', section: 'campaigns' }, async ({ t, locale, params }) => namedIn(locale, isUuid(params.id) ? await clipperCampaignName(params.id) : null) ?? t('clipperCampaigns.page.title'));
 
 /**
  * One campaign for a clipper: what it pays, what it asks, joining it, and then its content.

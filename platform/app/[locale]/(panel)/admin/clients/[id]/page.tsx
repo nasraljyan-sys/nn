@@ -4,7 +4,8 @@ import { Link } from '@/lib/i18n/navigation';
 import { requireAgency } from '@/lib/auth/guards';
 import { pageStart, type PageProps } from '@/lib/auth/page';
 import { countCampaigns, listCampaigns } from '@/lib/campaigns/data';
-import { client as clientOf } from '@/lib/campaigns/people-data';
+import { client as clientOf, clientName } from '@/lib/campaigns/people-data';
+import { namedIn, panelMetadata } from '@/lib/panel/metadata';
 import { brandPermissions, brandRoles } from '@/lib/validation/auth';
 import { isUuid, pageParam } from '@/lib/validation/campaigns';
 import { ClientCampaigns } from '@/components/admin-people/client-campaigns';
@@ -22,6 +23,8 @@ import { DemoChip } from '@/components/ui/chips';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Icon } from '@/components/ui/icon';
 import { PageHeader, PanelShell, Stage } from '@/components/panel/panel-shell';
+
+export const generateMetadata = panelMetadata<{ id: string }>({ panel: 'admin', section: 'clients' }, async ({ locale, params }) => namedIn(locale, isUuid(params.id) ? await clientName(params.id) : null));
 
 /** One client: its details, its people, its campaigns, and whether its account is on hold. */
 export default async function AdminClientPage(props: PageProps<{ id: string }>) {

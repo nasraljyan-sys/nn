@@ -20,7 +20,9 @@ export async function ApprovalSection({ campaign, versions }: { campaign: Campai
           </Alert>
         ) : null}
         <p className="text-body max-w-[65ch]">{t('lead')}</p>
+        {/* A refusal names what was missing then: once that changes, the button starts afresh without it. */}
         <CommandButton
+          key={missing.join(' ')}
           action={approveCampaignAction}
           hidden={{ campaign_id: campaign.id }}
           label={t('approve')}

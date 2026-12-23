@@ -7,6 +7,7 @@ import { clipperOffers, clipperViewOf } from '@/lib/campaigns/offers';
 import { myClipperProfile } from '@/lib/campaigns/people-data';
 import { platforms } from '@/lib/campaigns/vocabulary';
 import { myClipperApplication } from '@/lib/panel/data';
+import { panelMetadata } from '@/lib/panel/metadata';
 import { pageParam, platformParam } from '@/lib/validation/campaigns';
 import { CampaignCard } from '@/components/clipper-campaigns/campaign-card';
 import { StandingNotice } from '@/components/clipper-campaigns/standing-notice';
@@ -17,6 +18,8 @@ import { Pager } from '@/components/campaigns/pager';
 import { buttonClass } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { PageHeader, PanelShell, Stage } from '@/components/panel/panel-shell';
+
+export const generateMetadata = panelMetadata({ panel: 'clipper', section: 'campaigns' }, ({ t }) => t('clipperCampaigns.list.title'));
 
 /**
  * The campaigns open to an approved clipper, with the ones they were in. An applicant is told

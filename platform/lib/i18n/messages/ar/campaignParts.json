@@ -1,4 +1,6 @@
 {
+  "goBack": "تراجع",
+  "period": "<day>من {start}</day> <day>إلى {end}</day>",
   "draft": {
     "client": "العميل",
     "clientChoose": "اختر العميل",

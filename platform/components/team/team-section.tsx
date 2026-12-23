@@ -95,8 +95,8 @@ export async function TeamSection({
                   {member.full_name}
                   {member.user_id === selfId ? <span className="text-muted"> · {t('you')}</span> : null}
                 </span>
-                <span dir="ltr" className="text-small text-start break-all text-muted">
-                  {member.email}
+                <span className="text-small break-all text-muted">
+                  <bdi dir="ltr">{member.email}</bdi>
                 </span>
                 <span className="flex flex-wrap gap-2">
                   {member.roles.map((role) => (
@@ -146,8 +146,8 @@ export async function TeamSection({
               {invitations.map((invitation) => (
                 <li key={invitation.id} className="flex flex-wrap items-center justify-between gap-4 py-4">
                   <div className="flex min-w-0 flex-col gap-1">
-                    <span dir="ltr" className="text-start font-semibold break-all">
-                      {invitation.email}
+                    <span className="font-semibold break-all">
+                      <bdi dir="ltr">{invitation.email}</bdi>
                     </span>
                     <span className="text-small text-muted">
                       {invitation.roles.map((role) => tr(role)).join(' · ')} — {t('expires', { date: formatDate(invitation.expires_at, locale) })}

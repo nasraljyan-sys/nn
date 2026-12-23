@@ -30,7 +30,7 @@
     "billing_email": "Billing email",
     "create": "Add the client",
     "save": "Save changes",
-    "saved": "Changes saved.",
+    "saved": "Your changes were saved.",
     "fromRequest": "Did a request arrive from the website? Read it under <requests>Incoming requests</requests>, then add whoever sent it as a client here. A request does not become a client by itself."
   },
   "page": {
@@ -54,7 +54,6 @@
     "campaign": "Campaign",
     "status": "State",
     "days": "Dates",
-    "period": "<day>{start}</day> to <day>{end}</day>",
     "noDays": "Not set yet",
     "new": "New campaign for this client",
     "noneTitle": "No campaigns on this page",

@@ -3,11 +3,14 @@ import { Link } from '@/lib/i18n/navigation';
 import { requireAgency } from '@/lib/auth/guards';
 import { pageStart, type PageProps } from '@/lib/auth/page';
 import { countNewInquiries } from '@/lib/panel/data';
+import { panelMetadata } from '@/lib/panel/metadata';
 import { navOf } from '@/lib/panel/nav';
 import { buttonClass } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { StatusChip } from '@/components/ui/status-chip';
 import { PageHeader, PanelShell, Stage } from '@/components/panel/panel-shell';
+
+export const generateMetadata = panelMetadata({ panel: 'admin', section: '' }, ({ t }) => t('panel.admin.home.title'));
 
 export default async function AdminHomePage(props: PageProps) {
   await pageStart(props);

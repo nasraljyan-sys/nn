@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 import { getTranslations } from 'next-intl/server';
 import type { CampaignListItem } from '@/lib/campaigns/types';
-import { formatDate } from '@/lib/format';
 import { Link } from '@/lib/i18n/navigation';
 import type { Locale } from '@/lib/i18n/routing';
 import { LocalText } from '@/components/campaigns/long-text';
+import { Period } from '@/components/campaigns/period';
 import { CampaignStatusChip } from '@/components/campaigns/status-chips';
 import { DemoChip } from '@/components/ui/chips';
 import { DataTable } from '@/components/ui/data-table';
@@ -43,7 +43,7 @@ export async function ClientCampaigns({ rows, empty, locale }: { rows: CampaignL
           header: t('days'),
           cell: (row) =>
             row.starts_at !== null && row.ends_at !== null ? (
-              t.rich('period', { start: formatDate(row.starts_at, locale), end: formatDate(row.ends_at, locale), day: (chunks) => <span className="whitespace-nowrap">{chunks}</span> })
+              <Period start={row.starts_at} end={row.ends_at} locale={locale} />
             ) : (
               <span className="text-muted">{t('noDays')}</span>
             ),

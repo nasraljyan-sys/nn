@@ -3,12 +3,15 @@ import { Link } from '@/lib/i18n/navigation';
 import { disableMfaAction } from '@/lib/auth/actions';
 import { requireUser } from '@/lib/auth/guards';
 import { pageStart, type PageProps } from '@/lib/auth/page';
+import { panelMetadata } from '@/lib/panel/metadata';
 import { createClient } from '@/lib/supabase/server';
 import { ProfileForm } from '@/components/auth/profile-form';
 import { Card, PanelShell, Stage } from '@/components/panel/panel-shell';
 import { ActionButton } from '@/components/ui/action-button';
 import { buttonClass } from '@/components/ui/button';
 import { StatusChip } from '@/components/ui/status-chip';
+
+export const generateMetadata = panelMetadata(null, ({ t }) => t('account.eyebrow'));
 
 export default async function AccountPage(props: PageProps) {
   const { query } = await pageStart(props);
@@ -22,8 +25,8 @@ export default async function AccountPage(props: PageProps) {
   return (
     <PanelShell context={context} panel="account" current="account">
       <Stage eyebrow={t('eyebrow')} title={context.full_name ?? ''}>
-        <p dir="ltr" className="text-body text-start break-all text-blue-on">
-          {context.email}
+        <p className="text-body break-all text-blue-on">
+          <bdi dir="ltr">{context.email}</bdi>
         </p>
       </Stage>
 

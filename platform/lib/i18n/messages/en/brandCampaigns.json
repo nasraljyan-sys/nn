@@ -34,7 +34,6 @@
     "budgetRequested": "The budget you requested",
     "budgetProposed": "Rewards budget, not approved yet",
     "budgetAgreed": "Rewards budget agreed",
-    "period": "<day>{start}</day> <day>to {end}</day>",
     "noDays": "Not set yet",
     "empty": {
       "title": "No campaigns yet",
@@ -64,7 +63,6 @@
     },
     "stage": {
       "eyebrow": "Campaign state",
-      "period": "{start} to {end}",
       "toSend": "Go to send for review",
       "clippers": "{count, plural, =0 {No clippers have joined yet} one {# clipper is in the campaign now} other {# clippers are in the campaign now}}",
       "clippersWere": "{count, plural, =0 {It ended with no clippers in it} one {# clipper was in it when it ended} other {# clippers were in it when it ended}}"

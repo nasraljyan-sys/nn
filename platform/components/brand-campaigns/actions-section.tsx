@@ -12,6 +12,7 @@ import { Card } from '@/components/ui/card';
 export async function ActionsSection({ campaign, offers, funding }: { campaign: CampaignRow; offers: readonly BrandOffer[]; /** Null for a reader who may not see the money. */ funding: Funding | null }) {
   const t = await getTranslations('brandCampaigns.page.actions');
   const tc = await getTranslations('common');
+  const tp = await getTranslations('campaignParts');
   const hidden = { campaign_id: campaign.id };
   // Somebody who cannot see the money is told what happens to it if there is any.
   const paid = funding === null ? 'unknown' : funding.funded || funding.received > 0 ? 'yes' : 'no';
@@ -30,7 +31,7 @@ export async function ActionsSection({ campaign, offers, funding }: { campaign: 
               reasonHint={t('pauseHint')}
               confirm={t('pauseYes')}
               pending={tc('sending')}
-              cancel={tc('cancel')}
+              cancel={tp('goBack')}
               action={requestPauseAction}
               hidden={hidden}
             />

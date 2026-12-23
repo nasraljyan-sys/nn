@@ -13,7 +13,7 @@ export async function PauseRequest({ campaign, askedBy, locale }: { campaign: Ca
   if (campaign.pause_requested_at === null) return null;
   const t = await getTranslations('adminCampaigns.page.pauseRequest');
   const tl = await getTranslations('adminCampaigns.page.lifecycle');
-  const tc = await getTranslations('common');
+  const tp = await getTranslations('campaignParts');
   const date = formatDateTime(campaign.pause_requested_at, locale);
   return (
     <section id="pause-request" className="scroll-mt-24">
@@ -34,7 +34,7 @@ export async function PauseRequest({ campaign, askedBy, locale }: { campaign: Ca
             reasonHint={tl('pauseHint')}
             confirm={tl('pause')}
             pending={tl('pausing')}
-            cancel={tc('cancel')}
+            cancel={tp('goBack')}
             action={pauseCampaignAction}
             hidden={{ campaign_id: campaign.id }}
           />

@@ -16,10 +16,10 @@ export const rowLink = 'inline-flex min-h-11 items-center font-semibold text-blu
 export async function ClientTable({ rows, empty, locale }: { rows: ClientRow[]; empty: ReactNode; locale: Locale }) {
   const t = await getTranslations('adminClients.list');
   /** What the client did not give is said in a word, so that the cell does not look broken. */
-  const given = (value: string | null, className = '') =>
+  const given = (value: string | null, className: string) =>
     value ? (
-      <span dir="ltr" className={`inline-block text-start [overflow-wrap:anywhere] ${className}`}>
-        {value}
+      <span className={className}>
+        <bdi dir="ltr">{value}</bdi>
       </span>
     ) : (
       <span className="text-muted">{t('notGiven')}</span>
@@ -53,8 +53,8 @@ export async function ClientTable({ rows, empty, locale }: { rows: ClientRow[]; 
           },
         },
         { key: 'status', header: t('status'), cell: (row) => <ClientStatusChip status={row.status} /> },
-        { key: 'commercial_reg', header: t('commercialReg'), cell: (row) => given(row.commercial_reg, 'num') },
-        { key: 'billing_email', header: t('billingEmail'), cell: (row) => given(row.billing_email) },
+        { key: 'commercial_reg', header: t('commercialReg'), cell: (row) => given(row.commercial_reg, 'num whitespace-nowrap') },
+        { key: 'billing_email', header: t('billingEmail'), cell: (row) => given(row.billing_email, '[overflow-wrap:anywhere]') },
         { key: 'created', header: t('created'), cell: (row) => <span className="whitespace-nowrap">{formatDate(row.created_at, locale)}</span> },
       ]}
     />

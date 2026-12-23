@@ -121,6 +121,13 @@ export async function brandCampaign(orgId: string, id: string): Promise<{ campai
   return { campaign: campaignRowOf(campaign), stats };
 }
 
+/** Only what the browser tab says. A title that cannot be read is no reason to fail the page, so no error here. */
+export async function campaignName(id: string): Promise<{ ar: string; en: string | null } | null> {
+  const supabase = await createClient();
+  const { data } = await supabase.from('campaigns').select('ar:title_ar, en:title_en').eq('id', id).maybeSingle();
+  return data;
+}
+
 /** Files and links, in the order they were added. */
 export async function campaignContent(id: string): Promise<ContentItem[]> {
   const supabase = await createClient();
@@ -255,6 +262,13 @@ export async function clipperCampaign(id: string): Promise<ClipperCampaignPage |
     versions: (dataOf('instructions', versions) ?? []).map(clipperTermsOf),
     removalReason: mine?.removal_reason ?? null,
   };
+}
+
+/** The same for the browser tab, from the clippers' view. */
+export async function clipperCampaignName(id: string): Promise<{ ar: string; en: string | null } | null> {
+  const supabase = await createClient();
+  const { data } = await supabase.from('clipper_campaigns').select('title_ar, title_en').eq('id', id).maybeSingle();
+  return data?.title_ar ? { ar: data.title_ar, en: data.title_en } : null;
 }
 
 /** The content a joined clipper may take. Row Level Security answers everyone else with nothing. */

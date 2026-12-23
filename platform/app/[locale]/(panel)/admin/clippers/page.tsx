@@ -4,6 +4,7 @@ import { requireAgency } from '@/lib/auth/guards';
 import { pageStart, type PageProps } from '@/lib/auth/page';
 import { agencyHas } from '@/lib/auth/permissions';
 import { listClippers, pendingApplications } from '@/lib/campaigns/people-data';
+import { panelMetadata } from '@/lib/panel/metadata';
 import { choiceParam, pageParam } from '@/lib/validation/campaigns';
 import { ApplicationItem } from '@/components/admin-people/application-item';
 import { ClipperTable } from '@/components/admin-people/clipper-table';
@@ -20,6 +21,8 @@ const statuses = ['approved', 'suspended', 'applied', 'banned'] as const;
 
 /** The database gives this many waiting applications at most, the oldest first. */
 const MOST_APPLICATIONS = 200;
+
+export const generateMetadata = panelMetadata({ panel: 'admin', section: 'clippers' }, ({ t }) => t('adminClippers.stage.title'));
 
 /** Applications to join the network, and the clippers already in it. */
 export default async function AdminClippersPage(props: PageProps) {

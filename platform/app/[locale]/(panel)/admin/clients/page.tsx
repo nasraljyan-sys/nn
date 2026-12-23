@@ -4,6 +4,7 @@ import { requireAgency } from '@/lib/auth/guards';
 import { pageStart, type PageProps } from '@/lib/auth/page';
 import { countClients, listClients } from '@/lib/campaigns/people-data';
 import { clientStatuses } from '@/lib/campaigns/vocabulary';
+import { panelMetadata } from '@/lib/panel/metadata';
 import { choiceParam, pageParam } from '@/lib/validation/campaigns';
 import { ClientForm } from '@/components/admin-people/client-form';
 import { ClientTable } from '@/components/admin-people/client-table';
@@ -15,6 +16,8 @@ import { Card } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Icon } from '@/components/ui/icon';
 import { PageHeader, PanelShell, Stage } from '@/components/panel/panel-shell';
+
+export const generateMetadata = panelMetadata({ panel: 'admin', section: 'clients' }, ({ t }) => t('adminClients.list.title'));
 
 /** The agency's clients, newest first, and the form that adds one. */
 export default async function AdminClientsPage(props: PageProps) {

@@ -2,14 +2,18 @@ import { getTranslations } from 'next-intl/server';
 import { Link } from '@/lib/i18n/navigation';
 import { requireClipper } from '@/lib/auth/guards';
 import { pageStart, type PageProps } from '@/lib/auth/page';
+import { applicationAnswersOf } from '@/lib/campaigns/narrow';
 import { formatDate } from '@/lib/format';
 import { myClipperApplication } from '@/lib/panel/data';
+import { panelMetadata } from '@/lib/panel/metadata';
 import { buttonClass } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { StatusChip } from '@/components/ui/status-chip';
 import { ApplicationForm } from '@/components/panel/application-form';
 import { PageHeader, PanelShell, Stage } from '@/components/panel/panel-shell';
+
+export const generateMetadata = panelMetadata({ panel: 'clipper', section: '' }, ({ t }) => t('application.title'));
 
 export default async function ClipperApplicationPage(props: PageProps) {
   const { locale } = await pageStart(props);
@@ -69,7 +73,7 @@ export default async function ClipperApplicationPage(props: PageProps) {
             country: profile?.country ?? '',
             city: profile?.city ?? '',
             bio: profile?.bio ?? '',
-            accounts: previous?.answers.accounts ?? [],
+            accounts: applicationAnswersOf(previous?.answers).accounts,
             sample_links: previous?.sample_links ?? [],
           }}
         />

@@ -1,9 +1,12 @@
 import { getTranslations } from 'next-intl/server';
 import { requireBrand } from '@/lib/auth/guards';
 import { pageStart, type PageProps } from '@/lib/auth/page';
+import { panelMetadata } from '@/lib/panel/metadata';
 import { brandPermissions } from '@/lib/validation/auth';
 import { PanelShell, Stage } from '@/components/panel/panel-shell';
 import { TeamSection } from '@/components/team/team-section';
+
+export const generateMetadata = panelMetadata({ panel: 'brand', section: 'team' }, ({ t }) => t('team.brandTitle'));
 
 export default async function BrandTeamPage(props: PageProps) {
   const { locale } = await pageStart(props);

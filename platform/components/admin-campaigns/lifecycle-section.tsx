@@ -25,7 +25,7 @@ export async function LifecycleSection({
   locale: Locale;
 }) {
   const t = await getTranslations('adminCampaigns.page.lifecycle');
-  const tc = await getTranslations('common');
+  const tp = await getTranslations('campaignParts');
   const hidden = { campaign_id: campaign.id };
   const starts = campaign.starts_at === null ? '' : formatDate(campaign.starts_at, locale);
   const ends = campaign.ends_at === null ? '' : formatDate(campaign.ends_at, locale);
@@ -73,7 +73,7 @@ export async function LifecycleSection({
                   reasonHint={t('pauseHint')}
                   confirm={t('pause')}
                   pending={t('pausing')}
-                  cancel={tc('cancel')}
+                  cancel={tp('goBack')}
                   action={pauseCampaignAction}
                   hidden={hidden}
                 />

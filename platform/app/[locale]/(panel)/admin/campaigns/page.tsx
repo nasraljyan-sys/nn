@@ -6,6 +6,7 @@ import { agencyHas } from '@/lib/auth/permissions';
 import { countCampaigns, listCampaigns } from '@/lib/campaigns/data';
 import { upkeep } from '@/lib/campaigns/upkeep';
 import { campaignStatuses } from '@/lib/campaigns/vocabulary';
+import { panelMetadata } from '@/lib/panel/metadata';
 import { pageParam, statusParam } from '@/lib/validation/campaigns';
 import { CampaignTable } from '@/components/admin-campaigns/campaign-table';
 import { FilterLinks } from '@/components/campaigns/filter-links';
@@ -15,6 +16,8 @@ import { Card } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Icon } from '@/components/ui/icon';
 import { PageHeader, PanelShell, Stage } from '@/components/panel/panel-shell';
+
+export const generateMetadata = panelMetadata({ panel: 'admin', section: 'campaigns' }, ({ t }) => t('adminCampaigns.list.title'));
 
 /** Every client's campaigns, newest first, for the people who run them and the people who fund them. */
 export default async function AdminCampaignsPage(props: PageProps) {

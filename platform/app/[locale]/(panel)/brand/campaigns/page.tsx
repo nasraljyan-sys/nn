@@ -4,6 +4,7 @@ import { requireBrand } from '@/lib/auth/guards';
 import { pageStart, type PageProps } from '@/lib/auth/page';
 import { brandCan } from '@/lib/auth/permissions';
 import { brandCampaigns, countCampaigns } from '@/lib/campaigns/data';
+import { panelMetadata } from '@/lib/panel/metadata';
 import { choiceParam, pageParam } from '@/lib/validation/campaigns';
 import { CampaignTable } from '@/components/brand-campaigns/campaign-table';
 import { FilterLinks } from '@/components/campaigns/filter-links';
@@ -14,6 +15,8 @@ import { Card } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Icon } from '@/components/ui/icon';
 import { PageHeader, PanelShell, Stage } from '@/components/panel/panel-shell';
+
+export const generateMetadata = panelMetadata({ panel: 'brand', section: 'campaigns' }, ({ t }) => t('brandCampaigns.list.title'));
 
 /** The client's own campaigns, newest first: the current ones, unless the past ones or all are asked for. */
 export default async function BrandCampaignsPage(props: PageProps) {

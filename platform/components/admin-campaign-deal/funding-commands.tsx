@@ -25,7 +25,7 @@ function Said({ children }: { children: ReactNode }) {
 
 export function ConfirmFunding({ campaignId, offered }: { campaignId: string; offered: boolean }) {
   const t = useTranslations('adminCampaignDeal.funding');
-  const tc = useTranslations('common');
+  const tp = useTranslations('campaignParts');
   const [done, setDone] = useState(false);
   const confirm: typeof confirmFundingAction = async (previous, form) => {
     const answer = await confirmFundingAction(previous, form);
@@ -41,7 +41,7 @@ export function ConfirmFunding({ campaignId, offered }: { campaignId: string; of
           hidden={{ campaign_id: campaignId }}
           label={t('confirm')}
           pending={t('confirming')}
-          confirm={{ question: t('confirmQuestion'), yes: t('confirmYes'), no: tc('cancel') }}
+          confirm={{ question: t('confirmQuestion'), yes: t('confirmYes'), no: tp('goBack') }}
         />
       ) : null}
     </>
@@ -51,6 +51,7 @@ export function ConfirmFunding({ campaignId, offered }: { campaignId: string; of
 export function SettleCampaign({ campaignId, offered, simulated }: { campaignId: string; offered: boolean; simulated: boolean }) {
   const t = useTranslations('adminCampaignDeal.settle');
   const tc = useTranslations('common');
+  const tp = useTranslations('campaignParts');
   const [returned, setReturned] = useState<number | null>(null);
   const settle: typeof settleCampaignAction = async (previous, form) => {
     const answer = await settleCampaignAction(previous, form);
@@ -80,7 +81,7 @@ export function SettleCampaign({ campaignId, offered, simulated }: { campaignId:
           hidden={{ campaign_id: campaignId }}
           label={t('settle')}
           pending={t('settling')}
-          confirm={{ question: t('question'), yes: t('yes'), no: tc('cancel') }}
+          confirm={{ question: t('question'), yes: t('yes'), no: tp('goBack') }}
         />
       ) : null}
     </>

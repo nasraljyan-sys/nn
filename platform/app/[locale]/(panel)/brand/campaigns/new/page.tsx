@@ -1,11 +1,14 @@
 import { getTranslations } from 'next-intl/server';
 import { requireBrand } from '@/lib/auth/guards';
 import { pageStart, type PageProps } from '@/lib/auth/page';
+import { panelMetadata } from '@/lib/panel/metadata';
 import { BackLink } from '@/components/campaigns/back-link';
 import { DraftForm } from '@/components/campaigns/draft-form';
 import { LocalText } from '@/components/campaigns/long-text';
 import { Card } from '@/components/ui/card';
 import { PageHeader, PanelShell, Stage } from '@/components/panel/panel-shell';
+
+export const generateMetadata = panelMetadata({ panel: 'brand', section: 'campaigns' }, ({ t }) => t('brandCampaigns.new.title'));
 
 /** A new campaign request. What it saves is a draft: the content is added and the request sent from its own page. */
 export default async function BrandNewCampaignPage(props: PageProps) {

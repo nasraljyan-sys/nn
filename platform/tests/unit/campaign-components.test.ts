@@ -27,11 +27,13 @@ const { DoneAlert } = await import('@/components/campaigns/done-alert');
 const { DraftForm } = await import('@/components/campaigns/draft-form');
 const { FilterLinks } = await import('@/components/campaigns/filter-links');
 const { InstructionsView } = await import('@/components/campaigns/instructions-view');
-const { LongText } = await import('@/components/campaigns/long-text');
+const { LocalText, LongText } = await import('@/components/campaigns/long-text');
 const { MissingList } = await import('@/components/campaigns/missing-list');
 const { Pager } = await import('@/components/campaigns/pager');
 const { PercentBar } = await import('@/components/campaigns/percent-bar');
+const { Period } = await import('@/components/campaigns/period');
 const { ReasonDialog } = await import('@/components/campaigns/reason-dialog');
+const { SectionNav } = await import('@/components/campaigns/section-nav');
 const { ClipperTermsList, TermsList } = await import('@/components/campaigns/terms-list');
 
 const en = messages.en;
@@ -264,6 +266,28 @@ describe('addresses of lists', () => {
 });
 
 describe('small pieces', () => {
+  it('a title in the other script keeps to the side of the page, inside a line that does not turn', () => {
+    expect(renderWithTexts('en', h(LocalText, { ar: 'AR', en: null, locale: 'en' }))).toBe('<span><bdi lang="ar" dir="rtl">AR</bdi></span>');
+    expect(renderWithTexts('en', h(LocalText, { ar: 'AR', en: 'EN', locale: 'en' }))).toBe('<span><bdi>EN</bdi></span>');
+  });
+
+  it('a range of days breaks between its two days and never inside one', () => {
+    for (const locale of ['ar', 'en'] as const) {
+      const html = renderWithTexts(locale, h(Period, { start: '2026-12-23T09:00:00Z', end: '2027-01-22T09:00:00Z', locale }));
+      const days = [...html.matchAll(/<span class="whitespace-nowrap">([^<]+)<\/span>/g)].map(([, day]) => day);
+      expect(days, locale).toHaveLength(2);
+      expect(days[0], locale).toContain('2026');
+      expect(days[1], locale).toContain('2027');
+      expect(html.replace(/<span[^>]*>[^<]*<\/span>/g, ''), locale).toBe(' ');
+    }
+  });
+
+  it('the menu of a long page leads to its cards by plain anchors', () => {
+    const html = renderWithTexts('en', h(SectionNav, { label: 'Menu', sections: [{ id: 'content', label: 'Content' }] }));
+    expect(html).toContain('aria-label="Menu"');
+    expect(html).toContain('href="#content"');
+  });
+
   it('an amount says it is simulated, and one nobody set is not a zero', async () => {
     expect(await renderServer('en', h(Amount, { halalas: 0, locale: 'en' }))).toContain('0.00');
     expect(await renderServer('en', h(Amount, { halalas: 100, locale: 'en', simulated: true }))).toContain(en.common.simulated);

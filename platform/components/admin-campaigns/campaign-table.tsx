@@ -6,6 +6,7 @@ import { Link } from '@/lib/i18n/navigation';
 import type { Locale } from '@/lib/i18n/routing';
 import { Amount } from '@/components/campaigns/amount';
 import { LocalText } from '@/components/campaigns/long-text';
+import { Period } from '@/components/campaigns/period';
 import { CampaignStatusChip } from '@/components/campaigns/status-chips';
 import { DemoChip } from '@/components/ui/chips';
 import { DataTable } from '@/components/ui/data-table';
@@ -82,7 +83,7 @@ export async function CampaignTable({ rows, empty, locale }: { rows: CampaignLis
           header: t('days'),
           cell: (row) =>
             row.starts_at !== null && row.ends_at !== null ? (
-              t('period', { start: formatDate(row.starts_at, locale), end: formatDate(row.ends_at, locale) })
+              <Period start={row.starts_at} end={row.ends_at} locale={locale} />
             ) : (
               <span className="text-muted">{t('noDays')}</span>
             ),

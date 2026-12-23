@@ -4,10 +4,13 @@ import { requireBrand } from '@/lib/auth/guards';
 import { pageStart, type PageProps } from '@/lib/auth/page';
 import { brandCan } from '@/lib/auth/permissions';
 import { countCampaigns } from '@/lib/campaigns/data';
+import { panelMetadata } from '@/lib/panel/metadata';
 import { buttonClass } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { StatusChip } from '@/components/ui/status-chip';
 import { PageHeader, PanelShell, Stage } from '@/components/panel/panel-shell';
+
+export const generateMetadata = panelMetadata({ panel: 'brand', section: '' }, ({ t }) => t('panel.brand.home.title'));
 
 export default async function BrandHomePage(props: PageProps) {
   const { locale } = await pageStart(props);

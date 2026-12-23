@@ -1,12 +1,18 @@
 import { getTranslations } from 'next-intl/server';
 import { Link, redirect } from '@/lib/i18n/navigation';
 import { signOutAction } from '@/lib/auth/actions';
-import { homePathOf, panelsOf, suspendedBrandsOf } from '@/lib/auth/context';
+import { getSessionContext, homePathOf, panelsOf, suspendedBrandsOf } from '@/lib/auth/context';
 import { requireSignedIn } from '@/lib/auth/guards';
 import { pageStart, type PageProps } from '@/lib/auth/page';
+import { panelMetadata } from '@/lib/panel/metadata';
 import { Alert } from '@/components/ui/alert';
 import { buttonClass } from '@/components/ui/button';
 import { AuthShell } from '@/components/auth/auth-shell';
+
+export const generateMetadata = panelMetadata(null, async ({ t }) => {
+  const context = await getSessionContext();
+  return context === null ? null : t(context.has_profile && context.status !== 'active' ? 'auth.suspended.title' : 'auth.suspended.orgTitle');
+});
 
 /**
  * Says that something is on hold, in one of two variants:
