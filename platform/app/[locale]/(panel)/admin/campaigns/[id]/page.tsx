@@ -1,0 +1,152 @@
+import { notFound } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
+import { requireAgency } from '@/lib/auth/guards';
+import { pageStart, type PageProps } from '@/lib/auth/page';
+import {
+  agencyCampaign,
+  campaignContent,
+  campaignFunding,
+  campaignParticipants,
+  campaignTimeline,
+  campaignVersions,
+  fundingRecords,
+  termsDefaults,
+  timelineLatest,
+  uploadRules,
+} from '@/lib/campaigns/data';
+import { activationBlockers, agencyOffers } from '@/lib/campaigns/offers';
+import { upkeep } from '@/lib/campaigns/upkeep';
+import { isUuid, pageParam } from '@/lib/validation/campaigns';
+import { FundingSection } from '@/components/admin-campaign-deal/funding-section';
+import { InstructionsSection } from '@/components/admin-campaign-deal/instructions-section';
+import { TermsSection } from '@/components/admin-campaign-deal/terms-section';
+import { ApprovalSection } from '@/components/admin-campaigns/approval-section';
+import { CampaignStage } from '@/components/admin-campaigns/campaign-stage';
+import { ContentSection } from '@/components/admin-campaigns/content-section';
+import { LifecycleSection } from '@/components/admin-campaigns/lifecycle-section';
+import { nextStepOf } from '@/components/admin-campaigns/next-step';
+import { ParticipantsSection } from '@/components/admin-campaigns/participants-section';
+import { PauseRequest } from '@/components/admin-campaigns/pause-request';
+import { RequestSection } from '@/components/admin-campaigns/request-section';
+import { SectionNav } from '@/components/admin-campaigns/section-nav';
+import { sectionsOf, type SectionName } from '@/components/admin-campaigns/sections';
+import { ActivityList } from '@/components/campaigns/activity-list';
+import { BackLink } from '@/components/campaigns/back-link';
+import { DoneAlert } from '@/components/campaigns/done-alert';
+import { LaterNote } from '@/components/campaigns/later-note';
+import { LocalText } from '@/components/campaigns/long-text';
+import { Pager } from '@/components/campaigns/pager';
+import { CampaignStatusChip } from '@/components/campaigns/status-chips';
+import { Card } from '@/components/ui/card';
+import { DemoChip } from '@/components/ui/chips';
+import { PageHeader, PanelShell } from '@/components/panel/panel-shell';
+
+/** A list's place in the address; its first page has none. */
+const placeOf = (page: number): string | undefined => (page > 1 ? String(page) : undefined);
+
+/**
+ * The agency's one workplace for a campaign, from the request to the settlement. Campaign
+ * managers run it; finance opens the same page and is offered the money part only.
+ */
+export default async function AdminCampaignPage(props: PageProps<{ id: string }>) {
+  const { locale, params, query } = await pageStart(props);
+  const id = params.id;
+  const context = await requireAgency(`/admin/campaigns/${id}`, ['campaign_manager', 'finance']);
+  if (!isUuid(id)) notFound();
+  await upkeep();
+  const found = await agencyCampaign(id);
+  if (!found) notFound();
+  const { campaign, client, stats } = found;
+
+  const activityPage = pageParam(query('activity') ?? undefined);
+  const peoplePage = pageParam(query('people') ?? undefined);
+  const [content, versions, timeline, pauseRequest, funding, records, rules, participants, defaults] = await Promise.all([
+    campaignContent(id),
+    campaignVersions(id),
+    campaignTimeline(id, activityPage),
+    campaign.pause_requested_at !== null ? timelineLatest(id, 'pause_requested') : null,
+    campaignFunding(id),
+    fundingRecords(id),
+    uploadRules(),
+    // The row of figures is made when the campaign is activated: before that nobody can have joined.
+    stats ? campaignParticipants(id, peoplePage) : null,
+    campaign.status === 'in_review' ? termsDefaults() : null,
+  ]);
+
+  const now = new Date();
+  const funded = funding?.funded ?? false;
+  const offers = agencyOffers({ campaign, roles: context.agency_roles, funded });
+  const blockers = campaign.status === 'approved' ? activationBlockers(campaign, funding, now) : [];
+  const sections = sectionsOf({
+    status: campaign.status,
+    offers,
+    has: { terms: campaign.pricing_model !== null, instructions: versions.length > 0, funding: funded || records.length > 0, run: stats !== null },
+  });
+  const shows = (section: SectionName) => sections.includes(section);
+  const t = await getTranslations('adminCampaigns.page');
+
+  return (
+    <PanelShell context={context} panel="admin" current="campaigns">
+      <PageHeader
+        eyebrow={<LocalText ar={client.name_ar} en={client.name_en} locale={locale} />}
+        title={<LocalText ar={campaign.title_ar} en={campaign.title_en} locale={locale} />}
+        chip={
+          <>
+            <CampaignStatusChip status={campaign.status} />
+            {campaign.is_demo ? <DemoChip /> : null}
+          </>
+        }
+        lead={
+          <span dir="ltr" className="num">
+            {campaign.code}
+          </span>
+        }
+        action={<BackLink href="/admin/campaigns" label={t('back')} />}
+      />
+      <DoneAlert done={query('done')} messages={{ created: t('done.created') }} />
+      <CampaignStage campaign={campaign} next={nextStepOf({ campaign, offers, funded, blockers })} locale={locale} />
+      <SectionNav sections={sections} />
+      {shows('pause-request') ? <PauseRequest campaign={campaign} askedBy={pauseRequest?.actor_name ?? null} locale={locale} /> : null}
+      <RequestSection campaign={campaign} content={content} offers={offers} locale={locale} />
+      {shows('terms') ? <TermsSection campaign={campaign} canEdit={offers.includes('set_terms')} defaults={defaults} locale={locale} /> : null}
+      {shows('instructions') ? (
+        <InstructionsSection
+          campaign={campaign}
+          versions={versions}
+          mode={offers.includes('publish_first') ? 'first' : offers.includes('publish_next') ? 'next' : 'read'}
+          locale={locale}
+        />
+      ) : null}
+      {shows('approval') ? <ApprovalSection campaign={campaign} versions={versions} /> : null}
+      {shows('funding') ? (
+        <FundingSection
+          campaign={campaign}
+          funding={funding}
+          records={records}
+          can={{ record: offers.includes('record_funding'), confirm: offers.includes('confirm_funding'), settle: offers.includes('settle') }}
+          locale={locale}
+        />
+      ) : null}
+      {shows('lifecycle') ? <LifecycleSection campaign={campaign} offers={offers} blockers={blockers} locale={locale} /> : null}
+      <ContentSection campaign={campaign} content={content} rules={rules} offers={offers} locale={locale} />
+      {participants ? (
+        <ParticipantsSection campaign={campaign} participants={participants} joined={stats?.clippers_count ?? 0} offers={offers} query={{ activity: placeOf(activityPage) }} locale={locale} />
+      ) : null}
+      <section id="activity" className="scroll-mt-24">
+        <Card title={t('activity.title')}>
+          <ActivityList entries={timeline.rows} locale={locale} />
+          <Pager
+            pathname={`/admin/campaigns/${id}`}
+            query={{ people: placeOf(peoplePage) }}
+            page={timeline.page}
+            hasPrevious={timeline.hasPrevious}
+            hasNext={timeline.hasNext}
+            param="activity"
+            anchor="activity"
+          />
+        </Card>
+      </section>
+      <LaterNote items={['clips', 'views', 'earnings', 'report', 'top_up', 'funding_correction']} />
+    </PanelShell>
+  );
+}

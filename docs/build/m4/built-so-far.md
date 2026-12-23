@@ -162,12 +162,85 @@ COMPONENTS (all in platform/components/campaigns/): file, props, how a page uses
 - When one title is typed for several files, the uploader numbers it (Title 1, Title 2), and the field's hint says so.
 - The gallery's existing blue stage also shows PercentBar in its on-stage tone, rather than adding a second stage.
 
+## U3a - the agency's campaign pages — finished
+
+The three agency campaign pages are built in Arabic and English: the list, /new and /[id]. U3b's terms, instructions and funding sections are wired into the campaign page.
+
+I looked at the campaign page in all seven states (draft, in review, approved, active, paused, completed, settled, plus cancelled from draft, approved and active). Screens were taken at 360 px in Arabic and 1440 px in English, as campaign manager, finance or owner; not every state was viewed in both languages or for every role. The community role gets 404 on all three routes, and finance gets 404 on /new.
+
+Every action my pages offer was carried out in the browser and succeeded. Submit, approve, activate, return and create were also seen refusing with their sentence. The two states not seen on screen and the interactions not exercised are listed under not_done.
+
+Typecheck, conventions and unit tests pass. The repo-wide lint fails only on another slice's throwaway look-spec; my files are clean.
+
+**For other slices:**
+
+- Edit outside my files: in components/panel/panel-shell.tsx, PageHeader's `eyebrow` and `title` are now ReactNode instead of string. Existing callers are unaffected. U1, U2 and U4 can pass LocalText there so an Arabic title is marked as Arabic on an English page.
+- U3b: tests/e2e/zz-look-u3b.spec.ts makes the repo-wide lint fail with 3 no-explicit-any errors. It should go away when that throwaway file is deleted; re-run npm run lint afterwards.
+- U3b: my section links rely on your sections keeping the ids terms, instructions and funding.
+- Integrator: tests/e2e needs a permanent spec for /admin/campaigns. The action list in my checks is a ready outline.
+
+**Deviations from the brief:**
+
+- While a client's pause request is pending, Pause is offered only in the request's card, not also under Manage state, so there is one place to answer it.
+- CommandButton is used instead of ActionButton for dismissing a pause request and for ending a campaign, because it moves keyboard focus to the confirmation question.
+- When the end date of an approved campaign has passed, the Activate button is replaced by a sentence saying only cancelling is possible.
+- A cancelled campaign shows terms, instructions and funding only if it had reached them. Clippers are shown only once a campaign has been active.
+- In a draft the request is always readable and its edit form sits in a closed fold.
+- The stage also shows dates, the reason for a return, pause or cancellation, and how the campaign ended.
+- Three small files beyond the brief's list: next-step.ts, sections.ts and step.tsx.
+- One change outside my files: the type widening in components/panel/panel-shell.tsx, described under for_other_slices.
+- For the look at an approved campaign past its end date, I changed the dates of one of my own test campaigns by direct SQL. No other rows were changed that way. My test people and campaigns remain in the shared local database.
+
+## U3b — finished
+
+The terms, instructions and funding cards are built, with their forms, on U3a's /admin/campaigns/[id]. The four definition-of-done checks pass.
+
+- Terms: the form is empty the first time. After a save it holds the saved values and sits closed under the agreed list, and the page states the fee the server computed. The price and fee figures the chosen model does not use are hidden.
+- Instructions: a first version and any number of further ones can be published before approval. After approval a new version needs a note and may change the prices and limits the pricing model uses. The card warns that joined clippers must accept the new version.
+- Funding: shows the amount due, the amount received and the client's balance, plus the list of recorded payments. Finance records, confirms and settles there. Every amount carries the "Simulated" chip, and one sentence says no real money moved. VAT is a sentence, not a zero, while its basis is undecided.
+
+Tried in a real browser on the dev server, as campaign manager, finance and agency owner, with campaigns made by campaign-world:
+- Terms: saving with errors, saving, and changing them again.
+- Instructions: publishing versions 1 and 2 before approval, and version 2 on an active campaign.
+- Funding: recording a partial and then a full payment, confirming, settling a completed campaign, and settling one cancelled while running.
+- One refusal: settling a campaign someone else had just settled showed its sentence.
+
+Three things were fixed after looking:
+- The style rules that hide unused figures did nothing at first, because an underscore in such a class is read as a space.
+- A folded form sent before the page's scripts loaded came back closed, hiding its errors.
+- A success message appeared while its button was still working.
+
+Nothing was committed, installed or migrated, and no connector was used. The look-spec is deleted and nothing answers on port 3000. No memory note was used.
+
+**For other slices:**
+
+- LEAD / F2: components/campaigns/fold.tsx gained an optional prop `open`. Existing uses are unchanged.
+- T2 journeys: open the form first with a click on the card's `summary` when terms are already saved, when a version exists, or in 'next' mode. Wait for the page's scripts before that click. Success messages are role=status inside #terms, #instructions and #funding; confirming and settling show theirs only after the button has gone. The buttons are funding.confirm then funding.confirmYes, and settle.settle then settle.yes.
+- I1: on the first production build, check that choosing 'Per 1,000 views' in the terms form hides the fixed reward (Tailwind group-has classes in terms-form.tsx).
+- ANYONE writing a Tailwind arbitrary selector: an underscore in it becomes a space, so [name=fee_type] silently matches nothing. Match by the beginning of the name, e.g. [name^=fee].
+- Look-specs: a screenshot taken before the page's scripts have loaded causes a hydration warning about caret-color. It comes from Playwright, not from our code.
+- The shared local database now holds about a dozen more campaigns, clients and agency members from these runs (emails ending @example.test).
+
+**Deviations from the brief:**
+
+- Once terms or instructions exist, their form sits closed in a Fold ('Change the terms', 'Publish a new version') under the current content; the brief shows it open. The page would otherwise be very long.
+- 'Record another payment' uses Fold, not Disclosure: F2 reported that Disclosure is the small-screen menu button.
+- Unused price and fee figures are hidden by the style sheet from the select's own value, not by script. Before a choice is made, all are visible with a hint 'Used only with …' instead of the label 'not used by this model'.
+- On a cancelled campaign the client's funding balance is not shown either. The amount due is titled 'Amount that was due', and the funding chip is dropped once the money was refunded.
+- Added beyond the brief: the unspent budget beside the settle button (the balance settlement returns); a line saying finance acts, for readers who cannot; a note explaining 'Not completed' payments; and the settlement date.
+- Three extra files: funding-commands.tsx keeps the answer of confirming and settling after their buttons disappear; deal-values.ts and use-deal-form.ts are shared by the forms.
+- Card has no id prop, so each section wraps it in a div that carries the anchor id.
+
 ## Lead — changes made after the slices above, and standing notes
 
 - `next.config.ts` now sends `Referrer-Policy: no-referrer` for `/api/files/:id` (checked on the dev server: the route answers 303 with that header; ordinary pages keep `strict-origin-when-cross-origin`). **T2:** assert it in `tests/e2e/quality.spec.ts` next to the other security headers.
 - `lib/env.server.ts`: the comment now names the one case in which the browser talks to storage directly (a campaign file's upload).
 - The dev server is opened as `http://localhost:3100`, never `http://127.0.0.1:3100`.
-- Slices F1a, F1b and F2 are committed and pushed; my own runs of `npm run verify` (436 unit tests, 901 database tests, build) passed on them, and `npm run test:stack` (1,583 tests) on F1b.
+- Slices F1a, F1b, F2, U3a and U3b are committed and pushed; my own run of `npm run verify` (1,583 text keys, 453 unit tests, 901 database tests, build) passed on them, and `npm run test:stack` (1,583 tests) on F1b.
 - Numbers the interface writes are in Latin digits, and so is every number in invented sample text (gallery, look-specs, screenshots). What a person typed is shown as typed.
 - The screens are built in two batches: first U3a with U3b (the agency's campaign page), then U1, U2 and U4. A slice of the second batch finds the first batch's pages finished and committed.
+- `PageHeader` (components/panel/panel-shell.tsx) takes a node for `eyebrow` and `title`; `Fold` takes an optional `open`. Both changes are committed.
+- A throwaway look-spec left in tests/e2e/ makes `npm run lint` fail for everybody working beside you: keep yours free of lint errors while it exists and delete it before you report.
+- **I1, polish seen by the lead on /admin/campaigns at 1440:** the Dates cell breaks in the middle of a date ("23 Dec / 2026 to 22 / Jan 2027"). Keep each date unbroken (start on one line, "to <end>" on the next, or one unbroken line where there is room), here and in every other list of Module 4 that shows a range of days.
+- **I1:** U3b asks that the first production build be checked for the terms form hiding the figures its chosen pricing model does not use (style rules that depend on the select's value).
 

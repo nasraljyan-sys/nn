@@ -137,8 +137,8 @@ export function PageHeader({
   chip,
   action,
 }: {
-  eyebrow?: string;
-  title: string;
+  eyebrow?: ReactNode;
+  title: ReactNode;
   lead?: ReactNode;
   chip?: ReactNode;
   action?: ReactNode;
