@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { errorCodeOf } from '@/lib/errors';
 import { csvOf, riyalsOf } from '@/lib/finance/csv';
 import { exportedOf } from '@/lib/finance/narrow';
 import { createClient } from '@/lib/supabase/server';
@@ -17,15 +18,17 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   const from = searchParams.get('from');
   const to = searchParams.get('to');
   // Back to the page the form is on, which says what to choose instead.
-  const refused = () => NextResponse.redirect(new URL(`${searchParams.get('l') === 'en' ? '/en' : ''}/admin/ledger?export=refused#export`, request.url), { status: 303, headers });
+  // The address is relative: `request.url` may name another host, where this person is not signed in.
+  const refused = () => new NextResponse(null, { status: 303, headers: { ...headers, location: `${searchParams.get('l') === 'en' ? '/en' : ''}/admin/ledger?export=refused#export` } });
   const span = spanOf(from, to);
   if (!span) return refused();
   const person = await createClient();
   const { data, error } = await person.rpc('cmd_ledger_export', { p_from: span.from, p_to: span.to });
   if (error) {
-    if (error.message === 'VALIDATION_FAILED') return refused();
+    const code = errorCodeOf(error.message);
+    if (code === 'VALIDATION_FAILED') return refused();
     // Whoever may not have the ledger is not told that there is one.
-    if (error.message === 'UNAUTHENTICATED' || error.message === 'FORBIDDEN' || error.code === '42501') return new NextResponse(null, { status: 404, headers });
+    if (code === 'UNAUTHENTICATED' || code === 'NOT_FOUND' || code === 'FORBIDDEN' || error.code === '42501') return new NextResponse(null, { status: 404, headers });
     console.error('ledger not exported', error.message);
     return new NextResponse(null, { status: 500, headers });
   }

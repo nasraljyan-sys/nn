@@ -6,8 +6,8 @@ import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { campaignScenes } from '../support/campaign-scenes';
 import { clipAt, verifiedAccount } from '../support/clip-world';
-import { approvedReading, earningClip, enterReading } from '../support/reward-world';
-import { agencyMember, as, expect, grantOwner, makeApplicant, makeBrandOwner, makeClipper, PASSWORD, press, setUpAuthenticator, signIn, stackPool, test, uniqueEmail, visitor, watchConsole } from './fixtures';
+import { approvedReading, earningClip, enterReading, runRewardsTask } from '../support/reward-world';
+import { agencyMember, as, campaignAt, expect, grantOwner, makeApplicant, makeBrandOwner, makeClipper, PASSWORD, press, setUpAuthenticator, signIn, stackPool, test, uniqueEmail, visitor, watchConsole } from './fixtures';
 
 const WIDTHS = [360, 768, 1440];
 
@@ -105,7 +105,7 @@ test.describe('quality of every screen', () => {
         [owner.orgId, uniqueEmail('pending'), owner.id],
       );
       await signIn(page, owner.email);
-      for (const path of ['/brand', '/brand/team', '/brand/campaigns', '/brand/reports', '/account', '/mfa/setup']) await check(page, path, locale);
+      for (const path of ['/brand', '/brand/team', '/brand/campaigns', '/brand/reports', '/brand/billing', '/brand/messages', '/account', '/mfa/setup']) await check(page, path, locale);
       // With the editor open and the authenticator set-up showing its code.
       await page.goto(locale === 'en' ? '/en/brand/team' : '/brand/team');
       await page.getByRole('listitem').filter({ hasText: owner.email }).getByRole('button').first().click();
@@ -229,6 +229,43 @@ test.describe('quality of every screen', () => {
       await expect(manager.getByRole('dialog')).toBeVisible();
       expect(await violations(manager), `${locale} appeal dialog`).toEqual([]);
       await manager.context().close();
+    });
+
+    test(`withdrawals, refunds, billing and reports (${locale})`, async ({ page, browser }) => {
+      test.setTimeout(240_000);
+      const { clipId, campaignId, people } = await earningClip();
+      await approvedReading(clipId, 60_000);
+      await runRewardsTask();
+      const settled = await campaignAt('settled');
+      const prefix = locale === 'en' ? '/en' : '';
+      await signIn(page, people.clipper.email);
+      await check(page, '/clipper/withdrawals', locale);
+      await page.goto(`${prefix}/mfa/setup?next=${prefix}/clipper/withdrawals`);
+      await setUpAuthenticator(page);
+      await expect(page).toHaveURL(/\/clipper\/withdrawals$/);
+      await page.locator('input[name="holder_name"]').fill('ريان السالم');
+      await press(page.locator('form:has(input[name="holder_name"]) button[type="submit"]'));
+      await expect(page.locator('input[name="holder_name"]')).toBeHidden();
+      const { page: finance } = await visitor(browser);
+      await agencyMember(finance, ['agency_owner']);
+      await check(finance, '/admin/withdrawals?show=methods', locale);
+      await stackPool().query(`update public.payout_methods set verified = true where clipper_id = $1`, [people.clipper.id]);
+      await page.reload();
+      await page.locator('input[name="amount"]').fill('100');
+      await press(page.locator('form:has(input[name="amount"]) button[type="submit"]'));
+      await expect(page.locator('input[name="amount"]')).toHaveCount(0);
+      await check(page, '/clipper/withdrawals', locale);
+      const invoice = (await stackPool().query(`select id from public.invoices where campaign_id = $1 order by issued_at limit 1`, [settled.campaignId])).rows[0].id;
+      for (const path of ['/admin/withdrawals', '/admin/withdrawals?show=refunds', '/admin/ledger', '/admin/reports', `/admin/reports/${campaignId}`, `/admin/invoices/${invoice}`]) await check(finance, path, locale);
+      await finance.goto(`${prefix}/admin/withdrawals`);
+      await press(finance.locator('main [aria-haspopup="dialog"]').first());
+      await expect(finance.getByRole('dialog')).toBeVisible();
+      expect(await violations(finance), `${locale} refusal dialog`).toEqual([]);
+      await finance.context().close();
+      const { page: client } = await visitor(browser);
+      await signIn(client, settled.people.client.email);
+      for (const path of ['/brand/billing', `/brand/billing/${invoice}`, '/brand/reports', `/brand/reports/${settled.campaignId}`]) await check(client, path, locale);
+      await client.context().close();
     });
 
     test(`clipper and agency screens (${locale})`, async ({ page, browser }) => {

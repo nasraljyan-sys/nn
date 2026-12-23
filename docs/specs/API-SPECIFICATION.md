@@ -155,6 +155,10 @@
 | `refund.record` | `finance` + معتمِد | المبلغ، المرجع | BR-6.12 |
 | `ledger.adjust` | المالك فقط | الحسابان، المبلغ، السبب | يُسجَّل `manual_adjustment` |
 
+**كما نُفِّذت (الوحدة ٩):** `cmd_payout_method_add` (الاسم فقط؛ لا يُطلب IBAN ما دامت الوسيلة محاكاة) و`cmd_payout_method_decide`، و`cmd_withdrawal_request` و`cancel` و`approve` و`pay` و`reject`، و`cmd_funding_void`، و`cmd_refund_request` ثم `cmd_refund_complete` (شخص ثانٍ) أو `cmd_refund_cancel`، و`cmd_appeal_pay_owed` و`cmd_ledger_adjust` (المالك)، و`cmd_reconcile`. الفاتورة تصدر وحدها عند التمويل، والإشعار الدائن عند التسوية: لا أمر لإصدارهما ولا لإلغائهما. مفتاح عدم التكرار يُطلب في طلب السحب وطلب الرد والتصحيح؛ غيرها تحميه حالة السجل.
+
+القراءة: `clipper_withdrawals` و`withdrawals_queue` و`payout_methods_queue` و`refunds_queue` و`clients_refundable` و`client_billing` و`invoice_detail` و`campaign_report` و`campaign_reports_list` و`finance_summary` و`ledger_overview` و`ledger_list` و`adjustable_accounts`.
+
 ### 3.8 الدعم والمحتوى والإعدادات
 
 | الأمر | من |
@@ -188,8 +192,8 @@
 
 | المسار | الطريقة | الغرض | الحماية |
 |---|---|---|---|
-| `/reports/{campaign_id}.pdf` | GET | التقرير الختامي | جلسة + صلاحية |
-| `/exports/ledger.csv` | GET | تصدير الدفتر | `finance`، المالك |
+| `/reports/{campaign_id}.pdf` | GET | التقرير الختامي. **لم تُبنَ (الوحدة ٩):** صفحة التقرير نفسها تُطبع أو تُحفظ PDF من المتصفح | جلسة + صلاحية |
+| `/exports/ledger.csv?from=&to=` | GET | تصدير الدفتر بين يومين (400 يوم على الأكثر)، بالريال، ويُسجَّل في سجل التدقيق | `finance`، المالك؛ غيرهما 404 |
 | `/oauth/{platform}/callback` | GET | عودة ربط الحساب | حالة موقّعة (`state`) |
 | `/webhooks/payments/{provider}` | POST | إشعارات مزود الدفع | توقيع المزود + عدم تكرار |
 | `/cron/{job}` | POST | تشغيل المهام المجدولة | سر في الترويسة، من المجدول فقط |

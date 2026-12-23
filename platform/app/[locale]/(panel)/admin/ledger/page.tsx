@@ -7,7 +7,7 @@ import { upkeep } from '@/lib/campaigns/upkeep';
 import { dayStartIso, isDay, todayInRiyadh } from '@/lib/dates';
 import { reconcileAction } from '@/lib/finance/actions';
 import { adjustableAccounts, LEDGER_PAGE, ledgerEntries, ledgerOverview } from '@/lib/finance/data';
-import { accountKinds, txnKinds } from '@/lib/finance/vocabulary';
+import { accountKinds, notedKinds, txnKinds } from '@/lib/finance/vocabulary';
 import { formatDateTime } from '@/lib/format';
 import { Link } from '@/lib/i18n/navigation';
 import { formatAmount, formatCount } from '@/lib/money';
@@ -22,7 +22,6 @@ import { DefinitionList } from '@/components/campaigns/definition-list';
 import { Fold } from '@/components/campaigns/fold';
 import { FreeText, LocalText } from '@/components/campaigns/long-text';
 import { Pager } from '@/components/campaigns/pager';
-import { CampaignLine } from '@/components/clips/campaign-line';
 import { AdjustForm } from '@/components/finance/adjust-form';
 import { ReauthNote } from '@/components/finance/reauth-note';
 import { Alert } from '@/components/ui/alert';
@@ -113,7 +112,14 @@ export default async function LedgerPage(props: PageProps) {
             ) : null}
           </div>
         </form>
-        {name ? <CampaignLine name={name} allHref="/admin/ledger" locale={locale} /> : null}
+        {name ? (
+          <p className="text-small">
+            {t('only')}{' '}
+            <strong>
+              <LocalText ar={name.ar} en={name.en} locale={locale} />
+            </strong>
+          </p>
+        ) : null}
         {entries.rows.length > 0 ? (
           <ol className="flex min-w-0 flex-col divide-y divide-line-soft border-t border-line-soft">
             {entries.rows.map((txn) => (
@@ -133,7 +139,7 @@ export default async function LedgerPage(props: PageProps) {
                     </Link>
                   ) : null}
                 </p>
-                {txn.memo ? (
+                {txn.memo && notedKinds.includes(txn.kind) ? (
                   <div className="text-small">
                     <FreeText text={txn.memo} />
                   </div>

@@ -31,10 +31,11 @@ export async function InvoiceView({ invoice, locale }: { invoice: Invoice; local
   if (invoice.campaign_title_ar !== null && invoice.campaign_code !== null) {
     facts.push({ label: t('invoice.campaign'), value: <LocalText ar={invoice.campaign_title_ar} en={invoice.campaign_title_en} locale={locale} />, note: code(invoice.campaign_code) });
   }
-  const sum = (label: string, halalas: number, strong = false) => (
+  // No basis, no figure: a zero would read as "no VAT is due".
+  const sum = (label: string, halalas: number | null, strong = false) => (
     <div className={`flex flex-wrap items-baseline justify-between gap-x-4 ${strong ? 'text-body border-t border-line pt-3 font-bold' : ''}`}>
       <dt>{label}</dt>
-      <dd>{amount(halalas)}</dd>
+      <dd>{halalas === null ? <span className="text-muted">{tv('undecided')}</span> : amount(halalas)}</dd>
     </div>
   );
   return (
@@ -63,7 +64,7 @@ export async function InvoiceView({ invoice, locale }: { invoice: Invoice; local
           </ul>
           <dl className="text-small flex flex-col gap-3 border-t border-line-soft pt-3">
             {sum(t('invoice.subtotal'), invoice.subtotal)}
-            {sum(invoice.vat_rate !== null && invoice.vat_base !== null ? t('invoice.vatOf', { rate: formatPercent(invoice.vat_rate, locale), base: tv(invoice.vat_base) }) : t('invoice.vat'), invoice.vat)}
+            {sum(invoice.vat_rate !== null && invoice.vat_base !== null ? t('invoice.vatOf', { rate: formatPercent(invoice.vat_rate, locale), base: tv(invoice.vat_base) }) : t('invoice.vat'), invoice.vat_base === null && invoice.vat === 0 ? null : invoice.vat)}
             {sum(t('invoice.total'), invoice.total, true)}
           </dl>
         </div>

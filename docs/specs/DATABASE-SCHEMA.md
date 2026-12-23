@@ -129,6 +129,7 @@ appeals
   id, clip_id, clipper_id, body text, evidence_file_id,
   review_id,                                      -- القرار المعترَض عليه (الوحدة ٧)
   owed bigint,                                    -- ما لم تغطه الحملة ويبقى على الوكالة
+  owed_paid bigint, owed_txn_id, owed_paid_at,    -- ما دفعته الوكالة منه، مرة واحدة (0027)
   status ('open','upheld','overturned','withdrawn'),
   decided_by, decided_at, decision_note text,
   check (decided_by is distinct from <المراجِع الأصلي>)   -- يُفرض داخل الدالة
@@ -177,20 +178,31 @@ reward_reversals            -- عكس مكافأة مقطع، لا يُعدَّ�
 
 funding_records             -- تمويل الحملة من العميل
   id, campaign_id, amount bigint, method ('simulated','bank_transfer','provider'),
-  provider_ref text, status ('pending','confirmed','failed'), confirmed_by, confirmed_at
+  provider_ref text, status ('pending','confirmed','failed'), confirmed_by, confirmed_at,
+  voided_by, voided_at, void_reason               -- دفعة سُجّلت خطأ (0027)
 
 payout_methods
-  id, clipper_id, kind ('iban','simulated'), holder_name, iban_encrypted bytea, iban_last4, verified boolean
+  id, clipper_id, kind ('iban','simulated'), holder_name, iban_encrypted bytea, iban_last4, verified boolean,
+  usable_from, decided_by, decided_at, decision_note, archived_at   -- وسيلة واحدة مستعملة لكل كليبر (0026)
 
 withdrawals
   id, clipper_id, amount bigint check (amount > 0), payout_method_id,
   status ('requested','approved','paid','rejected','cancelled'),
-  prepared_by, approved_by, paid_at, provider_ref, rejection_note, is_simulated boolean
+  prepared_by, approved_by, paid_by, paid_at, provider_ref, rejection_note, is_simulated boolean,
+  idempotency_key unique
+
+refunds                     -- رد المتبقي للعميل أو ترحيله، بشخصين (0027)
+  id, org_id, kind ('refund','carry_over'), amount, status ('requested','completed','cancelled'), reason, reference,
+  prepared_by, completed_by, completed_at, cancelled_by, cancelled_at, cancel_note, txn_id, idempotency_key unique, is_simulated
+  -- طلب مفتوح واحد لكل عميل
+
+reconciliation_runs         -- نتيجة كل فحص مطابقة (0027)
+  id, at, problems jsonb, ok, run_by
 
 invoices
-  id, org_id, campaign_id, number text unique, kind ('fee','budget','credit_note'),
+  id, org_id, campaign_id, number text unique, kind ('campaign','credit_note'),
   subtotal bigint, vat bigint, vat_base text, total bigint, status ('draft','issued','paid','void'),
-  issued_at, pdf_file_id, is_simulated boolean
+  issued_at, pdf_file_id, vat_rate, is_simulated boolean      -- لا تُعدَّل بعد إصدارها
 invoice_lines
   id, invoice_id, description_ar, description_en, amount bigint
 ```

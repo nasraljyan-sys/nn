@@ -315,7 +315,9 @@ describe('team changes', () => {
         call<number>(db, who, '(select count(*)::int from public.team_members($1))', [org], session);
       expect(await team(world.users.memberA, world.orgs.A)).toEqual({ ok: true, value: 5 });
       expect(await team(world.users.manager, world.orgs.A, staff)).toEqual({ ok: true, value: 5 });
-      expect(await team(world.users.reviewer, world.orgs.agency, staff)).toEqual({ ok: true, value: 5 });
+      // Other files may leave staff of their own behind, so the agency is counted, not assumed.
+      const { rows } = await db.query('select count(*)::int as n from public.memberships where org_id = $1', [world.orgs.agency]);
+      expect(await team(world.users.reviewer, world.orgs.agency, staff)).toEqual({ ok: true, value: rows[0].n });
       expect(await team(world.users.ownerB, world.orgs.A)).toEqual(fails('NOT_FOUND'));
       expect(await team(world.users.clipperX, world.orgs.A)).toEqual(fails('NOT_FOUND'));
       expect(await team(world.users.ownerA, world.orgs.agency)).toEqual(fails('NOT_FOUND'));

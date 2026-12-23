@@ -47,7 +47,7 @@ export async function ReportList({ reports, base, showClient = false, locale }: 
           {
             key: 'end',
             header: t('columns.end'),
-            cell: (report) => (report.settled_at !== null ? t('settledOn', { date: formatDate(report.settled_at, locale) }) : report.ends_at !== null ? formatDate(report.ends_at, locale) : '—'),
+            cell: (report) => (report.settled_at !== null ? t('settledCell', { date: formatDate(report.settled_at, locale) }) : report.ends_at !== null ? formatDate(report.ends_at, locale) : '—'),
           },
         ]}
       />

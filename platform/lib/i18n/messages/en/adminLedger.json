@@ -22,6 +22,7 @@
     "PAID_MISMATCH": "Money paid to clippers does not match the paid requests",
     "SPENT_MISMATCH": "What a campaign spent does not match its rewards"
   },
+  "only": "Showing one campaign’s entries:",
   "balances": "Balances",
   "balancesLead": "The total of each kind of account now.",
   "accounts": {

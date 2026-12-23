@@ -30,6 +30,8 @@ export const txnKinds = [
   'funding_recorded', 'funding_voided', 'campaign_funded', 'reward_reserved', 'reserve_released', 'reward_accrued', 'reward_released', 'reward_reversed',
   'withdrawal_requested', 'withdrawal_paid', 'withdrawal_rejected', 'withdrawal_cancelled', 'campaign_settled', 'refund_paid', 'balance_carried', 'appeal_settled', 'manual_adjustment',
 ] as const;
+/** Kinds whose note a person typed; the system's own notes are for whoever reads the database. */
+export const notedKinds: readonly TxnKind[] = ['funding_voided', 'withdrawal_paid', 'withdrawal_rejected', 'refund_paid', 'balance_carried', 'manual_adjustment'];
 export type TxnKind = (typeof txnKinds)[number];
 
 export const accountKinds = [

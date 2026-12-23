@@ -677,9 +677,10 @@ begin
   if not found or not internal.adjustable(v_account.kind) then
     perform internal.fail('NOT_FOUND');
   end if;
-  select t.id into v_txn from public.ledger_transactions t where t.idempotency_key = 'adjust:' || p_idempotency_key;
   v_other := internal.ledger_account('adjustments');
   perform 1 from public.ledger_balances b where b.account_id = p_account for update;
+  -- Looked up with the balance held, so that a second equal press sees the first one's entry.
+  select t.id into v_txn from public.ledger_transactions t where t.idempotency_key = 'adjust:' || p_idempotency_key;
   if v_txn is null and not p_add and (select b.balance from public.ledger_balances b where b.account_id = p_account) < p_amount then
     perform internal.fail('BALANCE_INSUFFICIENT');
   end if;

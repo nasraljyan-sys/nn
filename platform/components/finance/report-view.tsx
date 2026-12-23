@@ -76,7 +76,7 @@ export async function ReportView({ report, locale }: { report: Report; locale: L
             { label: t('budget'), value: amount(money.budget) },
             { label: t('spent'), value: amount(money.spent) },
             ...(final ? [{ label: t('returned'), value: amount(money.returned), note: t('returnedNote') }] : []),
-            ...(billing ? [{ label: t('fee'), value: amount(billing.fee) }, { label: t('vat'), value: amount(billing.vat) }, { label: t('total'), value: amount(billing.total) }] : []),
+            ...(billing ? [{ label: t('fee'), value: amount(billing.fee) }, ...(billing.vat > 0 ? [{ label: t('vat'), value: amount(billing.vat) }] : []), { label: t('total'), value: amount(billing.total) }] : []),
           ]}
         />
         {ledger ? (

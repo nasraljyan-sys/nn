@@ -25,6 +25,7 @@
   "settledOn": "Settled on {date}.",
   "runningNote": "The figures may change until the campaign is settled.",
   "madeAt": "Made {when}.",
+  "settledCell": "Settled {date}",
   "results": "Results",
   "approvedViews": "Approved views",
   "cost": "Actual cost per 1,000 views",
