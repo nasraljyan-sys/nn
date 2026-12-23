@@ -989,6 +989,136 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"reward_holds": {
+                  Row: {
+                    "accrual_txn_id": string,"amount": number,"campaign_id": string,"clip_id": string,"clipper_id": string,"created_at": string,"id": string,"is_simulated": boolean,"release_at": string,"release_txn_id": string | null,"released_at": string | null,"reversal_id": string | null,"snapshot_id": string | null,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accrual_txn_id": string,"amount": number,"campaign_id": string,"clip_id": string,"clipper_id": string,"created_at"?: string,"id"?: string,"is_simulated": boolean,"release_at": string,"release_txn_id"?: string | null,"released_at"?: string | null,"reversal_id"?: string | null,"snapshot_id"?: string | null,"status"?: string
+                  }
+                  Update: {
+                    "accrual_txn_id"?: string,"amount"?: number,"campaign_id"?: string,"clip_id"?: string,"clipper_id"?: string,"created_at"?: string,"id"?: string,"is_simulated"?: boolean,"release_at"?: string,"release_txn_id"?: string | null,"released_at"?: string | null,"reversal_id"?: string | null,"snapshot_id"?: string | null,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reward_holds_accrual_txn_id_fkey"
+      columns: ["accrual_txn_id"]
+isOneToOne: true
+      referencedRelation: "ledger_transactions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reward_holds_campaign_id_fkey"
+      columns: ["campaign_id"]
+isOneToOne: false
+      referencedRelation: "campaigns"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reward_holds_campaign_id_fkey"
+      columns: ["campaign_id"]
+isOneToOne: false
+      referencedRelation: "clipper_campaigns"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reward_holds_clip_id_fkey"
+      columns: ["clip_id"]
+isOneToOne: false
+      referencedRelation: "clips"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reward_holds_clipper_id_fkey"
+      columns: ["clipper_id"]
+isOneToOne: false
+      referencedRelation: "clipper_profiles"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "reward_holds_release_txn_id_fkey"
+      columns: ["release_txn_id"]
+isOneToOne: true
+      referencedRelation: "ledger_transactions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reward_holds_reversal_fk"
+      columns: ["reversal_id"]
+isOneToOne: false
+      referencedRelation: "reward_reversals"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reward_holds_snapshot_id_fkey"
+      columns: ["snapshot_id"]
+isOneToOne: false
+      referencedRelation: "view_snapshots"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"reward_reversals": {
+                  Row: {
+                    "at": string,"campaign_id": string,"clip_id": string,"clipper_id": string,"flag_id": string,"from_available": number,"from_pending": number,"id": string,"idempotency_key": string,"is_simulated": boolean,"note": string,"reason_code": string,"reversed_by": string,"shortfall": number,"swept_txn_id": string | null,"txn_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "at"?: string,"campaign_id": string,"clip_id": string,"clipper_id": string,"flag_id": string,"from_available": number,"from_pending": number,"id"?: string,"idempotency_key": string,"is_simulated": boolean,"note": string,"reason_code": string,"reversed_by": string,"shortfall": number,"swept_txn_id"?: string | null,"txn_id"?: string | null
+                  }
+                  Update: {
+                    "at"?: string,"campaign_id"?: string,"clip_id"?: string,"clipper_id"?: string,"flag_id"?: string,"from_available"?: number,"from_pending"?: number,"id"?: string,"idempotency_key"?: string,"is_simulated"?: boolean,"note"?: string,"reason_code"?: string,"reversed_by"?: string,"shortfall"?: number,"swept_txn_id"?: string | null,"txn_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reward_reversals_campaign_id_fkey"
+      columns: ["campaign_id"]
+isOneToOne: false
+      referencedRelation: "campaigns"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reward_reversals_campaign_id_fkey"
+      columns: ["campaign_id"]
+isOneToOne: false
+      referencedRelation: "clipper_campaigns"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reward_reversals_clip_id_fkey"
+      columns: ["clip_id"]
+isOneToOne: false
+      referencedRelation: "clips"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reward_reversals_clipper_id_fkey"
+      columns: ["clipper_id"]
+isOneToOne: false
+      referencedRelation: "clipper_profiles"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "reward_reversals_flag_id_fkey"
+      columns: ["flag_id"]
+isOneToOne: true
+      referencedRelation: "fraud_flags"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reward_reversals_reason_code_fkey"
+      columns: ["reason_code"]
+isOneToOne: false
+      referencedRelation: "rejection_reasons"
+      referencedColumns: ["code"]
+    },{
+      foreignKeyName: "reward_reversals_reversed_by_fkey"
+      columns: ["reversed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reward_reversals_swept_txn_id_fkey"
+      columns: ["swept_txn_id"]
+isOneToOne: false
+      referencedRelation: "ledger_transactions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reward_reversals_txn_id_fkey"
+      columns: ["txn_id"]
+isOneToOne: false
+      referencedRelation: "ledger_transactions"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"session_activity": {
                   Row: {
                     "created_at": string,"last_seen_at": string,"session_id": string,"user_id": string
@@ -1133,14 +1263,14 @@ isOneToOne: false
                   ]
                 },"view_snapshots": {
                   Row: {
-                    "approved_at": string | null,"approved_by": string | null,"captured_at": string,"clip_id": string,"created_at": string,"evidence_file_id": string | null,"id": string,"note": string | null,"recorded_by": string | null,"source": Database["public"]['Enums']["snapshot_source"],"status": Database["public"]['Enums']["snapshot_status"],"views": number
+                    "approved_at": string | null,"approved_by": string | null,"captured_at": string,"clip_id": string,"counted": boolean | null,"created_at": string,"evidence_file_id": string | null,"id": string,"note": string | null,"recorded_by": string | null,"source": Database["public"]['Enums']["snapshot_source"],"status": Database["public"]['Enums']["snapshot_status"],"views": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "approved_at"?: string | null,"approved_by"?: string | null,"captured_at": string,"clip_id": string,"created_at"?: string,"evidence_file_id"?: string | null,"id"?: string,"note"?: string | null,"recorded_by"?: string | null,"source": Database["public"]['Enums']["snapshot_source"],"status"?: Database["public"]['Enums']["snapshot_status"],"views": number
+                    "approved_at"?: string | null,"approved_by"?: string | null,"captured_at": string,"clip_id": string,"counted"?: boolean | null,"created_at"?: string,"evidence_file_id"?: string | null,"id"?: string,"note"?: string | null,"recorded_by"?: string | null,"source": Database["public"]['Enums']["snapshot_source"],"status"?: Database["public"]['Enums']["snapshot_status"],"views": number
                   }
                   Update: {
-                    "approved_at"?: string | null,"approved_by"?: string | null,"captured_at"?: string,"clip_id"?: string,"created_at"?: string,"evidence_file_id"?: string | null,"id"?: string,"note"?: string | null,"recorded_by"?: string | null,"source"?: Database["public"]['Enums']["snapshot_source"],"status"?: Database["public"]['Enums']["snapshot_status"],"views"?: number
+                    "approved_at"?: string | null,"approved_by"?: string | null,"captured_at"?: string,"clip_id"?: string,"counted"?: boolean | null,"created_at"?: string,"evidence_file_id"?: string | null,"id"?: string,"note"?: string | null,"recorded_by"?: string | null,"source"?: Database["public"]['Enums']["snapshot_source"],"status"?: Database["public"]['Enums']["snapshot_status"],"views"?: number
                   }
                   Relationships: [
                     {
@@ -1287,6 +1417,9 @@ isOneToOne: false
               "campaign_code": string,"campaign_id": string,"campaign_title_ar": string,"campaign_title_en": string,"client_can_review": boolean,"clip_id": string,"clipper_name": string,"decided_at": string,"fix_deadline": string,"handle": string,"opinion": Database["public"]['Enums']["review_decision"],"platform": Database["public"]['Enums']["platform_t"],"reason_code": string,"resubmission_count": number,"review_started_at": string,"review_started_by_me": boolean,"review_started_by_name": string,"status": Database["public"]['Enums']["clip_status"],"submitted_at": string,"url": string,"waiting_since": string
             }[]
                            },
+"clip_reward_detail":
+{ Args: { "p_clip": string }; Returns: Json
+                           },
 "clipper_application_options":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -1298,6 +1431,11 @@ isOneToOne: false
 "clipper_clips":
 { Args: { "p_campaign"?: string,"p_show"?: string }; Returns: {
               "campaign_id": string,"campaign_title_ar": string,"campaign_title_en": string,"clip_id": string,"decided_at": string,"fix_deadline": string,"handle": string,"platform": Database["public"]['Enums']["platform_t"],"reason_code": string,"status": Database["public"]['Enums']["clip_status"],"submitted_at": string,"url": string,"waiting_since": string
+            }[]
+                           },
+"clips_due_reading":
+{ Args: { "p_campaign"?: string }; Returns: {
+              "approved_reading_at": string,"approved_views": number,"campaign_code": string,"campaign_id": string,"campaign_title_ar": string,"campaign_title_en": string,"clip_id": string,"clipper_name": string,"handle": string,"last_recorded_at": string,"platform": Database["public"]['Enums']["platform_t"],"status": Database["public"]['Enums']["clip_status"],"submitted_at": string,"url": string,"waiting_readings": number,"window_ends_at": string
             }[]
                            },
 "cmd_accept_invite":
@@ -1384,8 +1522,14 @@ isOneToOne: false
 "cmd_clip_client_review":
 { Args: { "p_clip": string,"p_decision": Database["public"]['Enums']["review_decision"],"p_note"?: string,"p_reason_code"?: string }; Returns: undefined
                            },
+"cmd_clip_reinstate":
+{ Args: { "p_clip": string,"p_note": string }; Returns: undefined
+                           },
 "cmd_clip_resubmit":
 { Args: { "p_clip": string,"p_note"?: string }; Returns: undefined
+                           },
+"cmd_clip_reverse":
+{ Args: { "p_flag": string,"p_idempotency_key": string,"p_note": string,"p_reason_code": string }; Returns: Json
                            },
 "cmd_clip_review":
 { Args: { "p_clip": string,"p_decision": Database["public"]['Enums']["review_decision"],"p_note"?: string,"p_reason_code"?: string }; Returns: undefined
@@ -1395,6 +1539,9 @@ isOneToOne: false
                            },
 "cmd_clip_submit":
 { Args: { "p_campaign": string,"p_social_account": string,"p_url": string }; Returns: Json
+                           },
+"cmd_clip_suspend":
+{ Args: { "p_clip": string,"p_note": string }; Returns: undefined
                            },
 "cmd_clipper_decide_application":
 { Args: { "p_application": string,"p_decision": string,"p_note"?: string }; Returns: undefined
@@ -1416,6 +1563,15 @@ isOneToOne: false
                            },
 "cmd_file_release":
 { Args: { "p_bucket": string,"p_path": string }; Returns: boolean
+                           },
+"cmd_fraud_flag_escalate":
+{ Args: { "p_flag": string,"p_note": string,"p_severity": Database["public"]['Enums']["flag_severity"] }; Returns: undefined
+                           },
+"cmd_fraud_flag_raise":
+{ Args: { "p_clip": string,"p_note": string,"p_severity": Database["public"]['Enums']["flag_severity"],"p_signal": string }; Returns: Json
+                           },
+"cmd_fraud_flag_resolve":
+{ Args: { "p_flag": string,"p_note": string,"p_outcome": string }; Returns: undefined
                            },
 "cmd_funding_confirm":
 { Args: { "p_campaign": string }; Returns: Json
@@ -1442,6 +1598,9 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: number
                            },
 "cmd_run_due_clips":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"cmd_run_due_rewards":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
 "cmd_social_account_add":
@@ -1471,6 +1630,23 @@ isOneToOne: false
 "cmd_update_profile":
 { Args: { "p_full_name": string,"p_locale": string,"p_phone"?: string }; Returns: Json
                            },
+"cmd_view_proof_prepare":
+{ Args: { "p_clip": string,"p_mime": string,"p_size": number }; Returns: Json
+                           },
+"cmd_view_reading_approve":
+{ Args: { "p_note"?: string,"p_snapshot": string }; Returns: Json
+                           },
+"cmd_view_reading_record":
+{ Args: { "p_captured_at": string,"p_clip": string,"p_path": string,"p_views": number }; Returns: Json
+                           },
+"cmd_view_reading_reject":
+{ Args: { "p_note": string,"p_snapshot": string }; Returns: Json
+                           },
+"fraud_flags_queue":
+{ Args: { "p_campaign"?: string,"p_show"?: string }; Returns: {
+              "at_stake": number,"campaign_code": string,"campaign_id": string,"campaign_title_ar": string,"campaign_title_en": string,"clip_id": string,"clip_status": Database["public"]['Enums']["clip_status"],"clipper_name": string,"created_at": string,"details": Json,"flag_id": string,"handle": string,"is_simulated": boolean,"platform": Database["public"]['Enums']["platform_t"],"raised_by_me": boolean,"raised_by_name": string,"resolution_note": string,"resolved_at": string,"resolved_by_name": string,"severity": Database["public"]['Enums']["flag_severity"],"signal": string,"status": Database["public"]['Enums']["flag_status"],"url": string
+            }[]
+                           },
 "invite_preview":
 { Args: { "p_token": string }; Returns: Json
                            },
@@ -1478,6 +1654,14 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: {
               "account_id": string,"check_note": string,"check_requested_at": string,"checked_at": string,"created_at": string,"handle": string,"in_use": boolean,"platform": Database["public"]['Enums']["platform_t"],"profile_url": string,"state": string,"verification_code": string,"verified_at": string
             }[]
+                           },
+"reward_holds_list":
+{ Args: { "p_campaign"?: string,"p_show"?: string }; Returns: {
+              "amount": number,"blocked": string,"campaign_code": string,"campaign_id": string,"campaign_title_ar": string,"campaign_title_en": string,"captured_at": string,"clip_id": string,"clipper_name": string,"created_at": string,"handle": string,"hold_id": string,"is_simulated": boolean,"platform": Database["public"]['Enums']["platform_t"],"release_at": string,"released_at": string,"source": Database["public"]['Enums']["snapshot_source"],"status": string,"url": string,"views": number
+            }[]
+                           },
+"reward_totals":
+{ Args: { "p_campaign"?: string }; Returns: Json
                            },
 "session_context":
 { Args: Record<PropertyKey, never>; Returns: Json
@@ -1502,6 +1686,14 @@ isOneToOne: false
                            },
 "upload_rules":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"view_reading_counts":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"view_readings_queue":
+{ Args: { "p_campaign"?: string,"p_show"?: string }; Returns: {
+              "approved_views": number,"campaign_code": string,"campaign_id": string,"campaign_title_ar": string,"campaign_title_en": string,"can_decide": boolean,"captured_at": string,"clip_id": string,"clip_status": Database["public"]['Enums']["clip_status"],"clipper_name": string,"counted": boolean,"decided_at": string,"decided_by_name": string,"handle": string,"in_window": boolean,"note": string,"platform": Database["public"]['Enums']["platform_t"],"proof_file_id": string,"proof_mime": string,"proof_size": number,"recorded_at": string,"recorded_by_me": boolean,"recorded_by_name": string,"snapshot_id": string,"source": Database["public"]['Enums']["snapshot_source"],"status": Database["public"]['Enums']["snapshot_status"],"url": string,"views": number,"window_ends_at": string
+            }[]
                            }
           }
           Enums: {

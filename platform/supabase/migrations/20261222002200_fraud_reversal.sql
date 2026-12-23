@@ -300,7 +300,7 @@ begin
     end if;
     return internal.reversal_reply(v_known.id);
   end if;
-  select * into v_campaign from public.campaigns c where c.id = v_clip.campaign_id for update;
+  select * into v_campaign from public.campaigns c where c.id = v_clip.campaign_id for no key update;
   select * into v_flag from public.fraud_flags f where f.id = p_flag for update;
   if coalesce(btrim(p_reason_code), '') = '' then
     perform internal.fail('REASON_REQUIRED');
@@ -394,7 +394,7 @@ begin
   if not authz.has_agency_role('finance') then
     perform internal.fail('FORBIDDEN');
   end if;
-  select * into v_row from public.campaigns c where c.id = p_campaign for update;
+  select * into v_row from public.campaigns c where c.id = p_campaign for no key update;
   if not found then
     perform internal.fail('NOT_FOUND');
   end if;

@@ -260,7 +260,7 @@ begin
   if not found then
     perform internal.fail('NOT_FOUND');
   end if;
-  select c.settled_at into v_settled from public.campaigns c where c.id = v_clip.campaign_id for update;
+  select c.settled_at into v_settled from public.campaigns c where c.id = v_clip.campaign_id for no key update;
   select * into v_row from public.view_snapshots s where s.id = p_snapshot for update;
   if v_row.status = 'approved' then
     return jsonb_build_object('snapshot_id', v_row.id, 'clip_id', v_row.clip_id, 'status', v_row.status,

@@ -143,6 +143,30 @@ language sql stable security definer set search_path = '' as $$
    where k.campaign_id = p_campaign and k.clipper_id = p_clipper and k.id <> p_clip
 $$;
 
+-- Restated from 0015 with a weaker row lock. Every row being written that points at the campaign
+-- holds "key share" on it; under "for update" two such transactions wait for each other for ever.
+-- The same lock is used wherever the engine takes the campaign.
+create or replace function internal.campaign_close_submissions_if_due(p_campaign uuid) returns boolean
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_row public.campaigns;
+  v_free bigint;
+begin
+  select * into v_row from public.campaigns c where c.id = p_campaign for no key update;
+  if v_row.status not in ('active', 'paused') or v_row.submissions_closed_at is not null
+     or v_row.close_submissions_pct is null or internal.campaign_funded_txn(p_campaign) is null then
+    return false;
+  end if;
+  v_free := internal.ledger_balance_of('campaign_budget', null, p_campaign);
+  if (v_row.rewards_budget - v_free) * 100 < v_row.close_submissions_pct * v_row.rewards_budget then
+    return false;
+  end if;
+  update public.campaigns set submissions_closed_at = now() where id = p_campaign;
+  perform internal.audit_write('campaign.submissions_closed', 'campaigns', p_campaign, null,
+    jsonb_build_object('spent_or_reserved', v_row.rewards_budget - v_free, 'close_submissions_pct', v_row.close_submissions_pct));
+  return true;
+end $$;
+
 -- BR §9: the client hears of 70 and 90 percent of the budget, when it is crossed.
 create function internal.campaign_budget_alerts(p_campaign uuid, p_left_before bigint) returns void
 language plpgsql security definer set search_path = '' as $$
@@ -189,7 +213,7 @@ begin
   v_terms := internal.reward_terms(v_clip.campaign_id, v_clip.terms_version);
   select c.settled_at, coalesce((v_terms ->> 'hold_days')::int, c.hold_days, internal.setting_int('hold_days', 3))
     into v_settled, v_hold_days
-    from public.campaigns c where c.id = v_clip.campaign_id for update;
+    from public.campaigns c where c.id = v_clip.campaign_id for no key update;
   if v_terms is null or v_settled is not null then
     perform internal.reward_stats_refresh(v_clip.campaign_id, v_clip.clipper_id);
     return jsonb_build_object('skipped', case when v_terms is null then 'no_terms' else 'settled' end);
@@ -268,7 +292,7 @@ declare
   v_amount bigint;
 begin
   select * into v_clip from public.clips k where k.id = p_clip;
-  perform 1 from public.campaigns c where c.id = v_clip.campaign_id for update;
+  perform 1 from public.campaigns c where c.id = v_clip.campaign_id for no key update;
   select r.reserved into v_amount from public.reward_accruals r where r.clip_id = p_clip for update;
   if found then
     if v_amount > 0 then
@@ -321,7 +345,7 @@ begin
   end if;
   perform 1 from public.campaigns c
     where c.id in (select k.campaign_id from public.clips k where k.id = any (v_ids))
-    order by c.id for update;
+    order by c.id for no key update;
   perform 1 from public.campaign_stats s
     where s.campaign_id in (select k.campaign_id from public.clips k where k.id = any (v_ids))
     order by s.campaign_id for update;
