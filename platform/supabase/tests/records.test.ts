@@ -73,6 +73,7 @@ describe('campaigns', () => {
     await rolledBack(async (db) => {
       const org = await createBrand(db);
       const campaign = await createCampaign(db, org);
+      await db.query(`update public.campaigns set status = 'in_review' where id = $1`, [campaign]);
       await expectRejected(
         db,
         `update public.campaigns set status = 'approved' where id = $1`,

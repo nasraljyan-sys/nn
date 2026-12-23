@@ -19,12 +19,13 @@
     "seed": { "enabled": true, "sql_paths": ["./seed.sql"] }
   },
 
-  // Not needed until later modules; keeping them off makes the stack start faster.
+  // Not needed; keeping them off makes the stack start faster.
   "realtime": { "enabled": false },
   "studio": { "enabled": false },
   "analytics": { "enabled": false },
   "edge_runtime": { "enabled": false },
-  "storage": { "enabled": false },
+  // Private buckets for campaign content. No image resizing: files are downloaded, never rendered.
+  "storage": { "enabled": true, "file_size_limit": "50MiB", "image_transformation": { "enabled": false } },
 
   // Mailpit catches every email locally; nothing is really sent.
   "local_smtp": { "enabled": true },

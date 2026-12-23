@@ -59,17 +59,23 @@ isOneToOne: false
                   ]
                 },"campaign_assets": {
                   Row: {
-                    "campaign_id": string,"created_at": string,"file_id": string,"id": string,"kind": Database["public"]['Enums']["asset_kind"],"title": string | null,"visible_to_clippers": boolean
+                    "added_by": string | null,"campaign_id": string,"created_at": string,"file_id": string | null,"id": string,"kind": Database["public"]['Enums']["asset_kind"],"title": string | null,"url": string | null,"visible_to_clippers": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "campaign_id": string,"created_at"?: string,"file_id": string,"id"?: string,"kind": Database["public"]['Enums']["asset_kind"],"title"?: string | null,"visible_to_clippers"?: boolean
+                    "added_by"?: string | null,"campaign_id": string,"created_at"?: string,"file_id"?: string | null,"id"?: string,"kind": Database["public"]['Enums']["asset_kind"],"title"?: string | null,"url"?: string | null,"visible_to_clippers"?: boolean
                   }
                   Update: {
-                    "campaign_id"?: string,"created_at"?: string,"file_id"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["asset_kind"],"title"?: string | null,"visible_to_clippers"?: boolean
+                    "added_by"?: string | null,"campaign_id"?: string,"created_at"?: string,"file_id"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["asset_kind"],"title"?: string | null,"url"?: string | null,"visible_to_clippers"?: boolean
                   }
                   Relationships: [
                     {
+      foreignKeyName: "campaign_assets_added_by_fkey"
+      columns: ["added_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "campaign_assets_campaign_id_fkey"
       columns: ["campaign_id"]
 isOneToOne: false
@@ -84,7 +90,7 @@ isOneToOne: false
     },{
       foreignKeyName: "campaign_assets_file_id_fkey"
       columns: ["file_id"]
-isOneToOne: false
+isOneToOne: true
       referencedRelation: "files"
       referencedColumns: ["id"]
     }
@@ -213,14 +219,14 @@ isOneToOne: false
                   ]
                 },"campaigns": {
                   Row: {
-                    "audience_note": string | null,"audience_rule": Json | null,"category": string | null,"client_can_review": boolean,"clip_cap": number | null,"clipper_cap": number | null,"close_submissions_pct": number | null,"code": string,"completed_at": string | null,"completion_reason": string | null,"created_at": string,"created_by": string | null,"current_terms_version": number | null,"earning_window_days": number | null,"ends_at": string | null,"fee_amount": number | null,"fee_model": Json | null,"fixed_reward": number | null,"hold_days": number | null,"id": string,"is_demo": boolean,"managed_by": string | null,"min_views": number,"objective": string | null,"org_id": string,"platforms": (Database["public"]['Enums']["platform_t"])[],"pricing_model": Database["public"]['Enums']["pricing_t"] | null,"rate_per_1000": number | null,"requested_budget": number | null,"review_reserve_pct": number | null,"rewards_budget": number | null,"settled_at": string | null,"starts_at": string | null,"status": Database["public"]['Enums']["campaign_status"],"status_reason": string | null,"submissions_closed_at": string | null,"title_ar": string,"title_en": string | null,"updated_at": string
+                    "audience_note": string | null,"audience_rule": Json | null,"category": string | null,"client_can_review": boolean,"clip_cap": number | null,"clipper_cap": number | null,"close_submissions_pct": number | null,"code": string,"completed_at": string | null,"completion_reason": string | null,"created_at": string,"created_by": string | null,"current_terms_version": number | null,"earning_window_days": number | null,"ends_at": string | null,"fee_amount": number | null,"fee_model": Json | null,"fixed_reward": number | null,"hold_days": number | null,"id": string,"is_demo": boolean,"managed_by": string | null,"min_views": number,"objective": string | null,"org_id": string,"pause_request_note": string | null,"pause_requested_at": string | null,"pause_requested_by": string | null,"platforms": (Database["public"]['Enums']["platform_t"])[],"pricing_model": Database["public"]['Enums']["pricing_t"] | null,"rate_per_1000": number | null,"requested_budget": number | null,"review_reserve_pct": number | null,"rewards_budget": number | null,"settled_at": string | null,"starts_at": string | null,"status": Database["public"]['Enums']["campaign_status"],"status_reason": string | null,"submissions_closed_at": string | null,"title_ar": string,"title_en": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "audience_note"?: string | null,"audience_rule"?: Json | null,"category"?: string | null,"client_can_review"?: boolean,"clip_cap"?: number | null,"clipper_cap"?: number | null,"close_submissions_pct"?: number | null,"code"?: string,"completed_at"?: string | null,"completion_reason"?: string | null,"created_at"?: string,"created_by"?: string | null,"current_terms_version"?: number | null,"earning_window_days"?: number | null,"ends_at"?: string | null,"fee_amount"?: number | null,"fee_model"?: Json | null,"fixed_reward"?: number | null,"hold_days"?: number | null,"id"?: string,"is_demo"?: boolean,"managed_by"?: string | null,"min_views"?: number,"objective"?: string | null,"org_id": string,"platforms": (Database["public"]['Enums']["platform_t"])[],"pricing_model"?: Database["public"]['Enums']["pricing_t"] | null,"rate_per_1000"?: number | null,"requested_budget"?: number | null,"review_reserve_pct"?: number | null,"rewards_budget"?: number | null,"settled_at"?: string | null,"starts_at"?: string | null,"status"?: Database["public"]['Enums']["campaign_status"],"status_reason"?: string | null,"submissions_closed_at"?: string | null,"title_ar": string,"title_en"?: string | null,"updated_at"?: string
+                    "audience_note"?: string | null,"audience_rule"?: Json | null,"category"?: string | null,"client_can_review"?: boolean,"clip_cap"?: number | null,"clipper_cap"?: number | null,"close_submissions_pct"?: number | null,"code"?: string,"completed_at"?: string | null,"completion_reason"?: string | null,"created_at"?: string,"created_by"?: string | null,"current_terms_version"?: number | null,"earning_window_days"?: number | null,"ends_at"?: string | null,"fee_amount"?: number | null,"fee_model"?: Json | null,"fixed_reward"?: number | null,"hold_days"?: number | null,"id"?: string,"is_demo"?: boolean,"managed_by"?: string | null,"min_views"?: number,"objective"?: string | null,"org_id": string,"pause_request_note"?: string | null,"pause_requested_at"?: string | null,"pause_requested_by"?: string | null,"platforms": (Database["public"]['Enums']["platform_t"])[],"pricing_model"?: Database["public"]['Enums']["pricing_t"] | null,"rate_per_1000"?: number | null,"requested_budget"?: number | null,"review_reserve_pct"?: number | null,"rewards_budget"?: number | null,"settled_at"?: string | null,"starts_at"?: string | null,"status"?: Database["public"]['Enums']["campaign_status"],"status_reason"?: string | null,"submissions_closed_at"?: string | null,"title_ar": string,"title_en"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "audience_note"?: string | null,"audience_rule"?: Json | null,"category"?: string | null,"client_can_review"?: boolean,"clip_cap"?: number | null,"clipper_cap"?: number | null,"close_submissions_pct"?: number | null,"code"?: string,"completed_at"?: string | null,"completion_reason"?: string | null,"created_at"?: string,"created_by"?: string | null,"current_terms_version"?: number | null,"earning_window_days"?: number | null,"ends_at"?: string | null,"fee_amount"?: number | null,"fee_model"?: Json | null,"fixed_reward"?: number | null,"hold_days"?: number | null,"id"?: string,"is_demo"?: boolean,"managed_by"?: string | null,"min_views"?: number,"objective"?: string | null,"org_id"?: string,"platforms"?: (Database["public"]['Enums']["platform_t"])[],"pricing_model"?: Database["public"]['Enums']["pricing_t"] | null,"rate_per_1000"?: number | null,"requested_budget"?: number | null,"review_reserve_pct"?: number | null,"rewards_budget"?: number | null,"settled_at"?: string | null,"starts_at"?: string | null,"status"?: Database["public"]['Enums']["campaign_status"],"status_reason"?: string | null,"submissions_closed_at"?: string | null,"title_ar"?: string,"title_en"?: string | null,"updated_at"?: string
+                    "audience_note"?: string | null,"audience_rule"?: Json | null,"category"?: string | null,"client_can_review"?: boolean,"clip_cap"?: number | null,"clipper_cap"?: number | null,"close_submissions_pct"?: number | null,"code"?: string,"completed_at"?: string | null,"completion_reason"?: string | null,"created_at"?: string,"created_by"?: string | null,"current_terms_version"?: number | null,"earning_window_days"?: number | null,"ends_at"?: string | null,"fee_amount"?: number | null,"fee_model"?: Json | null,"fixed_reward"?: number | null,"hold_days"?: number | null,"id"?: string,"is_demo"?: boolean,"managed_by"?: string | null,"min_views"?: number,"objective"?: string | null,"org_id"?: string,"pause_request_note"?: string | null,"pause_requested_at"?: string | null,"pause_requested_by"?: string | null,"platforms"?: (Database["public"]['Enums']["platform_t"])[],"pricing_model"?: Database["public"]['Enums']["pricing_t"] | null,"rate_per_1000"?: number | null,"requested_budget"?: number | null,"review_reserve_pct"?: number | null,"rewards_budget"?: number | null,"settled_at"?: string | null,"starts_at"?: string | null,"status"?: Database["public"]['Enums']["campaign_status"],"status_reason"?: string | null,"submissions_closed_at"?: string | null,"title_ar"?: string,"title_en"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -240,6 +246,12 @@ isOneToOne: false
       columns: ["org_id"]
 isOneToOne: false
       referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "campaigns_pause_requested_by_fkey"
+      columns: ["pause_requested_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
                   ]
@@ -475,14 +487,14 @@ isOneToOne: false
                   ]
                 },"funding_records": {
                   Row: {
-                    "amount": number,"campaign_id": string,"confirmed_at": string | null,"confirmed_by": string | null,"created_at": string,"id": string,"is_demo": boolean,"is_simulated": boolean,"method": Database["public"]['Enums']["funding_method"],"provider_ref": string | null,"recorded_by": string | null,"status": Database["public"]['Enums']["funding_status"]
+                    "amount": number,"campaign_id": string,"confirmed_at": string | null,"confirmed_by": string | null,"created_at": string,"id": string,"idempotency_key": string | null,"is_demo": boolean,"is_simulated": boolean,"method": Database["public"]['Enums']["funding_method"],"provider_ref": string | null,"recorded_by": string | null,"status": Database["public"]['Enums']["funding_status"]
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount": number,"campaign_id": string,"confirmed_at"?: string | null,"confirmed_by"?: string | null,"created_at"?: string,"id"?: string,"is_demo"?: boolean,"is_simulated"?: boolean,"method"?: Database["public"]['Enums']["funding_method"],"provider_ref"?: string | null,"recorded_by"?: string | null,"status"?: Database["public"]['Enums']["funding_status"]
+                    "amount": number,"campaign_id": string,"confirmed_at"?: string | null,"confirmed_by"?: string | null,"created_at"?: string,"id"?: string,"idempotency_key"?: string | null,"is_demo"?: boolean,"is_simulated"?: boolean,"method"?: Database["public"]['Enums']["funding_method"],"provider_ref"?: string | null,"recorded_by"?: string | null,"status"?: Database["public"]['Enums']["funding_status"]
                   }
                   Update: {
-                    "amount"?: number,"campaign_id"?: string,"confirmed_at"?: string | null,"confirmed_by"?: string | null,"created_at"?: string,"id"?: string,"is_demo"?: boolean,"is_simulated"?: boolean,"method"?: Database["public"]['Enums']["funding_method"],"provider_ref"?: string | null,"recorded_by"?: string | null,"status"?: Database["public"]['Enums']["funding_status"]
+                    "amount"?: number,"campaign_id"?: string,"confirmed_at"?: string | null,"confirmed_by"?: string | null,"created_at"?: string,"id"?: string,"idempotency_key"?: string | null,"is_demo"?: boolean,"is_simulated"?: boolean,"method"?: Database["public"]['Enums']["funding_method"],"provider_ref"?: string | null,"recorded_by"?: string | null,"status"?: Database["public"]['Enums']["funding_status"]
                   }
                   Relationships: [
                     {
@@ -1226,7 +1238,7 @@ isOneToOne: false
                   ]
                 },"clipper_campaigns": {
                   Row: {
-                    "audience_note": string | null,"audience_rule": Json | null,"brand_name_ar": string,"brand_name_en": string | null,"category": string | null,"clip_cap": number | null,"clipper_cap": number | null,"code": string,"current_terms_version": number | null,"earning_window_days": number | null,"ends_at": string | null,"fixed_reward": number | null,"hold_days": number | null,"id": string,"is_demo": boolean,"joined": boolean,"min_views": number,"objective": string | null,"platforms": (Database["public"]['Enums']["platform_t"])[],"pricing_model": Database["public"]['Enums']["pricing_t"] | null,"rate_per_1000": number | null,"starts_at": string | null,"status": Database["public"]['Enums']["campaign_status"],"submissions_closed_at": string | null,"title_ar": string,"title_en": string | null
+                    "accepted_terms_version": number | null,"audience_note": string | null,"audience_rule": Json | null,"brand_name_ar": string,"brand_name_en": string | null,"budget_remaining_pct": number | null,"category": string | null,"clip_cap": number | null,"clipper_cap": number | null,"code": string,"current_terms_version": number | null,"earning_window_days": number | null,"ends_at": string | null,"fixed_reward": number | null,"hold_days": number | null,"id": string,"is_demo": boolean,"joined": boolean,"min_views": number,"objective": string | null,"participation": Database["public"]['Enums']["participant_status"] | null,"platforms": (Database["public"]['Enums']["platform_t"])[],"pricing_model": Database["public"]['Enums']["pricing_t"] | null,"rate_per_1000": number | null,"starts_at": string | null,"status": Database["public"]['Enums']["campaign_status"],"submissions_closed_at": string | null,"title_ar": string,"title_en": string | null
                   }
                   ComputedFields: never
                   Relationships: [
@@ -1235,14 +1247,136 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "clipper_application_options":
+            "campaign_content":
+{ Args: { "p_campaign": string }; Returns: {
+              "added_by_name": string,"added_by_side": string,"created_at": string,"file_id": string,"id": string,"kind": Database["public"]['Enums']["asset_kind"],"mime": string,"size_bytes": number,"title": string,"url": string,"visible_to_clippers": boolean
+            }[]
+                           },
+"campaign_funding":
+{ Args: { "p_campaign": string }; Returns: Json
+                           },
+"campaign_participants_list":
+{ Args: { "p_campaign": string }; Returns: {
+              "accepted_terms_version": number,"clipper_id": string,"clipper_status": Database["public"]['Enums']["clipper_status"],"display_name": string,"joined_at": string,"status": Database["public"]['Enums']["participant_status"]
+            }[]
+                           },
+"campaign_timeline":
+{ Args: { "p_campaign": string }; Returns: {
+              "actor_name": string,"actor_side": string,"at": string,"from_status": Database["public"]['Enums']["campaign_status"],"reason": string,"to_status": Database["public"]['Enums']["campaign_status"]
+            }[]
+                           },
+"clipper_application_options":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"clipper_applications_list":
+{ Args: { "p_status"?: Database["public"]['Enums']["application_status"] }; Returns: {
+              "answers": Json,"bio": string,"city": string,"country": string,"created_at": string,"decided_at": string,"decision_note": string,"display_name": string,"email": string,"full_name": string,"id": string,"sample_links": (string)[],"status": Database["public"]['Enums']["application_status"],"user_id": string
+            }[]
                            },
 "cmd_accept_invite":
 { Args: { "p_full_name"?: string,"p_token": string }; Returns: Json
                            },
+"cmd_campaign_activate":
+{ Args: { "p_campaign": string }; Returns: undefined
+                           },
+"cmd_campaign_add_asset":
+{ Args: { "p_campaign": string,"p_kind": Database["public"]['Enums']["asset_kind"],"p_path": string,"p_title": string }; Returns: string
+                           },
+"cmd_campaign_add_link":
+{ Args: { "p_campaign": string,"p_kind": Database["public"]['Enums']["asset_kind"],"p_title": string,"p_url": string }; Returns: string
+                           },
+"cmd_campaign_approve":
+{ Args: { "p_campaign": string }; Returns: undefined
+                           },
+"cmd_campaign_cancel":
+{ Args: { "p_campaign": string,"p_reason": string }; Returns: undefined
+                           },
+"cmd_campaign_complete":
+{ Args: { "p_campaign": string }; Returns: undefined
+                           },
+"cmd_campaign_create_draft":
+{ Args: { "p_audience_note": string,"p_category": string,"p_objective": string,"p_org_id": string,"p_platforms": (Database["public"]['Enums']["platform_t"])[],"p_requested_budget": number,"p_title_ar": string,"p_title_en": string }; Returns: string
+                           },
+"cmd_campaign_dismiss_pause_request":
+{ Args: { "p_campaign": string }; Returns: undefined
+                           },
+"cmd_campaign_join":
+{ Args: { "p_campaign": string,"p_terms_version": number }; Returns: undefined
+                           },
+"cmd_campaign_leave":
+{ Args: { "p_campaign": string }; Returns: undefined
+                           },
+"cmd_campaign_pause":
+{ Args: { "p_campaign": string,"p_reason": string }; Returns: undefined
+                           },
+"cmd_campaign_prepare_upload":
+{ Args: { "p_campaign": string,"p_mime": string,"p_size": number }; Returns: Json
+                           },
+"cmd_campaign_publish_terms":
+{ Args: { "p_body_ar": string,"p_body_en": string,"p_campaign": string,"p_change_note"?: string,"p_changes"?: Json,"p_requirements": Json }; Returns: number
+                           },
+"cmd_campaign_remove_asset":
+{ Args: { "p_asset": string }; Returns: Json
+                           },
+"cmd_campaign_remove_participant":
+{ Args: { "p_campaign": string,"p_clipper": string,"p_reason": string }; Returns: undefined
+                           },
+"cmd_campaign_request_pause":
+{ Args: { "p_campaign": string,"p_reason": string }; Returns: undefined
+                           },
+"cmd_campaign_resume":
+{ Args: { "p_campaign": string }; Returns: undefined
+                           },
+"cmd_campaign_return":
+{ Args: { "p_campaign": string,"p_note": string }; Returns: undefined
+                           },
+"cmd_campaign_set_asset_visibility":
+{ Args: { "p_asset": string,"p_visible": boolean }; Returns: undefined
+                           },
+"cmd_campaign_set_terms":
+{ Args: { "p_campaign": string,"p_terms": Json }; Returns: Json
+                           },
+"cmd_campaign_settle":
+{ Args: { "p_campaign": string }; Returns: Json
+                           },
+"cmd_campaign_submit":
+{ Args: { "p_campaign": string }; Returns: undefined
+                           },
+"cmd_campaign_update_draft":
+{ Args: { "p_audience_note": string,"p_campaign": string,"p_category": string,"p_objective": string,"p_platforms": (Database["public"]['Enums']["platform_t"])[],"p_requested_budget": number,"p_title_ar": string,"p_title_en": string }; Returns: undefined
+                           },
+"cmd_client_create":
+{ Args: { "p_billing_email": string,"p_commercial_reg": string,"p_name_ar": string,"p_name_en": string,"p_vat_number": string }; Returns: string
+                           },
+"cmd_client_set_status":
+{ Args: { "p_org_id": string,"p_reason": string,"p_status": Database["public"]['Enums']["org_status"] }; Returns: undefined
+                           },
+"cmd_client_update":
+{ Args: { "p_billing_email": string,"p_commercial_reg": string,"p_name_ar": string,"p_name_en": string,"p_org_id": string,"p_vat_number": string }; Returns: undefined
+                           },
+"cmd_clipper_decide_application":
+{ Args: { "p_application": string,"p_decision": string,"p_note"?: string }; Returns: undefined
+                           },
+"cmd_clipper_reinstate":
+{ Args: { "p_clipper": string }; Returns: undefined
+                           },
+"cmd_clipper_suspend":
+{ Args: { "p_clipper": string,"p_reason": string }; Returns: undefined
+                           },
 "cmd_complete_signup":
 { Args: { "p_full_name": string,"p_kind": string,"p_locale"?: string,"p_org_name"?: string }; Returns: Json
+                           },
+"cmd_file_attest":
+{ Args: { "p_bucket": string,"p_mime": string,"p_path": string,"p_size": number }; Returns: undefined
+                           },
+"cmd_file_release":
+{ Args: { "p_bucket": string,"p_path": string }; Returns: boolean
+                           },
+"cmd_funding_confirm":
+{ Args: { "p_campaign": string }; Returns: Json
+                           },
+"cmd_funding_record":
+{ Args: { "p_amount": number,"p_campaign": string,"p_idempotency_key": string,"p_method": Database["public"]['Enums']["funding_method"],"p_provider_ref": string }; Returns: string
                            },
 "cmd_invite_member":
 { Args: { "p_email": string,"p_org_id": string,"p_permissions"?: Json,"p_roles": (Database["public"]['Enums']["member_role"])[] }; Returns: Json
@@ -1255,6 +1389,9 @@ isOneToOne: false
                            },
 "cmd_revoke_invite":
 { Args: { "p_invitation_id": string }; Returns: undefined
+                           },
+"cmd_run_due_campaigns":
+{ Args: Record<PropertyKey, never>; Returns: number
                            },
 "cmd_submit_clipper_application":
 { Args: { "p_accounts": Json,"p_age_confirmed": boolean,"p_bio": string,"p_city": string,"p_country": string,"p_display_name": string,"p_sample_links": (string)[],"p_terms_accepted": boolean }; Returns: string
