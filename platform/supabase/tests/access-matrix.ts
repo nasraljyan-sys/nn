@@ -112,9 +112,10 @@ export const matrix: Rule[] = [
   // theirs through clip_detail(), clipper_clips() and brand_clips().
   { object: 'clip_reviews', label: `${lab('clip_id')} || ':' || reviewer_side::text`, see: [[AGENCY, 'all']] },
   {
+    // A reading that waits for approval is the agency's alone (BR-4.3).
     object: 'view_snapshots',
-    label: lab('clip_id'),
-    see: [[AGENCY, 'all'], [BRAND_A, ['X']], ['ownerB', ['Y']], ['clipperX', ['X']], ['clipperY', ['Y']]],
+    label: `${lab('clip_id')} || ':' || status::text`,
+    see: [[AGENCY, 'all'], [BRAND_A, ['X:approved']], ['ownerB', ['Y:approved']], ['clipperX', ['X:approved']], ['clipperY', ['Y:approved']]],
   },
   { object: 'fraud_flags', label: lab('clip_id'), see: [[['owner', 'manager', 'reviewer'], 'all']] },
   { object: 'appeals', label: lab('clipper_id'), self: true, see: [[['owner', 'manager', 'reviewer', 'community'], 'all']] },
@@ -131,6 +132,12 @@ export const matrix: Rule[] = [
       ['clipperY', ['Y']],
     ],
   },
+  {
+    object: 'reward_holds',
+    label: lab('clip_id'),
+    see: [[['owner', 'finance', 'manager'], 'all'], ['clipperX', ['X']], ['clipperY', ['Y']]],
+  },
+  { object: 'reward_reversals', label: lab('clip_id'), see: [[['owner', 'finance', 'manager'], 'all']] },
   {
     object: 'funding_records',
     label: lab('campaign_id'),
@@ -197,8 +204,8 @@ export const matrix: Rule[] = [
 
 /**
  * Columns unreadable by any API role: secrets and references to secrets, and columns that only
- * a reader function hands out — who checked an account or opened a clip, and what a clipper
- * wrote to the reviewer.
+ * a reader function hands out — who checked an account, opened a clip or entered a reading,
+ * a reading's proof, and what a clipper wrote to the reviewer.
  */
 export const hiddenColumns: Array<[table: string, column: string]> = [
   ['invitations', 'token_hash'],
@@ -209,6 +216,10 @@ export const hiddenColumns: Array<[table: string, column: string]> = [
   ['social_accounts', 'check_note'],
   ['clips', 'review_started_by'],
   ['clips', 'resubmit_note'],
+  ['view_snapshots', 'recorded_by'],
+  ['view_snapshots', 'approved_by'],
+  ['view_snapshots', 'evidence_file_id'],
+  ['view_snapshots', 'note'],
   ['payout_methods', 'iban_encrypted'],
 ];
 
@@ -227,9 +238,11 @@ export const callable: Record<'anon' | 'authenticated' | 'service_role_only', st
     'clip_counts',
     'clip_detail',
     'clip_review_queue',
+    'clip_reward_detail',
     'clipper_application_options',
     'clipper_applications_list',
     'clipper_clips',
+    'clips_due_reading',
     'cmd_accept_invite',
     'cmd_campaign_activate',
     'cmd_campaign_add_asset',
@@ -258,15 +271,21 @@ export const callable: Record<'anon' | 'authenticated' | 'service_role_only', st
     'cmd_client_set_status',
     'cmd_client_update',
     'cmd_clip_client_review',
+    'cmd_clip_reinstate',
     'cmd_clip_resubmit',
+    'cmd_clip_reverse',
     'cmd_clip_review',
     'cmd_clip_start_review',
     'cmd_clip_submit',
+    'cmd_clip_suspend',
     'cmd_clipper_decide_application',
     'cmd_clipper_reinstate',
     'cmd_clipper_suspend',
     'cmd_complete_signup',
     'cmd_file_open',
+    'cmd_fraud_flag_escalate',
+    'cmd_fraud_flag_raise',
+    'cmd_fraud_flag_resolve',
     'cmd_funding_confirm',
     'cmd_funding_record',
     'cmd_invite_member',
@@ -281,13 +300,22 @@ export const callable: Record<'anon' | 'authenticated' | 'service_role_only', st
     'cmd_update_inquiry',
     'cmd_update_member',
     'cmd_update_profile',
+    'cmd_view_proof_prepare',
+    'cmd_view_reading_approve',
+    'cmd_view_reading_record',
+    'cmd_view_reading_reject',
+    'fraud_flags_queue',
     'invite_preview',
     'my_social_accounts',
+    'reward_holds_list',
+    'reward_totals',
     'session_context',
     'signup_options',
     'social_accounts_queue',
     'team_members',
     'upload_rules',
+    'view_reading_counts',
+    'view_readings_queue',
   ],
   service_role_only: [
     'cmd_file_attest',
@@ -295,6 +323,7 @@ export const callable: Record<'anon' | 'authenticated' | 'service_role_only', st
     'cmd_rate_limit',
     'cmd_run_due_campaigns',
     'cmd_run_due_clips',
+    'cmd_run_due_rewards',
     'cmd_submit_inquiry',
     'upload_orphans',
   ],

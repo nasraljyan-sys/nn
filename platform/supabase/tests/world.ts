@@ -229,15 +229,36 @@ export async function buildWorld(db: Db, existingUsers: Partial<World['users']> 
     if (who === 'X') await db.query(`insert into public.clip_reviews (clip_id, reviewer_id, reviewer_side, decision) values ($1, $2, 'brand', 'approve')`, [clip, owner]);
     const evidence = await file('ev', users.reviewer, null, null);
     await db.query(
-      `insert into public.view_snapshots (clip_id, views, source, captured_at, recorded_by, evidence_file_id)
-       values ($1, 16000, 'manual', now(), $2, $3)`,
+      `insert into public.view_snapshots (clip_id, views, source, captured_at, recorded_by, evidence_file_id, status, approved_by, approved_at, counted)
+       values ($1, 16000, 'manual', now(), $2, $3, 'approved', $2, now(), true)`,
       [clip, users.reviewer, evidence],
     );
-    await db.query(`insert into public.fraud_flags (clip_id, clipper_id, signal) values ($1, $2, 'test_signal')`, [clip, clipper]);
-    await db.query(`insert into public.reward_accruals (clip_id, reserved) values ($1, 8000)`, [clip]);
+    // One more, still waiting: the agency's alone.
+    await db.query(
+      `insert into public.view_snapshots (clip_id, views, source, captured_at, recorded_by, evidence_file_id)
+       values ($1, 17000, 'api', now(), null, null)`,
+      [clip],
+    );
+    const flag = await id(db, `insert into public.fraud_flags (clip_id, clipper_id, signal) values ($1, $2, 'test_signal') returning id`, [clip, clipper]);
+    const accrual = await id(
+      db,
+      `select internal.ledger_transfer('reward_accrued', $1, internal.ledger_account('external'), internal.ledger_account('adjustments'), 100, true, null, $2, $3) as id`,
+      [`world-${randomUUID()}`, camp, clip],
+    );
+    await db.query(
+      `insert into public.reward_holds (clip_id, campaign_id, clipper_id, accrual_txn_id, amount, release_at, is_simulated)
+       values ($1, $2, $3, $4, 100, now() + interval '3 days', true)`,
+      [clip, camp, clipper, accrual],
+    );
+    await db.query(
+      `insert into public.reward_reversals (clip_id, campaign_id, clipper_id, flag_id, idempotency_key, reason_code, note, from_pending, from_available, shortfall, reversed_by, is_simulated)
+       values ($1, $2, $3, $4, $5, 'X1', 'سبب', 0, 0, 0, $6, true)`,
+      [clip, camp, clipper, flag, `world-${randomUUID()}`, users.manager],
+    );
+    await db.query(`insert into public.reward_accruals (clip_id) values ($1) on conflict do nothing`, [clip]);
     await db.query(`insert into public.funding_records (campaign_id, amount) values ($1, 2300000)`, [camp]);
-    await db.query(`insert into public.campaign_stats (campaign_id) values ($1)`, [camp]);
-    await db.query(`insert into public.clipper_stats (clipper_id) values ($1)`, [clipper]);
+    await db.query(`insert into public.campaign_stats (campaign_id) values ($1) on conflict do nothing`, [camp]);
+    await db.query(`insert into public.clipper_stats (clipper_id) values ($1) on conflict do nothing`, [clipper]);
     const method = await id(db, `insert into public.payout_methods (clipper_id, holder_name) values ($1, $2) returning id`, [clipper, who]);
     await db.query(`insert into public.withdrawals (clipper_id, amount, payout_method_id) values ($1, 5000, $2)`, [clipper, method]);
 

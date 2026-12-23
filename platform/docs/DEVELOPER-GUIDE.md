@@ -296,7 +296,7 @@ only the campaign bucket today; widen that check deliberately, never with a free
 
 ### 4.1 Clips and social accounts
 
-- A submitted address is text. The database reads it (`function`), `lib/clips/link.ts`
+- A submitted address is text. The database reads it (`internal.parse_clip_url`), `lib/clips/link.ts`
   gives the same reading as a hint, and both are tested on one list (`supabase/tests/clip-links.ts`):
   change the three together. Nothing on the server ever opens such an address.
 - Show it with `components/clips/clip-link.tsx` only: a plain link in a new tab, no preview.
