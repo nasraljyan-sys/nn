@@ -19,8 +19,8 @@ import type { Database } from './database.types';
  *   - signDownload: the one-minute address a stored file is downloaded from. Nobody signed
  *     in may read the bucket, so a file leaves only after `cmd_file_open` has agreed and
  *     written the opening down. Called only by `openFile` in lib/campaigns/uploads.ts.
- *   - listStaleUploads, runDueCampaigns: periodic work nobody in particular asks for.
- *     Called only by lib/campaigns/upkeep.ts, which also uses discardUpload.
+ *   - listStaleUploads, runDueCampaigns, runDueClips: periodic work nobody in particular
+ *     asks for. Called only by lib/campaigns/upkeep.ts, which also uses discardUpload.
  * Payment webhooks will be added here in their module.
  */
 function systemClient() {
@@ -196,5 +196,15 @@ export async function listStaleUploads(olderThanHours: number): Promise<{ bucket
 export async function runDueCampaigns(): Promise<number> {
   const { data, error } = await systemClient().rpc('cmd_run_due_campaigns');
   if (error) console.error('due campaigns not completed', error.message);
+  return data ?? 0;
+}
+
+/**
+ * Closes the clips whose time to fix has run out, and says how many (BR-3.6). Needs the
+ * secret key: no person decides this, so the rejection it writes names none.
+ */
+export async function runDueClips(): Promise<number> {
+  const { data, error } = await systemClient().rpc('cmd_run_due_clips');
+  if (error) console.error('due clips not closed', error.message);
   return data ?? 0;
 }

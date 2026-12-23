@@ -25,6 +25,7 @@ import { Stage } from '@/components/ui/stage';
 import { StatusChip } from '@/components/ui/status-chip';
 import { Tabs } from '@/components/ui/tabs';
 import { CampaignGallery } from '@/components/dev/campaign-gallery';
+import { ClipGallery } from '@/components/dev/clip-gallery';
 import { DemoConfirm, ToastButton } from '@/components/dev/demo-pieces';
 import { DemoReviewActions } from '@/components/dev/review-actions';
 
@@ -287,6 +288,8 @@ export default async function ComponentGalleryPage(props: PageProps) {
         </Card>
 
         <CampaignGallery locale={locale} campaignId={isUuid(campaign) ? campaign : null} />
+
+        <ClipGallery locale={locale} />
       </main>
     </div>
   );

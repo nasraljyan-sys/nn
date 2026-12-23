@@ -142,6 +142,70 @@ The TypeScript link reader gives the database's expected answer for all 149 rows
 - panel-nav.test.ts: the two "planned" expectations moved to admin/views and brand/reports as the brief says, so they hold before and after the integration slice.
 - The Arabic note sentences write 1,000 instead of the brief's 1000, as every other sentence does.
 
+## F1b — server layer, the part that talks to the database — finished
+
+All nine clip and account actions, the loaders, the clip-expiry run in `upkeep()` and the test world exist in the working tree, uncommitted. My two unit test files, typecheck, lint and conventions pass.
+
+I ran one throwaway script against the local stack, then deleted it. It built all seven clip states through the real commands (the expired state also needs one SQL date change) and called every loader and action.
+- Right persons: reviewer, the clip's clipper, client owner, and a client member who may only read.
+- Wrong persons: another clipper, another client, finance. They got null, an empty page or a refusal.
+- Refused submissions also count towards the attempt limit: three attempts gave three counted rows, two of them refused by the database.
+- A loopback address was refused with `CLIP_LINK_UNSUPPORTED`. No code here opens a submitted address.
+
+I found no defect in the database. Memory was not consulted; nothing here comes from it.
+
+**For other slices:**
+
+- U1, U2, U3, U4: actions are in lib/clips/actions.ts (submitClipAction, resubmitClipAction, startReviewAction, reviewClipAction, clientOpinionAction) and lib/clips/account-actions.ts (addAccountAction, requestCheckAction, removeAccountAction, checkAccountAction). Post the field names of lib/validation/clips.ts.
+- Loaders in lib/clips/data.ts: reviewQueue, nextWaitingClip, reasonCodes, clipDetail, clipTitle, myClips, submitChoices, brandClips, clipCounts. In lib/clips/account-data.ts: myAccounts, accountsQueue. Check ids with isUuid first. clipDetail is read once per request, so the page and its tab title can both call it.
+- U1: submitClipAction redirects to /clipper/clips/<id>?done=submitted itself; send the hidden `locale`. resubmitClipAction only answers ok: the page decides how to show done.
+- U1: when submitChoices returns no campaigns, the clipper is in none now. A campaign cancelled while running is not listed either, because the clippers' view leaves it out.
+- U2: call upkeep() (lib/campaigns/upkeep.ts) on both review pages. It now also closes clips whose time to fix has run out, at most once every five minutes per server process.
+- U4: brandClips and clipCounts({ side: 'brand', orgId }) are all a client can read; clipDetail is null for a client.
+- Everyone testing: clipAt(target, options) returns { clipId, campaignId, orgId, url, accountId, handle, people }. Pass `world` ({ campaignId, orgId, people }) to put several clips in one campaign; its clipper and their verified account are reused. For an opinion in a world you pass, that campaign needs client_can_review on.
+- clipAt('expired') runs the real task, which closes every clip that is due, not only its own.
+- R1: add a line to docs/specs/SECURITY-PLAN.md section 3.6 for runDueClips (cmd_run_due_clips; closes clips whose fix window ended, BR-3.6; the system's act, no person's) and mention tests/support/clip-world.ts in the developer guide.
+- My script left its people, campaigns and clips in the shared local database.
+
+**Deviations from the brief:**
+
+- Only submitClipAction counts attempts in the server, as table B.3 says; the lead's note reads as if every action did. Adding an account is limited by the database alone (accepted ones only), and no attempt bucket exists for it.
+- Unit tests follow the lean rule, not B.7. They cover the redirect target, the order count then command, the refusal at the limit, and the details kept. They use small stand-ins, because an action file cannot export a pure helper. No argument mappings are restated.
+- submitChoices returns campaigns the clipper is in now (joined = true), so the standing not_joined never appears there. A campaign they left or were removed from is not listed. Running campaigns come first, because one call answers at most 200 rows.
+- clip-world.ts goes beyond the brief: clipAt also takes `campaign` (anything campaignAt takes) and returns `handle`; sharedReviewer is exported; clipAt's `platform` is limited to tiktok or youtube, the two a world campaign accepts. verifiedAccount and sampleLink take all five.
+- Within clip-world, the client's opinion for a resubmitted clip is given after the resubmission, so it counts in the current round.
+
+## F2 — shared clip components — finished
+
+All of the brief's shared clip components (C-1 to C-9) are built in /home/user/nn/platform/components/clips, plus ClipInstructions. Every one is shown with sample data in a new block at the end of /dev/components, in Arabic and English. Nothing is committed.
+
+I looked at the gallery in Arabic at 390 and English at 1440 and fixed what I saw: links that wrap had lost their row gap, the waiting time broke across lines, and the sample history was illogical. The decision dialog was refused and then accepted through stand-in actions in both languages. It kept what was chosen and typed, put the refusal away when closed and reopened, and could not be left with Escape while sending.
+
+Memory held no notes; nothing here comes from it.
+
+**For other slices:**
+
+- Edit outside my files: in components/campaigns/instructions-view.tsx the function VersionBody is now exported (one word added, no change in behaviour).
+- U1, U2: do not pass `reasons` to ClipRounds. Show a clip's instructions with <ClipInstructions instructions={detail.instructions} locale={locale} />; it already contains the Fold.
+- U1, U2, U4: DecisionDialog posts reason_code, review_note and the `hidden` fields, so put clip_id and decision in `hidden`. `cancel` is campaignParts.goBack. With reasons={[]} and noteRequired={false} it serves an acceptance with an optional note.
+- Build DecisionDialog's reasons from reasonsFor(...), mapped to { code, label } in the reader's language.
+- ClipRow: `title` and `meta` sit inside a <span>, so pass text, Handle, LocalText, TimeLeft or WaitedSince, never a <p> or <div>. Pass several chips as a fragment. Rows go in a <ul> inside a Card.
+- Every component here except DecisionDialog is an async server component: pass them into client components as children or props, do not import them there.
+- TimeLeft always prints the date with the time left. WaitedSince prints only the span, with the exact moment in its title.
+- `outside` in components/clips/clip-link.tsx holds the target and rel for any other external anchor to a submitted address.
+- ClipCountsList names the client's count awaiting_opinion and labels it 'Awaiting your opinion', so use it only on the client's side.
+- IT, or any browser test on /dev/components: 'Accept the clip' and 'Request a change' now name more than one button there; scope the locator.
+
+**Deviations from the brief:**
+
+- ClipRounds has no `reasons` prop: each round already carries its reason's labels, so the prop would have been unused. Props are { rounds, audience, locale, empty }.
+- ClipRounds words a client's row with clips.opinion.* ('Client would reject'), not clips.decided.*, because the client's word is an opinion and never a decision. For a system row it prints neither the reason nor the note, only 'Fix time ran out'.
+- ClipInstructions { instructions, locale } was added instead of using InstructionsView, which always labels its version 'In force now'. That would be false for a clip submitted under an older version.
+- One file outside my list: components/dev/clip-demo.tsx, a client file holding the dialog's stand-in actions, following the pattern of campaign-demo.tsx. The gallery is a server component and cannot hold them.
+- ClipLink and Handle show an address that is not a plain http(s) address as text instead of a link.
+- clipParts has no `dialog` or `counts` group: the dialog's words are passed in by the screens ('optional' comes from common), and the counts use clips.show.*. It has an `instructions` group instead.
+- The gallery's sample links use example.com, so they lead to nobody's real clip or profile.
+
 # Notes from the lead
 
 

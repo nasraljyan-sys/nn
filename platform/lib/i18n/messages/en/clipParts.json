@@ -1,1 +1,31 @@
-{}
+{
+  "link": {
+    "newTab": "opens in a new page"
+  },
+  "time": {
+    "left": {
+      "days": "{count, plural, one {1 day left} other {{shown} days left}}",
+      "hours": "{count, plural, one {1 hour left} other {{shown} hours left}}",
+      "minutes": "{count, plural, one {1 minute left} other {{shown} minutes left}}"
+    },
+    "passed": "The time has run out",
+    "waited": {
+      "days": "{count, plural, one {Waiting for 1 day} other {Waiting for {shown} days}}",
+      "hours": "{count, plural, one {Waiting for 1 hour} other {Waiting for {shown} hours}}",
+      "minutes": "{count, plural, one {Waiting for 1 minute} other {Waiting for {shown} minutes}}"
+    }
+  },
+  "facts": {
+    "platform": "Platform",
+    "account": "Account",
+    "campaign": "Campaign",
+    "instructions": "Instructions",
+    "version": "Version {version}",
+    "submitted": "Submitted on",
+    "resubmitted": "Resubmitted on",
+    "times": "{count, plural, one {Resubmitted once} other {Resubmitted {shown} times}}"
+  },
+  "instructions": {
+    "summary": "The instructions this clip was submitted under (version {version})"
+  }
+}

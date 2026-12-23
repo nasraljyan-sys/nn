@@ -1,1 +1,31 @@
-{}
+{
+  "link": {
+    "newTab": "يُفتح في صفحة جديدة"
+  },
+  "time": {
+    "left": {
+      "days": "{count, plural, one {بقي يوم واحد} two {بقي يومان} few {بقيت {shown} أيام} many {بقي {shown} يوماً} other {بقي {shown} يوم}}",
+      "hours": "{count, plural, one {بقيت ساعة واحدة} two {بقيت ساعتان} few {بقيت {shown} ساعات} many {بقيت {shown} ساعة} other {بقيت {shown} ساعة}}",
+      "minutes": "{count, plural, one {بقيت دقيقة واحدة} two {بقيت دقيقتان} few {بقيت {shown} دقائق} many {بقيت {shown} دقيقة} other {بقيت {shown} دقيقة}}"
+    },
+    "passed": "انتهت المهلة",
+    "waited": {
+      "days": "{count, plural, one {ينتظر منذ يوم} two {ينتظر منذ يومين} few {ينتظر منذ {shown} أيام} many {ينتظر منذ {shown} يوماً} other {ينتظر منذ {shown} يوم}}",
+      "hours": "{count, plural, one {ينتظر منذ ساعة} two {ينتظر منذ ساعتين} few {ينتظر منذ {shown} ساعات} many {ينتظر منذ {shown} ساعة} other {ينتظر منذ {shown} ساعة}}",
+      "minutes": "{count, plural, one {ينتظر منذ دقيقة} two {ينتظر منذ دقيقتين} few {ينتظر منذ {shown} دقائق} many {ينتظر منذ {shown} دقيقة} other {ينتظر منذ {shown} دقيقة}}"
+    }
+  },
+  "facts": {
+    "platform": "المنصة",
+    "account": "الحساب",
+    "campaign": "الحملة",
+    "instructions": "التعليمات",
+    "version": "النسخة {version}",
+    "submitted": "سُلّم في",
+    "resubmitted": "أُعيد تسليمه في",
+    "times": "{count, plural, one {أُعيد تسليمه مرة واحدة} two {أُعيد تسليمه مرتين} few {أُعيد تسليمه {shown} مرات} many {أُعيد تسليمه {shown} مرة} other {أُعيد تسليمه {shown} مرة}}"
+  },
+  "instructions": {
+    "summary": "التعليمات التي سُلّم المقطع وفقها (النسخة {version})"
+  }
+}

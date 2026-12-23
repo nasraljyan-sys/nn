@@ -9,7 +9,7 @@ import { FreeText, LongText } from './long-text';
 type Version = TermsVersion | ClipperTerms;
 
 /** One version, whole: when it was published, what changed, its text and what it asks of a clip. */
-async function VersionBody({ version, locale }: { version: Version; locale: Locale }) {
+export async function VersionBody({ version, locale }: { version: Version; locale: Locale }) {
   const t = await getTranslations('campaignParts.instructions');
   const { hashtags, disclosure } = version.requirements;
   return (
