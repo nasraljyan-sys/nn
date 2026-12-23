@@ -149,12 +149,16 @@ export async function setSetting(key: string, value: unknown): Promise<unknown> 
   return rows[0]?.value;
 }
 
-import { readFileSync } from 'node:fs';
-import type arMessages from '../../lib/i18n/messages/ar.json';
+import { readdirSync, readFileSync } from 'node:fs';
+import type { messages } from '../../lib/i18n/messages';
 
-type Messages = typeof arMessages;
-const load = (locale: string): Messages =>
-  JSON.parse(readFileSync(path.join(import.meta.dirname, '..', '..', 'lib', 'i18n', 'messages', `${locale}.json`), 'utf8')) as Messages;
+type Messages = (typeof messages)['ar'];
+/** Every section file of a language (lib/i18n/messages/<locale>/<section>.json), keyed by section. */
+function load(locale: string): Messages {
+  const dir = path.join(import.meta.dirname, '..', '..', 'lib', 'i18n', 'messages', locale);
+  const sections = readdirSync(dir).filter((name) => name.endsWith('.json'));
+  return Object.fromEntries(sections.map((name) => [name.slice(0, -5), JSON.parse(readFileSync(path.join(dir, name), 'utf8'))])) as Messages;
+}
 
 /** The interface texts themselves, so a test never repeats a sentence that may be reworded. */
 export const ar = load('ar');

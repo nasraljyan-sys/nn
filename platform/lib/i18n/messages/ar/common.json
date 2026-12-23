@@ -1,0 +1,32 @@
+{
+  "brand": "Clip Mode",
+  "skipToContent": "تخطَّ إلى المحتوى",
+  "demoData": "بيانات تجريبية",
+  "simulated": "محاكاة",
+  "currency": "ر.س",
+  "switchLanguage": "English",
+  "optional": "اختياري",
+  "of": "من",
+  "close": "إغلاق",
+  "cancel": "إلغاء",
+  "sending": "يُرسَل…",
+  "saving": "يُحفَظ…",
+  "loading": "يُحمَّل…",
+  "budget": {
+    "spent": "مصروف",
+    "reserved": "محجوز للمراجعة",
+    "remaining": "متبقٍ"
+  },
+  "source": {
+    "platform": "قراءة من المنصة",
+    "manual": "إدخال يدوي بإثبات"
+  },
+  "chart": {
+    "item": "العنصر",
+    "clip": "المقطع {n}",
+    "day": "اليوم {n}",
+    "value": "القيمة",
+    "approved": "معتمد",
+    "review": "قيد المراجعة"
+  }
+}

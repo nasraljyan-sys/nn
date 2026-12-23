@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
-import ar from '@/lib/i18n/messages/ar.json';
-import en from '@/lib/i18n/messages/en.json';
+import { messages } from '@/lib/i18n/messages';
 import type { SessionContext } from '@/lib/auth/context';
 
 vi.mock('server-only', () => ({}));
 const { allSections, navOf, plannedKeys, plannedSection } = await import('@/lib/panel/nav');
 
+const { ar, en } = messages;
 const panels = ['admin', 'brand', 'clipper'] as const;
 type Texts = Record<string, { nav?: string; what?: string }>;
 
@@ -14,14 +14,14 @@ const context = (change: Partial<SessionContext>): SessionContext =>
 
 describe('dashboard navigation', () => {
   it('has a name for every section, and a description for every section not built yet, in both languages', () => {
-    for (const messages of [ar, en]) {
+    for (const language of [ar, en]) {
       for (const panel of panels) {
-        const texts = messages.panel[panel].sections as Texts;
+        const texts = language.panel[panel].sections as Texts;
         for (const item of allSections(panel)) {
           const key = item.key || 'home';
           expect(texts[key]?.nav, `${panel}.${key}.nav`).toBeTruthy();
           if (!item.built && item.key) expect(texts[key]?.what, `${panel}.${key}.what`).toBeTruthy();
-          if (item.module) expect((messages.panel.modules as Record<string, string>)[String(item.module)], `module ${item.module}`).toBeTruthy();
+          if (item.module) expect((language.panel.modules as Record<string, string>)[String(item.module)], `module ${item.module}`).toBeTruthy();
         }
       }
     }

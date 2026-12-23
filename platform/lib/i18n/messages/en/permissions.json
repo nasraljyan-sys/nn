@@ -1,0 +1,18 @@
+{
+  "request_campaign": {
+    "label": "Request campaigns",
+    "hint": "Creates and edits campaign requests."
+  },
+  "review_clips": {
+    "label": "Review clips",
+    "hint": "Gives the brand's opinion on submitted clips."
+  },
+  "view_billing": {
+    "label": "Invoices and payments",
+    "hint": "Sees invoices and the funding record."
+  },
+  "manage_team": {
+    "label": "Invite members",
+    "hint": "Invites new members with no more permissions than their own."
+  }
+}

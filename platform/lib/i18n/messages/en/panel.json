@@ -1,0 +1,214 @@
+{
+  "navLabel": "Main navigation",
+  "account": "My account",
+  "signOut": "Sign out",
+  "greeting": "Hello {name}",
+  "yourRoles": "Your roles",
+  "admin": {
+    "nav": "Admin",
+    "eyebrow": "Admin dashboard",
+    "sections": {
+      "home": {
+        "nav": "Operations room"
+      },
+      "requests": {
+        "nav": "Incoming requests"
+      },
+      "clients": {
+        "nav": "Clients",
+        "what": "Advertiser organisations: their details, teams and campaigns, and creating a client and running their campaign on their behalf."
+      },
+      "campaigns": {
+        "nav": "Campaigns",
+        "what": "All campaigns and their states: reviewing the request, writing the terms, approval, opening, pausing, closing."
+      },
+      "clippers": {
+        "nav": "Clippers",
+        "what": "Applications and their decisions, and each clipper’s file, accounts and status."
+      },
+      "review": {
+        "nav": "Review queue",
+        "what": "Submitted clips awaiting a decision: accept, request an edit, or reject with a reason."
+      },
+      "views": {
+        "nav": "Views",
+        "what": "Entering view readings with their proof, and approving them."
+      },
+      "flags": {
+        "nav": "Flags",
+        "what": "Flags raised by unusual numbers, and what was decided on each."
+      },
+      "appeals": {
+        "nav": "Appeals",
+        "what": "Clippers’ appeals against rejections and reversals, and the decision on each."
+      },
+      "rewards": {
+        "nav": "Rewards",
+        "what": "What was counted for each clip: held, released and reversed."
+      },
+      "withdrawals": {
+        "nav": "Withdrawals",
+        "what": "Withdrawal requests: prepared and approved by two different people. All amounts are simulated until a payment provider is approved."
+      },
+      "ledger": {
+        "nav": "Ledger",
+        "what": "Every entry, never editable, with export and reconciliation."
+      },
+      "reports": {
+        "nav": "Reports",
+        "what": "Campaign reports and each campaign’s final report."
+      },
+      "content": {
+        "nav": "Content",
+        "what": "Training centre material and the FAQ."
+      },
+      "support": {
+        "nav": "Support",
+        "what": "Support tickets from advertisers and clippers."
+      },
+      "team": {
+        "nav": "Team"
+      },
+      "settings": {
+        "nav": "Settings",
+        "what": "Agency settings: limits, time windows and percentages, with every change recorded."
+      },
+      "audit": {
+        "nav": "Audit log",
+        "what": "Who did what and when, for every sensitive action."
+      }
+    },
+    "home": {
+      "title": "Operations room",
+      "stageRequests": "New incoming requests",
+      "stageNone": "Nothing is waiting for you in what has been built so far.",
+      "openRequests": "Open the requests",
+      "emptyTitle": "The monitoring board is built in the “Admin dashboard” module",
+      "emptyBody": "Working now: requests from the site, the agency team and its roles, and your account. Every other section in the menu opens a page saying what will appear there and when."
+    }
+  },
+  "brand": {
+    "nav": "Advertiser",
+    "eyebrow": "Advertiser dashboard · {org}",
+    "sections": {
+      "home": {
+        "nav": "Overview"
+      },
+      "campaigns": {
+        "nav": "Campaigns",
+        "what": "Requesting a new campaign, and following your campaigns, their states and budgets."
+      },
+      "clips": {
+        "nav": "Clips",
+        "what": "Your campaigns’ clips, their status and approved views, and your own decision on them if that permission is on."
+      },
+      "reports": {
+        "nav": "Reports",
+        "what": "Each campaign’s performance day by day, and its final report."
+      },
+      "billing": {
+        "nav": "Billing",
+        "what": "Your invoices, what was funded and what was settled. All amounts are simulated until a payment provider is approved."
+      },
+      "messages": {
+        "nav": "Messages",
+        "what": "Your conversation with your campaign manager."
+      },
+      "notifications": {
+        "nav": "Notifications",
+        "what": "What needs your attention: decisions, status changes and budget alerts."
+      },
+      "team": {
+        "nav": "Account and team"
+      }
+    },
+    "home": {
+      "title": "Overview",
+      "stageLead": "No campaigns yet. When your first one starts, what was paid out of its budget and its approved views appear here.",
+      "emptyTitle": "Start by requesting a campaign",
+      "emptyBody": "Requesting a campaign from inside the dashboard is built in the “Campaigns” module. Until then, send your request through the site form and it reaches the campaign manager.",
+      "emptyAction": "Request a campaign"
+    }
+  },
+  "clipper": {
+    "nav": "Clipper",
+    "eyebrow": "Clipper dashboard",
+    "status": {
+      "applied": "Application under review",
+      "approved": "Accepted into the network",
+      "suspended": "Temporarily on hold",
+      "banned": "Banned"
+    },
+    "statusLead": {
+      "applied": "The agency team is reviewing your application. The decision will show here.",
+      "approved": "You can join campaigns when they open.",
+      "suspended": "You cannot join new campaigns right now. Contact the agency.",
+      "banned": "Your network account is closed. Contact the agency if you think this is a mistake."
+    },
+    "sections": {
+      "home": {
+        "nav": "Home"
+      },
+      "application": {
+        "nav": "Application"
+      },
+      "campaigns": {
+        "nav": "Open campaigns",
+        "what": "Campaigns open to you, with their terms and rate, and joining them."
+      },
+      "clips": {
+        "nav": "My clips",
+        "what": "Submitting a clip’s link, and following its decision, views and reward."
+      },
+      "earnings": {
+        "nav": "Earnings",
+        "what": "Available to withdraw, pending, and the rewards log."
+      },
+      "withdrawals": {
+        "nav": "Withdrawals",
+        "what": "Requesting a withdrawal and following it. All amounts are simulated until a payment provider is approved."
+      },
+      "accounts": {
+        "nav": "My accounts",
+        "what": "Your platform accounts and their verification."
+      },
+      "learn": {
+        "nav": "Training centre",
+        "what": "Guides and examples of clips that get accepted."
+      },
+      "support": {
+        "nav": "Support",
+        "what": "Messaging the agency team and following your tickets."
+      },
+      "notifications": {
+        "nav": "Notifications",
+        "what": "Decisions on your clips and changes to your campaigns."
+      }
+    },
+    "home": {
+      "title": "Home",
+      "completeApplication": "Complete your application",
+      "editApplication": "Review your application",
+      "needApplication": "You have not completed your application yet. The team does not start reviewing before it is complete.",
+      "emptyTitle": "No open campaigns yet",
+      "emptyBody": "Campaigns, clip submission and earnings are built in the next modules. When a campaign opens to you, it appears here."
+    }
+  },
+  "menuOpen": "Menu",
+  "menuClose": "Close menu",
+  "planned": {
+    "chip": "Not built yet",
+    "title": "This section is built in the “{module}” module",
+    "will": "What will appear here",
+    "back": "Back to home"
+  },
+  "modules": {
+    "4": "Campaigns",
+    "5": "Clip review",
+    "6": "Views and rewards",
+    "7": "Advertiser and clipper dashboards",
+    "8": "Admin dashboard",
+    "9": "Ledger and reports",
+    "10": "Notifications and support"
+  }
+}

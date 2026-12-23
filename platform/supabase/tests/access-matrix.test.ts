@@ -15,7 +15,7 @@ beforeAll(async () => {
   // The matrix describes every row in the database, so it starts from an empty one: other
   // test files commit rows of their own (the concurrency tests have to), and the order in
   // which files run is not fixed.
-  await resetDatabase('clipmode_test');
+  await resetDatabase();
   db = await getPool().connect();
   await db.query('begin');
   world = await buildWorld(db);

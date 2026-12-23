@@ -88,7 +88,7 @@ components/charts/    أعمدة المقاطع وبقية الرسوم
 lib/services/         commands/ و queries/
 lib/adapters/         platform/ payment/ notifier/
 lib/auth/             الجلسة والصلاحيات
-lib/i18n/             ar.json · en.json
+lib/i18n/             messages/ar/<القسم>.json · messages/en/<القسم>.json
 supabase/migrations/  ترحيلات SQL مرقّمة
 supabase/tests/       اختبارات القاعدة (RLS، الدفتر، التزامن)
 tests/unit/  tests/e2e/

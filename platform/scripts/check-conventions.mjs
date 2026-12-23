@@ -4,11 +4,13 @@
 //   1. logical CSS only — no physical left/right, so one stylesheet serves RTL and LTR
 //   2. no colour literal outside app/globals.css — design tokens only
 //   3. no Arabic text inside components — every string lives in the message files
-//   4. Arabic and English message files have exactly the same keys
+//   4. Arabic and English message files hold the same sections and exactly the same keys,
+//      and the typed list of sections (lib/i18n/messages/index.ts) is up to date
 
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { indexFile, messagesDir, renderIndex, sectionsOf } from './i18n-index.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const sourceDirs = ['app', 'components', 'lib'];
@@ -56,11 +58,30 @@ function keysOf(value, prefix = '') {
     child && typeof child === 'object' ? keysOf(child, `${prefix}${key}.`) : [`${prefix}${key}`],
   );
 }
-const messagesDir = path.join(root, 'lib', 'i18n', 'messages');
-const ar = new Set(keysOf(JSON.parse(await readFile(path.join(messagesDir, 'ar.json'), 'utf8'))));
-const en = new Set(keysOf(JSON.parse(await readFile(path.join(messagesDir, 'en.json'), 'utf8'))));
-for (const key of ar) if (!en.has(key)) problems.push(`messages  "${key}" is missing in en.json`);
-for (const key of en) if (!ar.has(key)) problems.push(`messages  "${key}" is missing in ar.json`);
+/** Every key of a language, as "section.path.to.key", read from its section files. */
+async function messageKeys(locale) {
+  const keys = new Set();
+  for (const section of await sectionsOf(locale)) {
+    const file = path.join(messagesDir, locale, `${section}.json`);
+    try {
+      for (const key of keysOf(JSON.parse(await readFile(file, 'utf8')), `${section}.`)) keys.add(key);
+    } catch (error) {
+      problems.push(`messages  ${locale}/${section}.json cannot be read: ${error.message}`);
+    }
+  }
+  return keys;
+}
+const ar = await messageKeys('ar');
+const en = await messageKeys('en');
+for (const key of ar) if (!en.has(key)) problems.push(`messages  "${key}" is missing in English (en/${key.split('.')[0]}.json)`);
+for (const key of en) if (!ar.has(key)) problems.push(`messages  "${key}" is missing in Arabic (ar/${key.split('.')[0]}.json)`);
+try {
+  if ((await readFile(indexFile, 'utf8').catch(() => '')) !== (await renderIndex())) {
+    problems.push('messages  lib/i18n/messages/index.ts is out of date — run: npm run i18n:index');
+  }
+} catch (error) {
+  problems.push(`messages  ${error.message}`);
+}
 
 if (problems.length > 0) {
   console.error(`${problems.length} convention problem(s):\n` + problems.map((p) => `  ${p}`).join('\n'));

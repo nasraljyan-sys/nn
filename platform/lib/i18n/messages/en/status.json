@@ -1,0 +1,15 @@
+{
+  "approved": "Approved",
+  "review": "Under review",
+  "accepted": "Accepted",
+  "needsEdit": "Needs an edit",
+  "rejected": "Rejected",
+  "active": "Active",
+  "draft": "Draft",
+  "paused": "Paused",
+  "settled": "Settled",
+  "new": "New",
+  "in_progress": "In progress",
+  "closed": "Closed",
+  "pending": "Awaiting a decision"
+}

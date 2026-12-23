@@ -31,6 +31,14 @@ export function adminUrl() {
   return url;
 }
 
+/**
+ * The database the test run uses. Set TEST_DATABASE_NAME (ending in _test) to run a second
+ * `npm run test:db` beside another one on the same server without the two wiping each other.
+ */
+export function testDatabaseName() {
+  return process.env.TEST_DATABASE_NAME ?? 'clipmode_test';
+}
+
 export function databaseUrl(name) {
   const url = new URL(adminUrl());
   url.pathname = `/${name}`;
@@ -59,7 +67,7 @@ export async function listMigrations() {
 }
 
 /** Drops and recreates `name`, then applies the Supabase shim (if needed) and every migration. */
-export async function resetDatabase(name = process.env.TEST_DATABASE_NAME ?? 'clipmode_test', { seed = false } = {}) {
+export async function resetDatabase(name = testDatabaseName(), { seed = false } = {}) {
   assertDisposable(name);
   await withClient(adminUrl(), async (admin) => {
     await admin.query(`drop database if exists ${name} with (force)`);
@@ -97,7 +105,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.error('usage: node scripts/db.mjs <reset|seed>');
     process.exit(2);
   }
-  const name = process.env.TEST_DATABASE_NAME ?? (command === 'seed' ? 'clipmode_dev' : 'clipmode_test');
+  const name = command === 'seed' ? (process.env.TEST_DATABASE_NAME ?? 'clipmode_dev') : testDatabaseName();
   const url = await resetDatabase(name, { seed: command === 'seed' });
   const shown = new URL(url);
   shown.password = '***';

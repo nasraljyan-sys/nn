@@ -1,6 +1,6 @@
 import pg from 'pg';
 import { randomUUID } from 'node:crypto';
-import { databaseUrl } from '../../scripts/db.mjs';
+import { databaseUrl, testDatabaseName } from '../../scripts/db.mjs';
 
 // bigint columns (money, views) come back as strings by default; the suite compares numbers.
 pg.types.setTypeParser(20, (value) => Number(value));
@@ -10,7 +10,7 @@ export type Db = pg.PoolClient | pg.Client;
 let pool: pg.Pool | undefined;
 
 export function getPool(): pg.Pool {
-  pool ??= new pg.Pool({ connectionString: databaseUrl('clipmode_test'), max: 60 });
+  pool ??= new pg.Pool({ connectionString: databaseUrl(testDatabaseName()), max: 60 });
   return pool;
 }
 

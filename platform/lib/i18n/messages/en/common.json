@@ -1,0 +1,32 @@
+{
+  "brand": "Clip Mode",
+  "skipToContent": "Skip to content",
+  "demoData": "Demo data",
+  "simulated": "Simulated",
+  "currency": "SAR",
+  "switchLanguage": "العربية",
+  "optional": "optional",
+  "of": "of",
+  "close": "Close",
+  "cancel": "Cancel",
+  "sending": "Sending…",
+  "saving": "Saving…",
+  "loading": "Loading…",
+  "budget": {
+    "spent": "Spent",
+    "reserved": "Held for review",
+    "remaining": "Remaining"
+  },
+  "source": {
+    "platform": "Read from the platform",
+    "manual": "Entered by hand, with proof"
+  },
+  "chart": {
+    "item": "Item",
+    "clip": "Clip {n}",
+    "day": "Day {n}",
+    "value": "Value",
+    "approved": "Approved",
+    "review": "Under review"
+  }
+}

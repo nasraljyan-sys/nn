@@ -1,0 +1,23 @@
+{
+  "VALIDATION_FAILED": "Something in the form is wrong. Check the fields and send again.",
+  "UNAUTHENTICATED": "Your session ended or you are not signed in. Sign in and try again.",
+  "FORBIDDEN": "Your permissions do not allow this. Ask the account owner.",
+  "NOT_FOUND": "This item does not exist or you cannot access it.",
+  "RATE_LIMITED": "Too many attempts. Wait {minutes} min, then try again.",
+  "INTERNAL": "We could not complete this on our side. Try again shortly.",
+  "INVALID_CREDENTIALS": "The email or password is not right. Check them, or reset your password.",
+  "WEAK_PASSWORD": "The password is too short or too common. Choose at least 12 characters.",
+  "SAME_PASSWORD": "This is your current password. Choose a different one.",
+  "EMAIL_NOT_CONFIRMED": "Your email is not confirmed yet. Open the confirmation link we sent you.",
+  "SIGNUP_CLOSED": "Sign-up through this door is closed for now. Joining is by invitation only.",
+  "INVALID_CODE": "The code is wrong or expired. Enter the code your app shows right now.",
+  "LINK_INVALID": "The link expired or was already used. Ask for a new one.",
+  "REAUTH_REQUIRED": "This change needs you to confirm your identity again. Confirm it, then retry.",
+  "INVITE_INVALID": "The invitation expired, was withdrawn or was used. Ask for a new one.",
+  "INVITE_EMAIL_MISMATCH": "The invitation was sent to another email. Sign in with the invited account.",
+  "ALREADY_MEMBER": "This person is already on the team.",
+  "LAST_OWNER": "A team cannot be left without an owner. Appoint another owner first.",
+  "ROLE_ORG_MISMATCH": "This role does not fit this team. Choose a role from the list.",
+  "CLIPPER_CANNOT_BE_STAFF": "This email belongs to a clipper, and nobody can be both a clipper and agency staff. Use another email.",
+  "STAFF_CANNOT_BE_CLIPPER": "Agency team members cannot register as clippers."
+}

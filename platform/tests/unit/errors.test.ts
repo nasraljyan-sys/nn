@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { errorCodeOf, errorCodes } from '@/lib/errors';
-import ar from '@/lib/i18n/messages/ar.json';
-import en from '@/lib/i18n/messages/en.json';
+import { messages } from '@/lib/i18n/messages';
+
+const { ar, en } = messages;
 
 describe('error codes', () => {
   it('recognises the codes the database raises', () => {
