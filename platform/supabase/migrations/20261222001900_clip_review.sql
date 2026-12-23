@@ -48,10 +48,12 @@ language sql stable security definer set search_path = '' as $$
 $$;
 
 -- The reason code of the agency's latest decision (null for an acceptance, and while none).
+-- Only the decisions of a review count: a suspension's or a reinstatement's reason is internal.
 create function internal.clip_reason(p_clip uuid) returns text
 language sql stable security definer set search_path = '' as $$
   select r.reason_code from public.clip_reviews r
    where r.clip_id = p_clip and r.reviewer_side = 'agency'
+     and r.decision in ('approve', 'request_changes', 'reject')
    order by r.at desc, r.id desc
    limit 1
 $$;
@@ -206,6 +208,15 @@ begin
     perform internal.fail('NOT_FOUND');
   end if;
   if not authz.brand_campaign_with(v_campaign, 'review_clips') then
+    perform internal.fail('FORBIDDEN');
+  end if;
+  -- The client's word is not taken from someone with a stake on the other side, member or not:
+  -- agency staff, who decide (asked whatever the strength of the session, so that skipping the
+  -- second step does not turn a reviewer into the client), and whoever takes or took part in
+  -- this campaign as a clipper — on their own clip or on a competitor's.
+  if cardinality(authz._agency_roles_raw()) > 0
+     or authz.clipper_in_campaign(v_campaign)
+     or exists (select 1 from public.clips k where k.campaign_id = v_campaign and k.clipper_id = authz.uid()) then
     perform internal.fail('FORBIDDEN');
   end if;
   if not v_asks then
@@ -439,7 +450,8 @@ $$;
 -- included: the client's list carries all it may know.
 --
 -- The clipper gets the agency's decisions with their reasons and notes, never who took them,
--- and nothing of the client's opinion. The instructions are those of the clip's own version,
+-- nothing of the client's opinion, and no suspension or reinstatement, whose note is the
+-- agency's own. The instructions are those of the clip's own version,
 -- with the columns a clipper may read (never the commercial terms).
 create function public.clip_detail(p_clip uuid) returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
@@ -497,7 +509,8 @@ begin
         from public.clip_reviews r
         left join public.rejection_reasons x on x.code = r.reason_code
         left join public.profiles w on w.id = r.reviewer_id
-       where r.clip_id = v_clip.id and (v_agency or r.reviewer_side = 'agency')), '[]'::jsonb));
+       where r.clip_id = v_clip.id and (v_agency
+              or (r.reviewer_side = 'agency' and r.decision in ('approve', 'request_changes', 'reject')))), '[]'::jsonb));
 
   if not v_agency then
     -- A clipper cannot read the settings, and should not work out alone whether the time to

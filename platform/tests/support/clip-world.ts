@@ -29,7 +29,7 @@ export function sampleLink(platform: Platform, handle = 'invented.account'): str
     case 'instagram':
       return `https://www.instagram.com/reel/${unique().slice(0, 11)}/`;
     case 'youtube':
-      return `https://www.youtube.com/shorts/${unique().slice(0, 11)}`;
+      return `https://www.youtube.com/shorts/${unique().slice(0, 10)}A`;
     case 'snapchat':
       return `https://www.snapchat.com/spotlight/${unique()}`;
     case 'x':

@@ -41,7 +41,7 @@ const TT2 = '7301234567890123457';
 const IG = 'C1aBcDeFgHi';
 const IG2 = 'c1aBcDeFgHi';
 const YT = 'Zx9-Kq_7TbA';
-const YT2 = 'Zx9-Kq_7Tba';
+const YT2 = 'zx9-Kq_7TbA';
 const SC = 'W7_EDlXWTBiXAEEniNoMPwAAYabcdefgh';
 const SC2 = 'w7_edlxwtbixaeeninompwaayabcdefgh';
 const XP = '1735939200123456789';
@@ -255,4 +255,14 @@ export const clipLinks: ClipLink[] = [
   { id: 'L148', input: `https://www.tiktok.com#/@a/video/${TT}`, expect: invalid('the clip is only a fragment') },
   { id: 'L149', input: '<script>alert(1)</script>', expect: unsupported('markup, not an address') },
   { id: 'L150', input: `${tiktok}"onmouseover="x`, expect: invalid('something after the id') },
+
+  // ── YouTube: the last character of an id carries four bits, so only sixteen can end one.
+  // A neighbour of a real id could be the same video under another key: refused, not repaired.
+  { id: 'L151', input: `https://www.youtube.com/watch?v=${YT.slice(0, 10)}B`, expect: invalid('no id ends in this character') },
+  { id: 'L152', input: `https://youtu.be/${YT.slice(0, 10)}C`, expect: invalid('no id ends in this character') },
+  { id: 'L153', input: `https://www.youtube.com/shorts/${YT.slice(0, 10)}D`, expect: invalid('no id ends in this character') },
+  { id: 'L154', input: `https://www.youtube.com/embed/${YT.slice(0, 10)}_`, expect: invalid('no id ends in this character') },
+  ...[...'EIMQUYcgkosw048'].map((last, i): ClipLink => ({
+    id: `L${155 + i}`, input: `https://youtu.be/${YT.slice(0, 10)}${last}`, expect: clip('Y' + last, 'youtube', YT.slice(0, 10) + last)(),
+  })),
 ];

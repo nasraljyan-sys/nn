@@ -479,6 +479,35 @@ describe('BR-3.7 · the client\'s opinion', () => {
     });
   });
 
+  it('BR-3.7 the client\'s opinion is never written by someone with a stake on the other side: not by a clipper of that campaign, on their own clip or on another\'s, nor by agency staff — though they are members of the client who review clips', async () => {
+    await inWorld(async (db, world) => {
+      const { submit } = await scene(db, world);
+      const campaign = world.campaigns.A;
+      await askForOpinion(db, campaign);
+      const clip = await submit();
+      const joinClient = (who: 'clipperX' | 'clipperY' | 'reviewer') =>
+        db.query(`insert into public.memberships (user_id, org_id, roles, permissions) values ($1, $2, '{brand_member}', '{"review_clips": true}')`, [world.users[who], world.orgs.A]);
+      const opinion = (who: Who, on = clip) => call(db, world, who, OPINION, [on, 'approve', null, null]);
+      for (const who of ['clipperX', 'clipperY', 'reviewer'] as const) await joinClient(who);
+
+      expect(await opinion('clipperX')).toEqual(fails('FORBIDDEN'));   // their own clip
+      // A clipper who has nothing to do with this campaign is a member like any other …
+      expect(await opinion('clipperY')).toEqual(OK);
+      // … until they take part in it: a competitor's clip is not theirs to judge, even after they left.
+      await db.query(`insert into public.campaign_participants (campaign_id, clipper_id, accepted_terms_version) values ($1, $2, 1)`, [campaign, world.users.clipperY]);
+      expect(await opinion('clipperY')).toEqual(fails('FORBIDDEN'));
+      for (const status of ['left', 'removed']) {
+        await db.query('update public.campaign_participants set status = $3::public.participant_status where campaign_id = $1 and clipper_id = $2', [campaign, world.users.clipperY, status]);
+        expect(await opinion('clipperY'), status).toEqual(fails('FORBIDDEN'));
+      }
+      // Agency staff, with the second step and without it: skipping it must not turn a reviewer into the client.
+      expect(await opinion('reviewer')).toEqual(fails('FORBIDDEN'));
+      expect(await callAs(db, world.users.reviewer, { aal: 'aal1' }, OPINION, [clip, 'approve', null, null])).toEqual(fails('FORBIDDEN'));
+      expect(await opinion('ownerA')).toEqual(OK);
+      expect((await reviewsOf(db, clip)).map((r) => r.reviewer_id)).toEqual([world.users.clipperY, world.users.ownerA]);
+    });
+  });
+
   it('BR-3.7 the agency\'s decision stands whatever the client said, both stay on record, and an opinion is taken only until the agency decides', async () => {
     await inWorld(async (db, world) => {
       const { submit } = await scene(db, world);
@@ -751,6 +780,27 @@ describe('who reads what of a clip', () => {
     });
   });
 
+  it('BR-3.9 a suspension or a reinstatement on record reaches neither the clipper nor the client: not its note, not its row, not its reason', async () => {
+    await inWorld(async (db, world) => {
+      const { submit } = await scene(db, world);
+      const clip = await submit();
+      await run(db, world, 'reviewer', REVIEW, [clip, 'approve', null, 'Well cut.']);
+      const secret = 'internal: views from a bot farm';
+      for (const decision of ['suspend', 'reinstate']) {
+        await db.query(`insert into public.clip_reviews (clip_id, reviewer_id, reviewer_side, decision, reason_code, note)
+                        values ($1, $2, 'agency', $3::public.review_decision, 'X1', $4)`, [clip, world.users.reviewer, decision, secret]);
+      }
+      const own = (await call<Detail>(db, world, 'clipperX', DETAIL, [clip]) as { value: Detail }).value;
+      expect(own.rounds).toEqual([expect.objectContaining({ decision: 'approve', note: 'Well cut.' })]);
+      expect(JSON.stringify(own)).not.toContain(secret);
+      const [mine] = (await readAs<Listed>(db, world, 'clipperX', MINE, ['all', null])).filter((r) => r.clip_id === clip);
+      const [theirs] = (await readAs<Listed>(db, world, 'ownerA', CLIENT, [world.orgs.A, 'all', null])).filter((r) => r.clip_id === clip);
+      expect([mine!.reason_code, theirs!.reason_code]).toEqual([null, null]);
+      const agency = (await call<Detail>(db, world, 'manager', DETAIL, [clip]) as { value: Detail }).value;
+      expect(agency.rounds.map((r) => r.decision)).toEqual(['approve', 'suspend', 'reinstate']);   // the people who review read all of it
+    });
+  });
+
   it('a clipper\'s list holds their own clips and no one else\'s, newest first, in any standing, also of a cancelled campaign; the counts agree', async () => {
     await inWorld(async (db, world) => {
       const { submit } = await scene(db, world);
@@ -913,7 +963,7 @@ describe('at the same moment', () => {
     made.campaigns.push(built.campaign);
     const ids: string[] = [];
     for (let i = 0; i < clips; i += 1) {
-      const sent = await alone<Submitted>(built.clipper, {}, SUBMIT, [built.campaign, built.account, `https://youtu.be/${randomUUID().replace(/-/g, '').slice(0, 11)}`]);
+      const sent = await alone<Submitted>(built.clipper, {}, SUBMIT, [built.campaign, built.account, `https://youtu.be/${randomUUID().replace(/-/g, '').slice(0, 10) + 'A'}`]);
       if (!sent.ok) throw new Error(`submit failed: ${sent.code}`);
       ids.push(sent.value.clip_id);
     }

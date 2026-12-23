@@ -94,7 +94,9 @@ declare
   c_handle constant text := '([A-Za-z0-9._-]{1,60})';
   c_tiktok constant text := '([1-9][0-9]{14,19})';
   c_instagram constant text := '([A-Za-z0-9_-]{8,40})';
-  c_youtube constant text := '([A-Za-z0-9_-]{11})';
+  -- 64 bits in 11 characters: the last one carries four, so sixteen characters can end an id.
+  -- Any other could be the same video under a second key; it is refused, never repaired.
+  c_youtube constant text := '([A-Za-z0-9_-]{10}[AEIMQUYcgkosw048])';
   c_snapchat constant text := '([A-Za-z0-9_-]{16,128})';
   c_x constant text := '([1-9][0-9]{0,18})';
 begin

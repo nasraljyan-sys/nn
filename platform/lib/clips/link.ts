@@ -15,7 +15,8 @@ import type { LinkProblem, LinkReading } from './types';
 const handle = '(?<handle>[A-Za-z0-9._-]{1,60})';
 const tiktokId = '(?<id>[1-9][0-9]{14,19})';
 const instagramId = '(?<id>[A-Za-z0-9_-]{8,40})';
-const youtubeId = '(?<id>[A-Za-z0-9_-]{11})';
+// The last character of an id carries four bits, so only sixteen characters can end one.
+const youtubeId = '(?<id>[A-Za-z0-9_-]{10}[AEIMQUYcgkosw048])';
 const snapchatId = '(?<id>[A-Za-z0-9_-]{16,128})';
 const xId = '(?<id>[1-9][0-9]{0,18})';
 

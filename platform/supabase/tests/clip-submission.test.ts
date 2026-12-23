@@ -116,7 +116,7 @@ async function stage(db: Db, world: World): Promise<Record<ClipLinkPlatform, str
 const accepted = (row: ClipLink): row is ClipLink & { input: string; expect: ClipLinkAccepted } => 'key' in row.expect;
 /** A TikTok clip of clipperX's verified account that nobody submitted yet. */
 const tiktokLink = (n: number) => `https://www.tiktok.com/@rayan.clips/video/73012345678${String(90_000_000 + n)}`;
-const youtubeId = () => randomUUID().replace(/-/g, '').slice(0, 11);
+const youtubeId = () => randomUUID().replace(/-/g, '').slice(0, 10) + 'A';
 const clipRow = <T>(db: Db, clip: string) => one<T>(db, 'select * from public.clips where id = $1', [clip]);
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -138,7 +138,7 @@ describe('BR-3.2 · the address of a clip', () => {
         }
       }
       expect(new Set(clips.values()).size).toBe(clips.size);
-      expect(clips.size).toBe(10);
+      expect(clips.size).toBe(25);   // ten clips in many forms, and one for every other character that can end a YouTube id
     });
   });
 
@@ -422,7 +422,7 @@ describe('BR-3.1 · submitting a clip', () => {
       expect(await call(db, world, 'clipperY', SUBMIT, [B, theirs, 'https://www.youtube.com/embed/Zx9-Kq_7TbA'])).toEqual(fails('CLIP_DUPLICATE'));
       expect(await call(db, world, 'clipperX', SUBMIT, [A, mine, 'https://www.youtube.com/shorts/Zx9-Kq_7TbA'])).toEqual(fails('CLIP_DUPLICATE'));
       // The same letters in another case are another clip on YouTube.
-      expect(await call(db, world, 'clipperY', SUBMIT, [B, theirs, 'https://www.youtube.com/shorts/Zx9-Kq_7Tba'])).toEqual(OK);
+      expect(await call(db, world, 'clipperY', SUBMIT, [B, theirs, 'https://www.youtube.com/shorts/zx9-Kq_7TbA'])).toEqual(OK);
     });
   });
 
