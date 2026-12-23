@@ -13,3 +13,5 @@ AGENTS.md
 supabase/.branches
 supabase/.temp
 /screenshots/
+# Throwaway specs written while looking at a screen during development; never committed.
+tests/e2e/zz-look-*.spec.ts

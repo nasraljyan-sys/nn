@@ -22,8 +22,11 @@ code that satisfies it. A test is never skipped, weakened or deleted to get a gr
 ### 2.1 Migrations
 
 - Files in `supabase/migrations/`, named `2026122200NNNN_what_it_adds.sql`, with the next
-  free number. **Forward only:** a migration that has been committed is never edited; a
-  correction is a new migration.
+  free number. **Forward only:** a migration is frozen when its module is closed (its report
+  is committed). Until then a module's own migrations may still be corrected in place,
+  because no shared database has received them; a migration of an earlier module is never
+  edited — a correction is a new migration. Nothing is ever edited once a hosted database
+  exists.
 - The whole schema already exists (migrations 0100–0800): tables for clips, view snapshots,
   the ledger, withdrawals, invoices, fraud flags, appeals, notifications, tickets, articles,
   settings, the audit log. A module usually adds *commands, policies, readers and
