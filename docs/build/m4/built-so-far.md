@@ -98,10 +98,76 @@ Nothing was committed, no package installed, no migration touched, no connector 
 - Extra files beyond the brief's list: lib/campaigns/command.ts (the steps all actions share), paging.ts and read.ts, plus unit tests for uploads, upkeep, paging, actions and the route.
 - agencyPerson also returns the authenticator secret, and every person carries a live session, so tests can call commands directly.
 
+## F2: shared campaign components and their gallery entries (Module 4) — finished
+
+All 24 components of the brief exist with its props, plus the nine icons, texts in both languages, a gallery entry for each and 32 unit tests. `npm run verify` passes.
+
+The uploader was used in a real browser on the dev server, signed in as the owner of a draft campaign:
+- MP4, PNG and PDF were sent, checked, added and listed. One was downloaded through /api/files with its Arabic name.
+- A .docx, a 21 MB PNG and HTML renamed to .png were each refused with their sentence. The number of stored objects did not change.
+- Cancel, a lost connection followed by a retry, the hourly limit and removing an item also worked.
+
+COMPONENTS (all in platform/components/campaigns/): file, props, how a page uses it.
+- status-chips.tsx: CampaignStatusChip {status}, ParticipantChip {status}, ClipperStatusChip {status}, ClientStatusChip {status}, FundingStateChip {state}. Put beside a title or in a table cell.
+- definition-list.tsx: DefinitionList {items: {label, value, note?, wide?}[], columns?: 1|2}. Any label/value block; wide takes the full row.
+- terms-list.tsx: RequestList {campaign, locale}; TermsList {campaign, show: 'agency'|'brand', locale}; ClipperTermsList {campaign, locale}. Put inside a Card. TermsList renders nothing before there are terms, so the page says so itself.
+- long-text.tsx: LongText {ar, en?, locale} for bodies; LocalText {ar, en?, locale} for a title or name inside a line; FreeText {text} for a reason or note written in one language.
+- instructions-view.tsx: InstructionsView {versions, current, accepted?, locale}. Pass campaignVersions(id), or the clipper's terms with accepted. Empty output means the page writes its own empty sentence.
+- content-uploader.tsx: ContentUploader {campaignId, rules, itemsLeft}. Pass uploadRules() when it is not null, and rules.max_items minus items.length. upload-row.tsx: UploadRow {name, size, state, percent?, percentText?, reason?, onCancel?, onRetry?, onDrop?}, display only.
+- link-form.tsx: LinkForm {campaignId, action?}. Put beside the uploader.
+- content-list.tsx: ContentList {items, can: {remove, toggle}, showVisibility, locale, empty}; ClipperContentList {items, locale, empty}. Pass campaignContent(id) or clipperContent(id).
+- file-link.tsx: FileLink {fileId, title, mime, sizeBytes, locale}. Any stored file.
+- activity-list.tsx: ActivityList {entries, locale}. Pass campaignTimeline(id, page), with a Pager under it.
+- amount.tsx: Amount {halalas, locale, simulated?, size?: 'inherit'|'stat'|'stage'}. Every amount of money.
+- pager.tsx: Pager {pathname, query, page, hasPrevious, hasNext, param?, anchor?}. For a second list on a page use param="activity" or param="people", with anchor set to the id of its card.
+- filter-links.tsx: FilterLinks {label, pathname, param, current, options, keep?}. Put above a list; keep holds the other filters.
+- reason-dialog.tsx: ReasonDialog {trigger, triggerVariant?, title, body?, reasonLabel, reasonHint?, confirm, pending, cancel, tone?, action, hidden}. Any act that needs a reason; safe inside DataTable rows.
+- command-button.tsx: CommandButton {action, hidden, label, pending, variant?, confirm?, done?}. For commands whose refusal lists what is missing.
+- missing-list.tsx: MissingList {title?, words}. Inside an Alert or a checklist.
+- day-field.tsx: DayField {name, label, defaultValue?, min?, hint?, error?, required?, id?}. Prefill with riyadhDayOf().
+- number-fields.tsx: PercentField and WholeNumberField, with Field's props without type.
+- percent-bar.tsx: PercentBar {label, percent, valueText, emptyText, tone?: 'on-surface'|'on-stage'}. Use tone="on-stage" inside Stage.
+- later-note.tsx: LaterNote {items}. At the foot of a page.
+- done-alert.tsx: DoneAlert {done, messages}. Pass query('done') from pageStart directly.
+- back-link.tsx: BackLink {href, label}. For PageHeader's action.
+- platform-marks.tsx: PlatformMarks {platforms}. Put in a card or table cell.
+- draft-form.tsx: DraftForm {mode, panel, locale, orgId?, clients?, selectedClient?, campaign?, action?}. Create with orgId or clients; edit with campaign.
+- fold.tsx: Fold {summary, children}. A block that starts closed at every width.
+- Helpers: use-answer.ts (useAnswer, useFirstError) for forms, address.ts (addressOf), type-names.ts, upload-steps.ts.
+
+**For other slices:**
+
+- No file outside this slice was changed.
+- All screens: import from '@/components/campaigns/<file>'. Everything marked async (chips, lists, Amount, Pager, FileLink, LaterNote, InstructionsView, PlatformMarks) is server-only; pass it to client components as children or props.
+- All screens: name or title pairs in two languages inside a line should use LocalText; text typed once should use FreeText.
+- ContentUploader: uploadRules() is null without a session, so do not render it then. It draws its own h3 heading, as LinkForm does, so put them in a Card with an h2.
+- Draft edit pages: pass DraftForm only the eight keys of DraftValues (exported from draft-form.tsx), never the whole campaign row, because the values travel to the browser.
+- The gallery's DraftForm uses stand-in actions. Creating and saving through createDraftAction and updateDraftAction from this form was not tried in a browser; the slice that builds those pages must do it.
+- U3b, settling: settleCampaignAction answers with returned_to_client. CommandButton can show it through done, but done is a function, so it needs a small client wrapper. If the page stops drawing the button after revalidation, the message disappears with it; prefer reading the amount from the activity or funding records.
+- CommandButton with confirm keeps showing its question after a success until the page stops drawing it. Pages should drop the button once the state has changed.
+- Pager has its own accessible labels for param 'activity' and 'people'; any other param uses the general one.
+- FilterLinks makes an element id from param, so do not use two filters with the same param on one page.
+- Browser tests: Chrome's file chooser opened from the keyboard needs the filechooser listener registered shortly before the key press, or the event is missed.
+- R1, for DEVELOPER-GUIDE section 4: add components/campaigns (names above), Fold versus Disclosure, useAnswer and useFirstError for forms, tests/unit/server-texts.ts (renderServer) for async server components, and the live gallery entry /dev/components?campaign=<id>.
+- The shared local database now holds a few test clients and campaigns from the browser checks, with unique example.test emails.
+
+**Deviations from the brief:**
+
+- Older instruction versions open in a new Fold component (the browser's own details element). components/ui/disclosure.tsx is a responsive menu whose button disappears on wide screens.
+- Hashtags use bdi instead of a fixed dir="ltr", so an Arabic tag keeps its # on the right and a Latin one on the left.
+- Optional props were added beyond the brief: DefinitionList item wide, Amount size, PercentBar tone, CommandButton done, DayField id, and action on LinkForm and DraftForm for the gallery's stand-ins. Every prop named in the brief is unchanged.
+- UploadRow is in its own file, upload-row.tsx, not exported from content-uploader.tsx.
+- Extra exports the brief did not list: LocalText, FreeText, Fold, useAnswer, useFirstError, addressOf and typeNameOf.
+- An empty file is refused in the browser as a type that is not accepted, because there are no bytes to recognise.
+- When one title is typed for several files, the uploader numbers it (Title 1, Title 2), and the field's hint says so.
+- The gallery's existing blue stage also shows PercentBar in its on-stage tone, rather than adding a second stage.
+
 ## Lead — changes made after the slices above, and standing notes
 
 - `next.config.ts` now sends `Referrer-Policy: no-referrer` for `/api/files/:id` (checked on the dev server: the route answers 303 with that header; ordinary pages keep `strict-origin-when-cross-origin`). **T2:** assert it in `tests/e2e/quality.spec.ts` next to the other security headers.
 - `lib/env.server.ts`: the comment now names the one case in which the browser talks to storage directly (a campaign file's upload).
 - The dev server is opened as `http://localhost:3100`, never `http://127.0.0.1:3100`.
-- Slices F1a and F1b are committed and pushed; my own runs of `npm run verify` (404 unit tests, 901 database tests, build) and `npm run test:stack` (1,583 tests) passed on them.
+- Slices F1a, F1b and F2 are committed and pushed; my own runs of `npm run verify` (436 unit tests, 901 database tests, build) passed on them, and `npm run test:stack` (1,583 tests) on F1b.
+- Numbers the interface writes are in Latin digits, and so is every number in invented sample text (gallery, look-specs, screenshots). What a person typed is shown as typed.
+- The screens are built in two batches: first U3a with U3b (the agency's campaign page), then U1, U2 and U4. A slice of the second batch finds the first batch's pages finished and committed.
 

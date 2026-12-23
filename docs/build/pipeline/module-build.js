@@ -100,7 +100,8 @@ Do the whole slice as the brief defines it, including its own tests and its defi
 
 const stages = [...new Set(slices.map((s) => s.stage))].sort((a, b) => a - b)
 // Reports of slices finished in earlier invocations (the lead runs the stages one invocation at a time and commits between them).
-const done = [...(A.earlier || [])]
+// reports of earlier runs passed inline (objects of the REPORT shape); anything else is ignored — builtSoFar is the usual way
+const done = [...(A.earlier || [])].filter((r) => r && typeof r === 'object' && typeof r.summary === 'string' && Array.isArray(r.not_done) && Array.isArray(r.for_other_slices))
 
 for (const stage of stages) {
   const group = slices.filter((s) => s.stage === stage)

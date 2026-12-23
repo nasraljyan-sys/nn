@@ -230,6 +230,63 @@ const shapes = {
       <path d="M12 7.5V12l3 2" />
     </>
   ),
+  download: (
+    <>
+      <path d="M12 4v12" />
+      <path d="m7 11 5 5 5-5" />
+      <path d="M5 20h14" />
+    </>
+  ),
+  external: (
+    <>
+      <path d="M13 5h6v6" />
+      <path d="m19 5-8.5 8.5" />
+      <path d="M17 14v5H5V7h5" />
+    </>
+  ),
+  plus: (
+    <>
+      <path d="M12 5v14" />
+      <path d="M5 12h14" />
+    </>
+  ),
+  calendar: (
+    <>
+      <rect x="4" y="5" width="16" height="15" rx="2.5" />
+      <path d="M4 10h16" />
+      <path d="M8.5 3v4" />
+      <path d="M15.5 3v4" />
+    </>
+  ),
+  pause: (
+    <>
+      <path d="M9 5v14" />
+      <path d="M15 5v14" />
+    </>
+  ),
+  play: <path d="M8 5v14l11-7L8 5Z" />,
+  bin: (
+    <>
+      <path d="M4.5 7h15" />
+      <path d="M9.5 7V4h5v3" />
+      <path d="m6.5 7 1 13h9l1-13" />
+      <path d="M10.5 11v5" />
+      <path d="M13.5 11v5" />
+    </>
+  ),
+  pencil: (
+    <>
+      <path d="m4 20 1-4.5L16.5 4 20 7.5 8.5 19 4 20Z" />
+      <path d="m14 6.5 3.5 3.5" />
+    </>
+  ),
+  lock: (
+    <>
+      <rect x="5" y="10.5" width="14" height="10" rx="2.5" />
+      <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
+      <path d="M12 14.5v2" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof shapes;

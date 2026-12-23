@@ -1,1 +1,135 @@
-{}
+{
+  "draft": {
+    "client": "Client",
+    "clientChoose": "Choose the client",
+    "titleAr": "Campaign title in Arabic",
+    "titleEn": "Title in English",
+    "objectiveHint": "What should a viewer learn or do?",
+    "audienceHint": "Who should it reach? For example age, city and interests.",
+    "categoryHint": "One or two words, for example: podcast.",
+    "platforms": "Platforms wanted",
+    "budgetHint": "A first estimate, reviewed before the campaign is approved.",
+    "needs": "The Arabic title and one platform are enough to save. Before sending for review, the campaign also needs its objective, the requested budget and at least one item of raw footage: a file or a link.",
+    "create": "Save the draft",
+    "save": "Save changes",
+    "saved": "Your changes were saved."
+  },
+  "upload": {
+    "heading": "Upload files",
+    "accepted": "Accepted:",
+    "separator": ", ",
+    "limits": {
+      "video": "Video ({types}) up to {size}",
+      "image": "Images ({types}) up to {size}",
+      "document": "Documents ({types}) up to {size}"
+    },
+    "left": "{count, plural, one {There is room for one more item in the campaign's content.} other {There is room for {shown} more items in the campaign's content.}}",
+    "linkAdvice": "Long footage is better added as a link: a file is sent in one go, and if the connection drops it starts again.",
+    "kind": "Content type",
+    "kindChoose": "Choose the type",
+    "title": "Title",
+    "titleHint": "If you leave it empty, the file's name is shown. If you choose several files, a number is added to the title.",
+    "files": "Files",
+    "noFile": "Choose at least one file.",
+    "submit": "Upload",
+    "list": "The files you chose",
+    "stay": "Stay on this page until the upload is complete.",
+    "progress": "Upload progress of {name}",
+    "state": {
+      "waiting": "Waiting its turn",
+      "sending": "Uploading",
+      "checking": "Checking its type and size",
+      "added": "Added to the content",
+      "refused": "Not added",
+      "cancelled": "Upload cancelled"
+    },
+    "say": {
+      "sending": "Uploading the file {name}.",
+      "checking": "The file {name} was sent. Checking its type and size.",
+      "added": "The file {name} was added to the content.",
+      "refused": "The file {name} was not added. {reason}",
+      "cancelled": "The upload of the file {name} was cancelled."
+    },
+    "cancel": "Cancel the upload",
+    "drop": "Take it off the list",
+    "retry": "Try again",
+    "resume": "Continue with the rest"
+  },
+  "link": {
+    "heading": "Add a link",
+    "lead": "For example a file in a storage service or a published episode. Make sure whoever gets the link can open it.",
+    "url": "Link",
+    "titleHint": "If you leave it empty, only the link is shown.",
+    "submit": "Add the link",
+    "pending": "Adding…",
+    "added": "The link was added to the content."
+  },
+  "content": {
+    "untitled": "Untitled",
+    "addedBy": "Added by <name>{person}</name> ({side})",
+    "addedBySide": "Added by: {side}",
+    "open": "Open the link",
+    "newTab": "opens in a new page",
+    "visible": "Available to clippers",
+    "hidden": "Hidden from clippers",
+    "show": "Make available to clippers",
+    "hide": "Hide from clippers",
+    "remove": "Remove",
+    "removing": "Removing…",
+    "removeAsk": "Remove this item from the campaign's content? This cannot be undone.",
+    "removeYes": "Remove the item",
+    "removeNo": "Keep it"
+  },
+  "file": {
+    "download": "Download the file",
+    "unknownType": "File"
+  },
+  "terms": {
+    "feeMinimum": "With a minimum of <amount></amount>",
+    "noCondition": "No condition"
+  },
+  "instructions": {
+    "version": "Version {version}",
+    "current": "In force now",
+    "published": "Published on {date}",
+    "changeNote": "What changed in this version",
+    "hashtags": "Required hashtags",
+    "disclosure": "Disclosure",
+    "disclosureText": "The clip must disclose that it is an advertisement.",
+    "accepted": "You accepted version {version}.",
+    "acceptedOlder": "You accepted version {version}; a newer version has been published since.",
+    "older": "Earlier versions"
+  },
+  "activity": {
+    "to": "to",
+    "empty": "No steps recorded yet."
+  },
+  "pager": {
+    "label": "Pages of the list",
+    "activity": "Pages of the campaign's history",
+    "people": "Pages of clippers",
+    "page": "Page {page}",
+    "previous": "Previous",
+    "next": "Next"
+  },
+  "day": {
+    "riyadh": "Days are counted in Riyadh time."
+  },
+  "amount": {
+    "notSet": "Not set"
+  },
+  "later": {
+    "text": "Coming in later modules: {items}.",
+    "items": {
+      "clips": "clips and their review",
+      "views": "views",
+      "earnings": "rewards",
+      "invoices": "invoices",
+      "report": "the campaign report",
+      "refund": "paying the balance back to the client",
+      "clipper_detail": "a page for each clipper",
+      "top_up": "raising the budget of a running campaign",
+      "funding_correction": "correcting a payment recorded by mistake"
+    }
+  }
+}

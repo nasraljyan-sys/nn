@@ -3,6 +3,8 @@ import { Link } from '@/lib/i18n/navigation';
 import { pageStart, type PageProps } from '@/lib/auth/page';
 import { demoCampaign, demoDailyViews } from '@/lib/demo';
 import { formatAmount, formatCount } from '@/lib/money';
+import { isUuid } from '@/lib/validation/campaigns';
+import { PercentBar } from '@/components/campaigns/percent-bar';
 import { Alert } from '@/components/ui/alert';
 import { BudgetBar } from '@/components/ui/budget-bar';
 import { Button, buttonClass } from '@/components/ui/button';
@@ -22,12 +24,14 @@ import { SourcedNumber } from '@/components/ui/sourced-number';
 import { Stage } from '@/components/ui/stage';
 import { StatusChip } from '@/components/ui/status-chip';
 import { Tabs } from '@/components/ui/tabs';
+import { CampaignGallery } from '@/components/dev/campaign-gallery';
 import { DemoConfirm, ToastButton } from '@/components/dev/demo-pieces';
 import { DemoReviewActions } from '@/components/dev/review-actions';
 
 /** Every component of design system §4, in all its states, in both languages. */
 export default async function ComponentGalleryPage(props: PageProps) {
-  await pageStart(props);
+  const { locale, query } = await pageStart(props);
+  const campaign = query('campaign');
   const t = await getTranslations('gallery');
   const tc = await getTranslations('common');
   const ts = await getTranslations('status');
@@ -66,6 +70,7 @@ export default async function ComponentGalleryPage(props: PageProps) {
             <span className="text-body text-blue-on">{t('statViews')}</span>
           </p>
           <BudgetBar tone="on-stage" spent={demoCampaign.spent} reserved={demoCampaign.reserved} total={demoCampaign.budget} currency={tc('currency')} labels={budget} />
+          <PercentBar tone="on-stage" label={t('campaigns.barLabel')} percent={62} valueText={t('campaigns.barValue')} emptyText={t('campaigns.barEmpty')} />
           <div>
             <Button variant="on-stage">{t('stageAction')}</Button>
           </div>
@@ -280,6 +285,8 @@ export default async function ComponentGalleryPage(props: PageProps) {
             ))}
           </ul>
         </Card>
+
+        <CampaignGallery locale={locale} campaignId={isUuid(campaign) ? campaign : null} />
       </main>
     </div>
   );
