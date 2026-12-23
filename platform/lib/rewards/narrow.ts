@@ -82,6 +82,16 @@ export type DueClip = Shape<typeof dueClipOf>;
 export const readingCountsOf = shaped((from) => ({ waiting: from.count('waiting'), due: from.count('due') }));
 export type ReadingCounts = Shape<typeof readingCountsOf>;
 
+/** One row of `platform_sync_status()`: whether a platform is read automatically, and how that goes. */
+export const platformSyncOf = shaped((from) => ({
+  platform: from.one('platform', platforms),
+  automatic: from.flag('automatic'),
+  clips: from.count('clips'),
+  failing: from.count('failing'),
+  last_ok_at: from.textOrNull('last_ok_at'),
+}));
+export type PlatformSync = Shape<typeof platformSyncOf>;
+
 /** What a flag was raised with. Only these are ever shown, and only as plain text. */
 const flagDetailsOf = shaped((from) => ({ note: from.textOrNull('note'), previous_views: from.countOrNull('previous_views'), views: from.countOrNull('views') }));
 

@@ -23,6 +23,8 @@ import type { Database } from './database.types';
  *     limit (BUSINESS-RULES §10). Called only by lib/campaigns/upkeep.ts.
  *   - claimEmails, emailDone: the addresses and texts of the notification emails that wait, and
  *     what became of each. Called only by lib/notices/deliver.ts.
+ *   - claimPlatformReads, platformReadDone: the clips whose turn it is to be read from their
+ *     platform, and what it answered. Called only by lib/platforms/sync.ts.
  *   - listStaleUploads, runDueCampaigns, runDueClips, runDueRewards, runReconciliation: periodic work nobody in
  *     particular asks for. Called only by lib/campaigns/upkeep.ts, which also uses discardUpload.
  * Payment webhooks will be added here in their module.
@@ -283,4 +285,26 @@ export async function claimEmails(limit: number): Promise<ClaimedEmail[]> {
 export async function emailDone(notificationId: string, failure: string | null): Promise<void> {
   const { error } = await systemClient().rpc('cmd_email_done', { p_notification: notificationId, p_sent: failure === null, p_error: failure ?? undefined });
   if (error) console.error('email not recorded', error.message);
+}
+
+export type ClaimedRead = Database['public']['Functions']['cmd_platform_reads_claim']['Returns'][number];
+
+/** Takes the clips due a reading from their platform. Empty while the platform's switch is off. */
+export async function claimPlatformReads(platform: Database['public']['Enums']['platform_t'], limit: number): Promise<ClaimedRead[]> {
+  const { data, error } = await systemClient().rpc('cmd_platform_reads_claim', { p_platform: platform, p_limit: limit });
+  if (error) console.error('platform readings not claimed', error.message);
+  return data ?? [];
+}
+
+/** Records what a platform answered for a clip. The database decides whether it counts. */
+export async function platformReadDone(clipId: string, answer: { views: number; ownerMatches: boolean | null } | { problem: string }): Promise<boolean> {
+  const { data, error } = await systemClient().rpc('cmd_platform_read_done', {
+    p_clip: clipId,
+    // The generated types do not know that these three may be null.
+    p_views: ('views' in answer ? answer.views : null) as number,
+    p_owner_ok: ('views' in answer ? answer.ownerMatches : null) as boolean,
+    p_problem: ('problem' in answer ? answer.problem : null) as string,
+  });
+  if (error) console.error('platform reading not recorded', error.message);
+  return data === 'approved' || data === 'waiting';
 }

@@ -228,12 +228,14 @@
       "payment_provider": "Payment provider",
       "leaderboard_enabled": "Leaderboard",
       "referrals_enabled": "Referral programme",
-      "email_provider": "Email provider"
+      "email_provider": "Email provider",
+      "platform_sync": "Automatic readings from the platforms"
     },
     "why": {
       "approval": "Simulated. No real payment is turned on before a provider is chosen, the legal requirements are known and you approve.",
       "undecided": "Off, and not approved yet.",
-      "mail": "No notification email is sent before a provider is chosen and you approve."
+      "mail": "No notification email is sent before a provider is chosen and you approve.",
+      "platforms": "Off. Views are entered by hand until you approve connecting a platform and the agency has a developer account."
     }
   }
 }

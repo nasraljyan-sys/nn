@@ -1,5 +1,6 @@
 import 'server-only';
 import { deliverEmails } from '@/lib/notices/deliver';
+import { syncPlatforms } from '@/lib/platforms/sync';
 import { discardUpload, listStaleUploads, removeExpiredProofs, runDueCampaigns, runDueClips, runDueRewards, runReconciliation } from '@/lib/supabase/system';
 
 /**
@@ -26,15 +27,16 @@ let lastRun: number | null = null;
 /**
  * Completes the campaigns that are due, closes the clips whose time to fix has run out,
  * releases the rewards whose hold has ended, sweeps a few stale uploads, deletes the proofs past
- * their time and checks the ledger against the records (BR-6.16, once an hour) and sends the emails that wait, at most once every five minutes in each server process. Waits
- * for all of it, so the page that called it shows the result, and never throws: a page does
+ * their time, checks the ledger against the records (BR-6.16, once an hour), sends the emails
+ * that wait and reads views from the platforms that are connected, at most once every five
+ * minutes in each server process. Waits for all of it, so the page that called it shows the result, and never throws: a page does
  * not fail because the housekeeping did.
  */
 export async function upkeep(): Promise<void> {
   const now = Date.now();
   if (lastRun !== null && now - lastRun < EVERY_MS) return;
   lastRun = now; // before the work, so that two pages opened together run it once
-  const results = await Promise.allSettled([runDueCampaigns(), runDueClips(), runDueRewards(), sweepStaleUploads(), removeExpiredProofs(), runReconciliation(), deliverEmails()]);
+  const results = await Promise.allSettled([runDueCampaigns(), runDueClips(), runDueRewards(), sweepStaleUploads(), removeExpiredProofs(), runReconciliation(), deliverEmails(), syncPlatforms()]);
   for (const result of results) {
     if (result.status === 'rejected') console.error('campaign upkeep failed', result.reason instanceof Error ? result.reason.message : 'unknown');
   }

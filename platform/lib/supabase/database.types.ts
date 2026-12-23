@@ -933,6 +933,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"platform_reads": {
+                  Row: {
+                    "attempts": number,"clip_id": string,"last_error": string | null,"last_ok_at": string | null,"next_at": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attempts"?: number,"clip_id": string,"last_error"?: string | null,"last_ok_at"?: string | null,"next_at"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "attempts"?: number,"clip_id"?: string,"last_error"?: string | null,"last_ok_at"?: string | null,"next_at"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "platform_reads_clip_id_fkey"
+      columns: ["clip_id"]
+isOneToOne: true
+      referencedRelation: "clips"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"profiles": {
                   Row: {
                     "avatar_file_id": string | null,"created_at": string,"full_name": string,"id": string,"is_demo": boolean,"locale": string,"phone": string | null,"status": Database["public"]['Enums']["user_status"],"updated_at": string
@@ -1804,6 +1824,14 @@ isOneToOne: false
 "cmd_payout_method_decide":
 { Args: { "p_method": string,"p_note": string,"p_verified": boolean }; Returns: undefined
                            },
+"cmd_platform_read_done":
+{ Args: { "p_clip": string,"p_owner_ok": boolean,"p_problem": string,"p_views": number }; Returns: string
+                           },
+"cmd_platform_reads_claim":
+{ Args: { "p_limit": number,"p_platform": Database["public"]['Enums']["platform_t"] }; Returns: {
+              "clip_id": string,"handle": string,"video_id": string
+            }[]
+                           },
 "cmd_proof_removed":
 { Args: { "p_file": string }; Returns: boolean
                            },
@@ -1974,6 +2002,11 @@ isOneToOne: false
 "payout_methods_queue":
 { Args: Record<PropertyKey, never>; Returns: {
               "clipper_id": string,"clipper_name": string,"created_at": string,"full_name": string,"holder_name": string,"iban_last4": string,"kind": Database["public"]['Enums']["payout_kind"],"method_id": string,"replaces": boolean
+            }[]
+                           },
+"platform_sync_status":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "automatic": boolean,"clips": number,"failing": number,"last_ok_at": string,"platform": Database["public"]['Enums']["platform_t"]
             }[]
                            },
 "refunds_queue":

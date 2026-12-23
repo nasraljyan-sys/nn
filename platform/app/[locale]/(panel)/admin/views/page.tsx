@@ -8,7 +8,7 @@ import { formatDateTime } from '@/lib/format';
 import { Link } from '@/lib/i18n/navigation';
 import { formatCount } from '@/lib/money';
 import { panelMetadata } from '@/lib/panel/metadata';
-import { clipsDueReading, readingCounts, readingsQueue } from '@/lib/rewards/data';
+import { clipsDueReading, connectedPlatforms, readingCounts, readingsQueue } from '@/lib/rewards/data';
 import type { DueClip, QueuedReading } from '@/lib/rewards/narrow';
 import { readingShows } from '@/lib/rewards/vocabulary';
 import { choiceParam, isUuid, pageParam } from '@/lib/validation/campaigns';
@@ -39,17 +39,19 @@ export default async function ViewsPage(props: PageProps) {
   const wanted = query('campaign');
   const campaignId = wanted && isUuid(wanted) ? wanted : undefined;
   const page = pageParam(query('page') ?? undefined);
-  const [due, readings, counts, campaign] = await Promise.all([
+  const [due, readings, counts, campaign, connected] = await Promise.all([
     show === 'due' ? clipsDueReading({ campaignId, page }) : null,
     show === 'due' ? null : readingsQueue({ show, campaignId, page }),
     readingCounts(),
     campaignId ? campaignName(campaignId) : null,
+    connectedPlatforms(),
   ]);
   const list = due ?? readings ?? { rows: [], hasPrevious: false, hasNext: false };
   const waiting = counts?.waiting ?? 0;
   const reviewer = agencyHas(context, ['reviewer']);
   const t = await getTranslations('adminViews');
   const tp = await getTranslations('panel');
+  const names = await getTranslations('platforms');
 
   const readingRow = (row: QueuedReading) => (
     <ListedClipRow
@@ -118,6 +120,16 @@ export default async function ViewsPage(props: PageProps) {
       <Stage compact titleAs="h2" title={t('stage.waiting', { count: waiting, shown: formatCount(waiting) })}>
         <p className="text-body max-w-[60ch] text-blue-on">{t('stage.due', { count: counts?.due ?? 0, shown: formatCount(counts?.due ?? 0) })}</p>
       </Stage>
+      <section aria-label={t('sync.title')} className="text-small flex min-w-0 flex-col gap-1">
+        {connected.length === 0 ? <p className="text-muted">{t('sync.none')}</p> : null}
+        {connected.map((row) => (
+          <p key={row.platform}>
+            <strong>{t('sync.on', { platform: names(row.platform) })}</strong>{' '}
+            {row.last_ok_at !== null ? t('sync.last', { when: formatDateTime(row.last_ok_at, locale) }) : t('sync.never')}{' '}
+            {row.failing > 0 ? t('sync.failing', { count: row.failing, shown: formatCount(row.failing) }) : null}
+          </p>
+        ))}
+      </section>
       <FilterLinks
         label={t('filter')}
         pathname="/admin/views"

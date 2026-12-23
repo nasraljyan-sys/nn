@@ -54,6 +54,7 @@
     "shared_account": "Shared account",
     "duplicate_link": "Duplicate link",
     "clip_removed": "Clip removed from the platform",
+    "wrong_account": "Clip belongs to another account",
     "other": "Other"
   },
   "system": "The system",

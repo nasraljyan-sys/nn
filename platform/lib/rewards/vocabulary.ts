@@ -22,7 +22,7 @@ export const readingSources = every<Enums['snapshot_source']>()(['manual', 'api'
 export const flagSeverities = every<Enums['flag_severity']>()(['low', 'medium', 'high']);
 export const flagStatuses = every<Enums['flag_status']>()(['open', 'cleared', 'confirmed']);
 /** What a flag is about (`internal.fraud_signals`). The first two are also raised by the system. */
-export const flagSignals = ['views_dropped', 'views_jump', 'engagement_ratio', 'shared_account', 'duplicate_link', 'clip_removed', 'other'] as const;
+export const flagSignals = ['views_dropped', 'views_jump', 'engagement_ratio', 'shared_account', 'duplicate_link', 'clip_removed', 'wrong_account', 'other'] as const;
 export const flagOutcomes = ['cleared', 'confirmed'] as const satisfies readonly Enums['flag_status'][];
 export const holdStatuses = ['held', 'released', 'reversed'] as const;
 /** Why a hold whose time has passed still waits. */

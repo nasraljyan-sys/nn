@@ -5,6 +5,14 @@
     "waiting": "{count, plural, =0 {No readings awaiting approval} one {1 reading awaiting approval} other {{shown} readings awaiting approval}}",
     "due": "{count, plural, =0 {No clip's views count at the moment} one {The views of 1 clip still count} other {The views of {shown} clips still count}}"
   },
+  "sync": {
+    "title": "Where readings come from",
+    "none": "No platform is connected. Every reading is entered by hand with its proof.",
+    "on": "{platform} is read automatically.",
+    "last": "Last reading: {when}.",
+    "never": "No reading has arrived yet.",
+    "failing": "{count, plural, one {One clip could not be read: enter its views by hand.} other {{shown} clips could not be read: enter their views by hand.}}"
+  },
   "filter": "Show",
   "show": {
     "waiting": "Awaiting approval",

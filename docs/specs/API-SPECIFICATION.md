@@ -117,7 +117,7 @@
 |---|---|---|---|
 | `views.recordManual` | `reviewer` | `clip_id`، العدد، `evidence_file_id`، وقت القراءة | BR-4.2 |
 | `views.approveSnapshot` / `rejectSnapshot` | `reviewer` | `snapshot_id`، ملاحظة | BR-4.3؛ الاعتماد يشغّل الاحتساب |
-| `views.syncFromPlatform` | مهمة مجدولة | `clip_id` | عبر `PlatformAdapter` |
+| `views.syncFromPlatform` | مهمة دورية (`syncPlatforms`) | المنصات المربوطة | عبر `PlatformAdapter`: `cmd_platform_reads_claim` ثم `cmd_platform_read_done`، كلاهما للخادم فقط. لا أثر ما دامت المنصة متوقفة |
 | `audience.submitProof` | كليبر | `clip_id`، ملف | BR-4.7 |
 | `audience.reviewProof` | `reviewer` | النتيجة | — |
 

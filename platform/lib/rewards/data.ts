@@ -5,8 +5,8 @@ import { dataOf, known } from '@/lib/campaigns/read';
 import type { Page } from '@/lib/campaigns/types';
 import { createClient } from '@/lib/supabase/server';
 import {
-  clipRewardDetailOf, dueClipOf, listedHoldOf, queuedFlagOf, queuedReadingOf, readingCountsOf, rewardTotalsOf,
-  type ClipRewardDetail, type DueClip, type ListedHold, type QueuedFlag, type QueuedReading, type ReadingCounts, type RewardTotals,
+  clipRewardDetailOf, dueClipOf, listedHoldOf, platformSyncOf, queuedFlagOf, queuedReadingOf, readingCountsOf, rewardTotalsOf,
+  type ClipRewardDetail, type DueClip, type ListedHold, type PlatformSync, type QueuedFlag, type QueuedReading, type ReadingCounts, type RewardTotals,
 } from './narrow';
 import type { flagShows, holdShows, readingShows } from './vocabulary';
 
@@ -38,6 +38,13 @@ export async function clipsDueReading({ campaignId, page }: Range): Promise<Page
 export async function readingCounts(): Promise<ReadingCounts | null> {
   const supabase = await createClient();
   return readingCountsOf(dataOf('reading counts', await supabase.rpc('view_reading_counts')));
+}
+
+/** The platforms read automatically now. None, until the owner approves connecting one. */
+export async function connectedPlatforms(): Promise<PlatformSync[]> {
+  const supabase = await createClient();
+  const rows = dataOf('platform readings', await supabase.rpc('platform_sync_status')) ?? [];
+  return rows.flatMap((row) => platformSyncOf(row) ?? []).filter((row) => row.automatic);
 }
 
 export async function flagsQueue({ show, campaignId, page }: Range & { show: (typeof flagShows)[number] }): Promise<Page<QueuedFlag>> {

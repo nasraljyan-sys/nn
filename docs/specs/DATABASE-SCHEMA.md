@@ -226,6 +226,7 @@ notification_templates
   key text, channel ('in_app','email'), subject_ar, subject_en, body_ar, body_en, active
   -- pk (key, channel). صف غير موجود أو غير نشط = النص الجاهز (0028)
 email_deliveries            -- مغلق: لا يقرؤه أحد مسجَّل (0028)
+platform_reads              -- مغلق: موعد القراءة الآلية التالية لكل مقطع وآخر تعذّر (0029)
   notification_id pk, status ('queued','sending','sent','failed'), attempts, claimed_at, sent_at, last_error
 
 support_tickets

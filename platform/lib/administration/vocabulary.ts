@@ -87,6 +87,7 @@ export const fixedSettings = {
   payment_provider: 'approval',
   leaderboard_enabled: 'undecided',
   email_provider: 'mail',
+  platform_sync: 'platforms',
   referrals_enabled: 'undecided',
 } as const;
 
