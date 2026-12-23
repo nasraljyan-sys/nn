@@ -1,6 +1,6 @@
 import 'server-only';
 import { cache } from 'react';
-import { pageOf, rangeOf } from '@/lib/campaigns/paging';
+import { pageOf, rangeOf, takeOf } from '@/lib/campaigns/paging';
 import { dataOf, known } from '@/lib/campaigns/read';
 import type { Page } from '@/lib/campaigns/types';
 import { createClient } from '@/lib/supabase/server';
@@ -26,13 +26,13 @@ function shownOf<T>(rows: unknown[] | null, page: number, read: (row: unknown) =
 
 export async function readingsQueue({ show, campaignId, page }: Range & { show: Exclude<(typeof readingShows)[number], 'due'> }): Promise<Page<QueuedReading>> {
   const supabase = await createClient();
-  const rows = dataOf('readings', await supabase.rpc('view_readings_queue', { p_show: show, p_campaign: campaignId }).range(...rangeOf(page)));
+  const rows = dataOf('readings', await supabase.rpc('view_readings_queue', { p_show: show, p_campaign: campaignId, ...takeOf(page) }));
   return shownOf(rows, page, queuedReadingOf);
 }
 
 export async function clipsDueReading({ campaignId, page }: Range): Promise<Page<DueClip>> {
   const supabase = await createClient();
-  return shownOf(dataOf('clips due a reading', await supabase.rpc('clips_due_reading', { p_campaign: campaignId }).range(...rangeOf(page))), page, dueClipOf);
+  return shownOf(dataOf('clips due a reading', await supabase.rpc('clips_due_reading', { p_campaign: campaignId, ...takeOf(page) })), page, dueClipOf);
 }
 
 export async function readingCounts(): Promise<ReadingCounts | null> {
@@ -64,7 +64,7 @@ export async function openFlagCounts(): Promise<{ open: number; high: number }> 
 
 export async function holdsList({ show, campaignId, page }: Range & { show: (typeof holdShows)[number] }): Promise<Page<ListedHold>> {
   const supabase = await createClient();
-  return shownOf(dataOf('holds', await supabase.rpc('reward_holds_list', { p_show: show, p_campaign: campaignId }).range(...rangeOf(page))), page, listedHoldOf);
+  return shownOf(dataOf('holds', await supabase.rpc('reward_holds_list', { p_show: show, p_campaign: campaignId, ...takeOf(page) })), page, listedHoldOf);
 }
 
 export async function rewardTotals(): Promise<RewardTotals | null> {

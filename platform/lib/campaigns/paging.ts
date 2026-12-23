@@ -12,6 +12,12 @@ export function rangeOf(page: number): [from: number, to: number] {
   return [from, from + PAGE_SIZE];
 }
 
+/** The same, for a reader of the database that takes its page itself: it then works out only the rows it answers. */
+export function takeOf(page: number): { p_limit: number; p_offset: number } {
+  const [from, to] = rangeOf(page);
+  return { p_limit: to - from + 1, p_offset: from };
+}
+
 /** The page made of what that range returned. */
 export function pageOf<T>(rows: T[], page: number): Page<T> {
   return { rows: rows.slice(0, PAGE_SIZE), page, hasPrevious: page > 1, hasNext: rows.length > PAGE_SIZE };

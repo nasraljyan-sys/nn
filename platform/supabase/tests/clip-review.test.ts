@@ -710,7 +710,7 @@ describe('who reads what of a clip', () => {
       expect((await queue('owner'))[1]).toMatchObject({ status: 'in_review', resubmission_count: 1 });
       expect(await queue('reviewer', 'approved')).toMatchObject([{ clip_id: third, reason_code: null, decided_at: expect.any(Date) }]);
       expect(await queue('reviewer', 'rejected')).toMatchObject([{ clip_id: first, reason_code: 'R7' }]);
-      expect(ids(await queue('reviewer', 'all'))).toEqual([world.clips.X, first, third, second]);
+      expect(ids(await queue('reviewer', 'all'))).toEqual([third, second, first, world.clips.X]); // newest first
       // Without a campaign: every campaign's clips (other test files commit clips of their own, so only the world's are counted).
       expect(ids((await queue('reviewer', 'all', null)).filter((r) => r.campaign_id === A || r.campaign_id === B))).toHaveLength(5);
       expect(ids(await queue('reviewer', 'all', B))).toEqual([world.clips.Y]);

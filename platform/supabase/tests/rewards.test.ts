@@ -511,6 +511,11 @@ describe('readers', () => {
         for (const role of ['reviewer', 'manager', 'finance', 'community'] as const) expect(await count(people[role], sql) > 0, `${sql} ${role}`).toBe((audience as readonly string[]).includes(role));
         expect(await count(outsider, sql)).toBe(0);
       }
+      // A page is a cut of the same list, in the same order.
+      const readings = (page: string) => rowsAs<{ snapshot_id: string }>(db, people.reviewer, `select snapshot_id from public.view_readings_queue('all', '${campaign.id}'${page})`);
+      const whole = await readings('');
+      expect(whole).toHaveLength(2);
+      expect([await readings(', 1, 0'), await readings(', 1, 1'), await readings(', 1, 2')]).toEqual([[whole[0]], [whole[1]], []]);
       const queue = (who: string) => rowsAs<{ can_decide: boolean; recorded_by_me: boolean }>(db, who, `select can_decide, recorded_by_me from public.view_readings_queue('waiting', $1)`, [campaign.id]);
       expect(await queue(people.reviewer)).toEqual([{ can_decide: false, recorded_by_me: true }]);
       expect(await queue(people.reviewer2)).toEqual([{ can_decide: true, recorded_by_me: false }]);

@@ -1,7 +1,7 @@
 import 'server-only';
 import { cache } from 'react';
 import { getSessionContext } from '@/lib/auth/context';
-import { pageOf, rangeOf } from '@/lib/campaigns/paging';
+import { pageOf, rangeOf, takeOf } from '@/lib/campaigns/paging';
 import { dataOf, known } from '@/lib/campaigns/read';
 import type { Page, Platform } from '@/lib/campaigns/types';
 import { createClient } from '@/lib/supabase/server';
@@ -27,25 +27,12 @@ function shownOf<T>(rows: unknown[] | null, page: number, read: (row: unknown) =
 
 // ── The agency ───────────────────────────────────────────────────────────────
 
-/** What still needs somebody comes longest waiting first; what is decided, latest decision first; everything, newest first. */
-const queueOrder: Record<ClipShow, [column: 'waiting_since' | 'decided_at' | 'submitted_at', ascending: boolean]> = {
-  waiting: ['waiting_since', true],
-  needs_changes: ['waiting_since', true],
-  approved: ['decided_at', false],
-  rejected: ['decided_at', false],
-  all: ['submitted_at', false],
-};
-
+/** In the order the database gives: what still needs somebody, longest waiting first; what is decided, latest decision first; everything, newest first. */
 export async function reviewQueue({ show, campaignId, platform, page }: { show: ClipShow; campaignId?: string; platform?: Platform; page: number }): Promise<Page<QueueItem>> {
   const supabase = await createClient();
-  const [column, ascending] = queueOrder[show];
   const rows = dataOf(
     'review queue',
-    await supabase
-      .rpc('clip_review_queue', { p_show: show, p_campaign: campaignId, p_platform: platform })
-      .order(column, { ascending })
-      .order('clip_id')
-      .range(...rangeOf(page)),
+    await supabase.rpc('clip_review_queue', { p_show: show, p_campaign: campaignId, p_platform: platform, ...takeOf(page) }),
   );
   return shownOf(rows, page, queueItemOf);
 }
@@ -53,11 +40,8 @@ export async function reviewQueue({ show, campaignId, platform, page }: { show: 
 /** The clip that has waited longest, other than the one just looked at. Null when nothing else waits. */
 export async function nextWaitingClip(exceptId: string): Promise<string | null> {
   const supabase = await createClient();
-  const rows = dataOf(
-    'review queue',
-    await supabase.rpc('clip_review_queue', { p_show: 'waiting' }).neq('clip_id', exceptId).order('waiting_since').order('clip_id').limit(1),
-  );
-  return rows?.[0]?.clip_id ?? null;
+  const rows = dataOf('review queue', await supabase.rpc('clip_review_queue', { p_show: 'waiting', p_limit: 2 }));
+  return rows?.find((row) => row.clip_id !== exceptId)?.clip_id ?? null;
 }
 
 /** The reasons a decision may give, in the agency's order. Which of them fit a decision is `reasonsFor` (offers.ts). */
