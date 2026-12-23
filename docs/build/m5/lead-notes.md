@@ -46,3 +46,42 @@ approved decisions. BUSINESS-RULES.md stays the reference.
   most one unread per campaign and person); the inbox is Module 10.
 - The expiry task follows Module 4's scheduler pattern (pg_cron where available, and the same application
   `upkeep` trigger as campaigns until a scheduler exists).
+
+## Decisions taken after the draft brief (they override it where they differ)
+
+The draft is `brief-draft.md` in this folder; its Part D0 is the database specification. PROVISIONAL like the rest.
+
+1. **The database slice is built in two halves, one engineer after the other, each verified and committed.**
+   - **D0a — links, submission, accounts** → `supabase/migrations/20261222001800_clip_submission.sql`:
+     every column, constraint, index, seed and setting of D0.1 *except* the `clip_reviews` changes, the policy
+     `clip_reviews_read` and the scheduled job; the internal functions `parse_clip_url`, `clip_canonical_url`,
+     `clean_handle`, `social_profile_url`, `social_account_state`, `clip_transition`, `clip_stats_refresh`,
+     `clips_guard` (with its trigger) and `notify_awaiting_opinion`; the commands `cmd_clip_submit`,
+     `cmd_social_account_add`, `cmd_social_account_request_check`, `cmd_social_account_verify`,
+     `cmd_social_account_remove`; the readers `my_social_accounts` and `social_accounts_queue`; the shared link
+     list `supabase/tests/clip-links.ts`; the tests of those parts (ground §7.1: links and duplicates in all their
+     forms, submission and its refusals in order, the concurrency test of equivalent forms, the guard's arrows and
+     frozen columns, accounts and claims); the access-matrix lines; the complete revoke/grant block at the end.
+   - **D0b — review, expiry, readers** → `supabase/migrations/20261222001900_clip_review.sql`: the
+     `clip_reviews` changes and the policy (point 2 below); `clips_run_due` and the scheduled job; the commands
+     `cmd_clip_resubmit`, `cmd_clip_start_review`, `cmd_clip_review`, `cmd_clip_client_review`,
+     `cmd_rejection_reason_save`, `cmd_run_due_clips`; the readers `clip_review_queue`, `clip_detail`,
+     `clipper_clips`, `brand_clips`, `clip_counts`; their tests, with the two-reviewers and expiry-against-
+     resubmission concurrency tests and `SETTLE_BLOCKED` through a clip submitted by the real command; the
+     regenerated types; the contract file `d0-contract.md` for both halves. The revoke/grant block stands once,
+     complete, at the end of this last migration: D0b removes the copy D0a left at the end of 001800 (a module's
+     own migrations may be corrected in place until its report is committed).
+2. **`clip_reviews` is read directly by agency staff only.** The clipper and the client's members read reviews
+   through the column-safe readers (`clip_detail`, `clipper_clips`, `brand_clips`), which give no reviewer id and
+   no name, and give the client no note written to the clipper. The policy `clip_reviews_read` is recreated so;
+   the access matrix follows. This narrows what Module 1's matrix allowed (it is the safe direction) and is
+   reported to the owner.
+3. **The repository stays green on every commit.** The menu entries of the new sections are marked built only by
+   the integration slice, when every page exists; the slice that first builds a page some existing browser check
+   expects to be "not built" moves that check in the same change. The brief's reviewer checks
+   `tests/e2e/site.spec.ts` and `quality.spec.ts` and writes the exact rule into the brief.
+4. The submission limit as the draft has it (P23) is accepted: the command counts accepted clips, the server
+   action counts attempts. Known limit: a direct call that is refused is not counted.
+5. The arrows of `clips_guard` are checked word for word against BR-3 in `docs/specs/BUSINESS-RULES.md` by the
+   engineer of D0a before they are written; an arrow the rules do not have is left out and said in the contract.
+6. Handle rule, claim lapse, verification code and notification kinds as the draft has them (P29–P31, P27).

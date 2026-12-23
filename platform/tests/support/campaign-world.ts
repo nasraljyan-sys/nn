@@ -92,6 +92,18 @@ export async function as<T = unknown>(who: WorldPerson, name: string, args: Reco
   return data as T;
 }
 
+/**
+ * How a command or a reader refuses this person: its code, with the words beside it when it
+ * names any (`TERMS_INCOMPLETE: instructions`), and PostgreSQL's own `42501` for a function
+ * that may not be called at all. Null when it was not refused.
+ */
+export async function refusal(who: WorldPerson, name: string, args: Record<string, unknown> = {}): Promise<string | null> {
+  const { error } = await who.session.client.rpc(name, args);
+  if (!error) return null;
+  if (error.code === '42501') return error.code;
+  return error.details ? `${error.message}: ${error.details}` : error.message;
+}
+
 /** The commercial terms a world campaign gets: from today, for thirty days. Amounts are halalas. */
 export function worldTerms(changes: Record<string, unknown> = {}): Record<string, unknown> {
   const inThirtyDays = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);

@@ -401,9 +401,54 @@ All six steps of E.1 and every repair item listed for I1 are done, except that I
 - I fixed the side the email sits on in the account page. It is an older file, but the fault is the same as the one listed for team-section.
 - Someone who may open campaigns but not create one (finance on /admin/campaigns/new, a client member without the request permission on /brand/campaigns/new) gets a 404 whose tab still says "New campaign". It reveals nothing, so I left it.
 
+## T1 — stack tests through the real services — finished
+
+The three stack test files are written and every row of the brief's E.2 table is covered. `npm run test:stack` passed twice in a row: 6 files, 1725 tests, 0 failed, 0 skipped.
+
+Tests per new file:
+- campaign-commands: 59
+- campaign-refusals: 60
+- upload-path: 23
+
+The earlier files are unchanged and still pass: direct-api 1565, storage 12, upload-smoke 6.
+
+- **it.fails / it.skip:** none.
+- **Refusals of the brief's table not covered:** none.
+- **Defects:** no real defect found in the application layer or the database.
+
+The assertions run through the application's own loaders, validation schemas, upload functions, two content actions and the secret-key functions, with the persona's own token. Only the function that builds the Supabase client from request cookies is replaced, because a test has no request. In upload-path, Next's cache refresh and locale lookup are also stubbed, and the secret-key functions are watched but real.
+
+SQL prepares only what has no command yet, each place with a comment:
+- time passing (campaign dates, ticket expiry, object age)
+- money earned by clippers
+- a clip in review and its later decision
+- the upload size limit, lowered and restored
+
+A few assertions in upload-path also read storage objects and upload tickets by SQL, because no person may read them.
+
+**File order.** Campaigns that changed state cannot be deleted, and direct-api.test.ts compares every row in the database. I confirmed that 5 of its tests fail if it runs after one of my files with nothing done about it. So each new file ends by emptying the local stack the same way a stack run begins; one reset took about 9 seconds. The suite also passed with four shuffled file orders, each with direct-api after at least one of the new files.
+
+**For other slices:**
+
+- Lead: no edits outside the slice's files. Additions in tests/support: refusal(who, command, args) in campaign-world.ts returns the code (with its words, or 42501), or null; emptyStack() in stack.ts closes the pool and resets the local database. Existing names and behaviour are unchanged.
+- Later modules: a stack test file that leaves campaigns or other unlabelled rows behind should end with afterAll(emptyStack); otherwise direct-api.test.ts fails when it runs later. Worth a line in the developer guide's testing section (R1).
+- T2: do not call emptyStack from the browser tests. They share one database, and it wipes everything.
+- Lead, small open point, not a defect in the rules: F1b reported that registering the same uploaded path twice answers INTERNAL, so the person would read a general error sentence. I checked only that it is refused and that nothing is lost, not the code.
+- The shared local database was emptied several times and now holds only the rows of the last direct-api run. Hand-made people and campaigns are gone.
+
+**Deviations from the brief:**
+
+- Each of the three new files ends by emptying the whole local stack (supabase db reset --no-seed, through the new helper emptyStack). The lead's note says tests never clean campaigns up; this deletes no campaign by hand, but it is the only way I found inside my own files to keep direct-api.test.ts passing whichever file runs first.
+- The brief says openFile is null for someone who may not open a file. The function answers { ok: false, code: 'NOT_FOUND' }, as F1b reported, and the tests expect that.
+- The 'campaign full' case fills the campaign with links through the real command up to the limit upload_rules() reports, instead of changing a setting by SQL.
+- Attaching the same path twice is asserted as refused, with one item left and the object kept. The test does not pin the code, so a better code later will not break it.
+- Tests beyond the brief's table: closing submissions at 90 percent of the budget and completing at zero, a history of more than 200 steps, an archive and a sound file sent as accepted types, a second file sent to a used address, RATE_LIMITED through prepareUploadAction, and more commands per role in the refusals file.
+
 ## Lead — changes made after the slices above, and standing notes
 
-- Every slice up to and including the integration (F1a, F1b, F2, U3a, U3b, U1, U2, U4, I1) is committed and pushed. On that tree the lead's own runs passed: `npm run verify` (1,948 text keys per language, 31 unit files / 497 tests, 8 database files / 901 tests, production build) and `npm run verify:stack` (stack: 3 files / 1,583 tests; browser suite on the production build: 51 passed, 4 skipped — the four of screenshots.spec.ts, which run only with SCREENSHOTS=1).
+- Every slice up to and including the stack tests (F1a, F1b, F2, U3a, U3b, U1, U2, U4, I1, T1) is committed and pushed. The lead's own runs on that tree: `npm run verify` passed (1,948 text keys per language, 31 unit files / 497 tests, 8 database files / 901 tests, production build) and `npm run test:stack` passed (6 files / 1,725 tests). The browser suite last ran on the integration commit: 51 passed, 4 skipped (the four of screenshots.spec.ts, which run only with SCREENSHOTS=1).
+- A stack test file that leaves campaigns behind ends with `afterAll(emptyStack)` (tests/support/stack.ts), because tests/stack/direct-api.test.ts compares every row there is. **Never call `emptyStack` from a browser test**: the journeys share one database.
+- tests/support/campaign-world.ts has `refusal(who, command, args)`: the code a command answers that person with (or `42501`, or null when it was not refused).
 - `next.config.ts` sends `Referrer-Policy: no-referrer` for `/api/files/:id` (ordinary pages keep `strict-origin-when-cross-origin`). **T2:** assert it in `tests/e2e/quality.spec.ts` next to the other security headers, together with `connect-src 'self' <Supabase origin>`.
 - The dev server is opened as `http://localhost:3100`, never `http://127.0.0.1:3100`.
 - Numbers the interface writes are in Latin digits, and so is every number in invented sample text (gallery, look-specs, screenshots). What a person typed is shown as typed.

@@ -9,9 +9,16 @@ export const meta = {
   ],
 }
 
-// args: { module, title, sp, brief, refs, devUrl, base, scope, ownMigrations, rounds,
-//         dimensions: [{ key, title, focus, recheck }], areas: [{ key, title, paths }] }
+// args: { module, title, sp, brief, refs, devUrl, base, scope, ownMigrations, rounds, defaultModel, effort, gate,
+//         dimensions: [{ key, title, focus, recheck, model }], areas: [{ key, title, paths, model }] }
+// Models: a dimension's or an area's own `model` wins, then args.defaultModel; 'session' or nothing means the
+// session's own model. Effort is 'high' unless args.effort says otherwise. With args.gate === false the
+// gatekeeper is left out: the lead runs both gates.
 const A = args
+const LEAN = (model) => {
+  const m = model || A.defaultModel
+  return { effort: A.effort || 'high', ...(m && m !== 'session' ? { model: m } : {}) }
+}
 
 const COMMON = `
 You are on the team building Clip Mode, in the repository at /home/user/nn (the application is in /home/user/nn/platform).
@@ -147,7 +154,7 @@ ${d.focus}
 ${earlier}
 What counts as a finding: a concrete defect — a state and an input that lead to a wrong outcome (money wrong, a rule of BUSINESS-RULES.md broken, data shown to someone who must not see it, an action offered that the database refuses or refused that it should allow, a journey that cannot be completed, a number or label that misleads, an accessibility barrier, a test that cannot fail, a document that claims something the code does not do). Not taste. Prefer proving a point by running a probe over arguing it. Severity: critical = money, access control or data exposure; major = a business rule, a journey or an honesty label; minor = inconsistent, fragile or confusing; nit = cosmetic.
 Be thorough inside your angle rather than shallow across others. Say what you did not get to.`,
-        { label: `review:${d.key}${round > 1 ? `:r${round}` : ''}`, phase: 'Review', schema: FINDINGS, ...(d.model ? { model: d.model } : {}) },
+        { label: `review:${d.key}${round > 1 ? `:r${round}` : ''}`, phase: 'Review', schema: FINDINGS, ...LEAN(d.model) },
       ).then((r) => (r ? { dim: d, covered: r.covered, findings: r.findings.map((f, i) => ({ ...f, id: `${d.key}-${round}-${i + 1}` })) } : null)),
     ),
   )
@@ -158,7 +165,7 @@ Be thorough inside your angle rather than shallow across others. Say what you di
   if (!fresh.length) break
 
   // One verifier per reviewer's batch, so more findings do not mean a verifier per finding.
-  const batches = reviews.flatMap((r) => chunk(r.findings, 14).map((b, i) => ({ key: `${r.dim.key}${i ? `-${i + 1}` : ''}`, title: r.dim.title, findings: b })))
+  const batches = reviews.flatMap((r) => chunk(r.findings, 14).map((b, i) => ({ key: `${r.dim.key}${i ? `-${i + 1}` : ''}`, title: r.dim.title, model: r.dim.model, findings: b })))
   const judged = await parallel(
     batches.map((b) => () =>
       agent(
@@ -172,7 +179,7 @@ Do not confirm on plausibility. Correct the severity if it is over- or under-sta
 
 Findings:
 ${b.findings.map(show).join('\n\n')}`,
-        { label: `verify:${b.key}${round > 1 ? `:r${round}` : ''}`, phase: 'Verify', schema: VERDICTS },
+        { label: `verify:${b.key}${round > 1 ? `:r${round}` : ''}`, phase: 'Verify', schema: VERDICTS, ...LEAN(b.model) },
       ).then((v) => ({ batch: b, verdicts: v ? v.verdicts : [] })),
     ),
   )
@@ -217,7 +224,7 @@ Findings (${mine.length}):
 ${mine.map((f) => `${show(f)}\n   Verifier (${f.status}): ${f.note}`).join('\n\n')}
 
 Finish by running 'npm run verify' and report its real result with the counts.`,
-      { label: `fix:${area.key}${round > 1 ? `:r${round}` : ''}`, phase: 'Fix', schema: FIXES },
+      { label: `fix:${area.key}${round > 1 ? `:r${round}` : ''}`, phase: 'Fix', schema: FIXES, ...LEAN(area.model) },
     )
     if (result) {
       outcomes.push(...result.outcomes)
@@ -229,7 +236,7 @@ Finish by running 'npm run verify' and report its real result with the counts.`,
   }
 
   let gate = null
-  for (let attempt = 1; attempt <= 2 && !(gate && gate.green); attempt += 1) {
+  for (let attempt = 1; A.gate !== false && attempt <= 2 && !(gate && gate.green); attempt += 1) {
     gate = await agent(
       `${COMMON}
 YOU ARE THE GATEKEEPER after a round of fixes. You are alone in the tree. Run both gates from a clean state, in /home/user/nn/platform:
@@ -239,7 +246,7 @@ ${A.ownMigrations}
 If something fails, find the cause and repair it properly (never by weakening, skipping or deleting a test; a test that is itself wrong may be corrected, and you must say why it was wrong), then run the failed gate again from the start. A journey that fails only sometimes is a defect to fix (usually a missing wait for a state), not something to re-run until it passes. Stop when both gates pass in one complete run each, or when you have something you cannot repair — then say exactly what and why.
 ${gate ? `A previous attempt ended like this: verify = ${gate.verify}; verify:stack = ${gate.verify_stack}; remaining: ${gate.remaining.join(' | ')}` : ''}
 Report the real counts printed by each gate.`,
-      { label: `gate${round > 1 ? `:r${round}` : ''}${attempt > 1 ? `:again` : ''}`, phase: 'Gate', schema: GATE },
+      { label: `gate${round > 1 ? `:r${round}` : ''}${attempt > 1 ? `:again` : ''}`, phase: 'Gate', schema: GATE, ...LEAN() },
     )
   }
   lastGate = gate

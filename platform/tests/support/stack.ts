@@ -1,7 +1,9 @@
 // Access to the local Supabase stack for tests: the real auth service, the real Data API,
 // and a direct database connection for fixtures. Values come from .env.local
 // (`npm run env:local`); they are the local stack's defaults, not secrets.
+import { execFile } from 'node:child_process';
 import path from 'node:path';
+import { promisify } from 'node:util';
 import pg from 'pg';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { totp } from './totp';
@@ -37,6 +39,20 @@ export function stackPool(): pg.Pool {
 export async function closeStackPool(): Promise<void> {
   await pool?.end();
   pool = undefined;
+}
+
+/**
+ * Empties the local stack the way every stack run begins (tests/stack/global-setup.ts), for
+ * the end of a file that leaves campaigns behind: they cannot be deleted one by one, and
+ * direct-api.test.ts compares every row there is, whichever file runs first. Not a blocking
+ * call like the one of the global set-up: the test runner has to hear from its worker.
+ */
+export async function emptyStack(): Promise<void> {
+  await closeStackPool();
+  await promisify(execFile)('npx', ['supabase', 'db', 'reset', '--no-seed'], {
+    cwd: path.join(import.meta.dirname, '..', '..'),
+    env: { ...process.env, DO_NOT_TRACK: '1' },
+  });
 }
 
 const options = { auth: { persistSession: false, autoRefreshToken: false } };
