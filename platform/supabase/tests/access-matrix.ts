@@ -196,10 +196,20 @@ export const matrix: Rule[] = [
   { object: 'rate_limit_events', closed: true },
 ];
 
-/** Columns that hold secrets or references to secrets: unreadable by any API role. */
+/**
+ * Columns unreadable by any API role: secrets and references to secrets, and columns that only
+ * a reader function hands out — who checked an account or opened a clip, and what a clipper
+ * wrote to the reviewer.
+ */
 export const hiddenColumns: Array<[table: string, column: string]> = [
   ['invitations', 'token_hash'],
   ['social_accounts', 'oauth_token_ref'],
+  ['social_accounts', 'verified_by'],
+  ['social_accounts', 'check_requested_at'],
+  ['social_accounts', 'checked_at'],
+  ['social_accounts', 'check_note'],
+  ['clips', 'review_started_by'],
+  ['clips', 'resubmit_note'],
   ['payout_methods', 'iban_encrypted'],
 ];
 
@@ -243,6 +253,7 @@ export const callable: Record<'anon' | 'authenticated' | 'service_role_only', st
     'cmd_client_create',
     'cmd_client_set_status',
     'cmd_client_update',
+    'cmd_clip_submit',
     'cmd_clipper_decide_application',
     'cmd_clipper_reinstate',
     'cmd_clipper_suspend',
@@ -253,13 +264,19 @@ export const callable: Record<'anon' | 'authenticated' | 'service_role_only', st
     'cmd_invite_member',
     'cmd_remove_member',
     'cmd_revoke_invite',
+    'cmd_social_account_add',
+    'cmd_social_account_remove',
+    'cmd_social_account_request_check',
+    'cmd_social_account_verify',
     'cmd_submit_clipper_application',
     'cmd_update_inquiry',
     'cmd_update_member',
     'cmd_update_profile',
     'invite_preview',
+    'my_social_accounts',
     'session_context',
     'signup_options',
+    'social_accounts_queue',
     'team_members',
     'upload_rules',
   ],

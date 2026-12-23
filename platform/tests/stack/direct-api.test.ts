@@ -149,14 +149,14 @@ describe('named cases, called directly', () => {
   it("a client cannot read another client's campaign, clips or invoices, even with the right id", async () => {
     expect(rows(await get('ownerA', `campaigns?id=eq.${world.campaigns.A}`))).toHaveLength(1);
     expect(rows(await get('ownerB', `campaigns?id=eq.${world.campaigns.A}`))).toEqual([]);
-    expect(rows(await get('ownerB', `clips?campaign_id=eq.${world.campaigns.A}`))).toEqual([]);
+    expect(rows(await get('ownerB', `clips?select=id&campaign_id=eq.${world.campaigns.A}`))).toEqual([]);
     expect(rows(await get('ownerB', `invoices?org_id=eq.${world.orgs.A}`))).toEqual([]);
     expect(rows(await get('ownerB', `organizations?id=eq.${world.orgs.A}`))).toEqual([]);
   });
 
   it("a clipper cannot read another clipper's clips or earnings", async () => {
-    expect(rows(await get('clipperX', `clips?id=eq.${world.clips.X}`))).toHaveLength(1);
-    expect(rows(await get('clipperY', `clips?id=eq.${world.clips.X}`))).toEqual([]);
+    expect(rows(await get('clipperX', `clips?select=id&id=eq.${world.clips.X}`))).toHaveLength(1);
+    expect(rows(await get('clipperY', `clips?select=id&id=eq.${world.clips.X}`))).toEqual([]);
     expect(rows(await get('clipperY', `reward_accruals?clip_id=eq.${world.clips.X}`))).toEqual([]);
     expect(rows(await get('clipperY', `clipper_profiles?user_id=eq.${world.users.clipperX}`))).toEqual([]);
   });

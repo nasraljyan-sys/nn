@@ -92,7 +92,7 @@ function prompt(slice, peers, earlier, previous) {
 YOUR SLICE: ${slice.id} — ${slice.title}
 You own exactly these files and folders, and create or change nothing else${slice.exclusive ? '' : ' (apart from the narrow exception below)'}:
 ${slice.owns.map((o) => `  - ${o}`).join('\n')}
-Depends on: ${slice.depends_on.join(', ') || 'nothing'} — finished before you started.
+Depends on: ${(slice.depends_on || []).join(', ') || 'nothing'} — finished before you started.
 ${slice.notes ? `\nNotes from the lead for this slice:\n${slice.notes}\n` : ''}${slice.exclusive ? ALONE : SHARED_TREE(peers)}${slice.look ? LOOK : ''}${built}${before}${again}
 Before you start, run 'git -C /home/user/nn status --short': if files of your slice are already there as uncommitted work, an engineer before you was interrupted — read them and continue from there instead of starting over.
 Do the whole slice as the brief defines it, including its own tests and its definition of done. Then return your report.`

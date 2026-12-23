@@ -45,9 +45,13 @@ approved design. These rules outrank any heavier instruction in an older brief.
 
 ## Reviews
 
-- One security-and-money pass per module by one reader, on the code that decides access or amounts;
-  modules 6 and 9 get a second reader on the money path. No style, wording or test-quality review rounds.
-- What that pass finds is fixed once and proven by a test where the defect was real.
+- One security-and-money pass per module, on the code that decides access or amounts. It is read in two
+  halves, because Module 4's single reader ran out of room before reaching everything and its most
+  serious finding was in the database: one reader on the module's database as soon as it is complete
+  (its fixes land before the application is built on it), one on the application layer when the screens
+  exist. Each says plainly what it did not reach. Modules 6 and 9 get a further reader on the money path.
+  No style, wording or test-quality review rounds, and no second round to check the first.
+- What a pass finds is fixed once and proven by a test that failed before the fix.
 
 ## Security rules learned the hard way (Module 4's security pass found each of these)
 

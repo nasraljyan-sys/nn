@@ -361,14 +361,14 @@ isOneToOne: true
                   ]
                 },"clips": {
                   Row: {
-                    "approved_views": number,"campaign_id": string,"clipper_id": string,"created_at": string,"decided_at": string | null,"fix_deadline": string | null,"id": string,"is_demo": boolean,"last_snapshot_at": string | null,"platform": Database["public"]['Enums']["platform_t"],"platform_video_id": string,"published_at": string | null,"social_account_id": string,"status": Database["public"]['Enums']["clip_status"],"submitted_at": string,"terms_version": number,"updated_at": string,"url": string
+                    "approved_views": number,"campaign_id": string,"clipper_id": string,"created_at": string,"decided_at": string | null,"fix_deadline": string | null,"id": string,"is_demo": boolean,"last_snapshot_at": string | null,"link_named_account": boolean,"platform": Database["public"]['Enums']["platform_t"],"platform_video_id": string,"published_at": string | null,"resubmission_count": number,"resubmit_note": string | null,"resubmitted_at": string | null,"review_started_at": string | null,"review_started_by": string | null,"social_account_id": string,"status": Database["public"]['Enums']["clip_status"],"submitted_at": string,"terms_version": number,"updated_at": string,"url": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "approved_views"?: number,"campaign_id": string,"clipper_id": string,"created_at"?: string,"decided_at"?: string | null,"fix_deadline"?: string | null,"id"?: string,"is_demo"?: boolean,"last_snapshot_at"?: string | null,"platform": Database["public"]['Enums']["platform_t"],"platform_video_id": string,"published_at"?: string | null,"social_account_id": string,"status"?: Database["public"]['Enums']["clip_status"],"submitted_at"?: string,"terms_version": number,"updated_at"?: string,"url": string
+                    "approved_views"?: number,"campaign_id": string,"clipper_id": string,"created_at"?: string,"decided_at"?: string | null,"fix_deadline"?: string | null,"id"?: string,"is_demo"?: boolean,"last_snapshot_at"?: string | null,"link_named_account"?: boolean,"platform": Database["public"]['Enums']["platform_t"],"platform_video_id": string,"published_at"?: string | null,"resubmission_count"?: number,"resubmit_note"?: string | null,"resubmitted_at"?: string | null,"review_started_at"?: string | null,"review_started_by"?: string | null,"social_account_id": string,"status"?: Database["public"]['Enums']["clip_status"],"submitted_at"?: string,"terms_version": number,"updated_at"?: string,"url": string
                   }
                   Update: {
-                    "approved_views"?: number,"campaign_id"?: string,"clipper_id"?: string,"created_at"?: string,"decided_at"?: string | null,"fix_deadline"?: string | null,"id"?: string,"is_demo"?: boolean,"last_snapshot_at"?: string | null,"platform"?: Database["public"]['Enums']["platform_t"],"platform_video_id"?: string,"published_at"?: string | null,"social_account_id"?: string,"status"?: Database["public"]['Enums']["clip_status"],"submitted_at"?: string,"terms_version"?: number,"updated_at"?: string,"url"?: string
+                    "approved_views"?: number,"campaign_id"?: string,"clipper_id"?: string,"created_at"?: string,"decided_at"?: string | null,"fix_deadline"?: string | null,"id"?: string,"is_demo"?: boolean,"last_snapshot_at"?: string | null,"link_named_account"?: boolean,"platform"?: Database["public"]['Enums']["platform_t"],"platform_video_id"?: string,"published_at"?: string | null,"resubmission_count"?: number,"resubmit_note"?: string | null,"resubmitted_at"?: string | null,"review_started_at"?: string | null,"review_started_by"?: string | null,"social_account_id"?: string,"status"?: Database["public"]['Enums']["clip_status"],"submitted_at"?: string,"terms_version"?: number,"updated_at"?: string,"url"?: string
                   }
                   Relationships: [
                     {
@@ -401,6 +401,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "clipper_profiles"
       referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "clips_review_started_by_fkey"
+      columns: ["review_started_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
     },{
       foreignKeyName: "clips_social_account_id_fkey"
       columns: ["social_account_id"]
@@ -1019,14 +1025,14 @@ isOneToOne: false
                   ]
                 },"social_accounts": {
                   Row: {
-                    "clipper_id": string,"created_at": string,"handle": string,"id": string,"oauth_token_ref": string | null,"platform": Database["public"]['Enums']["platform_t"],"platform_user_id": string | null,"updated_at": string,"verification": Database["public"]['Enums']["verification_t"],"verification_code": string | null,"verified_at": string | null,"verified_by": string | null
+                    "check_note": string | null,"check_requested_at": string | null,"checked_at": string | null,"clipper_id": string,"created_at": string,"handle": string,"id": string,"oauth_token_ref": string | null,"platform": Database["public"]['Enums']["platform_t"],"platform_user_id": string | null,"updated_at": string,"verification": Database["public"]['Enums']["verification_t"],"verification_code": string | null,"verified_at": string | null,"verified_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "clipper_id": string,"created_at"?: string,"handle": string,"id"?: string,"oauth_token_ref"?: string | null,"platform": Database["public"]['Enums']["platform_t"],"platform_user_id"?: string | null,"updated_at"?: string,"verification"?: Database["public"]['Enums']["verification_t"],"verification_code"?: string | null,"verified_at"?: string | null,"verified_by"?: string | null
+                    "check_note"?: string | null,"check_requested_at"?: string | null,"checked_at"?: string | null,"clipper_id": string,"created_at"?: string,"handle": string,"id"?: string,"oauth_token_ref"?: string | null,"platform": Database["public"]['Enums']["platform_t"],"platform_user_id"?: string | null,"updated_at"?: string,"verification"?: Database["public"]['Enums']["verification_t"],"verification_code"?: string | null,"verified_at"?: string | null,"verified_by"?: string | null
                   }
                   Update: {
-                    "clipper_id"?: string,"created_at"?: string,"handle"?: string,"id"?: string,"oauth_token_ref"?: string | null,"platform"?: Database["public"]['Enums']["platform_t"],"platform_user_id"?: string | null,"updated_at"?: string,"verification"?: Database["public"]['Enums']["verification_t"],"verification_code"?: string | null,"verified_at"?: string | null,"verified_by"?: string | null
+                    "check_note"?: string | null,"check_requested_at"?: string | null,"checked_at"?: string | null,"clipper_id"?: string,"created_at"?: string,"handle"?: string,"id"?: string,"oauth_token_ref"?: string | null,"platform"?: Database["public"]['Enums']["platform_t"],"platform_user_id"?: string | null,"updated_at"?: string,"verification"?: Database["public"]['Enums']["verification_t"],"verification_code"?: string | null,"verified_at"?: string | null,"verified_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -1354,6 +1360,9 @@ isOneToOne: false
 "cmd_client_update":
 { Args: { "p_billing_email": string,"p_commercial_reg": string,"p_name_ar": string,"p_name_en": string,"p_org_id": string,"p_vat_number": string }; Returns: undefined
                            },
+"cmd_clip_submit":
+{ Args: { "p_campaign": string,"p_social_account": string,"p_url": string }; Returns: Json
+                           },
 "cmd_clipper_decide_application":
 { Args: { "p_application": string,"p_decision": string,"p_note"?: string }; Returns: undefined
                            },
@@ -1396,6 +1405,18 @@ isOneToOne: false
 "cmd_run_due_campaigns":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
+"cmd_social_account_add":
+{ Args: { "p_consent_version": string,"p_handle": string,"p_platform": Database["public"]['Enums']["platform_t"] }; Returns: Json
+                           },
+"cmd_social_account_remove":
+{ Args: { "p_account": string }; Returns: undefined
+                           },
+"cmd_social_account_request_check":
+{ Args: { "p_account": string }; Returns: undefined
+                           },
+"cmd_social_account_verify":
+{ Args: { "p_account": string,"p_note"?: string,"p_verified": boolean }; Returns: undefined
+                           },
 "cmd_submit_clipper_application":
 { Args: { "p_accounts": Json,"p_age_confirmed": boolean,"p_bio": string,"p_city": string,"p_country": string,"p_display_name": string,"p_sample_links": (string)[],"p_terms_accepted": boolean }; Returns: string
                            },
@@ -1414,11 +1435,21 @@ isOneToOne: false
 "invite_preview":
 { Args: { "p_token": string }; Returns: Json
                            },
+"my_social_accounts":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "account_id": string,"check_note": string,"check_requested_at": string,"checked_at": string,"created_at": string,"handle": string,"in_use": boolean,"platform": Database["public"]['Enums']["platform_t"],"profile_url": string,"state": string,"verification_code": string,"verified_at": string
+            }[]
+                           },
 "session_context":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
 "signup_options":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"social_accounts_queue":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "account_id": string,"check_requested_at": string,"clipper_accounts": number,"clipper_name": string,"handle": string,"platform": Database["public"]['Enums']["platform_t"],"profile_url": string,"verification_code": string
+            }[]
                            },
 "team_members":
 { Args: { "p_org_id": string }; Returns: {
