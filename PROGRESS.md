@@ -1,126 +1,163 @@
 # PROGRESS — Clip Mode
 
-> Snapshot written when work was paused at the owner's request on **23 December 2026 (UTC)**.
-> Read this together with `CLAUDE.md` before resuming. Nothing here is a new decision: decisions live in `CLAUDE.md` §2.
+> Checkpoint written on **23 December 2026, 15:00 UTC**, in the middle of Module 4. Work continues without intermediate approvals (`CLAUDE.md` D12).
+> Read this together with `CLAUDE.md` before resuming. Nothing here is a new decision: decisions live in `CLAUDE.md` §2. Everything in §6 is **provisional** and waits for the owner's review.
 
 ## الخلاصة بالعربية
 
-- **أين توقفنا:** المرحلة ٤ (التنفيذ)، داخل **الوحدة ٤ — الحملات**. الوحدات ١ و٢ و٣ معتمدة.
-- **ما اكتمل من الوحدة ٤:** طبقة قاعدة البيانات كاملة (المحتوى والتخزين، دورة حياة الحملة، العملاء، قرارات طلبات الكليبرز، التمويل المحاكى) مع اختباراتها. كل الاختبارات تنجح.
-- **ما لم يبدأ:** شيفرة التطبيق والشاشات (لوحة المعلن، لوحة الإدارة، لوحة الكليبر)، رفع الملفات الفعلي، رحلة المتصفح ر١ و ر٥، تقرير الوحدة.
-- **لا شيء من الوحدة ٤ ظاهر للمستخدم بعد:** القوائم ما زالت تعرض «الحملات» و«العملاء» كأقسام قادمة، وهذا صحيح.
-- **الخطوة التالية بالضبط:** القسم «Exact next step» في آخر هذا الملف.
-- **قرارات اتخذتُها مؤقتاً وتحتاج موافقتك:** القسم «Provisional decisions».
+- **أين نحن:** المرحلة ٤ (التنفيذ)، داخل **الوحدة ٤ — الحملات**. الوحدات ١ و٢ و٣ معتمدة. الوحدات ٤ فما بعدها تُنفَّذ تباعاً دون اعتمادات وسيطة (D12) ولم تعتمدها أنت بعد.
+- **ما اكتمل من الوحدة ٤:** طبقة قاعدة البيانات كاملة (٤ ملفات ترحيل، ٩٠١ اختباراً، واختبار رفع حقيقي على خدمة التخزين المحلية)، والنصف الأول من أساس الخادم (رموز الأخطاء، التحقق من المدخلات، ما يُعرض لكل دور في كل حالة، الحراسة، النصوص بالعربية والإنجليزية).
+- **ما يُبنى الآن وما بقي:** أفعال الخادم ومسار الرفع والتنزيل، ثم المكوّنات المشتركة، ثم الشاشات (المعلن، الإدارة، الكليبر)، ثم التكامل والاختبارات والمراجعة والتقرير. **لا شاشة من الوحدة ٤ تعمل بعد**؛ روابط القائمة الجديدة تعطي «غير موجود» إلى أن تُبنى الشاشات، واختبارات المتصفح حمراء عمداً حتى خطوة التكامل.
+- **الوحدة ٥ (مراجعة المقاطع):** خريطة المتطلبات جاهزة وقرارات نقاطها المفتوحة مؤقتة (القسم ٦).
+- **قرارات مؤقتة تنتظر مراجعتك:** القسم ٦. **أسئلة مفتوحة قديمة:** القسم ٨.
+- **توقّف العمل مرتين** عند حدّ الاستخدام؛ لم يُفقد شيء، وأوراق العمل محفوظة الآن في `docs/build/` ليُستأنف العمل من GitHub وحده.
 
 ## 1. Where the project stands
 
 | Item | State |
 |---|---|
 | Phase | 4 — implementation, module by module (`docs/specs/IMPLEMENTATION-ROADMAP.md`) |
-| Module 1 — foundation and database | Approved 22 Dec 2026 |
-| Module 2 — sign-in and permissions | Approved 22 Dec 2026 |
-| Module 3 — public site and core UI | Approved 23 Dec 2026 |
-| **Module 4 — campaigns** | **In progress, paused.** Database layer done and tested; application layer not started |
-| Modules 5–12 | Not started. A module does not start before the previous one is approved |
+| Modules 1–3 | Approved (22 and 23 Dec 2026) |
+| **Module 4 — campaigns** | **In progress.** Database layer done and tested. Application layer: first half of the server foundation done; the rest in the order of §3 |
+| Module 5 — clip review | Prepared only: ground map and provisional decisions (`docs/build/m5/`). No code |
+| Modules 6–12 | Not started |
 | Branch | `claude/sharp-newton-sby8nt` (the only branch to push to; no pull request unless asked) |
+| Last commits | `a158eb1` database additions · `43f2173` server foundation, first half |
 
 Module 4 scope (roadmap §3): create a draft and upload raw content, by the client or by the agency on the client's behalf · the whole lifecycle (BR-2) and instruction versions · client management in the admin panel · a clipper joining a campaign and accepting its terms. Gate: BR-2 and BR-8 tests, and the first part of journey ر١.
 
-## 2. Completed in Module 4 (database layer)
+## 2. Module 4 — what exists
 
-All of it is in `platform/supabase/`. Every write goes through a `cmd_*` function that checks the caller's role itself; signed-in users still have SELECT only.
+### Database (`platform/supabase/migrations/20261222001400` … `001700`)
+Every write goes through a `cmd_*` function that checks the caller itself; signed-in users have SELECT only. The exact contract of the newest additions is `docs/build/m4/d0-contract.md`.
 
-### Migration `20261222001400_campaign_content.sql`
-- A content item is an uploaded file **or an external link** (`campaign_assets.url`, exactly one of the two).
-- Private storage bucket `campaign-assets`; allowed types: MP4, QuickTime, JPEG, PNG, WebP, PDF. Size limits are a setting (`upload_limits_mb`), not constants.
-- `internal.upload_checks`: proof that the application server looked inside an upload. A file is registered only when the object exists, belongs to the caller, and has this proof.
-- Storage policies: upload only into a campaign the person may add content to, under a generated name; download only files the person may already see in `public.files`.
-- Clippers see content only when it is marked visible **and** they are an approved, joined participant of a running campaign.
-- Commands: `cmd_campaign_prepare_upload`, `cmd_campaign_add_asset`, `cmd_campaign_add_link`, `cmd_campaign_remove_asset`, `cmd_campaign_set_asset_visibility`; reader `campaign_content`. Server-only: `cmd_file_attest`, `cmd_file_release`.
-- `campaigns.pause_requested_*` columns for the client's pause request (BR-2.11).
+- **Content and uploads (0014).** A content item is an uploaded file or an external link. Private bucket `campaign-assets`; accepted types MP4, QuickTime, JPEG, PNG, WebP, PDF. A file can be stored **only at a path prepared for that person a short time before** (upload ticket), the bucket's size limit and type list follow the settings, and the number of items per campaign is a setting (`campaign_content_max_items`, default 50). The server must attest the real type and size before a file is registered. `cmd_file_open` records every opening of a stored file before a download link is signed. `upload_rules()` lets a form state the limits first. A server-only reader lists stray objects for clean-up.
+- **Lifecycle (0015).** The table itself refuses any status change that is not an arrow of BR-2. Commands for draft, submit, return, terms, instruction versions, approve, activate, pause, resume, pause request, complete, cancel, settle; join, leave, remove participant. Terms accept an optional audience condition; approval refreshes the snapshot of the current instructions version. `campaign_timeline` tells who did what (draft, content, terms, instructions, pause requests, funding, removals) with the actor's name and side — the basis of journey ر٥.
+- **Clients, clippers, simulated funding (0016).** Create, edit, suspend a client; decide clipper applications, suspend, reinstate; record and confirm **simulated** funding (D7), exactly once per campaign; VAT not computed while its base is undecided.
+- **Changes to earlier modules' objects and the grant block (0017).** `session_context()` reports suspended client accounts; a removed clipper can read why; the audit log records the actor's side.
 
-### Migration `20261222001500_campaign_lifecycle.sql`
-- Trigger `campaigns_guard`: the table itself refuses any status change that is not an arrow of BR-2 (`INVALID_TRANSITION`), any change to a settled campaign (`CAMPAIGN_LOCKED`), and any change to commercial terms after approval except prices and limits changed together with a new instructions version (`TERMS_FROZEN`).
-- Commands: `cmd_campaign_create_draft`, `cmd_campaign_update_draft`, `cmd_campaign_submit`, `cmd_campaign_return`, `cmd_campaign_set_terms`, `cmd_campaign_publish_terms`, `cmd_campaign_approve`, `cmd_campaign_activate`, `cmd_campaign_pause`, `cmd_campaign_resume`, `cmd_campaign_request_pause`, `cmd_campaign_dismiss_pause_request`, `cmd_campaign_complete`, `cmd_campaign_cancel`, `cmd_campaign_settle`.
-- Fee models (BR-6.22): percentage, fixed amount, percentage with a minimum. Chosen per campaign; no value is hard-coded.
-- Automatic steps: `internal.campaigns_run_due()` completes campaigns that ended or ran out of budget and closes submissions at the set share of the budget (BR-2.7, BR-2.13). Server-only entry `cmd_run_due_campaigns`; scheduled every 5 minutes where `pg_cron` exists.
-- Clippers: `cmd_campaign_join` (needs an approved clipper and the current instructions version; re-accepts a newer version), `cmd_campaign_leave`, `cmd_campaign_remove_participant`. View `clipper_campaigns` gained `budget_remaining_pct`, `accepted_terms_version`, `participation` — still no budget or fee column.
-- Readers: `campaign_timeline` (who did each step, and on which side: agency, client, system), `campaign_participants_list`.
-- In-app notification rows are written for each step (showing and emailing them is Module 10).
+### Application (`platform/`)
+- `lib/errors.ts` — the campaign commands' error codes with sentences in both languages, and a `detail` field that carries the missing items of a refusal to the form.
+- `lib/validation/campaigns.ts` — schemas for drafts, terms, instructions, funding, clients and decisions. Amounts are typed in riyals and stored in halalas; a chosen day is a Riyadh day (`lib/dates.ts`).
+- `lib/campaigns/` — shared types, vocabulary, tones, narrowing of database answers, and `offers.ts`: what each role is offered in each campaign state. Pages ask these functions; the database decides in the end.
+- `lib/auth/` — permission helpers; a member whose only client is suspended is told so on `/account/suspended`.
+- `lib/panel/nav.ts` — Clients, Campaigns and Clippers (admin), Campaigns (client), Campaigns (clipper) are marked built. **Their pages do not exist yet.**
+- A plain error screen for the dashboards (`app/[locale]/(panel)/error.tsx`).
+- Texts: 1,100 keys in each language; seven empty sections wait for the screens.
 
-### Migration `20261222001600_clients_clippers_funding.sql`
-- Clients: `cmd_client_create`, `cmd_client_update`, `cmd_client_set_status`.
-- Clippers: `cmd_clipper_decide_application`, `cmd_clipper_suspend`, `cmd_clipper_reinstate`; reader `clipper_applications_list`. Campaign managers can now read applications as well as the community role.
-- Funding, **simulated only** (D7): `cmd_funding_record` (money received), `cmd_funding_confirm` (allocates rewards budget, agency fee and VAT in one balanced ledger entry, exactly once per campaign); reader `campaign_funding`. Any real payment method is refused with `SIMULATION_ONLY` while `ledger_mode` is `simulated`.
-- VAT base (BR-6.24) has no default: while undecided and simulated, VAT is not computed and is reported as `undecided`; a live ledger refuses with `VAT_BASE_UNSET`.
-- The migration ends with the full revoke/re-grant list of callable functions.
+## 3. Module 4 — what remains, in order
 
-### Tests and supporting changes
-- `supabase/tests/campaigns.test.ts` — 35 new tests: BR-2 (every allowed transition from the right role, refused for others; all 56 state pairs tried directly on the table; activation without full funding; settlement blocked by a clip in review, an open appeal, reserved money, an open earning window; instruction versions and price changes; closing submissions), BR-8 (approval before joining, accepting the current version, what a clipper is shown, suspension), content and storage policies, funding with the three VAT cases, clients.
-- `supabase/tests/access-matrix.ts` — clippers' file rows, applications readable by the campaign manager, the new callable-function lists.
-- `supabase/tests/records.test.ts` — one test adjusted to the new state guard.
-- `supabase/tests/shim/supabase_shim.sql` — a stand-in `storage` schema so the plain-PostgreSQL test database can apply the storage policies.
-- `supabase/config.jsonc` — storage enabled in the local stack (image transformation off).
-- `lib/supabase/database.types.ts` — regenerated.
+The build brief is `docs/build/m4/brief.md` (Part F is the slice table). A slice is finished only when its own checks pass; each finished stage is verified, committed and pushed.
 
-## 3. Pending in Module 4 (application layer — nothing below is started)
+| # | Slice | State |
+|---|---|---|
+| F1a | Server foundation, first half | **Done** (`43f2173`) |
+| F1b | Server actions, loaders, upload and download plumbing (`lib/campaigns/actions*`, `data*`, the route `GET /api/files/[id]`, named functions in `lib/supabase/system.ts`, the `connect-src` change in `proxy.ts`, a first upload test against the real storage service) | Building |
+| F2 | Shared campaign components in `components/campaigns/`, each shown in `/dev/components` (status chips, terms list, instructions view, content list with the uploader and the link form, activity list, pager, reason dialog, day field …) | Next |
+| U1 | Client pages: `/brand/campaigns`, `/new`, `/[id]` | After F2, together with U2–U4 |
+| U2 | Agency: `/admin/clients`, `/admin/clients/[id]`, a minimal `/admin/clippers` | 〃 |
+| U3a | Agency: `/admin/campaigns`, `/new`, `/[id]` | 〃 |
+| U3b | Agency: the terms, instructions and funding sections of the campaign page | 〃 |
+| U4 | Clipper pages: `/clipper/campaigns`, `/[id]` | 〃 |
+| I1 | Integration: every page as every role in both languages at 360 and 1440; the "not built" expectations in the existing tests | After the screens |
+| T1 | Stack tests through the real services, incl. the whole upload path and its refusals | After I1 |
+| T2 | Browser journeys ر١ (first part) and ر٥, quality checks, reference screenshots | After T1 |
+| R1 | `docs/reports/MODULE-04-REPORT.md`, stale statements in `docs/specs/`, README, developer guide | Last |
+| — | Review (correctness, security and permissions, interface and accessibility, tests), fixes, the two gates, push, CI | Closes the module |
 
-1. **Error codes and texts.** Add to `platform/lib/errors.ts` and to the `errors` section of both message files: `INVALID_STATE`, `INVALID_TRANSITION`, `CAMPAIGN_LOCKED`, `TERMS_FROZEN`, `REASON_REQUIRED`, `CAMPAIGN_INCOMPLETE`, `TERMS_INCOMPLETE`, `CAMPAIGN_NOT_FUNDED`, `CAMPAIGN_NOT_STARTED`, `CAMPAIGN_ENDED`, `CAMPAIGN_CLOSED`, `TERMS_OUTDATED`, `CLIPPER_NOT_APPROVED`, `ALREADY_DECIDED`, `FILE_TYPE_NOT_ALLOWED`, `FILE_TOO_LARGE`, `TOO_MANY_FILES`, `UPLOAD_NOT_FOUND`, `SIMULATION_ONLY`, `FUNDING_INSUFFICIENT`, `ALREADY_FUNDED`, `SETTLE_BLOCKED`, `VAT_BASE_UNSET`, `IDEMPOTENCY_KEY_REUSED`. Three of them carry a list in the error detail (`CAMPAIGN_INCOMPLETE`, `TERMS_INCOMPLETE`, `SETTLE_BLOCKED`); `ActionFailure` needs a `detail` field so the screen can name what is missing.
-2. **Validation and actions.** `lib/validation/campaigns.ts` (Zod), `lib/campaigns/actions.ts` (server actions: validate → count the attempt → `supabase.rpc('cmd_…')` → stable code), `lib/campaigns/data.ts` (loaders).
-3. **File upload and download.**
-   - Flow: `cmd_campaign_prepare_upload` → the server creates a signed upload URL with the user's own session → the browser sends the file straight to storage → the server reads the first bytes, recognises the real type, and calls `cmd_file_attest` → `cmd_campaign_add_asset`.
-   - New named functions in `lib/supabase/system.ts` (the only place the secret key is used): `attestUpload`, `discardUpload`; later `runDueCampaigns`.
-   - `proxy.ts`: add the Supabase origin to `connect-src` (today the browser talks to this server only).
-   - Download route (for example `app/api/files/[id]/route.ts`) that issues a short-lived signed link after Row Level Security has let the person see the file.
-   - Rate-limit bucket `file_upload`. A small type-recognition helper with unit tests.
-   - Align the local storage limit (`file_size_limit` is `50MiB` in `supabase/config.jsonc`) with the `upload_limits_mb` setting (video 1024 MB).
-4. **Screens**, Arabic and English, on the approved design system:
-   - Client: `/brand/campaigns`, `/brand/campaigns/new`, `/brand/campaigns/[id]`.
-   - Admin: `/admin/clients`, `/admin/clients/[id]`, `/admin/campaigns`, `/admin/campaigns/new`, `/admin/campaigns/[id]`, a minimal `/admin/clippers` (decide applications, suspend, reinstate).
-   - Clipper: `/clipper/campaigns`, `/clipper/campaigns/[id]`.
-   - `lib/panel/nav.ts`: mark these sections as built, let campaign managers open Clippers; update its unit test. Message keys in both languages (the conventions check enforces parity).
-5. **Tests still to write:** stack tests through the real API including a real upload; browser journeys ر١ (first part) and ر٥; accessibility and no-horizontal-scroll checks and screenshots for the new pages at 360, 768 and 1440.
-6. **Documents:** `docs/reports/MODULE-04-REPORT.md`; update `docs/specs/DATABASE-SCHEMA.md`, `API-SPECIFICATION.md`, `SECURITY-PLAN.md` (upload flow, the CSP change, the new uses of the secret key, no virus scan) and `platform/README.md`.
-7. **Gate and stop:** run every gate, try the screens by hand on phone and desktop widths, commit, push, check CI, then **stop for the owner's approval of Module 4**. Module 5 does not start before that.
+Then Module 5 starts with its database slice (`docs/build/m5/`), and the following modules in the roadmap's order.
 
-## 4. Test results
+## 4. Module 5 — preparation
 
-Run locally on 23 December 2026 against the exact tree in the commit that adds this file.
+- `docs/build/m5/ground.md`: every rule that binds the module (BR-3 and the others), what the database already has, what is missing, the link forms of each platform with test links, the screens, and 21 open points.
+- `docs/build/m5/lead-notes.md`: the provisional decisions on those points (summarised in §6).
+- The build brief is not written yet.
+
+## 5. Test results at this checkpoint
+
+Run locally on 23 December 2026 on commit `43f2173`.
 
 | Check | Command (in `platform/`) | Result |
 |---|---|---|
-| Types | `npm run typecheck` | Pass |
-| Lint | `npm run lint` | Pass |
-| Conventions | `npm run check:conventions` | Pass — 920 message keys in both languages |
-| Unit tests | `npm run test` | 66 of 66 |
-| Database tests | `npm run test:db` | **892 of 892** (857 before Module 4 + 35 new) |
-| Real local auth service and Data API | `npm run test:stack` | 1,565 of 1,565 |
+| Types, lint | `npm run typecheck`, `npm run lint` | Pass |
+| Conventions | `npm run check:conventions` | Pass — 1,100 message keys in both languages |
+| Unit tests | `npm run test` | 296 of 296 |
+| Database tests | `npm run test:db` | 901 of 901 |
 | Production build | `npm run build` | Pass |
-| Browser journeys | `npm run test:e2e` | 51 passed, 4 skipped — the four are the reference-screenshot runs, which only run on request. No journey covers Module 4 yet |
-| GitHub CI («Platform checks») | runs on every push to the branch | See the checks on the commit; the result is not recorded in this file |
+| Real local auth, Data API and storage | `npm run test:stack` | 1,577 of 1,577 — run on `a158eb1`; the commit after it changed no database or storage code |
+| Browser journeys | `npm run test:e2e` | **Not run at this checkpoint and expected to fail** until the integration step: the menu entries marked built lead to pages that do not exist yet, and three existing checks still expect "not built" |
+| GitHub CI | on every push under `platform/` | `a158eb1`: all green. `43f2173`: `verify` green; the `stack` job includes the browser journeys, so it is expected red until the integration step |
 
 What these results do **not** cover:
-- **No screen uses the new commands yet**, so nothing in Module 4 has been tried by hand in a browser, and journeys ر١ and ر٥ are not automated.
-- **No real upload has been made.** The storage policies are tested on plain PostgreSQL against a stand-in `storage` schema. The same migrations apply cleanly to the real local stack, but the path browser → storage service → attestation has not run.
-- **The scheduled job has not been observed running.** Only the function it calls is tested.
-- BR-2.12 and BR-2.13 are covered only as far as this module can: the tests insert clips and ledger movements directly, because submitting clips and accruing rewards are Modules 5 and 6.
-- Notifications exist as rows only.
-- Uploaded files are **not scanned for malware** (`scan_status` stays `pending`).
+- No Module 4 screen exists, so nothing of it has been tried in a browser; journeys ر١ and ر٥ are not automated yet.
+- The upload path is proven against the local storage service by a test, not yet from a real browser.
+- Files above 50 MiB cannot be tried locally (the local stack caps every upload at 50 MiB; the video limit setting is 1,024 MB). Nothing was tried against a hosted project.
+- The scheduled job has not been observed running; only the function it calls is tested.
+- Uploaded files are not scanned for malware (`scan_status` stays `pending`).
+- Notifications exist as rows only (the inbox is Module 10).
 
-## 5. Provisional decisions — need the owner's confirmation
+## 6. Provisional decisions — need the owner's confirmation
 
-Taken to keep the work moving; each is easy to change now and none is recorded as a decision in `CLAUDE.md`.
+Taken to keep the work moving (D12). Each is easy to change and none is recorded as a decision in `CLAUDE.md`.
 
-1. **Content may be an external link, not only an uploaded file.** This extends the approved schema (`campaign_assets.url`). Reason: long raw videos exceed practical upload limits, and the storage plan is not chosen yet.
-2. **Upload flow** as described in §3.3: the browser uploads directly to private storage with a one-time signed link, and the server inspects the file before it is registered. Needs one CSP change (`connect-src`).
-3. **Simulated funding (record and confirm) is built now** instead of in Module 9, because activation (BR-2.4) depends on it. Invoices, refunds and withdrawals stay in Module 9.
-4. **VAT while the base is undecided:** not computed in simulation and labelled as such; refused in live mode. Both `fee_only` and `full` are implemented. The base itself remains the accountant's decision.
-5. **Deciding clipper applications and suspending or reinstating a clipper are built now** (minimal) instead of in Module 8, because BR-8.1 and BR-8.4 are in this module's gate. Campaign managers may read applications.
-6. **A campaign is funded and settled exactly once**, keyed by the campaign itself rather than by a caller-supplied key. Recording a payment keeps a caller-supplied key.
-7. **Cancelling a running campaign** (agency owner only): fees stay with the agency, what clippers earned stays theirs, and the remainder is returned to the client by a later settlement; the status stays `cancelled`.
-8. **Campaign dates** are stored with a time zone; the screens are planned to treat a chosen day as a day in Riyadh time. Not built yet.
+**Module 4 — carried over from the previous checkpoint**
+1. Content may be an external link, not only an uploaded file.
+2. The browser uploads directly to private storage with a one-time signed address; the server inspects the file before it is registered. The page's security policy gains exactly the storage origin in `connect-src`.
+3. Simulated funding (record and confirm) is built now, because activation (BR-2.4) depends on it. Invoices, refunds and withdrawals stay in Module 9.
+4. VAT is not computed in simulation while its base is undecided, and the screen says so; a live ledger refuses.
+5. Deciding clipper applications, suspending and reinstating a clipper are built now (minimal), because BR-8.1 and BR-8.4 are in this module's gate.
+6. A campaign is funded and settled exactly once, keyed by the campaign itself; recording a payment carries a caller-supplied key.
+7. Cancelling a running campaign (agency owner only): fees stay, what clippers earned stays, the remainder returns at a later settlement; the status stays `cancelled`.
+8. A chosen day is a day in Riyadh time.
 
-## 6. Questions still open from earlier reports
+**Module 4 — new**
+9. Any member of a client reads its campaigns' budget and agreed fee; the `view_billing` permission guards the funding block only.
+10. Instructions are plain text shown with their line breaks; no formatting.
+11. A client sees how many clippers joined, never who. (Row-level access still lets a client's members read participation rows without names; the screens show only a count.)
+12. A person who belongs to two clients acts for the first one; a switcher comes with Module 7.
+13. A client edits its own organisation details in Module 7; inquiries are turned into clients by hand.
+14. Cancelling by the client follows BR-2.9: in draft, in review and approved, by the owner or a member with `request_campaign`, with a reason.
+15. Tones for the three states the design system does not name: approved = info, paused = wait, completed = mute.
+16. Until a scheduler exists, the periodic work (complete due campaigns, sweep stale uploads, at most 10 objects a run) is triggered when an agency campaign page is opened, at most once every 5 minutes per server process.
+17. A stale upload is a stored object with no file record older than 6 hours.
+18. A member whose only client is suspended is sent to `/account/suspended`, which names the organisation. A person with one active and one suspended client is told nothing about the suspended one.
+19. The screens offer less than the database allows: remove a participant and leave only while active or paused; show or hide content only while the campaign takes content; payment method "simulated" only; a suspended clipper is offered nothing.
+20. A file whose bytes are of another type than the one it was stored as is refused, even if both are accepted types; a valid MP4 of an unusual brand is refused too, and the person is told to add a link instead.
+21. Category stays free text; the only filter on the clipper's list is the platform.
+22. Upload tickets live 15 minutes; an abandoned upload holds its place for up to 2 h 15 min; the content cap of 50 is a setting.
+23. Every opening of a stored file writes one audit row, with no de-duplication.
+24. The campaign's client can read why a clipper was removed (without the clipper's name in the history).
+25. In the terms form every figure is typed per campaign; the agency's defaults are shown as hints only. Forms refuse a single amount above 1,000,000,000 SAR as a technical ceiling.
+26. In the admin menu, finance sees Campaigns and a campaign manager sees Clippers.
+27. When a dashboard page fails, the person sees a plain screen with "try again" and a link to the start page, and nothing about the cause.
+28. All new interface texts are drafts in both languages.
+
+**Module 5 — taken before its build (details in `docs/build/m5/lead-notes.md`)**
+29. "Start review" is a soft claim (submitted → in review); it blocks nobody.
+30. A clipper whose accepted instructions version is behind accepts the current one before submitting.
+31. A short link whose clip id cannot be read from its text is refused with a sentence asking for the full address; the server never opens a submitted link. Resolving short links waits for an official platform adapter (Module 11).
+32. An unverified claim on a social handle lapses after a set time (setting, proposed 72 hours) and may then be taken over.
+33. Reviewer and campaign manager (and the owner) review clips. The agency never waits for the client's optional opinion, and the opinion never changes a clip's state; clippers do not read it.
+34. A rejected clip keeps its link reserved (an appeal may revive it). No undo of approve or reject outside suspension, reversal and appeal.
+35. A suspended clipper cannot resubmit, and the fix window keeps running.
+36. New reason code R7 "not published from the verified account"; the window-expired code R6 can never be chosen by hand.
+37. A new agency menu entry for verifying social accounts by hand (reviewer and community).
+38. "Same social account" for staff (BR-1.3) cannot be enforced, because staff handles are not stored: reported, not built.
+
+**Working method**
+39. The working papers of the module in progress are kept in `docs/build/` so that work can resume from GitHub. A module's folder is removed when the module closes.
+40. A module's own migrations may be corrected in place until its report is committed; migrations of closed modules are never edited (developer guide).
+
+## 7. Known limits found so far (to be confirmed in the module report)
+
+- Hosting: the project-wide upload limit of a hosted storage service must be at least the largest configured limit (1,024 MB for video). This may need a paid plan; **not confirmed, nothing chosen or spent**.
+- Money recorded against one campaign of a client can fund another campaign of the same client, because confirmation checks the client's funding balance. Correcting a funding record is Module 9.
+- After `cmd_file_release`, a signed upload address that is still alive (up to 2 hours) can still store an object at the released path; it is counted against the cap again and listed for clean-up, not prevented.
+- No rate limit on actions other than uploads (creating drafts, links, clients, decisions).
+- The list of pending clipper applications stops at 200 rows.
+- Later modules: notifications to participants and the client for several events (10), invoices at funding and refund of the remainder (9), settings screen (8), ban and reassigning a manager (8), top-up or extension of a running campaign, virus scanning.
+
+## 8. Questions still open from earlier reports
 
 - A staging Supabase project and a mail provider, or continue locally for now.
 - Making the repository private.
@@ -129,19 +166,16 @@ Taken to keep the work moving; each is easy to change now and none is recorded a
 - Approval of the site copy, contact details and commercial registration number.
 - Logo colour and which digits to display.
 - Whether the «Cloudflare Pages» check that deploys a public preview of the repository is intended.
-- Prices, commissions, payment provider, launch platforms, referral programme (`docs/phase-1/05-OPEN-QUESTIONS-AND-DECISIONS.md`).
+- Prices, commissions, payment provider, launch platforms, referral programme, VAT base (`docs/phase-1/05-OPEN-QUESTIONS-AND-DECISIONS.md`).
 
-## 7. Exact next step
+## 9. Exact next step
 
-Resume Module 4 at the application layer, in this order:
+1. Finish slice **F1b** (if its files are in the tree uncommitted, continue from them): `npm run verify` and `npm run test:stack` must pass; commit; push.
+2. Slice **F2**, then **U1, U2, U3a, U3b, U4** at the same time, then **I1, T1, T2, R1**, exactly as `docs/build/m4/brief.md` defines them and with `docs/build/m4/lead-notes.md` §5 overriding the brief where they differ.
+3. Review, fixes, `npm run verify` and `npm run verify:stack`, the module report, this file and `CLAUDE.md` §7, push, CI.
+4. Module 5: its database slice first, from `docs/build/m5/`.
 
-1. In `platform/lib/errors.ts`, add the codes listed in §3.1 and a `detail?: string` field on `ActionFailure`; add their texts under `errors` in `platform/lib/i18n/messages/ar.json` and `en.json`; run `npm run check:conventions`.
-2. Write `platform/lib/validation/campaigns.ts`, then `platform/lib/campaigns/actions.ts` and `platform/lib/campaigns/data.ts`.
-3. Build the client's three campaign pages first (draft → content → send for review), because the rest of journey ر١ starts there.
-
-Then continue down §3. Do not start Module 5.
-
-## 8. Resuming the environment
+## 10. Resuming the environment
 
 ```bash
 cd platform
@@ -169,5 +203,8 @@ npm run verify:stack
 
 - `npm run verify` needs a plain PostgreSQL 16 reachable at `TEST_DATABASE_URL` (see `platform/.env.example`); `npm run verify:stack` needs the local Supabase stack.
 - After pulling new migrations into a stack that is already running: `npx supabase db reset`, then `npm run db:types` if the schema changed.
-- In the cloud session used so far, Docker and PostgreSQL do not start by themselves after the machine restarts: start the Docker daemon, run `pg_ctlcluster 16 main start`, then `npx supabase start`.
+- In the cloud session used so far, Docker and PostgreSQL do not start by themselves after the machine restarts: start the Docker daemon, run `pg_ctlcluster 16 main start`; the stack's containers then come back by themselves (otherwise `npx supabase start`).
+- To look at screens while building: `npx next dev -p 3100`, opened as `http://localhost:3100` — under `http://127.0.0.1:3100` the development server does not run the pages' JavaScript.
+- Do not run `npm run verify` while a development server is still starting: the type check reads files the server is regenerating.
 - Secrets are never committed: `platform/.env.local` is generated locally and ignored by git.
+- The working papers and the orchestration scripts are in `docs/build/` (see its README).
