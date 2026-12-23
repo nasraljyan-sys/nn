@@ -427,6 +427,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"email_deliveries": {
+                  Row: {
+                    "attempts": number,"claimed_at": string | null,"created_at": string,"last_error": string | null,"notification_id": string,"sent_at": string | null,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attempts"?: number,"claimed_at"?: string | null,"created_at"?: string,"last_error"?: string | null,"notification_id": string,"sent_at"?: string | null,"status"?: string
+                  }
+                  Update: {
+                    "attempts"?: number,"claimed_at"?: string | null,"created_at"?: string,"last_error"?: string | null,"notification_id"?: string,"sent_at"?: string | null,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "email_deliveries_notification_id_fkey"
+      columns: ["notification_id"]
+isOneToOne: true
+      referencedRelation: "notifications"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"files": {
                   Row: {
                     "bucket": string,"campaign_id": string | null,"created_at": string,"delete_after": string | null,"id": string,"mime": string,"org_id": string | null,"owner_user_id": string | null,"path": string,"purpose": string,"removed_at": string | null,"scan_status": Database["public"]['Enums']["scan_status"],"sha256": string | null,"size_bytes": number
@@ -1269,14 +1289,14 @@ isOneToOne: false
                   ]
                 },"support_tickets": {
                   Row: {
-                    "assigned_to": string | null,"campaign_id": string | null,"category": string,"clip_id": string | null,"created_at": string,"first_response_at": string | null,"id": string,"opened_by": string,"org_id": string | null,"status": Database["public"]['Enums']["ticket_status"],"subject": string,"updated_at": string
+                    "assigned_to": string | null,"campaign_id": string | null,"category": string,"clip_id": string | null,"created_at": string,"first_response_at": string | null,"id": string,"opened_by": string,"org_id": string | null,"status": Database["public"]['Enums']["ticket_status"],"subject": string,"updated_at": string,"waiting_since": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "assigned_to"?: string | null,"campaign_id"?: string | null,"category": string,"clip_id"?: string | null,"created_at"?: string,"first_response_at"?: string | null,"id"?: string,"opened_by": string,"org_id"?: string | null,"status"?: Database["public"]['Enums']["ticket_status"],"subject": string,"updated_at"?: string
+                    "assigned_to"?: string | null,"campaign_id"?: string | null,"category": string,"clip_id"?: string | null,"created_at"?: string,"first_response_at"?: string | null,"id"?: string,"opened_by": string,"org_id"?: string | null,"status"?: Database["public"]['Enums']["ticket_status"],"subject": string,"updated_at"?: string,"waiting_since"?: string | null
                   }
                   Update: {
-                    "assigned_to"?: string | null,"campaign_id"?: string | null,"category"?: string,"clip_id"?: string | null,"created_at"?: string,"first_response_at"?: string | null,"id"?: string,"opened_by"?: string,"org_id"?: string | null,"status"?: Database["public"]['Enums']["ticket_status"],"subject"?: string,"updated_at"?: string
+                    "assigned_to"?: string | null,"campaign_id"?: string | null,"category"?: string,"clip_id"?: string | null,"created_at"?: string,"first_response_at"?: string | null,"id"?: string,"opened_by"?: string,"org_id"?: string | null,"status"?: Database["public"]['Enums']["ticket_status"],"subject"?: string,"updated_at"?: string,"waiting_since"?: string | null
                   }
                   Relationships: [
                     {
@@ -1602,6 +1622,12 @@ isOneToOne: false
 "cmd_appeal_withdraw":
 { Args: { "p_appeal": string }; Returns: undefined
                            },
+"cmd_article_publish":
+{ Args: { "p_id": string,"p_published": boolean }; Returns: undefined
+                           },
+"cmd_article_save":
+{ Args: { "p_audience": Database["public"]['Enums']["article_audience"],"p_body_ar": string,"p_body_en": string,"p_id": string,"p_sort": number,"p_title_ar": string,"p_title_en": string }; Returns: string
+                           },
 "cmd_campaign_activate":
 { Args: { "p_campaign": string }; Returns: undefined
                            },
@@ -1725,6 +1751,14 @@ isOneToOne: false
 "cmd_complete_signup":
 { Args: { "p_full_name": string,"p_kind": string,"p_locale"?: string,"p_org_name"?: string }; Returns: Json
                            },
+"cmd_email_done":
+{ Args: { "p_error"?: string,"p_notification": string,"p_sent": boolean }; Returns: undefined
+                           },
+"cmd_emails_claim":
+{ Args: { "p_limit": number }; Returns: {
+              "body": string,"email": string,"link": string,"locale": string,"notification_id": string,"subject": string
+            }[]
+                           },
 "cmd_file_attest":
 { Args: { "p_bucket": string,"p_mime": string,"p_path": string,"p_size": number }; Returns: undefined
                            },
@@ -1760,6 +1794,9 @@ isOneToOne: false
                            },
 "cmd_ledger_export":
 { Args: { "p_from": string,"p_to": string }; Returns: Json
+                           },
+"cmd_notifications_read":
+{ Args: { "p_id"?: string,"p_panel"?: string }; Returns: string
                            },
 "cmd_payout_method_add":
 { Args: { "p_holder_name": string }; Returns: string
@@ -1827,6 +1864,24 @@ isOneToOne: false
 "cmd_submit_inquiry":
 { Args: { "p_details": Json,"p_email": string,"p_full_name": string,"p_kind": string,"p_locale"?: string,"p_org_name": string,"p_phone": string }; Returns: string
                            },
+"cmd_template_reset":
+{ Args: { "p_channel": Database["public"]['Enums']["notification_channel"],"p_kind": string }; Returns: undefined
+                           },
+"cmd_template_save":
+{ Args: { "p_active": boolean,"p_body_ar": string,"p_body_en": string,"p_channel": Database["public"]['Enums']["notification_channel"],"p_kind": string,"p_subject_ar": string,"p_subject_en": string }; Returns: undefined
+                           },
+"cmd_ticket_assign":
+{ Args: { "p_member": string,"p_ticket": string }; Returns: undefined
+                           },
+"cmd_ticket_open":
+{ Args: { "p_body": string,"p_campaign"?: string,"p_category": string,"p_org": string,"p_subject": string }; Returns: string
+                           },
+"cmd_ticket_reply":
+{ Args: { "p_body": string,"p_internal"?: boolean,"p_ticket": string }; Returns: string
+                           },
+"cmd_ticket_set_status":
+{ Args: { "p_status": Database["public"]['Enums']["ticket_status"],"p_ticket": string }; Returns: undefined
+                           },
 "cmd_update_inquiry":
 { Args: { "p_id": string,"p_note"?: string,"p_status": string }; Returns: undefined
                            },
@@ -1890,9 +1945,27 @@ isOneToOne: false
 "ledger_overview":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"my_notifications":
+{ Args: { "p_page"?: number,"p_panel": string,"p_unread"?: boolean }; Returns: {
+              "body_ar": string,"body_en": string,"created_at": string,"id": string,"kind": string,"link": string,"read_at": string,"title_ar": string,"title_en": string
+            }[]
+                           },
 "my_social_accounts":
 { Args: Record<PropertyKey, never>; Returns: {
               "account_id": string,"check_note": string,"check_requested_at": string,"checked_at": string,"created_at": string,"handle": string,"in_use": boolean,"platform": Database["public"]['Enums']["platform_t"],"profile_url": string,"state": string,"verification_code": string,"verified_at": string
+            }[]
+                           },
+"my_tickets":
+{ Args: { "p_org"?: string }; Returns: {
+              "category": string,"created_at": string,"last_at": string,"last_from_agency": boolean,"status": Database["public"]['Enums']["ticket_status"],"subject": string,"ticket_id": string
+            }[]
+                           },
+"my_unread":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"notification_templates_list":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "active": boolean,"body_ar": string,"body_en": string,"channel": Database["public"]['Enums']["notification_channel"],"has_code": boolean,"kind": string,"panel": string,"subject_ar": string,"subject_en": string
             }[]
                            },
 "operations_overview":
@@ -1932,9 +2005,22 @@ isOneToOne: false
               "account_id": string,"check_requested_at": string,"clipper_accounts": number,"clipper_name": string,"handle": string,"platform": Database["public"]['Enums']["platform_t"],"profile_url": string,"verification_code": string
             }[]
                            },
+"support_staff":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "full_name": string,"user_id": string
+            }[]
+                           },
 "team_members":
 { Args: { "p_org_id": string }; Returns: {
               "email": string,"full_name": string,"joined_at": string,"membership_id": string,"permissions": Json,"roles": (Database["public"]['Enums']["member_role"])[],"user_id": string
+            }[]
+                           },
+"ticket_detail":
+{ Args: { "p_ticket": string }; Returns: Json
+                           },
+"tickets_queue":
+{ Args: { "p_mine"?: boolean,"p_show"?: string }; Returns: {
+              "assigned_name": string,"assigned_to_me": boolean,"category": string,"client_ar": string,"client_en": string,"created_at": string,"last_at": string,"status": Database["public"]['Enums']["ticket_status"],"subject": string,"ticket_id": string,"waiting_since": string,"writer_name": string
             }[]
                            },
 "upload_orphans":

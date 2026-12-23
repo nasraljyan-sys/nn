@@ -1,0 +1,156 @@
+{
+  "categories": {
+    "clip": "A clip",
+    "reward": "A reward or balance",
+    "withdrawal": "A withdrawal",
+    "account": "My account",
+    "campaign": "A campaign",
+    "report": "A report",
+    "billing": "An invoice or payment",
+    "other": "Something else"
+  },
+  "status": {
+    "writer": {
+      "open": "With the team",
+      "pending": "Answered",
+      "resolved": "Solved",
+      "closed": "Closed"
+    },
+    "agency": {
+      "open": "Waits for us",
+      "pending": "Waits for them",
+      "resolved": "Solved",
+      "closed": "Closed"
+    }
+  },
+  "clipper": {
+    "title": "Support",
+    "lead": "Write to the agency team and follow their answers here.",
+    "back": "All your messages"
+  },
+  "brand": {
+    "title": "Messages",
+    "lead": "Write to the agency team about your campaigns, reports or invoices.",
+    "back": "All your messages",
+    "articles": "Ready answers",
+    "articlesLead": "What clients often ask, and the team’s answers."
+  },
+  "mine": {
+    "stage": {
+      "answered": "{count, plural, =0 {No answers} one {One message has an answer} other {{shown} messages have an answer}}",
+      "answeredLead": "Open it to read the answer. Say so if it is solved, or keep writing in it.",
+      "open": "{count, plural, =0 {No messages} one {One message is with the team} other {{shown} messages are with the team}}",
+      "openLead": "You are notified when the team answers.",
+      "none": "How can we help?",
+      "noneLead": "Write your question below. The answer stays here."
+    },
+    "write": "A new message",
+    "writeLead": "One subject per message is easier to follow.",
+    "list": "Your messages",
+    "lastAgency": "The team answered {when}",
+    "lastYou": "You wrote {when}"
+  },
+  "form": {
+    "category": "About",
+    "choose": "Choose",
+    "categoryError": "Choose what it is about.",
+    "subject": "Subject",
+    "subjectError": "Write a subject of 3 to 160 characters.",
+    "words": "Message",
+    "wordsHint": "Give the code of the clip or campaign if there is one. Never write a password or a card number.",
+    "send": "Send the message",
+    "sending": "Sending…"
+  },
+  "reply": {
+    "writer": "Your message",
+    "agency": "The answer",
+    "note": "The note",
+    "internal": "A note for the team only",
+    "internalHint": "The writer never sees it, and it does not count as an answer.",
+    "send": "Send",
+    "saveNote": "Save the note",
+    "sending": "Sending…"
+  },
+  "assign": {
+    "label": "Who answers it",
+    "nobody": "Nobody yet",
+    "save": "Assign",
+    "saving": "Saving…",
+    "saved": "The assignment was saved."
+  },
+  "conversation": {
+    "title": "Messages",
+    "you": "You",
+    "agency": "The agency team",
+    "internal": "Team only"
+  },
+  "queue": {
+    "title": "Support",
+    "lead": "Messages from clippers and clients, the longest wait first.",
+    "stage": "{count, plural, =0 {No message waits for us} one {One message waits for us} other {{shown} messages wait for us}}",
+    "stageLead": "Whoever answers first holds the ticket, and it can be given to someone else.",
+    "show": "Status",
+    "shows": {
+      "open": "Waiting for us",
+      "pending": "Waiting for them",
+      "done": "Finished"
+    },
+    "whose": "Whose",
+    "everyone": "Everyone’s",
+    "mine": "Mine",
+    "subject": "Subject",
+    "from": "From",
+    "clipper": "Clipper",
+    "assigned": "Held by",
+    "you": "You",
+    "nobody": "Nobody yet",
+    "since": "Waiting since",
+    "last": "Last message",
+    "status": "Status",
+    "empty": {
+      "open": "Nothing waits for us",
+      "pending": "Nothing waits for its writer",
+      "done": "No finished tickets"
+    },
+    "emptyBody": "Every message a clipper or client writes from their panel appears here."
+  },
+  "ticket": {
+    "eyebrow": "Support",
+    "back": "All messages",
+    "sent": "Your message reached the team.",
+    "stage": {
+      "open": "Your message is with the team",
+      "openLead": "You are notified when they answer. You can add what you forgot.",
+      "pending": "You have an answer",
+      "pendingLead": "If something is left, write it below. If it is solved, say so.",
+      "resolved": "This is solved",
+      "resolvedLead": "If it comes back, write here and it opens again.",
+      "closed": "This conversation is closed",
+      "closedLead": "For something new, write a new message."
+    },
+    "agencyStage": {
+      "open": "Waits for our answer",
+      "pending": "Answered, and waiting for the writer",
+      "resolved": "Solved",
+      "closed": "Closed"
+    },
+    "heldBy": "Held by {name}.",
+    "heldByNobody": "Nobody holds it yet. Whoever answers first will.",
+    "conversation": "The conversation",
+    "replyTitle": "Write back",
+    "noteTitle": "A note for the team",
+    "solved": "It is solved",
+    "saving": "Saving…",
+    "about": "About it",
+    "writer": "Written by",
+    "client": "Client",
+    "campaign": "Campaign",
+    "since": "Opened",
+    "handling": "Handling",
+    "markSolved": "Mark as solved",
+    "close": "Close for good",
+    "closeAsk": "Once closed, its writer cannot write in it. Close it?",
+    "closeYes": "Yes, close it",
+    "closeNo": "No"
+  }
+}

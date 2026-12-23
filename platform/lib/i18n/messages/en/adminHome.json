@@ -19,7 +19,8 @@
     "requests": "New requests",
     "withdrawals": "Withdrawals",
     "methods": "Payout methods to approve",
-    "refunds": "Client refunds in progress"
+    "refunds": "Client refunds in progress",
+    "tickets": "Support messages to answer"
   },
   "daily": {
     "title": "Clips received",

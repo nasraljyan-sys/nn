@@ -15,60 +15,46 @@
         "nav": "Incoming requests"
       },
       "clients": {
-        "nav": "Clients",
-        "what": "Advertiser organisations: their details, teams and campaigns, and creating a client and running their campaign on their behalf."
+        "nav": "Clients"
       },
       "campaigns": {
-        "nav": "Campaigns",
-        "what": "All campaigns and their states: reviewing the request, writing the terms, approval, opening, pausing, closing."
+        "nav": "Campaigns"
       },
       "clippers": {
-        "nav": "Clippers",
-        "what": "Applications and their decisions, and each clipper’s file, accounts and status."
+        "nav": "Clippers"
       },
       "review": {
-        "nav": "Review queue",
-        "what": "Submitted clips awaiting a decision: accept, request an edit, or reject with a reason."
+        "nav": "Review queue"
       },
       "accounts": {
-        "nav": "Account checks",
-        "what": "Clippers' accounts waiting for a manual check of who owns them."
+        "nav": "Account checks"
       },
       "views": {
-        "nav": "Views",
-        "what": "Entering view readings with their proof, and approving them."
+        "nav": "Views"
       },
       "flags": {
-        "nav": "Flags",
-        "what": "Flags raised by unusual numbers, and what was decided on each."
+        "nav": "Flags"
       },
       "appeals": {
-        "nav": "Appeals",
-        "what": "Clippers’ appeals against rejections and reversals, and the decision on each."
+        "nav": "Appeals"
       },
       "rewards": {
-        "nav": "Rewards",
-        "what": "What was counted for each clip: held, released and reversed."
+        "nav": "Rewards"
       },
       "withdrawals": {
-        "nav": "Withdrawals",
-        "what": "Withdrawal requests: prepared and approved by two different people. All amounts are simulated until a payment provider is approved."
+        "nav": "Withdrawals"
       },
       "ledger": {
-        "nav": "Ledger",
-        "what": "Every entry, never editable, with export and reconciliation."
+        "nav": "Ledger"
       },
       "reports": {
-        "nav": "Reports",
-        "what": "Campaign reports and each campaign’s final report."
+        "nav": "Reports"
       },
       "content": {
-        "nav": "Content",
-        "what": "Training centre material and the FAQ."
+        "nav": "Content"
       },
       "support": {
-        "nav": "Support",
-        "what": "Support tickets from advertisers and clippers."
+        "nav": "Support"
       },
       "team": {
         "nav": "Team"
@@ -78,6 +64,9 @@
       },
       "audit": {
         "nav": "Audit log"
+      },
+      "notifications": {
+        "nav": "Notifications"
       }
     },
     "home": {
@@ -92,28 +81,22 @@
         "nav": "Overview"
       },
       "campaigns": {
-        "nav": "Campaigns",
-        "what": "Requesting a new campaign, and following your campaigns, their states and budgets."
+        "nav": "Campaigns"
       },
       "clips": {
-        "nav": "Clips",
-        "what": "Your campaigns’ clips, their status and approved views, and your own decision on them if that permission is on."
+        "nav": "Clips"
       },
       "reports": {
-        "nav": "Reports",
-        "what": "Each campaign’s performance day by day, and its final report."
+        "nav": "Reports"
       },
       "billing": {
-        "nav": "Billing",
-        "what": "Your invoices, what was funded and what was settled. All amounts are simulated until a payment provider is approved."
+        "nav": "Billing"
       },
       "messages": {
-        "nav": "Messages",
-        "what": "Your conversation with your campaign manager."
+        "nav": "Messages"
       },
       "notifications": {
-        "nav": "Notifications",
-        "what": "What needs your attention: decisions, status changes and budget alerts."
+        "nav": "Notifications"
       },
       "team": {
         "nav": "Account and team"
@@ -152,36 +135,28 @@
         "nav": "Application"
       },
       "campaigns": {
-        "nav": "Open campaigns",
-        "what": "Campaigns open to you, with their terms and rate, and joining them."
+        "nav": "Open campaigns"
       },
       "clips": {
-        "nav": "My clips",
-        "what": "Submitting a clip’s link, and following its decision, views and reward."
+        "nav": "My clips"
       },
       "earnings": {
-        "nav": "Earnings",
-        "what": "Available to withdraw, pending, and the rewards log."
+        "nav": "Earnings"
       },
       "withdrawals": {
-        "nav": "Withdrawals",
-        "what": "Requesting a withdrawal and following it. All amounts are simulated until a payment provider is approved."
+        "nav": "Withdrawals"
       },
       "accounts": {
-        "nav": "My accounts",
-        "what": "Your platform accounts and their verification."
+        "nav": "My accounts"
       },
       "learn": {
-        "nav": "Training centre",
-        "what": "Guides and examples of clips that get accepted."
+        "nav": "Training centre"
       },
       "support": {
-        "nav": "Support",
-        "what": "Messaging the agency team and following your tickets."
+        "nav": "Support"
       },
       "notifications": {
-        "nav": "Notifications",
-        "what": "Decisions on your clips and changes to your campaigns."
+        "nav": "Notifications"
       }
     },
     "home": {
@@ -200,22 +175,11 @@
   "menuOpen": "Menu",
   "menuClose": "Close menu",
   "planned": {
-    "chip": "Not built yet",
-    "title": "This section is built in the “{module}” module",
-    "will": "What will appear here",
-    "back": "Back to home"
-  },
-  "modules": {
-    "4": "Campaigns",
-    "5": "Clip review",
-    "6": "Views and rewards",
-    "7": "Advertiser and clipper dashboards",
-    "8": "Admin dashboard",
-    "9": "Ledger and reports",
-    "10": "Notifications and support"
+    "chip": "Not built yet"
   },
   "error": {
     "title": "This page could not be shown",
     "retry": "Try again"
-  }
+  },
+  "unread": "{count, plural, one {# unread notification} other {# unread notifications}}"
 }

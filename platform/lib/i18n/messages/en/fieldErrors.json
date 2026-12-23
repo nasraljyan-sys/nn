@@ -89,5 +89,12 @@
   "reference": "Enter the reference (3 to 120 characters).",
   "kind": "Choose what to do with the amount.",
   "account": "Choose the account from the list.",
-  "direction": "Choose whether to add or take."
+  "direction": "Choose whether to add or take.",
+  "words": "Write 2 to 4,000 characters.",
+  "member": "Choose a team member from the list.",
+  "heading_ar": "Write an Arabic title of 3 to 160 characters.",
+  "heading_en": "Shorten the English title to 160 characters.",
+  "text_ar": "Write the Arabic text in 10 to 20,000 characters.",
+  "text_en": "Shorten the English text to 20,000 characters.",
+  "sort": "Enter a number from 0 to 9999."
 }

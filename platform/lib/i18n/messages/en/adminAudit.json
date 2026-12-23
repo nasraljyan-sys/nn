@@ -96,7 +96,16 @@
     "withdrawal_cancelled": "Withdrawal cancelled by the clipper",
     "withdrawal_paid": "Withdrawal recorded as paid",
     "withdrawal_rejected": "Withdrawal refused",
-    "withdrawal_requested": "Withdrawal requested"
+    "withdrawal_requested": "Withdrawal requested",
+    "ticket_opened": "Support ticket opened",
+    "ticket_assigned": "Support ticket assigned",
+    "ticket_resolved": "Support ticket solved",
+    "ticket_closed": "Support ticket closed",
+    "template_saved": "Notification text saved",
+    "template_reset": "Notification text restored",
+    "article_saved": "Content item saved",
+    "article_published": "Content item published",
+    "article_unpublished": "Content item unpublished"
   },
   "groups": {
     "campaign": "Campaigns",
@@ -119,7 +128,10 @@
     "payout_method": "Payout methods",
     "refund": "Client refunds",
     "invoice": "Invoices",
-    "ledger": "Ledger"
+    "ledger": "Ledger",
+    "ticket": "Support",
+    "article": "Content",
+    "template": "Notification texts"
   },
   "title": "Audit log",
   "lead": "Who did what, and when, for every sensitive act.",

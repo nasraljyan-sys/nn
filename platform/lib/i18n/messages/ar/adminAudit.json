@@ -96,7 +96,16 @@
     "withdrawal_cancelled": "ألغى كليبر طلب سحبه",
     "withdrawal_paid": "سُجّل دفع سحب",
     "withdrawal_rejected": "رُفض طلب سحب",
-    "withdrawal_requested": "أُرسل طلب سحب"
+    "withdrawal_requested": "أُرسل طلب سحب",
+    "ticket_opened": "فُتحت تذكرة دعم",
+    "ticket_assigned": "أُسندت تذكرة دعم",
+    "ticket_resolved": "أُنهيت تذكرة دعم",
+    "ticket_closed": "أُغلقت تذكرة دعم",
+    "template_saved": "حُفظ نص إشعار",
+    "template_reset": "أُعيد نص إشعار جاهز",
+    "article_saved": "حُفظت مادة محتوى",
+    "article_published": "نُشرت مادة محتوى",
+    "article_unpublished": "أُلغي نشر مادة محتوى"
   },
   "groups": {
     "campaign": "الحملات",
@@ -119,7 +128,10 @@
     "payout_method": "وسائل الصرف",
     "refund": "ردّ العملاء",
     "invoice": "الفواتير",
-    "ledger": "الدفتر المالي"
+    "ledger": "الدفتر المالي",
+    "ticket": "الدعم",
+    "article": "المحتوى",
+    "template": "نصوص الإشعارات"
   },
   "title": "سجل التدقيق",
   "lead": "من فعل ماذا ومتى، في كل عملية حساسة.",

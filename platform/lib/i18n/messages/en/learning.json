@@ -1,0 +1,77 @@
+{
+  "title": "Training centre",
+  "lead": "Short guides from the agency team that help your clips get accepted.",
+  "stage": "{count, plural, =0 {The guides are being written} one {One guide} other {{shown} guides}}",
+  "stageLead": "Read them in order, or open the one you need.",
+  "emptyTitle": "No guides are published yet",
+  "emptyBody": "Each campaign’s rules are on its own page. For any question, write to the team.",
+  "ask": "Write to the team",
+  "back": "All guides",
+  "updated": "Last updated {date}",
+  "next": "The next guide",
+  "last": "That was the last guide",
+  "toCampaigns": "Browse campaigns",
+  "form": {
+    "audience": "For",
+    "audiences": {
+      "clipper": "Clippers",
+      "brand": "Clients"
+    },
+    "sort": "Order",
+    "sortHint": "Smaller comes first.",
+    "heading_ar": "Title in Arabic",
+    "heading_en": "Title in English",
+    "text_ar": "Text in Arabic",
+    "text_en": "Text in English",
+    "textHint": "Plain text. Empty lines stay as you write them.",
+    "textHintEn": "Without a translation, English readers see the Arabic.",
+    "optional": "Optional",
+    "save": "Save the changes",
+    "create": "Save the draft",
+    "saving": "Saving…",
+    "saved": "The changes were saved."
+  },
+  "admin": {
+    "title": "Content",
+    "lead": "Guides for clippers and answers for clients.",
+    "stage": "{count, plural, =0 {Nothing is published yet} one {One published item} other {{shown} published items}}",
+    "stageLead": "Only the team sees a draft until it is published.",
+    "add": "A new item",
+    "emptyTitle": "Nothing written yet",
+    "emptyBody": "Start with what clippers often ask: what gets accepted, and when the reward arrives.",
+    "for": {
+      "clipper": "For clippers",
+      "brand": "For clients"
+    },
+    "forLead": {
+      "clipper": "Shown in the training centre.",
+      "brand": "Shown on the client’s messages page."
+    },
+    "updated": "Updated {date}",
+    "noEnglish": "No English",
+    "published": "Published",
+    "draft": "Draft",
+    "newTitle": "A new item",
+    "back": "All content",
+    "newStage": "It is saved as a draft first",
+    "newStageLead": "Read it over once saved, then publish it from its page.",
+    "created": "The draft was saved.",
+    "state": {
+      "published": "Its readers can see it",
+      "publishedLead": "Changes you save reach them at once.",
+      "draft": "A draft, not published",
+      "draftLead": "Only the team sees it."
+    },
+    "visibility": "Publishing",
+    "publish": "Publish",
+    "publishAsk": "Everyone it is for sees it at once. Publish it?",
+    "publishYes": "Yes, publish",
+    "unpublish": "Unpublish",
+    "unpublishAsk": "It becomes a draft that only the team sees. Continue?",
+    "unpublishYes": "Yes, unpublish",
+    "no": "No",
+    "saving": "Saving…",
+    "preview": "As its readers see it",
+    "words": "The words"
+  }
+}

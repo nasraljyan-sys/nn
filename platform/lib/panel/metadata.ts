@@ -4,7 +4,7 @@ import { hasLocale } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 import { getSessionContext, panelsOf, type Panel } from '@/lib/auth/context';
 import { routing, type Locale } from '@/lib/i18n/routing';
-import { navOf, plannedSection } from './nav';
+import { navOf } from './nav';
 
 const texts = (locale: Locale) => getTranslations({ locale });
 
@@ -35,15 +35,6 @@ export function panelMetadata<P extends Record<string, string> = Record<never, n
     const t = await texts(page.locale);
     const name = await nameOf({ t, locale: page.locale, params: page });
     return name === null ? {} : { title: t('meta.page', { name }) };
-  };
-}
-
-/** The same for the sections that are in the menu but not built yet. */
-export function plannedMetadata(panel: Panel) {
-  return async (props: { params: Promise<{ locale: string; section: string }> }): Promise<Metadata> => {
-    const { section } = await props.params;
-    if (!plannedSection(panel, section)) return {};
-    return panelMetadata({ panel, section }, ({ t }) => (t as unknown as (key: string) => string)(`panel.${panel}.sections.${section}.nav`))(props);
   };
 }
 

@@ -309,6 +309,7 @@ export async function buildWorld(db: Db, existingUsers: Partial<World['users']> 
       [ticket, users[who], users.community],
     );
   }
+  await db.query(`insert into public.email_deliveries (notification_id) select id from public.notifications where user_id = $1`, [users.ownerA]);
   await db.query(`insert into public.notification_templates (key, subject_ar, body_ar) values ('test.template', 'عنوان', 'نص')`);
   await db.query(
     `insert into public.learning_articles (slug, title_ar, body_ar, audience, published) values

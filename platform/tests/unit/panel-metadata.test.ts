@@ -7,7 +7,7 @@ vi.mock('server-only', () => ({}));
 vi.mock('next-intl/server', () => ({ getTranslations: async ({ locale }: { locale: 'ar' | 'en' }) => createTranslator({ locale, messages: messages[locale] }) }));
 let person: SessionContext | null = null;
 vi.mock('@/lib/auth/context', async (original) => ({ ...(await original<typeof import('@/lib/auth/context')>()), getSessionContext: async () => person }));
-const { namedIn, panelMetadata, plannedMetadata } = await import('@/lib/panel/metadata');
+const { namedIn, panelMetadata } = await import('@/lib/panel/metadata');
 
 const who = (change: Partial<SessionContext>) => ({ user_id: 'u', agency_roles: [], brands: [], clipper: null, ...change }) as SessionContext;
 const at = <P extends object>(page: P) => ({ params: Promise.resolve(page) });
@@ -30,13 +30,6 @@ describe('the browser-tab title of a dashboard page', () => {
       expect(await campaigns(at({ locale: 'en', id: 'seen' }))).toEqual({});
     }
     expect(await campaigns(at({ locale: 'fr', id: 'seen' }))).toEqual({});
-  });
-
-  it('a section not built yet has its name; a built or unknown one is left to its own page', async () => {
-    person = who({ agency_roles: ['agency_owner'] });
-    const section = plannedMetadata('admin');
-    expect(await section(at({ locale: 'en', section: 'support' }))).toEqual({ title: `${messages.en.panel.admin.sections.support.nav} — Clip Mode` });
-    for (const key of ['campaigns', 'review', 'nothing-here', 'constructor']) expect(await section(at({ locale: 'en', section: key })), key).toEqual({});
   });
 
   it('a name follows the language of the page, and falls back to the Arabic', () => {

@@ -7,6 +7,7 @@ import type { Page } from '@playwright/test';
 import { campaignScenes } from '../support/campaign-scenes';
 import { clipAt, verifiedAccount } from '../support/clip-world';
 import { approvedReading, earningClip, enterReading, runRewardsTask } from '../support/reward-world';
+import { supportScene } from '../support/support-world';
 import { agencyMember, as, campaignAt, expect, grantOwner, makeApplicant, makeBrandOwner, makeClipper, PASSWORD, press, setUpAuthenticator, signIn, stackPool, test, uniqueEmail, visitor, watchConsole } from './fixtures';
 
 const WIDTHS = [360, 768, 1440];
@@ -229,6 +230,24 @@ test.describe('quality of every screen', () => {
       await expect(manager.getByRole('dialog')).toBeVisible();
       expect(await violations(manager), `${locale} appeal dialog`).toEqual([]);
       await manager.context().close();
+    });
+
+    test(`notifications, support and guides (${locale})`, async ({ page, browser }) => {
+      test.setTimeout(240_000);
+      const clipper = await makeClipper('approved');
+      const owner = await makeBrandOwner();
+      const written = await supportScene({ clipperId: clipper.id, clientId: owner.id, orgId: owner.orgId });
+      await signIn(page, clipper.email);
+      for (const path of ['/clipper/notifications', '/clipper/support', `/clipper/support/${written.clipperTicket}`, '/clipper/learn', `/clipper/learn/${written.slug}`]) await check(page, path, locale);
+      const { page: client } = await visitor(browser);
+      await signIn(client, owner.email);
+      for (const path of ['/brand/notifications', '/brand/messages', `/brand/messages/${written.clientTicket}`]) await check(client, path, locale);
+      await client.context().close();
+      const { page: agency } = await visitor(browser);
+      await agencyMember(agency, ['agency_owner']);
+      for (const path of ['/admin/notifications', '/admin/notifications/templates', '/admin/notifications/templates/clip_approved', '/admin/support?show=pending', `/admin/support/${written.clipperTicket}`, '/admin/content', '/admin/content/new', `/admin/content/${written.article}`])
+        await check(agency, path, locale);
+      await agency.context().close();
     });
 
     test(`withdrawals, refunds, billing and reports (${locale})`, async ({ page, browser }) => {

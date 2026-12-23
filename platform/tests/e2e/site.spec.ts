@@ -223,19 +223,10 @@ test.describe('the public site', () => {
     await other.close();
   });
 
-  test('a section that is not built yet says so, and an unknown one is not found', async ({ page }) => {
+  test('an unknown section, and a panel that is not theirs, are not found', async ({ page }) => {
     const owner = await makeBrandOwner();
     await signIn(page, owner.email);
-    await page.getByRole('link', { name: ar.panel.brand.sections.notifications.nav }).click();
-    await expect(page).toHaveURL(/\/brand\/notifications$/);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(ar.panel.brand.sections.notifications.nav);
-    await expect(page.getByText(ar.panel.planned.chip)).toBeVisible();
-    await expect(page.getByText(ar.panel.brand.sections.notifications.what)).toBeVisible();
-    await expect(page.getByRole('link', { name: ar.panel.brand.sections.notifications.nav })).toHaveAttribute('aria-current', 'page');
-
-    expect((await page.goto('/brand/nothing-here'))?.status()).toBe(404);
-    expect((await page.goto('/admin/campaigns'))?.status()).toBe(404);
-    expect((await page.goto('/clipper/earnings'))?.status()).toBe(404);
+    for (const path of ['/brand/nothing-here', '/admin/campaigns', '/clipper/earnings']) expect((await page.goto(path))?.status(), path).toBe(404);
   });
 
   test('below the desktop width the dashboard menu opens and closes from one button', async ({ page }) => {

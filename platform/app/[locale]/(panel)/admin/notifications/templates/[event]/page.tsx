@@ -1,0 +1,43 @@
+import { notFound } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
+import { requireAgency } from '@/lib/auth/guards';
+import { pageStart, type PageProps } from '@/lib/auth/page';
+import { eventTexts } from '@/lib/notices/data';
+import { eventKeyOf, eventKinds } from '@/lib/notices/vocabulary';
+import { panelMetadata } from '@/lib/panel/metadata';
+import { BackLink } from '@/components/campaigns/back-link';
+import { TemplateForm } from '@/components/notices/template-form';
+import { PageHeader, PanelShell, Stage } from '@/components/panel/panel-shell';
+import { Card } from '@/components/ui/card';
+
+const kindIn = (key: string) => eventKinds.find((kind) => eventKeyOf(kind) === key);
+
+export const generateMetadata = panelMetadata<{ event: string }>({ panel: 'admin', section: 'settings' }, ({ t, params }) => {
+  const kind = kindIn(params.event);
+  return kind ? t(`noticeTexts.events.${eventKeyOf(kind)}`) : null;
+});
+
+/** The owner's words for one event, inside the platform and by email. */
+export default async function NotificationTextPage(props: PageProps<{ event: string }>) {
+  const { params } = await pageStart(props);
+  const context = await requireAgency(`/admin/notifications/templates/${params.event}`, []);
+  const kind = kindIn(params.event);
+  const event = kind ? (await eventTexts()).find((row) => row.kind === kind) : undefined;
+  if (!kind || !event) notFound();
+  const t = await getTranslations('noticeTexts');
+  const state = event.texts.in_app?.active ? 'own' : 'builtIn';
+  return (
+    <PanelShell context={context} panel="admin" current="notifications">
+      <PageHeader eyebrow={t(`panels.${event.panel}`)} title={t(`events.${eventKeyOf(kind)}`)} action={<BackLink href="/admin/notifications/templates" label={t('backToList')} />} />
+      <Stage compact titleAs="h2" title={t(`now.${state}`)}>
+        <p className="text-body max-w-[60ch] text-blue-on">{t(`now.${state}Lead`)}</p>
+      </Stage>
+      <Card title={t('inAppTitle')} lead={t('inAppLead')}>
+        <TemplateForm kind={kind} channel="in_app" hasCode={event.has_code} own={event.texts.in_app ?? null} />
+      </Card>
+      <Card title={t('emailTitle')} lead={t('emailLead')}>
+        <TemplateForm kind={kind} channel="email" hasCode={event.has_code} own={event.texts.email ?? null} />
+      </Card>
+    </PanelShell>
+  );
+}

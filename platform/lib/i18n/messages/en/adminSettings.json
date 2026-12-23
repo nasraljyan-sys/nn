@@ -153,7 +153,9 @@
     "file_upload": "Uploading a file",
     "proof_upload": "Uploading a proof",
     "withdrawal_request": "Requesting a withdrawal",
-    "read": "Reading"
+    "read": "Reading",
+    "ticket_open": "Opening a support message",
+    "ticket_reply": "Writing in a support message"
   },
   "title": "Settings",
   "lead": "The agency’s limits, periods and rates. Each value is saved on its own.",
@@ -225,11 +227,13 @@
       "ledger_mode": "Financial ledger",
       "payment_provider": "Payment provider",
       "leaderboard_enabled": "Leaderboard",
-      "referrals_enabled": "Referral programme"
+      "referrals_enabled": "Referral programme",
+      "email_provider": "Email provider"
     },
     "why": {
       "approval": "Simulated. No real payment is turned on before a provider is chosen, the legal requirements are known and you approve.",
-      "undecided": "Off, and not approved yet."
+      "undecided": "Off, and not approved yet.",
+      "mail": "No notification email is sent before a provider is chosen and you approve."
     }
   }
 }

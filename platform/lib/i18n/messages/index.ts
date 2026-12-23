@@ -34,9 +34,12 @@ import ar_envBanner from './ar/envBanner.json';
 import ar_errors from './ar/errors.json';
 import ar_fieldErrors from './ar/fieldErrors.json';
 import ar_gallery from './ar/gallery.json';
+import ar_learning from './ar/learning.json';
 import ar_meta from './ar/meta.json';
 import ar_moneyParts from './ar/moneyParts.json';
 import ar_notFound from './ar/notFound.json';
+import ar_noticeTexts from './ar/noticeTexts.json';
+import ar_notices from './ar/notices.json';
 import ar_panel from './ar/panel.json';
 import ar_permissions from './ar/permissions.json';
 import ar_platforms from './ar/platforms.json';
@@ -48,6 +51,7 @@ import ar_rewards from './ar/rewards.json';
 import ar_roles from './ar/roles.json';
 import ar_site from './ar/site.json';
 import ar_status from './ar/status.json';
+import ar_support from './ar/support.json';
 import ar_team from './ar/team.json';
 import en_account from './en/account.json';
 import en_accounts from './en/accounts.json';
@@ -84,9 +88,12 @@ import en_envBanner from './en/envBanner.json';
 import en_errors from './en/errors.json';
 import en_fieldErrors from './en/fieldErrors.json';
 import en_gallery from './en/gallery.json';
+import en_learning from './en/learning.json';
 import en_meta from './en/meta.json';
 import en_moneyParts from './en/moneyParts.json';
 import en_notFound from './en/notFound.json';
+import en_noticeTexts from './en/noticeTexts.json';
+import en_notices from './en/notices.json';
 import en_panel from './en/panel.json';
 import en_permissions from './en/permissions.json';
 import en_platforms from './en/platforms.json';
@@ -98,6 +105,7 @@ import en_rewards from './en/rewards.json';
 import en_roles from './en/roles.json';
 import en_site from './en/site.json';
 import en_status from './en/status.json';
+import en_support from './en/support.json';
 import en_team from './en/team.json';
 
 export const messages = {
@@ -137,9 +145,12 @@ export const messages = {
     errors: ar_errors,
     fieldErrors: ar_fieldErrors,
     gallery: ar_gallery,
+    learning: ar_learning,
     meta: ar_meta,
     moneyParts: ar_moneyParts,
     notFound: ar_notFound,
+    noticeTexts: ar_noticeTexts,
+    notices: ar_notices,
     panel: ar_panel,
     permissions: ar_permissions,
     platforms: ar_platforms,
@@ -151,6 +162,7 @@ export const messages = {
     roles: ar_roles,
     site: ar_site,
     status: ar_status,
+    support: ar_support,
     team: ar_team,
   },
   en: {
@@ -189,9 +201,12 @@ export const messages = {
     errors: en_errors,
     fieldErrors: en_fieldErrors,
     gallery: en_gallery,
+    learning: en_learning,
     meta: en_meta,
     moneyParts: en_moneyParts,
     notFound: en_notFound,
+    noticeTexts: en_noticeTexts,
+    notices: en_notices,
     panel: en_panel,
     permissions: en_permissions,
     platforms: en_platforms,
@@ -203,6 +218,7 @@ export const messages = {
     roles: en_roles,
     site: en_site,
     status: en_status,
+    support: en_support,
     team: en_team,
   },
 };

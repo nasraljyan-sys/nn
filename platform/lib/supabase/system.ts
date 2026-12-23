@@ -21,6 +21,8 @@ import type { Database } from './database.types';
  *     written the opening down. Called only by `openFile` in lib/campaigns/uploads.ts.
  *   - removeExpiredProofs: deleting the proofs of views that are past the agency's own time
  *     limit (BUSINESS-RULES §10). Called only by lib/campaigns/upkeep.ts.
+ *   - claimEmails, emailDone: the addresses and texts of the notification emails that wait, and
+ *     what became of each. Called only by lib/notices/deliver.ts.
  *   - listStaleUploads, runDueCampaigns, runDueClips, runDueRewards, runReconciliation: periodic work nobody in
  *     particular asks for. Called only by lib/campaigns/upkeep.ts, which also uses discardUpload.
  * Payment webhooks will be added here in their module.
@@ -256,4 +258,29 @@ export async function removeExpiredProofs(limit = 10): Promise<number> {
     else if (noted) removed += 1;
   }
   return removed;
+}
+
+export interface ClaimedEmail {
+  notification_id: string;
+  email: string;
+  locale: string;
+  subject: string;
+  body: string;
+  link: string | null;
+}
+
+/**
+ * Takes the notification emails that wait, so that no other process sends them too. Needs the
+ * secret key: they belong to many people, and an address is nobody else's to read.
+ */
+export async function claimEmails(limit: number): Promise<ClaimedEmail[]> {
+  const { data, error } = await systemClient().rpc('cmd_emails_claim', { p_limit: limit });
+  if (error) console.error('emails not claimed', error.message);
+  return data ?? [];
+}
+
+/** Writes down that an email went, or why it did not. */
+export async function emailDone(notificationId: string, failure: string | null): Promise<void> {
+  const { error } = await systemClient().rpc('cmd_email_done', { p_notification: notificationId, p_sent: failure === null, p_error: failure ?? undefined });
+  if (error) console.error('email not recorded', error.message);
 }

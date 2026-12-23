@@ -20,6 +20,7 @@ export const queues = {
   applications: { href: '/admin/clippers', icon: 'users' },
   accounts: { href: '/admin/accounts', icon: 'link' },
   requests: { href: '/admin/requests', icon: 'inbox' },
+  tickets: { href: '/admin/support', icon: 'support' },
 } as const satisfies Record<string, { href: string; icon: IconName }>;
 export type QueueName = keyof typeof queues;
 export const queueNames = Object.keys(queues) as [QueueName, ...QueueName[]];
@@ -77,7 +78,7 @@ export const settingParts = {
 
 /** The actions a request limit is counted for. A name that is not here is shown as it is written. */
 export const limitNames = [
-  'sign_in', 'mfa_verify', 'password_reset', 'sign_up', 'inquiry', 'clip_submit', 'clip_submit_attempt', 'social_account_add', 'file_upload', 'proof_upload', 'withdrawal_request', 'read',
+  'sign_in', 'mfa_verify', 'password_reset', 'sign_up', 'inquiry', 'clip_submit', 'clip_submit_attempt', 'social_account_add', 'file_upload', 'proof_upload', 'withdrawal_request', 'ticket_open', 'ticket_reply', 'read',
 ] as const;
 
 /** Settings that exist and are not changed here, with why. */
@@ -85,17 +86,18 @@ export const fixedSettings = {
   ledger_mode: 'approval',
   payment_provider: 'approval',
   leaderboard_enabled: 'undecided',
+  email_provider: 'mail',
   referrals_enabled: 'undecided',
 } as const;
 
 /** The first part of an action's name in the audit log. */
 export const auditGroups = [
-  'campaign', 'clip', 'reading', 'reward', 'fraud', 'appeal', 'funding', 'withdrawal', 'payout_method', 'refund', 'invoice', 'ledger', 'clipper', 'social_account', 'client', 'team', 'account', 'setting', 'rejection_reason', 'inquiry', 'file',
+  'campaign', 'clip', 'reading', 'reward', 'fraud', 'appeal', 'funding', 'withdrawal', 'payout_method', 'refund', 'invoice', 'ledger', 'clipper', 'social_account', 'client', 'team', 'account', 'setting', 'rejection_reason', 'inquiry', 'ticket', 'article', 'template', 'file',
 ] as const;
 
 /** Every action the database writes down. One that is not here is shown by its name. */
 export const auditActions = [
-  'account.brand_created', 'account.clipper_applied', 'appeal.opened', 'appeal.owed_paid', 'appeal.overturned', 'appeal.upheld', 'appeal.withdrawn',
+  'account.brand_created', 'account.clipper_applied', 'appeal.opened', 'appeal.owed_paid', 'appeal.overturned', 'appeal.upheld', 'appeal.withdrawn', 'article.published', 'article.saved', 'article.unpublished',
   'campaign.active', 'campaign.approved', 'campaign.asset_added', 'campaign.asset_removed', 'campaign.asset_visibility', 'campaign.cancelled', 'campaign.completed',
   'campaign.created', 'campaign.draft', 'campaign.draft_updated', 'campaign.funding_refunded', 'campaign.in_review', 'campaign.left', 'campaign.manager_assigned',
   'campaign.participant_removed', 'campaign.pause_request_dismissed', 'campaign.pause_requested', 'campaign.paused', 'campaign.settled', 'campaign.submissions_closed',
@@ -107,6 +109,7 @@ export const auditActions = [
   'inquiry.received', 'inquiry.updated', 'invoice.issued', 'ledger.adjusted', 'ledger.exported', 'payout_method.added', 'payout_method.refused', 'payout_method.verified',
   'refund.cancelled', 'refund.completed', 'refund.requested', 'reading.approved', 'reading.recorded', 'reading.rejected', 'rejection_reason.saved', 'reward.released', 'setting.updated',
   'social_account.added', 'social_account.check_requested', 'social_account.claim_lapsed', 'social_account.refused', 'social_account.removed', 'social_account.verified',
+  'template.reset', 'template.saved', 'ticket.assigned', 'ticket.closed', 'ticket.opened', 'ticket.resolved',
   'team.invite_accepted', 'team.invite_revoked', 'team.invited', 'team.member_removed', 'team.member_updated', 'team.owner_granted',
   'withdrawal.approved', 'withdrawal.cancelled', 'withdrawal.paid', 'withdrawal.rejected', 'withdrawal.requested',
 ] as const;
@@ -122,6 +125,8 @@ export function auditHref(entity: string, id: string | null): string | null {
   if (id === null) return null;
   if (entity === 'campaigns') return `/admin/campaigns/${id}`;
   if (entity === 'clips') return `/admin/review/${id}`;
+  if (entity === 'support_tickets') return `/admin/support/${id}`;
+  if (entity === 'learning_articles') return `/admin/content/${id}`;
   if (entity === 'clipper_profiles') return `/admin/clippers/${id}`;
   return null;
 }

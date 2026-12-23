@@ -180,7 +180,7 @@ function secondsOf(details: string | null | undefined): number | undefined {
 }
 
 /** The fields only the database can judge, and names when it refuses them: whether a pasted address is a profile, whether a reading's moment fits its clip. */
-const judgedFields: readonly string[] = ['platform', 'handle', 'views', 'captured_at', 'body', 'value', 'manager', 'code', 'label_ar', 'label_en', 'holder_name', 'reference', 'kind'];
+const judgedFields: readonly string[] = ['platform', 'handle', 'views', 'captured_at', 'body', 'value', 'manager', 'code', 'label_ar', 'label_en', 'holder_name', 'reference', 'kind', 'category', 'subject', 'words', 'member', 'heading_ar', 'text_ar', 'sort', 'subject_ar', 'subject_en', 'body_ar', 'body_en'];
 
 /** The part of a refusal that comes from the command itself. */
 export type Refusal = Pick<ActionFailure, 'code' | 'detail' | 'retryAfterSeconds' | 'fields'>;

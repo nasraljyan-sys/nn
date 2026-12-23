@@ -1,58 +1,35 @@
+import { existsSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { messages } from '@/lib/i18n/messages';
 import type { SessionContext } from '@/lib/auth/context';
 
 vi.mock('server-only', () => ({}));
-const { allSections, navOf, plannedKeys, plannedSection } = await import('@/lib/panel/nav');
+const { allSections, navOf } = await import('@/lib/panel/nav');
 
 const { ar, en } = messages;
 const panels = ['admin', 'brand', 'clipper'] as const;
-type Texts = Record<string, { nav?: string; what?: string }>;
+type Texts = Record<string, { nav?: string }>;
 
 const context = (change: Partial<SessionContext>): SessionContext =>
   ({ user_id: 'u', full_name: 'x', agency_roles: [], brands: [], clipper: null, ...change }) as SessionContext;
 
 describe('dashboard navigation', () => {
-  it('has a name for every section, and a description for every section not built yet, in both languages', () => {
+  it('has a name for every section in both languages', () => {
     for (const language of [ar, en]) {
       for (const panel of panels) {
         const texts = language.panel[panel].sections as Texts;
         for (const item of allSections(panel)) {
           const key = item.key || 'home';
           expect(texts[key]?.nav, `${panel}.${key}.nav`).toBeTruthy();
-          if (!item.built && item.key) expect(texts[key]?.what, `${panel}.${key}.what`).toBeTruthy();
-          if (item.module) expect((language.panel.modules as Record<string, string>)[String(item.module)], `module ${item.module}`).toBeTruthy();
         }
       }
     }
   });
 
-  it('treats only unbuilt sections as planned', () => {
-    expect(plannedSection('admin', 'support')).toBeTruthy();
-    expect(plannedSection('brand', 'messages')).toBeTruthy();
-    expect(plannedSection('clipper', 'learn')).toBeTruthy();
-    expect(plannedSection('admin', 'team')).toBeNull();
-    expect(plannedSection('admin', 'requests')).toBeNull();
-    expect(plannedSection('admin', 'nothing')).toBeNull();
-    expect(plannedSection('admin', '')).toBeNull();
-    expect(plannedKeys('clipper')).not.toContain('application');
-  });
-
-  it('counts the sections of the campaigns module as built', () => {
-    for (const key of ['clients', 'campaigns', 'clippers']) {
-      expect(plannedSection('admin', key), key).toBeNull();
-      expect(plannedKeys('admin')).not.toContain(key);
+  it('has a page behind every section', () => {
+    for (const panel of panels) {
+      for (const { key } of allSections(panel)) expect(existsSync(`app/[locale]/(panel)/${panel}/${key}/page.tsx`), `${panel}/${key}`).toBe(true);
     }
-    expect(plannedSection('brand', 'campaigns')).toBeNull();
-    expect(plannedSection('clipper', 'campaigns')).toBeNull();
-    expect(plannedKeys('brand')).not.toContain('campaigns');
-    expect(plannedKeys('clipper')).not.toContain('campaigns');
-  });
-
-  it('counts the sections of the dashboards module as built', () => {
-    expect(plannedSection('clipper', 'earnings')).toBeNull();
-    expect(plannedSection('admin', 'appeals')).toBeNull();
-    for (const panel of panels) expect(allSections(panel).filter((item) => item.module <= 9 && !item.built), panel).toEqual([]);
   });
 
   it('shows the agency sections by role', () => {
@@ -87,6 +64,16 @@ describe('dashboard navigation', () => {
     expect(shown(['campaign_manager'])).toEqual(['review']);
     expect(shown(['community'])).toEqual(['accounts']);
     expect(shown(['finance'])).toEqual([]);
+  });
+
+  it('shows support to those who answer it, content to those who write it, and notifications to all', () => {
+    const shown = (role: string) =>
+      navOf('admin', context({ agency_roles: [role] as SessionContext['agency_roles'] }))
+        .map((item) => item.key)
+        .filter((key) => ['notifications', 'support', 'content'].includes(key));
+    expect(shown('community')).toEqual(['notifications', 'content', 'support']);
+    expect(shown('campaign_manager')).toEqual(['notifications', 'support']);
+    for (const role of ['reviewer', 'finance']) expect(shown(role), role).toEqual(['notifications']);
   });
 
   it('shows campaigns to every member of a client and to every clipper', () => {

@@ -1,0 +1,26 @@
+{
+  "title": "Notifications",
+  "lead": {
+    "admin": "Decisions, requests and alerts for your roles.",
+    "brand": "What changed in your campaigns, and what waits for your opinion.",
+    "clipper": "Decisions on your clips and rewards, and changes to your campaigns."
+  },
+  "stage": "{count, plural, =0 {Nothing new} one {One unread notification} other {{shown} unread notifications}}",
+  "stageLead": "Open one to go where it leads. It then counts as read.",
+  "stageClear": "You have read everything. Anything new appears here and beside the menu.",
+  "filter": "Showing",
+  "all": "All",
+  "unread": "Unread",
+  "readAll": "Mark all as read",
+  "reading": "Updating…",
+  "new": "New",
+  "markRead": "Mark as read",
+  "texts": "Notification texts",
+  "empty": {
+    "title": "No notifications yet",
+    "body": "When something concerns you, it appears here with a link to it.",
+    "unreadTitle": "You have read them all",
+    "unreadBody": "Earlier ones are in the full list.",
+    "showAll": "Show all"
+  }
+}

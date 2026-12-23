@@ -315,11 +315,11 @@ describe('the operations room', () => {
       const read = (who: string) => run<Room | null>(db, who, 'public.operations_overview()');
       const names = (room: Room | null) => room!.queues.map((q) => q.queue).sort();
       const manager = await read(people.manager);
-      expect(names(manager)).toEqual(['appeals', 'applications', 'campaigns', 'clips', 'flags', 'funding', 'pauses', 'requests']);
+      expect(names(manager)).toEqual(['appeals', 'applications', 'campaigns', 'clips', 'flags', 'funding', 'pauses', 'requests', 'tickets']);
       expect(names(await read(people.reviewer))).toEqual(['accounts', 'clips', 'flags', 'readings']);
       expect(names(await read(people.finance))).toEqual(['funding', 'methods', 'refunds', 'withdrawals']);
-      expect(names(await read(people.community))).toEqual(['accounts', 'applications', 'requests']);
-      expect(names(await read(people.owner))).toHaveLength(13);
+      expect(names(await read(people.community))).toEqual(['accounts', 'applications', 'requests', 'tickets']);
+      expect(names(await read(people.owner))).toHaveLength(14);
       const { at } = await one<{ at: Date }>(db, 'select submitted_at as at from public.clips where id = $1', [waiting]);
       const clips = manager!.queues.find((q) => q.queue === 'clips')!;
       expect(clips.count).toBe((await one<{ n: number }>(db, `select count(*)::int as n from public.clips where status in ('submitted', 'in_review')`)).n);

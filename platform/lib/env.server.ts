@@ -18,6 +18,10 @@ const schema = z.object({
   SUPABASE_PUBLISHABLE_KEY: z.string().min(20),
   /** The secret (service) key. Used only by lib/supabase/system.ts. */
   SUPABASE_SECRET_KEY: z.string().min(20),
+  /** Who sends notification emails. `none` until a provider is chosen; `mailpit` is the local mail catcher. */
+  MAIL_PROVIDER: z.preprocess((value) => value || 'none', z.enum(['none', 'mailpit'])),
+  /** Address of the local mail catcher. Only used with MAIL_PROVIDER=mailpit. */
+  MAILPIT_URL: z.preprocess((value) => value || undefined, z.url().optional()),
 });
 
 export type ServerEnv = z.infer<typeof schema>;
