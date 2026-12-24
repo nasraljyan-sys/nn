@@ -29,7 +29,7 @@ function Screens() {
     ] },
   ];
   return (
-    <PanelShell page="clipper" groups={groups} tabs={['', 'campaigns', 'clips', 'wallet']} who={t('ريان', 'Rayan')} role={t('كليبر معتمد', 'Approved clipper')}>
+    <PanelShell page="clipper" groups={groups} tabs={['', 'campaigns', 'clips', 'wallet']} within={{ submit: { of: 'clips', label: t('تسليم مقطع', 'Submit a clip') } }} who={t('ريان', 'Rayan')} role={t('كليبر معتمد', 'Approved clipper')}>
       {sub === 'campaigns' ? <CampaignsScreen /> : sub === 'clips' ? <ClipsScreen /> : sub === 'wallet' ? <WalletScreen /> : sub === 'submit' ? <SubmitScreen /> : sub === 'notifications' ? <NoticesScreen /> : <HomeScreen />}
       <Sheets />
     </PanelShell>

@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { useApp } from '@/app/state';
-import { clipReward, formatDay, readings, type Clip } from '@/data/demo';
+import { clipReward, formatDay, readings, type Clip, type MediaKey } from '@/data/demo';
 import { formatCount } from '@/data/rules';
 import { Spark, useWidth } from '@/ui/charts';
 import { Icon } from '@/ui/icons';
@@ -13,6 +13,9 @@ import { MoreLink, OpinionMark } from './parts';
 import { useStore } from './store';
 
 gsap.registerPlugin(useGSAP);
+
+/** Which part of a still survives the crop. Faces sit high; a wide two-person frame sits lower. */
+const FOCUS: Partial<Record<MediaKey, string>> = { p05: '50% 6%', p06: '50% 64%', p12: '50% 60%' };
 
 /**
  * «أعمدة المقاطع»: the clips themselves are the chart. Every poster stands on one baseline and is
@@ -50,18 +53,18 @@ export function ClipColumns({ clips, rest, scope }: { clips: Clip[]; rest: { vie
             {w > 0 && shown.map((c, i) => {
               const h = Math.max(34, Math.round((c.views / top) * tall));
               return (
-                <li key={c.id} className={cx('flex w-[92px] shrink-0 flex-col transition-opacity duration-150 md:w-auto md:max-w-[152px] md:min-w-0 md:flex-1 md:shrink', at && at !== c.id && 'opacity-45')}>
+                <li key={c.id} className={cx('flex w-[92px] shrink-0 flex-col md:w-auto md:max-w-[152px] md:min-w-0 md:flex-1 md:shrink [&_[data-dim]]:transition-opacity [&_[data-dim]]:duration-150', at && at !== c.id && '[&_[data-dim]]:opacity-45')}>
                   <button type="button" onClick={() => open(c.id, list, 'advertiser')} onPointerEnter={(e) => { if (e.pointerType === 'mouse') setAt(c.id); }} onFocus={() => setAt(c.id)} onBlur={() => setAt(null)}
-                    aria-label={t(`شاهد «${c.title.ar}»: ${formatCount(c.views)} مشاهدة معتمدة`, `Watch “${p(c.title)}”: ${formatCount(c.views)} approved views`)} className="flex flex-1 flex-col text-start -outline-offset-2">
+                    className="relative flex flex-1 flex-col text-start -outline-offset-2"><span className="sr-only">{t('شاهد: ', 'Watch: ')}</span>
                     <span className="flex w-full flex-col justify-end border-b-2 border-ink px-1.5 md:px-[7px]" style={{ height: tall + 34 }}>
-                      <span data-fig className={cx('fig mb-1.5 text-center', i === 0 ? 'text-[22px] text-blue-700' : 'text-[17px]')}>{formatCount(c.views)}</span>
-                      <span className="relative block overflow-hidden rounded-t-[10px]" style={{ height: h }}>
-                        <span data-rise className="absolute inset-0 overflow-hidden rounded-t-[10px] bg-ink"><img src={poster(c.media)} alt="" decoding="async" className="size-full object-cover" style={{ objectPosition: '50% 24%' }} />
+                      <span data-dim className={cx('mb-1.5 text-center leading-none', i === 0 ? 'text-[22px] text-blue-700' : 'text-[17px]')}><span data-fig className="fig inline-block">{formatCount(c.views)}</span><span className="sr-only">{t(' مشاهدة معتمدة، ', ' approved views, ')}</span></span>
+                      <span data-dim className="relative block overflow-hidden rounded-t-[10px]" style={{ height: h }}>
+                        <span data-rise className="absolute inset-0 overflow-hidden rounded-t-[10px] bg-ink"><img src={poster(c.media)} alt="" decoding="async" className="size-full object-cover" style={{ objectPosition: FOCUS[c.media] ?? '50% 24%' }} />
                           <Icon name="play" size={15} className="absolute start-1.5 bottom-1.5 text-surface drop-shadow-[0_0_3px_var(--color-ink)]" />
                         </span>
                       </span>
                     </span>
-                    <span className="px-1.5 pt-2 md:px-[7px]"><span className="line-clamp-2 text-[12.5px] leading-snug font-semibold">{p(c.title)}</span><PlatformTag name={c.platform} className="mt-1 text-[11.5px] text-muted" /></span>
+                    <span data-dim className="px-1.5 pt-2 md:px-[7px]"><span className="line-clamp-2 text-[12.5px] leading-snug font-semibold">{p(c.title)}</span><PlatformTag name={c.platform} className="mt-1 text-[11.5px] text-muted" /></span>
                   </button>
                 </li>
               );

@@ -37,7 +37,7 @@ export function Billing() {
   const { t, p, lang, motion } = useApp();
   const [no, setNo] = useState('LQ-1038');
   /** On a phone the document sits below the statement, so choosing one brings it into view. */
-  const show = (id: string) => { setNo(id); if (innerWidth < 1024) document.getElementById('invoice')?.scrollIntoView({ behavior: motion === 'full' ? 'smooth' : 'auto', block: 'start' }); };
+  const show = (id: string) => { setNo(id); if (innerWidth < 1280) document.getElementById('invoice')?.scrollIntoView({ behavior: motion === 'full' ? 'smooth' : 'auto', block: 'start' }); };
   const doc = docs.find((d) => d.no === no) ?? docs[0]!;
   const received = docs.reduce((a, d) => a + d.of.budget, 0);
   const spent = [DUHA, SUMMER, KHOBAR].reduce((a, c) => a + c.spent, 0);
@@ -66,7 +66,7 @@ export function Billing() {
         <p className="mt-3 text-micro text-muted">{t(`بقي ${formatAmount(back)} ر.س من «${KHOBAR.name.ar}» بعد تسويتها. تنسّق معك الوكالة ردّه أو ترحيله إلى حملة قادمة.`, `${formatAmount(back)} SAR was left from “${KHOBAR.name.en}” after settlement. The agency will arrange a refund with you, or carry it over to a coming campaign.`)}</p>
       </section>
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_372px]">
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_372px]">
         <Panel title={t('كشف الحساب', 'Statement')} action={<span className="text-small text-muted">{t('الأحدث أولاً', 'Newest first')}</span>} pad={false}>
           <table className="block w-full text-small md:table">
             <caption className="sr-only">{t('حركة تمويلك', 'Your funding movements')}</caption>
@@ -107,7 +107,7 @@ function Sheet({ doc, onPick }: { doc: Doc; onPick: (no: string) => void }) {
   );
   const words = 'text-small text-muted';
   return (
-    <section id="invoice" aria-label={t(`مستند ${doc.no}`, `Document ${doc.no}`)} className="scroll-mt-28 rounded-card bg-surface ring-1 ring-line lg:sticky lg:top-[calc(var(--bar)+24px)]">
+    <section id="invoice" aria-label={t(`مستند ${doc.no}`, `Document ${doc.no}`)} className="scroll-mt-28 rounded-card bg-surface ring-1 ring-line xl:sticky xl:top-[calc(var(--bar)+24px)]">
       <div className="flex gap-1 border-b border-line p-1.5" role="group" aria-label={t('الفواتير', 'Invoices')}>
         {docs.map((d) => <button key={d.no} type="button" aria-pressed={d === doc} onClick={() => onPick(d.no)} className={cx('min-h-11 flex-1 rounded-[8px] text-small transition-colors md:min-h-9', d === doc ? 'bg-ink text-surface' : 'text-muted hover:bg-line-soft hover:text-ink')}><span dir="ltr" className="fig">{d.no}</span></button>)}
       </div>

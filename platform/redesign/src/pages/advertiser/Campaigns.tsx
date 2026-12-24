@@ -24,7 +24,7 @@ export function Campaigns() {
   const find = useId();
   const count = (f: Filter) => all.filter((x) => f === 'all' || x.status === f).length;
   const rows = useMemo(() => {
-    const v = (x: Mine) => (sort.k === 'date' ? Date.parse(x.sentAt ?? x.startsAt) : x[sort.k]);
+    const v = (x: Mine) => (sort.k === 'date' ? Date.parse(x.sentAt ?? (x.status === 'draft' ? '2026-12-20' : x.startsAt)) : x[sort.k]);
     return all.filter((x) => (filter === 'all' || x.status === filter) && (!q.trim() || `${x.name.ar} ${x.name.en}`.toLowerCase().includes(q.trim().toLowerCase()))).sort((a, b) => (v(a) - v(b)) * sort.d);
   }, [all, filter, q, sort]);
   const groups = [
@@ -49,7 +49,7 @@ export function Campaigns() {
   return (
     <>
       <ScreenHead title={t('الحملات', 'Campaigns')} lead={<span className="max-sm:hidden">{t('حملاتك من الطلب إلى التسوية المالية.', 'Your campaigns, from request to settlement.')}</span>} actions={<NewButton />} />
-      <div className="mb-3 grid gap-3 lg:grid-cols-[1fr_260px] lg:items-center">
+      <div className="mb-3 grid gap-3 xl:grid-cols-[1fr_260px] xl:items-center">
         <div role="group" aria-label={t('الحالة', 'Status')} className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 md:mx-0 md:px-0">
           {chips.map((c) => <FilterChip key={c.f} on={filter === c.f} onClick={() => setFilter(c.f)}>{c.label}<span className={cx('fig text-micro', filter === c.f ? 'text-blue-300' : 'text-muted')}>{count(c.f)}</span></FilterChip>)}
         </div>
@@ -59,7 +59,7 @@ export function Campaigns() {
             <Icon name="search" size={18} className="pointer-events-none absolute inset-y-0 start-3 my-auto text-muted" />
             <Input id={find} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('ابحث باسم الحملة', 'Search by name')} className="ps-10" />
           </div>
-          <div className="w-36 shrink-0 md:hidden">
+          <div className="w-36 shrink-0 xl:hidden">
             <Select aria-label={t('الترتيب', 'Sort by')} value={sort.k} onChange={(e) => setSort({ k: e.target.value as Key, d: -1 })}>
               <option value="date">{t('الأحدث', 'Newest')}</option><option value="budget">{t('الميزانية', 'Budget')}</option><option value="views">{t('المشاهدات', 'Views')}</option>
             </Select>
@@ -75,22 +75,22 @@ export function Campaigns() {
             action={<Button v="secondary" onClick={clear}>{t('اعرض كل الحملات', 'Show all campaigns')}</Button>} />
         </div>
       ) : (
-        <div className="rounded-card bg-surface ring-1 ring-line max-md:overflow-hidden">
-          <table className="block w-full md:table">
+        <div className="rounded-card bg-surface ring-1 ring-line max-xl:overflow-hidden">
+          <table className="block w-full xl:table">
             <caption className="sr-only">{t('حملاتك', 'Your campaigns')}</caption>
-            <thead className="hidden text-micro text-muted md:table-header-group">
+            <thead className="hidden text-micro text-muted xl:table-header-group">
               <tr className="[&>th]:py-2 [&>th]:text-start [&>th]:font-semibold">
                 <th scope="col" className="ps-5">{t('الحملة', 'Campaign')}</th>
                 <SortHead on={sort.k === 'budget'} d={sort.d} onClick={() => flip('budget')} className="w-[30%]">{t('الميزانية', 'Budget')}</SortHead>
                 <SortHead on={sort.k === 'views'} d={sort.d} onClick={() => flip('views')}>{t('المشاهدات المعتمدة', 'Approved views')}</SortHead>
-                <th scope="col" className="hidden lg:table-cell">{t('كلفة الألف الفعلية', 'Actual cost per 1,000')}</th>
+                <th scope="col" className="hidden xl:table-cell">{t('كلفة الألف الفعلية', 'Actual cost per 1,000')}</th>
                 <SortHead on={sort.k === 'date'} d={sort.d} onClick={() => flip('date')}>{t('المدة', 'Dates')}</SortHead>
                 <th scope="col" className="pe-3"><span className="sr-only">{t('إجراءات', 'Actions')}</span></th>
               </tr>
             </thead>
             {groups.map((g) => (
-              <tbody key={g.k} className="block md:table-row-group">
-                <tr className="block border-t border-line bg-paper max-md:first:border-0 md:table-row"><th scope="rowgroup" colSpan={6} className="block px-4 py-1.5 text-start text-micro font-semibold text-muted md:table-cell md:px-5">{g.label}</th></tr>
+              <tbody key={g.k} className="block xl:table-row-group">
+                <tr className="block border-t border-line bg-paper max-xl:first:border-0 xl:table-row"><th scope="rowgroup" colSpan={6} className="block px-4 py-1.5 text-start text-micro font-semibold text-muted xl:table-cell xl:px-5">{g.label}</th></tr>
                 {g.rows.map((x) => <Row key={x.id} x={x} past={g.k === 'past'} onOpen={() => open(x)} onPause={() => setPause(x)} pausing={s.pauseAsked.includes(x.id)} />)}
               </tbody>
             ))}
@@ -117,33 +117,33 @@ function Row({ x, past = false, pausing, onOpen, onPause }: { x: Mine; past?: bo
   const goClips = () => { set({ clipCampaign: x.id as 'duha' }); go('advertiser', 'clips'); };
   const goReport = () => { set({ report: x.id }); go('advertiser', 'reports'); };
   return (
-    <tr className="group relative grid grid-cols-[52px_minmax(0,1fr)] gap-x-3.5 border-t border-line-soft px-4 py-3.5 transition-colors hover:bg-line-soft/60 md:table-row md:px-0 [&>td]:md:py-3.5 [&>td]:md:pe-6 [&>td]:md:align-middle">
-      <th scope="row" className="contents text-start font-normal md:table-cell md:py-3.5 md:ps-5 md:pe-5 md:align-middle">
-        <div className="contents md:flex md:items-center md:gap-3.5">
+    <tr className="group relative grid grid-cols-[52px_minmax(0,1fr)] gap-x-3.5 border-t border-line-soft px-4 py-3.5 transition-colors hover:bg-line-soft/60 xl:table-row xl:px-0 [&>td]:xl:py-3.5 [&>td]:xl:pe-6 [&>td]:xl:align-middle">
+      <th scope="row" className="contents text-start font-normal xl:table-cell xl:py-3.5 xl:ps-5 xl:pe-5 xl:align-middle">
+        <div className="contents xl:flex xl:items-center xl:gap-3.5">
           <CampaignStill c={x} className={cx('row-span-3 h-[92px] w-[52px]', past && 'opacity-70')} />
-          <div className="min-w-0 pe-10 md:pe-0">
+          <div className="min-w-0 pe-10 xl:pe-0">
             <button type="button" onClick={onOpen} className={cx('block min-h-6 max-w-full truncate text-start text-[15.5px] leading-snug font-semibold after:absolute after:inset-0 after:content-[""] group-hover:text-blue-700', past && 'text-muted')}>{p(x.name)}</button>
             <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1"><CampaignStatusBadge s={x.status} />{pausing && <Tag className="text-wait-fg">{t('طُلب إيقافها مؤقتاً', 'Pause requested')}</Tag>}<span className="flex gap-2 text-muted">{x.platforms.map((k) => <PlatformTag key={k} name={k} withName={false} />)}</span></div>
           </div>
         </div>
       </th>
-      <td className="mt-2.5 min-w-0 md:mt-0">
+      <td className="mt-2.5 min-w-0 xl:mt-0">
         {running && <><BudgetBar spent={x.spent} reserved={x.reserved} budget={x.budget} className="mb-2" /><p className="flex flex-wrap items-baseline justify-between gap-x-3 text-small"><span className="text-muted">{t('متبقٍ ', 'Left ')}<Money v={left} className="text-[16px] text-ink" /></span><span className="text-micro text-muted">{t('من ', 'of ')}<Money v={x.budget} /></span></p></>}
         {past && <p className="text-small text-muted">{t('صُرف ', 'Spent ')}<Money v={x.spent} className="text-[16px]" />{t('، وعاد إليك ', ', returned to you ')}<Money v={left} /></p>}
         {!running && !past && <p className="text-small text-muted">{t('الميزانية المطلوبة ', 'Budget requested ')}<Money v={x.budget} className="text-[16px] text-ink" /></p>}
       </td>
-      <td className="mt-2 text-small md:mt-0">
-        {x.views > 0 ? <span className={cx('inline-flex items-baseline gap-1.5', past && 'text-muted')}><Count v={x.views} className="text-[17px] md:text-[19px]" /><span className="text-micro text-muted md:sr-only">{t('مشاهدة', 'views')}</span><span className="ms-3 text-micro text-muted lg:hidden">{t('الألف بـ ', 'per 1,000: ')}<Money v={actualCpm(x.spent, x.views)} /></span></span>
+      <td className="mt-2 text-small xl:mt-0">
+        {x.views > 0 ? <span className={cx('inline-flex items-baseline gap-1.5', past && 'text-muted')}><Count v={x.views} className="text-[17px] xl:text-[19px]" /><span className="text-micro text-muted xl:sr-only">{t('مشاهدة', 'views')}</span><span className="ms-3 text-micro text-muted xl:hidden">{t('الألف بـ ', 'per 1,000: ')}<Money v={actualCpm(x.spent, x.views)} /></span></span>
           : <span className="text-muted">{x.status === 'draft' ? t('ينقصها المحتوى', 'No footage yet') : t('لم تبدأ بعد', 'Not started')}</span>}
       </td>
-      <td className="hidden lg:table-cell">{x.views > 0 ? <span className={past ? 'text-muted' : ''}><Money v={actualCpm(x.spent, x.views)} className="text-[17px]" /></span> : <span className="text-muted" aria-label={t('لا رقم بعد', 'No figure yet')}>–</span>}</td>
-      <td className={cx('col-start-2 mt-0.5 text-small whitespace-nowrap text-muted md:mt-0', x.dates === 'none' && 'max-md:hidden')}>
+      <td className="hidden xl:table-cell">{x.views > 0 ? <span className={past ? 'text-muted' : ''}><Money v={actualCpm(x.spent, x.views)} className="text-[17px]" /></span> : <span className="text-muted" aria-label={t('لا رقم بعد', 'No figure yet')}>–</span>}</td>
+      <td className={cx('col-start-2 mt-0.5 text-small whitespace-nowrap text-muted xl:mt-0', x.dates === 'none' && 'max-xl:hidden')}>
         {x.dates === 'none' ? t('لم تُحدَّد بعد', 'Not set yet') : span(x.startsAt, x.endsAt)}
         {x.dates === 'asked' && <span className="block text-micro">{t('مطلوبة، لم تُعتمد', 'Asked for, not agreed')}</span>}
         {x.settledAt && <span className="block text-micro">{t('سُوّيت ', 'Settled ')}{formatDay(x.settledAt, lang)}</span>}
       </td>
-      <td className="absolute end-2 top-1.5 md:static md:pe-3!">
-        <Pop end label={t(`إجراءات «${x.name.ar}»`, `Actions for “${x.name.en}”`)} width="w-60" buttonClass="relative z-10 grid size-11 place-items-center rounded-control text-muted transition-colors hover:bg-line-soft hover:text-ink md:size-9" button={<Icon name="more" size={20} />}>
+      <td className="absolute end-2 top-1.5 xl:static xl:pe-3!">
+        <Pop end label={t(`إجراءات «${x.name.ar}»`, `Actions for “${x.name.en}”`)} width="w-60" buttonClass="relative z-10 grid size-11 place-items-center rounded-control text-muted transition-colors hover:bg-line-soft hover:text-ink xl:size-9" button={<Icon name="more" size={20} />}>
           {(close) => {
             const item = (icon: Parameters<typeof Icon>[0]['name'], label: string, run: () => void) => <button type="button" className={popItem} onClick={() => { close(); run(); }}><Icon name={icon} size={18} className="text-muted" />{label}</button>;
             return <>

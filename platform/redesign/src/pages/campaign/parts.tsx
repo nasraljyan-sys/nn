@@ -43,8 +43,8 @@ export const secondsAr = (n: number) => arCount(n, 'ثانية واحدة', 'ث�
 /** Where each vertical clip was cut from the 16:9 picture: the centre of its frame, from the left. */
 export const FRAME_AT: Partial<Record<MediaKey, number>> = {
   p01: 0.28, p04: 0.28, p07: 0.28, p09: 0.28, p11: 0.28,
-  p02: 0.735, p03: 0.735, p05: 0.735, p08: 0.735, p10: 0.735,
-  p06: 0.5, p12: 0.69,
+  p02: 0.735, p05: 0.735, p08: 0.735, p10: 0.735,
+  p03: 0.5, p06: 0.5, p12: 0.69,
 };
 
 /** One term and its value. Used inside a <dl>. */

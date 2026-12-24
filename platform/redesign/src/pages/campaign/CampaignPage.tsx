@@ -44,7 +44,7 @@ export default function CampaignPage() {
   const action = view === 'advertiser'
     ? <Button s="lg" onClick={toClips}>{review}</Button>
     : <a href={href('clipper', 'submit')} className={buttonClass('primary', 'lg')}><Icon name="upload" size={19} />{submit}</a>;
-  const second = view === 'advertiser' && !pause ? <Button v="outlineWhite" s="sm" className="!h-11 !ring-0 !text-blue-on" onClick={() => setAsking(true)}>{t('اطلب إيقاف الحملة', 'Request a pause')}</Button> : pause && view === 'advertiser' ? <p className="flex items-center min-h-11 justify-center gap-2 text-small text-blue-on"><Icon name="clock" size={16} />{t('طلب الإيقاف بانتظار رد الوكالة', 'Pause request sent to the agency')}</p> : null;
+  const second = view === 'advertiser' && !pause ? <Button v="outlineWhite" s="sm" className="max-desk:!hidden !h-11 !ring-0 !text-blue-on" onClick={() => setAsking(true)}>{t('اطلب إيقاف الحملة', 'Request a pause')}</Button> : pause && view === 'advertiser' ? <p className="flex items-center min-h-11 justify-center gap-2 text-small text-blue-on"><Icon name="clock" size={16} />{t('طلب الإيقاف بانتظار رد الوكالة', 'Pause request sent to the agency')}</p> : null;
 
   return (
     <div className="pb-[76px] md:pb-0">

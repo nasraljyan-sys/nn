@@ -1,0 +1,9 @@
+// The two ways a clip can fail: the browser refuses autoplay, or the file does not arrive. In both the poster stays and a working button takes over.
+const { chromium } = require('playwright'); const base = process.env.BASE || 'http://127.0.0.1:4401/frame.html';
+(async () => { const b = await chromium.launch(); const out = {};
+  for (const mode of ['blocked', 'missing']) { const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })).newPage(); const e = []; p.on('pageerror', (x) => e.push(String(x)));
+    if (mode === 'blocked') await p.addInitScript(() => { const real = HTMLMediaElement.prototype.play; let hand = false; addEventListener('pointerdown', () => (hand = true), true); HTMLMediaElement.prototype.play = function () { return hand ? real.call(this) : Promise.reject(new DOMException('no', 'NotAllowedError')); }; }); else await p.route('**/*.mp4', (r) => r.abort());
+    await p.goto(base + '#home'); await p.waitForTimeout(1500); await p.evaluate(() => scrollTo(0, document.querySelector('#clips ul').getBoundingClientRect().top + scrollY - 120)); await p.waitForTimeout(1200);
+    const c = p.locator('#clips li[aria-current]'); const before = await c.evaluate((l) => ({ poster: getComputedStyle(l.querySelector('video')).display !== 'none' && !!l.querySelector('video').poster, text: l.innerText, buttons: [...l.querySelectorAll('button')].map((x) => x.getAttribute('aria-label')) }));
+    await p.screenshot({ path: (process.argv[2] || '.') + `/fallback-${mode}.png` }); await c.locator('button').first().click(); await p.waitForTimeout(700); out[mode] = { before, playingAfterTap: await c.evaluate((l) => !l.querySelector('video').paused), after: await c.innerText(), errors: e }; }
+  console.log(JSON.stringify(out, null, 1)); await b.close(); })();

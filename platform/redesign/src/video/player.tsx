@@ -33,24 +33,31 @@ export function useClipVideo({ media, active = false, loop = true, onEnded }: { 
   const [state, setState] = useState<PlayState>('idle');
   const [wanted, setWanted] = useState(false); // a person pressed play
   const [held, setHeld] = useState(false); // a person pressed pause
+  const [yielded, setYielded] = useState(false); // another clip took over
+  const [press, setPress] = useState(0); // each press of play is a new request, also after the end
   const [inView, setInView] = useState(false);
   const [load, setLoad] = useState(false);
   const [modal, setModal] = useState(false);
   const sound = useSound();
-  const auto = active && motion === 'full' && !held;
+  const auto = active && motion === 'full' && !held && !yielded;
   const run = inView && !modal && (auto || wanted);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => setInView(!!e && e.intersectionRatio >= 0.5), { threshold: [0, 0.5, 0.75] });
+    const io = new IntersectionObserver(([e]) => { const seen = !!e && e.intersectionRatio >= 0.5; setInView(seen); if (!seen) setYielded(false); }, { threshold: [0, 0.5, 0.75] });
     io.observe(el);
     return () => io.disconnect();
   }, []);
-  useEffect(() => { if (!active) { setHeld(false); setWanted(false); } }, [active]);
+  useEffect(() => { if (!active) { setHeld(false); setWanted(false); setYielded(false); } }, [active]);
   useEffect(() => {
     const inside = !!ref.current?.closest('[role="dialog"]');
-    const onOther = (e: Event) => { if ((e as CustomEvent<string>).detail !== id) { ref.current?.pause(); setWanted(false); } };
+    const onOther = (e: Event) => { if ((e as CustomEvent<string>).detail === id) return;
+      const el = ref.current;
+      // Only a clip that was running gives way. One waiting off screen keeps its own turn.
+      if (el && !el.paused) { el.pause(); setYielded(true); }
+      setWanted(false);
+    };
     const onModal = (e: Event) => { if (!inside) setModal((e as CustomEvent<boolean>).detail); };
     addEventListener('laqta-play', onOther);
     addEventListener('laqta-modal', onModal);
@@ -65,21 +72,22 @@ export function useClipVideo({ media, active = false, loop = true, onEnded }: { 
     let live = true;
     dispatchEvent(new CustomEvent('laqta-play', { detail: id }));
     el.muted = !sound;
+    if (el.error) el.load(); // a press after a failure asks for the file again
     el.play().catch(async (err: DOMException) => {
       if (!live || err.name === 'AbortError') return;
       // Sound may be what the browser refused: try once more, muted.
       if (!el.muted) { el.muted = true; setSound(false); try { await el.play(); return; } catch { /* falls through */ } }
-      if (live) setState('blocked');
+      if (live) setState(el.error || err.name === 'NotSupportedError' ? 'error' : 'blocked');
     });
     return () => { live = false; };
     // `sound` is applied above without restarting playback.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [run, load, media, id]);
+  }, [run, load, media, id, press]);
 
   const toggle = useCallback(() => {
     const el = ref.current;
     if (el && !el.paused) { setHeld(true); setWanted(false); }
-    else { setHeld(false); setWanted(true); setLoad(true); if (el && el.ended) el.currentTime = 0; }
+    else { setHeld(false); setYielded(false); setWanted(true); setLoad(true); setPress((n) => n + 1); if (el && el.ended) el.currentTime = 0; }
   }, []);
   const props = {
     ref, src: load ? file(media) : undefined, poster: poster(media), playsInline: true, muted: !sound, loop, preload: 'none' as const, disablePictureInPicture: true,

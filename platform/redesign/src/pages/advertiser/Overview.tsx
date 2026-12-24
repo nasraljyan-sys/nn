@@ -48,7 +48,7 @@ export function Overview() {
         </div>
       </section>
 
-      <div className="mt-5 grid gap-5 lg:grid-cols-[340px_minmax(0,1fr)]">
+      <div className="mt-5 grid gap-5 xl:grid-cols-[340px_minmax(0,1fr)]">
         <Waiting />
         <Panel title={t('المشاهدات المعتمدة يومياً', 'Approved views per day')}
           action={<Segmented value={range} onChange={setRange} label={t('المدة', 'Range')} options={(['7', '14', '24'] as const).map((v) => ({ v, label: <span className="whitespace-nowrap"><span className="fig">{v}</span> {t(v === '7' ? 'أيام' : 'يوماً', 'days')}</span> }))} />}>
@@ -145,20 +145,20 @@ function MoneyStrip({ c }: { c: Mine }) {
   const left = c.budget - c.spent - c.reserved;
   const cpm = actualCpm(c.spent, c.views);
   const small = 'text-[19px]';
-  const big = 'text-[28px] md:text-[30px]';
+  const big = 'text-[27px] md:text-[30px]';
   const held = (at: string) => <Key className={at} swatch="bg-blue-300" label={t('محجوز للمراجعة', 'Held for review')}><Money v={c.reserved} className={small} /></Key>;
   const rest = (at: string) => <Key className={at} swatch="bg-line ring-1 ring-inset ring-muted/30" label={t('متبقٍ', 'Left')}><Money v={left} className={small} /></Key>;
   return (
-    <section aria-label={t('الميزانية والتكلفة', 'Budget and cost')} className="grid items-start gap-x-10 gap-y-3 border-y border-line py-3.5 md:py-4 lg:grid-cols-[minmax(0,1fr)_auto]">
+    <section aria-label={t('الميزانية والتكلفة', 'Budget and cost')} className="grid items-start gap-x-10 gap-y-3 border-y border-line py-3.5 md:py-4 xl:grid-cols-[minmax(0,1fr)_auto]">
       <div>
-        <dl className="mb-3 flex items-end justify-between gap-x-6">
+        <dl className="mb-3 flex items-end justify-between gap-x-3 sm:gap-x-6">
           <Key swatch="bg-blue-600" label={t('مصروف', 'Spent')}><Money v={c.spent} className={big} /></Key>
           {held('hidden sm:block')}{rest('hidden sm:block')}
           <Key label={t('ميزانية المكافآت', 'Rewards budget')}><Money v={c.budget} className={small} sim /></Key>
         </dl>
         <BudgetBar spent={c.spent} reserved={c.reserved} budget={c.budget} />
       </div>
-      <dl className="grid grid-cols-2 gap-x-6 gap-y-2.5 sm:flex sm:gap-x-9 lg:h-full lg:border-s lg:border-line lg:ps-10">
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-2.5 sm:flex sm:gap-x-9 xl:h-full xl:border-s xl:border-line xl:ps-10">
         {held('sm:hidden')}{rest('sm:hidden')}
         <Key label={t('كلّفك كل ألف مشاهدة', 'A thousand views cost you')}><Money v={cpm} className={cx(small, 'sm:text-[28px] md:text-[30px]')} /></Key>
         <Key label={t('السعر المتفق عليه', 'Agreed rate')}><Money v={c.rate} className={small} /></Key>
@@ -168,7 +168,7 @@ function MoneyStrip({ c }: { c: Mine }) {
   );
 }
 function Key({ swatch, label, children, className = '' }: { swatch?: string; label: string; children: React.ReactNode; className?: string }) {
-  return <div className={className}><dt className="flex items-center gap-1.5 whitespace-nowrap text-micro text-muted">{swatch && <span aria-hidden="true" className={cx('size-2.5 rounded-[3px]', swatch)} />}{label}</dt><dd className="flex h-8 items-end leading-none sm:h-9">{children}</dd></div>;
+  return <div className={cx('shrink-0', className)}><dt className="flex items-center gap-1.5 whitespace-nowrap text-micro text-muted">{swatch && <span aria-hidden="true" className={cx('size-2.5 rounded-[3px]', swatch)} />}{label}</dt><dd className="leading-8 whitespace-nowrap sm:leading-10">{children}</dd></div>;
 }
 
 function PlatformCell({ on, onClick, platform, label, v, share, big = false, className = '' }: { on: boolean; onClick: () => void; platform?: Platform; label: string; v: number; share: number; big?: boolean; className?: string }) {

@@ -94,14 +94,14 @@ function Performance({ platform, setPlatform }: { platform: Platform | null; set
             <TimeColumns key={platform ?? 'all'} days={duhaDaily.map((d) => formatDay(d.day, lang))} series={series} height={phone ? 216 : 286} unit={platform ? t(`${PLATFORM[platform].ar}، مشاهدات معتمدة`, `${PLATFORM[platform].en}, approved views`) : t('مشاهدات معتمدة', 'Approved views')} caption={t('المشاهدات المعتمدة في كل يوم بحسب المنصة', 'Approved views on each day, by platform')} />
           </div>
           <div className="order-1 border-line-soft p-4 pt-1 md:p-5 md:pt-1 lg:order-2 lg:border-s">
-            <div data-follow className="px-2.5" aria-live="polite">
+            <div data-follow aria-live="polite">
               <p className="text-micro text-muted">{platform ? p(PLATFORM[platform]) : t('كل المنصات', 'All platforms')}</p>
               <p><Count v={sum} className="text-[40px] md:text-[46px]" /></p>
               <p className="text-small text-muted">{t('أعلى يوم', 'Best day')}: {formatDay(duhaDaily[best]!.day, lang)}{t('،', ',')} <Count v={perDay[best]!} className="text-[15px] text-ink" /></p>
             </div>
-            <div className="mt-4 mb-1 flex min-h-8 items-center justify-between px-2.5"><h3 className="text-small font-semibold">{t('بحسب المنصة', 'By platform')}</h3>{platform && <button type="button" onClick={() => setPlatform(null)} className="min-h-8 rounded-chip px-2 text-micro font-semibold text-blue-700 hover:bg-blue-100">{t('اعرض الكل', 'Show all')}</button>}</div>
-            <BarList active={platform} onPick={(k) => setPlatform(k === platform ? null : (k as Platform))}
-              rows={ORDER.map((k, i) => ({ key: k, value: TOTAL[k], color: SERIES[i]!, label: <span className="inline-flex items-center gap-2"><PlatformIcon name={k} size={15} />{p(PLATFORM[k])}<span className="fig text-micro text-muted">{Math.round((TOTAL[k] / DUHA.views) * 100)}%</span></span> }))} />
+            <div className="mt-4 mb-1 flex min-h-8 items-center justify-between"><h3 className="text-small font-semibold">{t('بحسب المنصة', 'By platform')}</h3>{platform && <button type="button" onClick={() => setPlatform(null)} className="min-h-8 rounded-chip px-2 text-micro font-semibold text-blue-700 hover:bg-blue-100">{t('اعرض الكل', 'Show all')}</button>}</div>
+            <div className="-mx-2.5"><BarList active={platform} onPick={(k) => setPlatform(k === platform ? null : (k as Platform))}
+              rows={ORDER.map((k, i) => ({ key: k, value: TOTAL[k], color: SERIES[i]!, label: <span className="inline-flex items-center gap-2"><PlatformIcon name={k} size={15} />{p(PLATFORM[k])}<span className="fig text-micro text-muted">{Math.round((TOTAL[k] / DUHA.views) * 100)}%</span></span> }))} /></div>
           </div>
         </div>
       </Panel>

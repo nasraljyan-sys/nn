@@ -7,7 +7,7 @@ import { Icon } from '@/ui/icons';
 import { Badge, Button, cx, Field, Input, Money, Segmented, Select, Textarea, useDemoAction, type Tone } from '@/ui/kit';
 import { ClipThumb, Poster } from '@/video/viewer';
 import { Avatar, logAudit, ME, NOW, PEOPLE, Th, useTable, When, type PersonId } from './System';
-import { counted, Drawer, DrawerTitle, FilterBar, Handle, HOURS, useAdmin, useMedia, type Forms } from './shared';
+import { counted, Drawer, DrawerTitle, FilterBar, Handle, HOURS, takeAim, useAdmin, useMedia, type Forms } from './shared';
 
 /* ── Requests. Each amount is exactly the reward of the clips it came from. ─────────────── */
 export type Stage = 'approve' | 'pay' | 'paid' | 'rejected';
@@ -62,7 +62,7 @@ export function Withdrawals() {
   const [rows, setRows] = useState(REQUESTS);
   const [me, setMe] = useState<PersonId>(ME);
   const [filter, setFilter] = useState<Filter>('all');
-  const [sel, setSel] = useState<string | null>(null);
+  const [sel, setSel] = useState<string | null>(takeAim);
   const box = useRef<HTMLDivElement>(null);
   useFlip(box, rows.map((r) => r.id + r.stage).join() + filter, motion === 'full');
 
@@ -104,7 +104,7 @@ export function Withdrawals() {
   const posters = (r: Request) => <span className="flex shrink-0" aria-hidden="true">{r.clips.map((id, i) => <span key={id} className={cx('relative block h-10 w-[23px] overflow-hidden rounded-[4px] bg-ink ring-2 ring-surface', i > 0 && '-ms-2.5')}><Poster media={clip(id).media} /></span>)}</span>;
 
   const pane = current && (
-    <Pane key={current.id} r={current} me={me} onClose={() => setSel(null)} onApprove={() => approve(current)} onPay={(ref) => pay(current, ref)} onReject={(why) => reject(current, why)} />
+    <Pane key={current.id} r={current} me={me} onClose={() => setSel(null)} onApprove={() => approve(current)} onPay={(ref) => pay(current, ref)} onReject={(why) => reject(current, why)} onSwitch={setMe} />
   );
   return (
     <>
@@ -164,14 +164,14 @@ export function Withdrawals() {
 /** Two slots, filled by two different people. The whole rule in one glance. */
 function Pair2({ r }: { r: Request }) {
   const { t, p } = useApp();
-  if (r.stage === 'rejected') return <span className="inline-flex items-center gap-2 text-micro text-muted"><Avatar id={r.rejectedBy!} />{t('رفضه', 'Rejected by')} {p(PEOPLE[r.rejectedBy!].name)}</span>;
+  if (r.stage === 'rejected') return <span className="inline-flex items-center whitespace-nowrap gap-2 text-micro text-muted"><Avatar id={r.rejectedBy!} />{t('رفضه', 'Rejected by')} {p(PEOPLE[r.rejectedBy!].name)}</span>;
   const slot = (id: PersonId | undefined, label: string) => id
     ? <span title={`${label}: ${p(PEOPLE[id].name)}`}><Avatar id={id} /><span className="sr-only">{label}: {p(PEOPLE[id].name)}</span></span>
     : <span title={label} className="size-6 rounded-full border border-dashed border-muted/60"><span className="sr-only">{label}: {t('لم يتم بعد', 'not yet')}</span></span>;
   return <span className="inline-flex items-center">{slot(r.approvedBy, t('اعتمده', 'Approved by'))}<span aria-hidden="true" className={cx('h-px w-4', r.paidBy ? 'bg-ink' : 'bg-line')} />{slot(r.paidBy, t('دفعه', 'Paid by'))}</span>;
 }
 
-function Pane({ r, me, onClose, onApprove, onPay, onReject }: { r: Request; me: PersonId; onClose: () => void; onApprove: () => void; onPay: (reference: string) => void; onReject: (reason: string) => void }) {
+function Pane({ r, me, onClose, onApprove, onPay, onReject, onSwitch }: { r: Request; me: PersonId; onSwitch: (id: PersonId) => void; onClose: () => void; onApprove: () => void; onPay: (reference: string) => void; onReject: (reason: string) => void }) {
   const { t, p, lang } = useApp();
   const [mode, setMode] = useState<'idle' | 'reject'>('idle');
   const [reference, setReference] = useState('');
@@ -189,14 +189,22 @@ function Pane({ r, me, onClose, onApprove, onPay, onReject }: { r: Request; me: 
   const REASONS = [t('اسم المستلم لا يطابق صاحب الحساب', 'The recipient is not the account holder'), t('رقم الحساب غير صالح للتحويل', 'The account number cannot take a transfer'), t('طلب مكرر', 'Duplicate request')];
 
   const step = (n: number, label: string, id: PersonId | undefined, at: string | undefined, todo: string) => (
-    <li className="flex min-w-0 flex-1 items-center gap-2.5">
+    <li className="flex min-w-0 flex-1 items-start gap-2.5">
       {id ? <Avatar id={id} className="!size-8 !text-small" /> : <span aria-hidden="true" className="fig grid size-8 shrink-0 place-items-center rounded-full border border-dashed border-muted/60 text-small text-muted">{n}</span>}
-      <span className="min-w-0 leading-snug"><span className="block text-micro text-muted">{label}</span><span className={cx('block text-small', id ? 'font-semibold' : 'text-muted')}>{id ? p(PEOPLE[id].name) : todo}</span>{at && <When at={at} className="block text-[11px] text-muted" />}</span>
+      <span className="min-w-0 leading-snug"><span className="block text-micro text-muted">{label}</span><span className={cx('block text-small', id ? 'font-semibold' : 'text-muted')}>{id ? p(PEOPLE[id].name) : todo}</span>{at && <When at={at} className="block text-micro text-muted" />}</span>
     </li>
   );
   const check = (ok: boolean, good: string, bad: string) => <li className={cx('flex items-center gap-2', !ok && 'font-semibold text-no-fg')}><Icon name={ok ? 'check' : 'alert'} size={16} className={ok ? 'text-ok-fg' : ''} />{ok ? good : bad}</li>;
 
-  const why = <p id="wd-why" className="flex gap-2 text-small leading-snug font-medium text-wait-fg"><Icon name={r.flag ? 'flag' : 'users'} size={17} className="mt-0.5" />{blocked}</p>;
+  /* The other person's turn, offered where the rule stops this one. */
+  const other: PersonId = me === 'abdullah' ? 'hind' : 'abdullah';
+  const canSwitch = !r.flag && r.acceptedBy !== other && !(r.stage === 'pay' && r.approvedBy === other);
+  const why = (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <p id="wd-why" className="flex min-w-0 flex-1 basis-52 gap-2 text-small leading-snug font-medium text-wait-fg"><Icon name={r.flag ? 'flag' : 'users'} size={17} className="mt-0.5" />{blocked}</p>
+      {canSwitch && <Button v="ghost" s="sm" className="max-md:!h-11" onClick={() => onSwitch(other)}>{t(`جرّب بصفة ${PEOPLE[other].name.ar}`, `Try as ${PEOPLE[other].name.en}`)}</Button>}
+    </div>
+  );
   let footer: ReactNode = null;
   if (mode === 'reject') footer = (
     <form className="grid gap-3" noValidate onSubmit={(e) => { e.preventDefault(); setTried(true); if (code && note.trim().length >= 5) onReject(`${code}. ${note.trim()}`); }}>
@@ -225,7 +233,7 @@ function Pane({ r, me, onClose, onApprove, onPay, onReject }: { r: Request; me: 
         <div className="flex flex-wrap items-baseline gap-x-3"><Money v={amount} className="text-[26px]" sim /><Handle className="text-small font-semibold text-muted">{r.handle}</Handle></div>
       </div>}>
       <div className="grid gap-5"><ol className="flex items-start gap-3" aria-label={t('الاعتماد ثم الدفع', 'Approval, then payment')}>
-        {r.stage === 'rejected' ? step(1, t('رفضه', 'Rejected by'), r.rejectedBy, r.rejectedAt, '') : <>{step(1, t('اعتمده', 'Approved by'), r.approvedBy, r.approvedAt, t('بانتظار الاعتماد', 'Not approved yet'))}<li aria-hidden="true" className="mt-4 h-px w-5 shrink-0 bg-line" />{step(2, t('دفعه', 'Paid by'), r.paidBy, r.paidAt, t('شخص آخر', 'Someone else'))}</>}
+        {r.stage === 'rejected' ? step(1, t('رفضه', 'Rejected by'), r.rejectedBy, r.rejectedAt, '') : <>{step(1, t('اعتمده', 'Approved by'), r.approvedBy, r.approvedAt, t('بانتظار الاعتماد', 'Not approved yet'))}<li aria-hidden="true" className={cx('mt-4 h-px w-5 shrink-0', r.paidBy ? 'bg-ink' : 'bg-line')} />{step(2, t('دفعه', 'Paid by'), r.paidBy, r.paidAt, t('شخص آخر', 'Someone else'))}</>}
       </ol>
       {r.reason && <p className="rounded-control bg-no-bg px-3 py-2 text-small leading-snug text-no-fg">{typeof r.reason === 'string' ? r.reason : p(r.reason)}</p>}
 

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from '@/app/state';
 import { campaign, campaigns, CATEGORY, PLATFORM, type Campaign, type Category, type Platform } from '@/data/demo';
 import { formatCount } from '@/data/rules';
@@ -141,7 +141,8 @@ function Next({ c }: { c: Campaign }) {
   const { joined, join, setSubmitFor } = useClipper();
   const demo = useDemoAction();
   const [read, setRead] = useState(false);
-  const page = <a href={href('campaign')} className={buttonClass('secondary', 'md')}>{t('صفحة الحملة', 'Campaign page')}</a>;
+  /* This preview draws one full campaign page, so only that campaign links to it. */
+  const page = c.id === 'duha' && <a href={href('campaign', 'clipper')} className={buttonClass('secondary', 'md')}>{t('صفحة الحملة', 'Campaign page')}</a>;
   if (joined.has(c.id)) return <div className="flex gap-2"><a href={href('clipper', 'submit')} onClick={() => setSubmitFor(c.id)} className={buttonClass('primary', 'md', 'flex-1')}>{t('سلّم مقطعاً', 'Submit a clip')}</a>{page}</div>;
   return (
     <div className="w-full">
@@ -170,7 +171,7 @@ function Body({ c, player }: { c: Campaign; player: boolean }) {
 function Detail({ c }: { c: Campaign }) {
   const { p, motion } = useApp();
   return (
-    <aside aria-label={p(c.name)} className="sticky top-[calc(var(--bar)+68px)] flex max-h-[calc(100svh-var(--bar)-150px)] flex-col overflow-hidden rounded-card bg-surface ring-1 ring-line max-md:hidden lg:top-[calc(var(--bar)+20px)] lg:max-h-[calc(100svh-var(--bar)-104px)]">
+    <aside aria-label={p(c.name)} className="sticky top-[calc(var(--bar)+68px)] flex max-h-[calc(100svh-var(--bar)-206px)] flex-col overflow-hidden rounded-card bg-surface ring-1 ring-line max-md:hidden lg:top-[calc(var(--bar)+20px)] lg:max-h-[calc(100svh-var(--bar)-104px)]">
       <div className={cx('min-h-0 flex-1 overflow-y-auto p-5', motion === 'full' && 'animate-fade')} tabIndex={0} role="region" aria-label={p(c.name)}>
         <Body c={c} player />
       </div>
@@ -189,14 +190,22 @@ function Film({ c, onOpen }: { c: Campaign; onOpen: () => void }) {
   const day = useDay();
   const { joined } = useClipper();
   const left = pctLeft(c);
+  // The film that crosses the middle of the screen plays. It is keyed on that, because a player that
+  // gave way to another one while off screen would otherwise stay stopped when its turn comes.
+  const box = useRef<HTMLElement>(null);
+  const [mid, setMid] = useState(false);
+  useEffect(() => {
+    if (!box.current) return;
+    const io = new IntersectionObserver(([e]) => setMid(!!e?.isIntersecting), { rootMargin: '-48% 0px -48% 0px' });
+    io.observe(box.current);
+    return () => io.disconnect();
+  }, []);
   return (
-    <article aria-label={p(c.name)} className="relative">
-      <ClipPlayer media={c.media} label={p(c.name)} active className="aspect-[4/5] w-full" rounded="rounded-t-card">
-        <div className="absolute inset-x-0 top-0 p-3 pe-16"><h2 className="inline rounded-chip bg-ink/80 box-decoration-clone px-2.5 py-1 font-display text-[19px] leading-[1.9] font-extrabold">{p(c.name)}</h2></div>
-      </ClipPlayer>
-      <div className="sticky bottom-[calc(68px+env(safe-area-inset-bottom))] z-10 rounded-b-card bg-surface ring-1 ring-line">
+    <article ref={box} aria-label={p(c.name)} className="relative">
+      <ClipPlayer key={mid ? 'on' : 'off'} media={c.media} label={p(c.name)} active={mid} className="aspect-[2/3] w-full" rounded="rounded-t-card" />
+      <div className="sticky bottom-[calc(60px+env(safe-area-inset-bottom))] z-10 rounded-b-card bg-surface ring-1 ring-line">
         <div className="grid grid-cols-[1fr_auto] items-center gap-x-3 px-3.5 pt-3">
-          <div><Rate c={c} className="text-[27px]" small="text-muted" /></div>
+          <div className="min-w-0"><h2 className="d-4 truncate">{p(c.name)}</h2><Rate c={c} className="text-[25px]" small="text-muted" /></div>
           <Button v={joined.has(c.id) ? 'secondary' : 'primary'} onClick={onOpen}>{joined.has(c.id) ? t('التفاصيل', 'Details') : t('اقرأ وانضم', 'Read and join')}</Button>
         </div>
         <dl className="mt-2.5 grid grid-cols-4 divide-x divide-line-soft border-t border-line-soft text-center rtl:divide-x-reverse">

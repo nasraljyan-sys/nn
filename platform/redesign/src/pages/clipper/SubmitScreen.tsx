@@ -77,9 +77,9 @@ export function SubmitScreen() {
               <div>
                 <Field label={t('رابط المقطع', 'Link of the clip')} error={url && problem ? problem : undefined} hint={t('العنوان الكامل للمقطع كما يظهر في المتصفح.', 'The full address of the clip, as the browser shows it.')}>
                   {(ids) => (
-                    <div className="relative">
+                    <div dir="ltr" className="relative">
                       <Input {...ids} type="url" inputMode="url" dir="ltr" autoComplete="off" spellCheck={false} placeholder="https://" value={url} onChange={(e) => setUrl(e.target.value)} className={cx('h-14 ps-12 pe-3 text-[15px]', found && !problem && 'ring-2! ring-blue-600!')} />
-                      <span aria-hidden="true" className={cx('pointer-events-none absolute inset-y-0 left-4 grid place-items-center', found && !problem ? 'text-blue-600' : 'text-muted')}>{found && !problem ? <PlatformIcon name={found.platform} size={20} /> : <Icon name="link" size={20} />}</span>
+                      <span aria-hidden="true" className={cx('pointer-events-none absolute inset-y-0 start-4 grid place-items-center', found && !problem ? 'text-blue-600' : 'text-muted')}>{found && !problem ? <PlatformIcon name={found.platform} size={20} /> : <Icon name="link" size={20} />}</span>
                     </div>
                   )}
                 </Field>

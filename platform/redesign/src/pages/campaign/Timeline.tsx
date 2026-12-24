@@ -1,4 +1,4 @@
-import { useEffect, useRef, type KeyboardEvent } from 'react';
+import { useEffect, useMemo, useRef, type KeyboardEvent } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { useApp } from '@/app/state';
@@ -7,23 +7,24 @@ import { formatCount } from '@/data/rules';
 import { useCompact, useWidth } from '@/ui/charts';
 import { cx } from '@/ui/kit';
 import { Poster } from '@/video/viewer';
-import { clipsAr } from './parts';
+import { clipsAr, ME, type View } from './parts';
 
 export const cuts = episode.cuts.map((k) => ({ ...k, x: clip(k.clip), at: (k.from + k.to) / 2 / episode.length }));
-const top = Math.max(...cuts.map((k) => k.x.views));
-const cutViews = cuts.reduce((s, k) => s + k.x.views, 0);
-const cutSeconds = cuts.reduce((s, k) => s + k.to - k.from, 0);
+/** A clipper is shown their own clips and nobody else's: the platform's access rules allow no more. */
+export const cutsFor = (view: View) => (view === 'clipper' ? cuts.filter((k) => k.x.handle === ME) : cuts);
 const ticks = Array.from({ length: 7 }, (_, i) => i * 600);
 
 /**
  * The whole episode as one line, and every clip cut from it standing where it was cut.
  * A column's height is the clip's approved views. Time runs in the reading direction.
  */
-export function Timeline({ selected, onSelect }: { selected: string; onSelect: (id: string) => void }) {
+export function Timeline({ view, selected, onSelect }: { view: View; selected: string; onSelect: (id: string) => void }) {
   const { t, p, dir, motion } = useApp();
   const compact = useCompact();
   const scroller = useRef<HTMLDivElement>(null);
   const [inner, w] = useWidth<HTMLDivElement>();
+  const cuts = useMemo(() => cutsFor(view), [view]);
+  const top = Math.max(...cuts.map((k) => k.x.views)), cutViews = cuts.reduce((s, k) => s + k.x.views, 0), cutSeconds = cuts.reduce((s, k) => s + k.to - k.from, 0);
   const now = cuts.find((k) => k.clip === selected) ?? cuts[0]!;
   const sign = dir === 'rtl' ? -1 : 1;
 
@@ -58,7 +59,7 @@ export function Timeline({ selected, onSelect }: { selected: string; onSelect: (
   return (
     <section aria-label={t('خط زمن الحلقة', 'Episode timeline')} className="relative min-w-0">
       <div className="mb-3 md:mb-2 lg:pointer-events-none lg:absolute lg:start-0 lg:top-0 lg:z-10 lg:mb-0">
-        <h2 className="d-3 md:text-[26px]">{t(`حلقة واحدة، ${clipsAr(cuts.length)}`, `One episode, ${cuts.length} clips`)}</h2>
+        <h2 className="d-3 md:text-[26px]">{view === 'clipper' ? t('مقاطعك من هذه الحلقة', 'Your clips from this episode') : t(`حلقة واحدة، ${clipsAr(cuts.length)}`, `One episode, ${cuts.length} clips`)}</h2>
         <p className="text-small text-blue-300">{t(`${formatCount(cutViews)} مشاهدة معتمدة من ${timecode(cutSeconds)} دقائق مقصوصة`, `${formatCount(cutViews)} approved views from ${timecode(cutSeconds)} minutes of cuts`)}</p>
       </div>
       <div ref={scroller} className="no-scrollbar -mx-4 snap-x snap-proximity overflow-x-auto overflow-y-hidden px-4 md:mx-0 md:overflow-visible md:px-0">

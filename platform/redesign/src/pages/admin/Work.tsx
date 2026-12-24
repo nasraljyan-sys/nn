@@ -7,7 +7,7 @@ import { Icon } from '@/ui/icons';
 import { BudgetBar, Button, Count, cx, DemoTag, Empty, Field, Money, Percent, SourceTag, Tag, Textarea, useDemoAction } from '@/ui/kit';
 import { ClipThumb } from '@/video/viewer';
 import { leftOf, moneyNow, QUEUE_TYPES, reviewClips, TARGET, usedShare, type QueueItem, type QueueType } from './nav';
-import { Age, aim, counted, DataTable, Drawer, Facts, FilterBar, Handle, Kpi, KeyHelp, Thumb, ThumbIcon, useAdmin, useHotkeys, usePhone, type Column, type Forms } from './shared';
+import { Age, aim, counted, DataTable, Drawer, Facts, FilterBar, Handle, Kpi, KeyHelp, Thumb, ThumbIcon, useAdmin, useHotkeys, useMedia, usePhone, type Column, type Forms } from './shared';
 
 const TYPE: Record<QueueType, { many: Pair; one: Pair; icon: IconName; act: Pair }> = {
   review: { many: { ar: 'مقاطع', en: 'Clips' }, one: { ar: 'مقطع للمراجعة', en: 'Clip to review' }, icon: 'clip', act: { ar: 'راجع', en: 'Review' } },
@@ -33,6 +33,8 @@ export function Work() {
   const { t, p, lang, go } = useApp();
   const act = useDemoAction();
   const phone = usePhone();
+  /* Below 1280px the page scrolls as one, so the queue stops after the most pressing rows. */
+  const short = useMedia('(max-width: 79.99rem)');
   const { open, counts, finish, assigned, assign, record } = useAdmin();
   const [filter, setFilter] = useState<QueueType | 'all' | 'late'>('all');
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
@@ -43,7 +45,7 @@ export function Work() {
   const queue = [...open].sort((a, b) => urgency(b) - urgency(a));
   const late = queue.filter(isLate);
   const shown = filter === 'all' ? queue : filter === 'late' ? late : queue.filter((x) => x.type === filter);
-  const rows = phone && !all ? shown.slice(0, 9) : shown;
+  const rows = short && !all ? shown.slice(0, phone ? 9 : 10) : shown;
   useEffect(() => { if (filter !== 'all' && !shown.length) setFilter('all'); }, [filter, shown.length]);
   const chosen = shown.filter((x) => picked.has(x.id));
   const onlyReadings = chosen.length > 0 && chosen.every((x) => x.type === 'views');
@@ -103,7 +105,7 @@ export function Work() {
   const today = reviewClips.filter((x) => x.hours <= 14).length;
 
   return (
-    <div className="lg:-mb-13 lg:flex lg:h-[calc(100svh-var(--bar)-44px)] lg:min-h-[600px] lg:flex-col">
+    <div className="xl:-mb-13 xl:flex xl:h-[calc(100svh-var(--bar)-44px)] xl:min-h-[600px] xl:flex-col">
       <header className="mb-3 flex min-h-9 flex-wrap items-center gap-x-3 gap-y-1">
         <h1 className="d-2">{t('العمل الآن', 'Work now')}</h1><DemoTag className="text-muted" />
         <KeyHelp className="ms-auto" keys={[{ k: ['J', 'K'], label: t('التالي، السابق', 'Next, previous') }, { k: ['Enter'], label: t('افتح', 'Open') }, { k: ['X'], label: t('حدّد', 'Select') }, { k: ['Esc'], label: t('أغلق التفاصيل', 'Close details') }]} />
@@ -112,12 +114,12 @@ export function Work() {
         { key: 'open', label: t('ينتظر إجراءً', 'Awaiting action'), value: <Count v={open.length} /> },
         { key: 'late', label: t('تجاوز وقته', 'Past its target'), value: <Count v={late.length} />, alert: late.length > 0 },
         { key: 'new', label: t('مقاطع وصلت اليوم', 'Clips in today'), value: <Count v={today} /> },
-        { key: 'avg', label: t('متوسط زمن القرار هذا الأسبوع', 'Average time to decide, this week'), value: <><span className="fig">11</span> <span className="text-small font-medium">{t('ساعة', 'hours')}</span></>, wideOnly: true },
-        { key: 'views', label: t('مشاهدات معتمدة، الحملات النشطة', 'Approved views, active campaigns'), value: <Count v={campaigns.reduce((s, x) => s + x.views, 0)} />, wideOnly: true },
+        { key: 'avg', label: t('متوسط زمن القرار', 'Average time to decide'), note: t('هذا الأسبوع', 'this week'), value: <><span className="fig">11</span> <span className="text-small font-medium">{t('ساعة', 'hours')}</span></>, wideOnly: true },
+        { key: 'views', label: t('مشاهدات معتمدة', 'Approved views'), note: t('كل الحملات', 'all campaigns'), value: <Count v={campaigns.reduce((s, x) => s + x.views, 0)} />, wideOnly: true },
       ]} />
-      <div className="grid gap-x-6 gap-y-7 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1fr)_248px] xl:grid-cols-[minmax(0,1fr)_272px]">
-        <section aria-label={t('قائمة العمل', 'Work queue')} ref={box} className="flex min-w-0 flex-col overflow-hidden bg-surface max-md:-mx-4 max-md:border-y max-md:border-line md:rounded-card md:ring-1 md:ring-line lg:min-h-0">
-          <div className="flex min-h-13 items-center border-b border-line-soft px-4 py-2 md:px-3">
+      <div className="grid gap-x-6 gap-y-7 xl:min-h-0 xl:flex-1 xl:grid-cols-[minmax(0,1fr)_248px] wide:grid-cols-[minmax(0,1fr)_272px]">
+        <section aria-label={t('قائمة العمل', 'Work queue')} ref={box} className="flex min-w-0 flex-col overflow-hidden bg-surface max-md:-mx-4 max-md:border-y max-md:border-line md:rounded-card md:ring-1 md:ring-line xl:max-h-full xl:min-h-0 xl:self-start">
+          <div className="flex min-h-13 shrink-0 items-center border-b border-line-soft px-4 py-2 md:px-3">
             {chosen.length ? (
               <div className="flex w-full animate-fade flex-wrap items-center gap-x-3 gap-y-2 text-small" role="group" aria-label={t('إجراء جماعي', 'Batch action')}>
                 <span className="font-semibold">{t(`حُدّد ${counted(chosen.length, ITEMS, 'ar')}`, `${counted(chosen.length, ITEMS, 'en')} selected`)}</span>
@@ -132,7 +134,7 @@ export function Work() {
                 options={[{ v: 'all' as const, label: t('الكل', 'All'), count: queue.length }, ...(late.length ? [{ v: 'late' as const, label: t('متأخر', 'Late'), count: late.length }] : []), ...QUEUE_TYPES.filter((k) => counts[k]).map((k) => ({ v: k, label: p(TYPE[k].many), count: counts[k] }))]} />
             )}
           </div>
-          <div className="relative lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
+          <div className="relative xl:min-h-0 xl:flex-1 xl:overflow-y-auto">
             <DataTable rows={rows} columns={columns} rowKey={(x) => x.id} caption={t('ما ينتظر إجراءً، الأقرب إلى تجاوز وقته أولاً', 'What awaits action, closest to its target first')} stickyHead onRow={run} activeKey={peek?.id ?? null}
               selection={{ selected: picked, onChange: setPicked, label: (x) => t(`حدّد: ${x.title.ar}`, `Select: ${x.title.en}`) }}
               empty={<Empty icon="check" title={t('لا شيء ينتظرك الآن', 'Nothing waits for you now')} body={t('ما يصل جديداً يظهر هنا.', 'Whatever comes in appears here.')} />}
@@ -147,7 +149,7 @@ export function Work() {
                   <Icon name="chevron" size={16} className="text-muted" />
                 </button>
               )} />
-            {phone && shown.length > rows.length && <button type="button" onClick={() => setAll(true)} className="h-12 w-full border-t border-line-soft text-small font-semibold text-blue-700">{t(`اعرض الباقي (${shown.length - rows.length})`, `Show the rest (${shown.length - rows.length})`)}</button>}
+            {short && shown.length > rows.length && <button type="button" onClick={() => setAll(true)} className="h-12 w-full border-t border-line-soft text-small font-semibold text-blue-700">{t(`اعرض الباقي (${shown.length - rows.length})`, `Show the rest (${shown.length - rows.length})`)}</button>}
           </div>
         </section>
         <Side />
@@ -172,18 +174,18 @@ function Side() {
   const close = campaigns.filter((c) => c.status === 'active' && usedShare(c) >= 70).sort((a, b) => usedShare(b) - usedShare(a));
   const log = [...activity.map((a) => ({ at: t('الآن', 'Now'), text: a.text })), ...LOG.map((x) => (x.at === 'yesterday' ? { ...x, at: t('أمس', 'Yest.') } : x))].slice(0, 6);
   return (
-    <aside aria-label={t('ملخص اليوم', 'Today at a glance')} className="grid content-start gap-6 md:max-lg:grid-cols-3 lg:min-h-0 lg:overflow-y-auto">
+    <aside aria-label={t('ملخص اليوم', 'Today at a glance')} className="grid content-start gap-6 md:max-xl:grid-cols-3 xl:grid-cols-[minmax(0,1fr)] xl:min-h-0 xl:overflow-y-auto">
       <section>
         <SideHead title={t('المال الآن', 'Money now')} tag={<Tag className="text-muted">{t('محاكاة', 'Simulated')}</Tag>} href={href('admin', 'ledger')} link={t('الدفتر', 'Ledger')} />
         <dl className="divide-y divide-line border-y border-line">
           {([[t('مستحق للكليبرز', 'Owed to clippers'), moneyNow.due], [t('محجوز لطلبات السحب', 'Held for withdrawals'), moneyNow.withdrawing], [t('تمويل عملاء لم يُصرف', 'Client funds not spent'), moneyNow.clientFunds]] as const).map(([l, v]) => (
-            <div key={l} className="flex items-baseline justify-between gap-2 py-2"><dt className="text-small text-muted">{l}</dt><dd className="whitespace-nowrap text-small"><Money v={v} className="text-[17px]" /></dd></div>
+            <div key={l} className="flex items-baseline justify-between gap-2 py-2"><dt className="text-small text-muted">{l}</dt><dd className="shrink-0 whitespace-nowrap text-small"><Money v={v} className="text-[16px] wide:text-[17px]" /></dd></div>
           ))}
         </dl>
       </section>
       <section>
         <SideHead title={t('ميزانيات تقترب من النفاد', 'Budgets running out')} href={href('admin', 'campaigns')} link={t('الحملات', 'Campaigns')} />
-        <ul className="grid gap-3.5 border-t border-line pt-3">
+        <ul className="grid grid-cols-[minmax(0,1fr)] gap-3.5 border-t border-line pt-3">
           {close.map((c) => (
             <li key={c.id}><a href={href('admin', 'campaigns')} onClick={() => aim(c.id)} className="group flex gap-3 rounded-[8px]">
               <Thumb media={c.media} className="h-14 w-[34px]" />

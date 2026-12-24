@@ -31,7 +31,7 @@ export function ViewerProvider({ children }: { children: ReactNode }) {
               <div className="flex flex-wrap items-center gap-2"><ClipStatusBadge s={x.status} /><PlatformTag name={x.platform} className="text-small text-muted" /><span dir="ltr" className="text-small text-muted">{x.handle}</span><DemoTag className="text-muted" /></div>
               <dl className="grid grid-cols-2 gap-x-4 gap-y-3 border-y border-line-soft py-4">
                 <Fact label={x.views ? t('مشاهدات معتمدة', 'Approved views') : t('آخر قراءة، لم تُعتمد بعد', 'Latest reading, not approved yet')}><Count v={x.views || x.reading || 0} className="text-[24px]" /></Fact>
-                <Fact label={s.audience === 'clipper' ? t('مكافأتك', 'Your reward') : t('صُرف عليه', 'Spent on it')}>{x.status === 'approved' ? <Money v={clipReward(x).total} className="text-[24px]" sim /> : <span className="text-small text-muted">{t('تُحتسب بعد القبول', 'Counted once accepted')}</span>}</Fact>
+                <Fact label={s.audience !== 'clipper' ? t('صُرف عليه', 'Spent on it') : x.handle === '@rayan.demo' ? t('مكافأتك', 'Your reward') : t('المكافأة', 'Reward')}>{x.status === 'approved' ? <Money v={clipReward(x).total} className="text-[24px]" sim /> : <span className="text-small text-muted">{t('تُحتسب بعد القبول', 'Counted once accepted')}</span>}</Fact>
                 <Fact label={t('الحملة', 'Campaign')}><span className="text-small font-medium">{p(campaign(x.campaign).name)}</span></Fact>
                 <Fact label={t('نُشر في', 'Posted on')}><span className="text-small font-medium">{formatDay(x.postedAt, lang, true)}</span></Fact>
               </dl>

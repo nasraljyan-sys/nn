@@ -52,5 +52,5 @@ export function Calculator({ c }: { c: Campaign }) {
   );
 }
 function Mark({ style, label, v, edge = false }: { style: React.CSSProperties; label: string; v: string; edge?: boolean }) {
-  return <span className="absolute top-0 flex flex-col" style={style}><span className="h-1.5 w-px bg-muted/60" /><span className={edge ? '-ms-1 whitespace-nowrap' : 'translate-x-[calc(50%*var(--mark-dir,1))] whitespace-nowrap'}>{label} <span className="fig">{v}</span></span></span>;
+  return <span className="absolute top-0 flex flex-col" style={style}><span className="h-1.5 w-px bg-muted/60" /><span className={edge ? '-ms-1 whitespace-nowrap' : 'whitespace-nowrap ltr:-translate-x-1/2 rtl:translate-x-1/2'}>{label} <span className="fig">{v}</span></span></span>;
 }

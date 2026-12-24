@@ -13,7 +13,7 @@ export default function Advertiser() {
   const { opinions } = useStore();
   const left = waiting.filter((x) => !opinions[x.id]).length;
   return (
-    <PanelShell page="advertiser" who={t('عبدالعزيز', 'Abdulaziz')} role={t('معلن، قهوة الضحى', 'Advertiser, Duha Coffee')} tabs={['', 'clips', 'campaigns', 'reports']}
+    <PanelShell page="advertiser" who={t('عبدالعزيز', 'Abdulaziz')} role={t('معلن، قهوة الضحى', 'Advertiser, Duha Coffee')} tabs={['', 'clips', 'campaigns', 'reports']} within={{ new: { of: 'campaigns', label: t('طلب حملة', 'Request a campaign') } }}
       groups={[
         { items: [
           { sub: '', icon: 'home', label: t('نظرة عامة', 'Overview') },

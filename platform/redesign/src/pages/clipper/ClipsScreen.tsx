@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useApp } from '@/app/state';
 import { clipReward, readings, type ClipStatus } from '@/data/demo';
 import { formatCount } from '@/data/rules';
@@ -14,11 +14,18 @@ type SortKey = 'date' | 'views' | 'reward';
 const reach = (x: MyClip) => x.views || x.reading || 0;
 const earned = (x: MyClip) => (x.status === 'approved' ? clipReward(x).total : 0);
 
+/** The trend column needs room; its cells and the full-width row must agree on whether it is there. */
+function useWide() {
+  const mq = useMemo(() => matchMedia('(min-width: 64rem)'), []);
+  return useSyncExternalStore((f) => { mq.addEventListener('change', f); return () => mq.removeEventListener('change', f); }, () => mq.matches, () => true);
+}
+
 export function ClipsScreen() {
   const { t } = useApp();
   const { mine, opened, openClip } = useClipper();
   const [show, setShow] = useState<Show>('all');
   const [sort, setSort] = useState<{ key: SortKey; up: boolean }>({ key: 'date', up: false });
+  const wide = useWide();
   const count = (s: Show) => (s === 'all' ? mine.length : mine.filter((x) => x.status === s).length);
   const rows = useMemo(() => {
     const val = (x: MyClip) => (sort.key === 'date' ? Date.parse(x.postedAt) : sort.key === 'views' ? reach(x) : earned(x));
@@ -43,16 +50,16 @@ export function ClipsScreen() {
           <div className="overflow-hidden rounded-card bg-surface ring-1 ring-line max-md:hidden">
             <table className="w-full table-fixed border-collapse text-start">
               <caption className="sr-only">{t('مقاطعي: الحالة والمشاهدات والمكافأة', 'My clips: state, views and reward')}</caption>
-              <colgroup><col /><col className="w-[150px]" /><col className="hidden w-[110px] lg:table-column" /><col className="w-[190px]" /><col className="w-[140px]" /><col className="w-[60px]" /></colgroup>
+              <colgroup><col /><col className="w-[142px] lg:w-[150px]" />{wide && <col className="w-[110px]" />}<col className="w-[160px] lg:w-[190px]" /><col className="w-[134px] lg:w-[140px]" /><col className="w-[60px]" /></colgroup>
               <thead className="border-b border-line text-start text-micro text-muted"><tr>
                 {head('date', t('المقطع', 'Clip'), 'ps-5 text-start')}
                 <th scope="col" className="px-3 text-start font-normal">{t('الحالة', 'State')}</th>
-                <th scope="col" className="hidden px-3 text-start font-normal lg:table-cell">{t('الاتجاه', 'Trend')}</th>
+                {wide && <th scope="col" className="px-3 text-start font-normal">{t('الاتجاه', 'Trend')}</th>}
                 {head('views', t('المشاهدات', 'Views'), 'text-start')}
                 {head('reward', t('المكافأة', 'Reward'), 'text-start')}
                 <th scope="col"><span className="sr-only">{t('المسار', 'Progress')}</span></th>
               </tr></thead>
-              {rows.map((x) => <TableRow key={x.id} x={x} ids={ids} open={opened === x.id} onToggle={() => flip(x.id)} />)}
+              {rows.map((x) => <TableRow key={x.id} x={x} ids={ids} wide={wide} open={opened === x.id} onToggle={() => flip(x.id)} />)}
             </table>
           </div>
           <ul className="divide-y divide-line overflow-hidden rounded-card bg-surface ring-1 ring-line md:hidden">
@@ -72,10 +79,10 @@ function Views({ x }: { x: MyClip }) {
 }
 function RewardCell({ x }: { x: MyClip }) {
   const { t } = useApp();
-  if (x.status === 'approved') return <Money v={earned(x)} className="text-[19px]" />;
+  if (x.status === 'approved') return <Money v={earned(x)} className="text-[17px] lg:text-[19px]" />;
   return <span className="text-small text-muted">{x.status === 'rejected' ? t('لا مكافأة', 'No reward') : t('بعد القبول', 'Once accepted')}</span>;
 }
-function TableRow({ x, ids, open, onToggle }: { x: MyClip; ids: string[]; open: boolean; onToggle: () => void }) {
+function TableRow({ x, ids, wide, open, onToggle }: { x: MyClip; ids: string[]; wide: boolean; open: boolean; onToggle: () => void }) {
   const { t, p, motion } = useApp();
   const day = useDay();
   const row = useRef<HTMLTableSectionElement>(null);
@@ -86,12 +93,12 @@ function TableRow({ x, ids, open, onToggle }: { x: MyClip; ids: string[]; open: 
       <tr className="transition-colors hover:bg-paper">
         <th scope="row" className="py-2.5 ps-5 pe-3 text-start font-normal"><div className="flex items-center gap-4"><Thumb x={x} list={ids} className="w-10 shrink-0" /><span className="min-w-0"><span className="block truncate font-semibold">{p(x.title)}</span><span className="mt-0.5 flex items-center gap-2 text-micro text-muted"><PlatformTag name={x.platform} withName={false} /><span className="truncate">{p(campaignOf(x).name)}</span><span className="shrink-0"><Txt>{day(x.postedAt)}</Txt></span></span></span></div></th>
         <td className="px-3"><ClipStatusBadge s={x.status} />{x.status === 'changes' && !!x.fixHours && <TimeLeft hours={x.fixHours} className="mt-1.5" />}</td>
-        <td className="hidden px-3 lg:table-cell">{reach(x) > 0 && <Spark values={readings(x)} className={x.status === 'approved' ? 'text-blue-600' : 'text-muted/60'} />}</td>
+        {wide && <td className="px-3">{reach(x) > 0 && <Spark values={readings(x)} className={x.status === 'approved' ? 'text-blue-600' : 'text-muted/60'} />}</td>}
         <td className="px-3"><Views x={x} /></td>
         <td className="px-3"><RewardCell x={x} /></td>
         <td className="pe-3 text-end"><button type="button" aria-expanded={open} aria-label={t(`مسار: ${x.title.ar}`, `Progress: ${p(x.title)}`)} onClick={onToggle} className="inline-grid size-11 place-items-center rounded-control hover:bg-line-soft"><Icon name="down" size={18} className={cx('transition-transform duration-200', open && 'rotate-180')} /></button></td>
       </tr>
-      {open && <tr><td colSpan={6} className="px-5 pt-3 pb-6"><div className={motion === 'full' ? 'animate-fade' : ''}><Progress x={x} /></div></td></tr>}
+      {open && <tr><td colSpan={wide ? 6 : 5} className="px-5 pt-3 pb-6"><div className={motion === 'full' ? 'animate-fade' : ''}><Progress x={x} /></div></td></tr>}
     </tbody>
   );
 }

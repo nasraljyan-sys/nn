@@ -183,10 +183,10 @@ function Mine() {
         {rows.map((x) => {
           const v = x.views || x.reading || 0;
           return (
-            <li key={x.id} className="grid grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-x-4 px-4 py-2.5 transition-colors hover:bg-paper md:grid-cols-[36px_minmax(0,1.6fr)_110px_150px_minmax(120px,0.7fr)_130px] md:py-2 md:px-5">
+            <li key={x.id} className="grid grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-x-4 px-4 py-2.5 transition-colors hover:bg-paper md:grid-cols-[36px_minmax(0,1fr)_140px_116px_120px] lg:grid-cols-[36px_minmax(0,1.6fr)_110px_150px_minmax(120px,0.7fr)_130px] md:py-2 md:px-5">
               <Thumb x={x} list={rows.filter((r) => !r.local).map((r) => r.id)} className="w-11 md:w-9" />
               <div className="min-w-0"><a href={href('clipper', 'clips')} onClick={() => go(x.id)} className="block truncate font-semibold hover:text-blue-700">{p(x.title)}</a><p className="flex items-center gap-2 truncate text-micro text-muted"><PlatformTag name={x.platform} withName={false} />{p(campaignOf(x).name)}</p><p className="mt-1.5 flex flex-wrap items-center gap-x-3 text-small md:hidden"><ClipStatusBadge s={x.status} />{x.status === 'approved' && <Money v={clipReward(x).total} className="text-[15px]" />}</p></div>
-              <Spark values={readings(x)} width={96} className={cx('max-md:hidden', x.status === 'approved' ? 'text-blue-600' : 'text-muted/60')} />
+              <Spark values={readings(x)} width={96} className={cx('max-lg:hidden', x.status === 'approved' ? 'text-blue-600' : 'text-muted/60')} />
               <div className="text-end md:text-start"><Count v={v} className="text-[17px]" /><p className="text-micro text-muted">{x.views ? t('مشاهدة معتمدة', 'approved views') : v ? t('آخر قراءة، لم تُعتمد', 'latest, not approved') : t('لا قراءة بعد', 'no reading yet')}</p></div>
               <span className="max-md:hidden"><ClipStatusBadge s={x.status} /></span>
               <div className="text-end max-md:hidden">{x.status === 'approved' ? <Money v={clipReward(x).total} className="text-[17px]" /> : <span className="text-small text-muted">{t('بعد القبول', 'Once accepted')}</span>}</div>

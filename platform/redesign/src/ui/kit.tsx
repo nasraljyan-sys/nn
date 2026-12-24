@@ -42,7 +42,7 @@ export function Money({ v, className = '', sim = false }: { v: number; className
   return (
     <span className="inline-flex flex-wrap items-baseline gap-x-1.5">
       <span className={cx('fig', className)}>{formatAmount(v)}</span>
-      <span className="text-[0.78em] font-medium opacity-80">{t('ر.س', 'SAR')}</span>
+      <span className="text-[0.78em] font-medium">{t('ر.س', 'SAR')}</span>
       {sim && <Tag>{t('محاكاة', 'Simulated')}</Tag>}
     </span>
   );
@@ -154,7 +154,7 @@ export function Panel({ title, action, children, className = '', pad = true, id 
   );
 }
 export function Empty({ icon = 'inbox', title, body, action }: { icon?: IconName; title: string; body: string; action?: ReactNode }) {
-  return <div className="grid justify-items-center gap-2 px-6 py-12 text-center"><span className="grid size-12 place-items-center rounded-control bg-blue-100 text-blue-700"><Icon name={icon} size={24} /></span><p className="d-4 mt-1">{title}</p><p className="max-w-[42ch] text-small text-muted">{body}</p>{action && <div className="mt-2">{action}</div>}</div>;
+  return <div className="grid justify-items-center gap-2 px-6 py-12 text-center"><Icon name={icon} size={28} className="text-blue-600" /><p className="d-4 mt-1">{title}</p><p className="max-w-[42ch] text-small text-muted">{body}</p>{action && <div className="mt-2">{action}</div>}</div>;
 }
 export function Skeleton({ className = '' }: { className?: string }) { return <span aria-hidden="true" className={cx('block rounded-control bg-line-soft', className)} />; }
 

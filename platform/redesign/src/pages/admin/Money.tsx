@@ -58,9 +58,9 @@ type Kind = 'funding_recorded' | 'funding_voided' | 'campaign_funded' | 'reward_
 type Group = 'funding' | 'reward' | 'withdrawal' | 'reversal';
 const KIND: Record<Kind, Pair & { g: Group }> = {
   funding_recorded: { ar: 'سُجّلت دفعة عميل', en: 'Client payment recorded', g: 'funding' },
-  funding_voided: { ar: 'أُلغيت دفعة سُجّلت بالخطأ', en: 'Payment recorded by mistake voided', g: 'reversal' },
+  funding_voided: { ar: 'أُلغيت دفعة سُجّلت بالخطأ', en: 'Mistaken payment voided', g: 'reversal' },
   campaign_funded: { ar: 'مُوّلت حملة', en: 'Campaign funded', g: 'funding' },
-  reward_reserved: { ar: 'حُجز مبلغ لقراءة', en: 'Amount reserved for a reading', g: 'reward' },
+  reward_reserved: { ar: 'حُجز مبلغ لقراءة', en: 'Reserved for a reading', g: 'reward' },
   reserve_released: { ar: 'فُكّ حجز', en: 'Reserve released', g: 'reward' },
   reward_accrued: { ar: 'احتُسبت مكافأة', en: 'Reward counted', g: 'reward' },
   reward_released: { ar: 'أُتيحت مكافأة', en: 'Reward made available', g: 'reward' },
@@ -136,7 +136,7 @@ export function Money() {
   // Balances move with the entries added in this visit, so the statement always adds up.
   const bal = useMemo(() => {
     const b = { ...BASE };
-    rows.filter((r) => r.id.startsWith('L-3')).forEach((r) => { r.debit.forEach((l) => { b[l.acc] -= l.amount; }); r.credit.forEach((l) => { b[l.acc] += l.amount; }); });
+    rows.slice(0, rows.length - ENTRIES.length).forEach((r) => { r.debit.forEach((l) => { b[l.acc] -= l.amount; }); r.credit.forEach((l) => { b[l.acc] += l.amount; }); });
     return b;
   }, [rows]);
   const list = rows.filter((r) => (group === 'all' || KIND[r.kind].g === group) && (camp === 'all' || r.camp === camp) && (!acc || [...r.debit, ...r.credit].some((l) => l.acc === acc))
@@ -147,7 +147,7 @@ export function Money() {
   const party = (r: Entry) => (typeof r.party === 'string' ? <Handle>{r.party}</Handle> : p(r.party));
 
   const reverse = (r: Entry, why: string) => {
-    const id = `L-30${String(rows.filter((x) => x.id.startsWith('L-3')).length + 1).padStart(2, '0')}`;
+    const id = `L-${2052 + rows.length - ENTRIES.length}`;
     setRows((all) => [{ id, at: NOW, kind: r.kind === 'reward_accrued' ? 'reward_reversed' : 'manual_adjustment', by: ME, camp: r.camp, party: r.party, media: r.media, debit: r.credit, credit: r.debit, source: { label: { ar: `يعاكس ${r.id}`, en: `Reverses ${r.id}` } }, note: why, reverses: r.id }, ...all.map((x) => (x.id === r.id ? { ...x, reversedBy: id, can: false } : x))]);
     logAudit({ who: ME, kind: 'ledger', what: { ar: 'سُجّل قيد معاكس', en: 'Opposite entry recorded' }, target: { ar: `${id} يعاكس ${r.id}`, en: `${id} reverses ${r.id}` }, reason: why, confirmed: true });
     setTurn(null); setGroup('all'); setCamp('all'); setAcc(null); setQ(''); setOpen(id);
@@ -189,7 +189,7 @@ export function Money() {
           <FilterBar label={t('نوع الحركة', 'Kind')} value={group} onChange={(v) => { setGroup(v); setOpen(null); }} options={(Object.keys(GROUP_NAME) as ('all' | Group)[]).map((k) => ({ v: k, label: p(GROUP_NAME[k]) }))} />
           <div className="my-2.5 flex flex-wrap items-center gap-2">
             <label className="block w-full sm:w-52"><span className="sr-only">{t('الحملة', 'Campaign')}</span><Select className="!h-10 !text-small" value={camp} onChange={(e) => setCamp(e.target.value)}><option value="all">{t('كل الحملات', 'All campaigns')}</option>{campaigns.map((x) => <option key={x.id} value={x.id}>{p(x.name)}</option>)}</Select></label>
-            <label className="relative block w-full sm:w-52"><span className="sr-only">{t('ابحث برقم القيد أو الاسم', 'Search by entry number or name')}</span><Icon name="search" size={16} className="pointer-events-none absolute inset-y-0 start-3 my-auto text-muted" /><Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('رقم القيد أو الاسم', 'Entry number or name')} className="!h-10 ps-9 !text-small" /></label>
+            <label className="relative block w-full sm:w-52"><span className="sr-only">{t('ابحث برقم القيد أو الاسم', 'Search by entry number or name')}</span><Icon name="search" size={16} className="pointer-events-none absolute inset-y-0 start-3 my-auto text-muted" /><Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('رقم القيد أو الاسم', 'Number or name')} className="!h-10 ps-9 !text-small" /></label>
             {acc && <button type="button" onClick={() => setAcc(null)} className="inline-flex min-h-10 items-center gap-2 rounded-control bg-blue-100 px-3 text-small font-semibold text-blue-700">{name(acc)}<Icon name="x" size={14} /><span className="sr-only">{t('أزل تصفية الحساب', 'Clear the account filter')}</span></button>}
             <p role="status" className="ms-auto text-micro text-muted">{counted(list.length, ENTRIES_N, lang)}</p>
           </div>
@@ -277,7 +277,7 @@ function Reverse({ r, name, onClose, onSave }: { r: Entry; name: (a: Account) =>
   return (
     <Dialog open onClose={onClose} title={t('قيد معاكس', 'Opposite entry')} footer={<><Button v="secondary" onClick={onClose}>{t('إلغاء', 'Cancel')}</Button><Button onClick={() => { setTried(true); if (!bad) onSave(why.trim()); }}>{t('سجّل القيد المعاكس', 'Record the opposite entry')}</Button></>}>
       <div className="grid gap-4">
-        <p className="text-small text-muted">{p(KIND[r.kind])}<span className="fig ms-2 font-medium">{r.id}</span></p>
+        <p className="text-small text-muted">{p(KIND[r.kind])} · <span className="fig font-medium">{r.id}</span></p>
         <div className="divide-y divide-line-soft border-y border-line-soft">{line(t('القيد الأصلي، يبقى', 'The original, which stays'), r.debit, r.credit)}{line(t('القيد المعاكس', 'The opposite entry'), r.credit, r.debit, true)}</div>
         <Field label={t('السبب', 'Reason')} hint={t('يُحفظ مع القيد ولا يُعدَّل بعده.', 'Kept with the entry and cannot be changed afterwards.')} error={tried && bad ? t('اكتب سبب القيد المعاكس.', 'Write why it is reversed.') : undefined}>{(ids) => <Textarea {...ids} data-autofocus value={why} onChange={(e) => setWhy(e.target.value)} />}</Field>
       </div>

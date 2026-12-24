@@ -55,19 +55,18 @@ export function adminNav(t: T, n: Record<QueueType, number>, short = false): Nav
   ];
 }
 
-/* ── Campaigns: the shared six, plus states the shared list does not show ─── */
+/* ── Campaigns: the shared six, plus two not funded yet, so every total matches the ledger ─ */
 const base = (id: string) => campaign(id);
 export const allCampaigns: Campaign[] = [
   ...campaigns,
-  { ...base('league'), id: 'skills', name: { ar: 'تحدي المهارات', en: 'Skills challenge' }, status: 'paused', budget: 300000, spent: 58000, reserved: 0, views: 145000, accepted: 5, submitted: 8, clippers: 4, startsAt: '2026-12-08', endsAt: '2027-01-20' },
   { ...base('dunes'), id: 'camp', name: { ar: 'مخيم الشتاء', en: 'Winter camp' }, status: 'review', budget: 700000, spent: 0, reserved: 0, views: 0, accepted: 0, submitted: 0, clippers: 0, startsAt: '2027-01-08', endsAt: '2027-02-28' },
-  { ...base('corner'), id: 'menu', name: { ar: 'القائمة الجديدة', en: 'The new menu' }, status: 'settled', budget: 300000, spent: 274400, reserved: 0, views: 392000, accepted: 16, submitted: 21, clippers: 9, startsAt: '2026-10-20', endsAt: '2026-11-20' },
+  { ...base('orbit'), id: 'extras', name: { ar: 'ملحقات الجهاز', en: 'Handset accessories' }, status: 'draft', budget: 400000, spent: 0, reserved: 0, views: 0, accepted: 0, submitted: 0, clippers: 0, startsAt: '2027-01-20', endsAt: '2027-03-01' },
 ];
-/** Shared campaigns have a page of their own in the preview; the three local ones do not. */
+/** Shared campaigns have a page of their own in the preview; the two local ones do not. */
 export const findCampaign = (id: string): Campaign => allCampaigns.find((x) => x.id === id) ?? campaign(id);
 /** Share of the rewards budget that is spent or held, 0 to 100. */
 export const usedShare = (x: Campaign) => (x.budget ? ((x.spent + x.reserved) / x.budget) * 100 : 0);
-export const leftOf = (x: Campaign) => (x.status === 'settled' ? 0 : x.budget - x.spent - x.reserved);
+export const leftOf = (x: Campaign) => (x.status === 'settled' || x.status === 'review' || x.status === 'draft' ? 0 : x.budget - x.spent - x.reserved);
 
 /* ── Clips awaiting a decision, longest wait first ───────────────────────── */
 export interface Round { at: string; text: Pair; note: Pair; code: string }
@@ -153,7 +152,7 @@ export const clippers: AdminClipper[] = rows.map(([handle, city, joined, platfor
 const applicant = (handle: string, city: Pair, joined: string, platforms: Platform[], hours: number, samples: MediaKey[], note: Pair): AdminClipper =>
   ({ handle, city, joined, status: 'applied', platforms, accepted: 0, rejected: 0, views: 0, earned: 0, paid: 0, withdrawing: 0, due: 0, flags: 0, work: [], hours, samples, note });
 export const applicants: AdminClipper[] = [
-  applicant('@hadeel.demo', JED, '2026-12-23', ['tiktok', 'instagram'], 40, ['p03', 'p07', 'coffee'], { ar: 'أقصّ حلقات بودكاست منذ سنتين، وأكتب الترجمة بنفسي.', en: 'I have cut podcast episodes for two years, and write the captions myself.' }),
+  applicant('@hadeel.demo', JED, '2026-12-22', ['tiktok', 'instagram'], 40, ['p03', 'p07', 'coffee'], { ar: 'أقصّ حلقات بودكاست منذ سنتين، وأكتب الترجمة بنفسي.', en: 'I have cut podcast episodes for two years, and write the captions myself.' }),
   applicant('@nawaf.demo', RUH, '2026-12-23', ['youtube'], 22, ['football', 'phone'], { ar: 'تركيزي على الرياضة والتقنية.', en: 'I focus on sport and tech.' }),
   applicant('@ghada.demo', DMM, '2026-12-24', ['instagram', 'tiktok'], 8, ['burger', 'coffee'], { ar: 'أصوّر وأقصّ مقاطع المطاعم في الشرقية.', en: 'I film and cut restaurant clips in the Eastern Province.' }),
 ];
@@ -201,7 +200,7 @@ export const queue: QueueItem[] = [
   }),
   reading('v1', 'c01', 221400, 19), reading('v2', 'c22', 163200, 9), reading('v3', 'c21', 114700, 9), reading('v4', 'c11', 41500, 4, 'manual'),
   ...openAppeals.map((x): QueueItem => ({ id: x.id, type: 'appeals', title: title(x.media), who: x.handle, hours: x.hours, media: x.media, why: x.against })),
-  { id: 'f1', type: 'flags', clip: 'c19', title: title('football'), who: '@sami.demo', media: 'football', hours: 17, why: { ar: 'يوقف سحبه حتى يُحسم', en: 'Holds up his withdrawal' }, message: { ar: 'فتحه النظام: المشاهدات نقصت بين قراءتين، من 189,300 إلى 187,000.', en: 'Opened by the system: views fell between two readings, from 189,300 to 187,000.' } },
+  { id: 'f1', type: 'flags', clip: 'c19', title: title('football'), who: '@sami.demo', media: 'football', hours: 17, why: { ar: 'يوقف سحبه حتى يُحسم', en: 'Holds up a withdrawal' }, message: { ar: 'فتحه النظام: المشاهدات نقصت بين قراءتين، من 189,300 إلى 187,000.', en: 'Opened by the system: views fell between two readings, from 189,300 to 187,000.' } },
   { id: 'f2', type: 'flags', title: title('burger'), who: '@yazan.demo', media: 'burger', hours: 6, why: { ar: 'قفزت المشاهدات 4 أضعاف', en: 'Views jumped fourfold' }, message: { ar: 'فتحه النظام: 11,000 مشاهدة عند 14:00، ثم 44,000 عند 16:00.', en: 'Opened by the system: 11,000 views at 14:00, then 44,000 at 16:00.' } },
   ...openWithdrawals.map((x): QueueItem => ({ id: x.id, type: 'withdrawals', title: x.step === 'approve' ? { ar: `طلب سحب ${x.id}`, en: `Withdrawal ${x.id}` } : { ar: `دفع السحب ${x.id}`, en: `Pay ${x.id}` }, who: x.handle, hours: x.hours, amount: x.amount, why: x.step === 'approve' ? { ar: 'ينتظر الاعتماد', en: 'Awaits approval' } : { ar: 'ينتظر الدفع', en: 'Awaits payment' } })),
   { id: 'm1', type: 'campaigns', title: { ar: 'مخيم الشتاء', en: 'Winter camp' }, who: { ar: 'مسار للرحلات', en: 'Masar Trips' }, media: 'desert', hours: 21, why: { ar: 'تنتظر الشروط والاعتماد', en: 'Awaits terms and approval' } },

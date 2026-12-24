@@ -12,6 +12,8 @@ import { CATEGORY_MEDIA, emptyForm, PLATFORMS, set, submitForm, useStore, type F
 
 type Errors = Partial<Record<keyof Form | 'source', string>>;
 const MIN_RATE = 100, MAX_RATE = 1500;
+/** Which part of each still survives the shorter crop, so captions are not cut. */
+const CROP: Record<Category, string> = { podcast: 'object-[50%_45%]', food: 'object-bottom', sport: 'object-[50%_75%]', travel: 'object-center', tech: 'object-[50%_40%]' };
 const CATS = Object.keys(CATEGORY) as Category[];
 
 export function NewCampaign() {
@@ -28,6 +30,7 @@ export function NewCampaign() {
   const mineOf = (i: number): (keyof Errors)[] => [['name', 'source', 'category', 'goal'], ['platforms'], ['budget'], []][i] as (keyof Errors)[];
   const bad = (i: number) => mineOf(i).some((k) => errors[k]);
   const e: Errors = tried ? errors : {};
+  const short = [t('المحتوى', 'Content'), t('الجمهور', 'Audience'), t('الميزانية', 'Budget'), t('المراجعة', 'Review')];
   const steps = [t('المحتوى', 'Content'), t('الجمهور والمنصات', 'Audience and platforms'), t('الميزانية', 'Budget'), t('المراجعة والإرسال', 'Review and send')];
 
   const move = (to: number) => { moved.current = true; setTried(false); set({ step: to, reached: Math.max(reached, to) }); };
@@ -45,13 +48,13 @@ export function NewCampaign() {
     moved.current = true;
   };
   useEffect(() => { if (!moved.current) return; moved.current = false; window.scrollTo({ top: 0 }); head.current?.focus({ preventScroll: true }); }, [step, submitted]);
-  useGSAP(() => { if (motion === 'full') gsap.fromTo(body.current, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.26, ease: 'power2.out', clearProps: 'all' }); }, { dependencies: [step, submitted] });
+  useGSAP(() => { if (motion === 'full' && body.current) gsap.fromTo(body.current, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.26, ease: 'power2.out', clearProps: 'all' }); }, { dependencies: [step, submitted] });
 
   if (submitted) return <Sent headRef={head} />;
   const nextLabel = step === 3 ? t('أرسل للمراجعة', 'Send for review') : t('التالي', 'Next');
   return (
     <>
-      <ScreenHead title={draftOf ? t('أكمل المسودة', 'Finish the draft') : t('طلب حملة جديدة', 'Request a campaign')} actions={<Button v="secondary" onClick={() => { demo('حُفظت المسودة.', 'Draft saved.'); go('advertiser', 'campaigns'); }}>{t('احفظ المسودة', 'Save the draft')}</Button>} />
+      <ScreenHead title={draftOf ? t('أكمل المسودة', 'Finish the draft') : <><span className="max-sm:hidden">{t('طلب حملة جديدة', 'Request a campaign')}</span><span className="sm:hidden">{t('حملة جديدة', 'New campaign')}</span></>} actions={<Button v="secondary" className="max-sm:px-3 max-sm:text-small" onClick={() => { demo('حُفظت المسودة.', 'Draft saved.'); go('advertiser', 'campaigns'); }}>{t('احفظ المسودة', 'Save draft')}</Button>} />
       <ol className="mb-5 grid grid-cols-4 gap-1.5 md:mb-7 md:gap-3" aria-label={t('خطوات الطلب', 'Request steps')}>
         {steps.map((x, i) => {
           const done = i < reached && !bad(i) && i !== step;
@@ -59,28 +62,28 @@ export function NewCampaign() {
             <li key={x} aria-current={i === step ? 'step' : undefined}>
               <button type="button" disabled={i > reached} onClick={() => move(i)} className="group block min-h-11 w-full text-start disabled:cursor-default">
                 <span className="block h-1 overflow-hidden rounded-full bg-line"><span className={cx('block h-full origin-[var(--bar-origin)] bg-blue-600 transition-transform duration-300 ease-out-soft', i <= step ? 'scale-x-100' : 'scale-x-0')} /></span>
-                <span className={cx('mt-2 flex items-center gap-1.5 text-micro md:text-small', i === step ? 'font-semibold text-ink' : 'text-muted', i <= reached && i !== step && 'group-hover:text-blue-700')}>{done ? <Icon name="check" size={15} className="text-ok-fg" /> : <span className="fig">{i + 1}</span>}<span className={cx('truncate', i !== step && 'max-sm:sr-only')}>{x}</span></span>
+                <span className={cx('mt-2 flex items-center gap-1.5 text-micro md:text-small', i === step ? 'font-semibold text-ink' : 'text-muted', i <= reached && i !== step && 'group-hover:text-blue-700')}>{done ? <Icon name="check" size={15} className="text-ok-fg" /> : <span className="fig">{i + 1}</span>}<span className="truncate max-sm:hidden">{x}</span><span className={cx('sm:hidden', i !== step && 'sr-only')}>{short[i]}</span></span>
               </button>
             </li>
           );
         })}
       </ol>
 
-      <div className="grid items-start gap-6 pb-24 lg:grid-cols-[minmax(0,1fr)_336px] lg:gap-10 lg:pb-0">
+      <div className="grid items-start gap-6 pb-24 xl:grid-cols-[minmax(0,1fr)_336px] xl:gap-10 xl:pb-0">
         <form ref={body as never} noValidate onSubmit={(ev) => { ev.preventDefault(); next(); }} className="min-w-0">
           <h2 ref={head} tabIndex={-1} className="d-3 mb-5 outline-none">{[t('ما الذي نقصّ منه؟', 'What do we cut from?'), t('لمن، وأين يُنشر؟', 'Who is it for, and where?'), t('كم تخصّص للمكافآت؟', 'How much for rewards?'), t('راجع طلبك', 'Check your request')][step]}</h2>
           {step === 0 && <StepContent f={form} up={up} e={e} />}
           {step === 1 && <StepAudience f={form} up={up} e={e} />}
           {step === 2 && <StepBudget f={form} up={up} e={e} budget={budget} />}
           {step === 3 && <StepReview f={form} budget={budget} edit={move} />}
-          <div className="mt-8 hidden items-center gap-3 border-t border-line pt-5 lg:flex">
+          <div className="mt-8 hidden items-center gap-3 border-t border-line pt-5 xl:flex">
             {step > 0 && <Button v="secondary" onClick={() => move(step - 1)}>{t('السابق', 'Back')}</Button>}
             <Button type="submit" iconEnd={step < 3 ? 'arrow' : undefined}>{nextLabel}</Button>
             {step === 3 && <p className="text-small text-muted">{t('لا يُعدَّل الطلب بعد إرساله إلا إذا أعادته الوكالة إليك.', 'After sending, you can edit it only if the agency returns it to you.')}</p>}
           </div>
           <button type="submit" className="sr-only" tabIndex={-1} aria-hidden="true" />
         </form>
-        <aside aria-label={t('ملخص الطلب', 'Request summary')} className="sticky top-[calc(var(--bar)+24px)] hidden lg:block"><Summary f={form} budget={budget} /></aside>
+        <aside aria-label={t('ملخص الطلب', 'Request summary')} className="sticky top-[calc(var(--bar)+24px)] hidden xl:block"><Summary f={form} budget={budget} /></aside>
       </div>
       <Dock f={form} budget={budget} step={step} label={nextLabel} onNext={next} onBack={() => move(step - 1)} />
     </>
@@ -112,7 +115,7 @@ function StepContent({ f, up, e }: StepProps) {
   const { t, p } = useApp();
   const id = useId();
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
       <Field label={t('اسم الحملة', 'Campaign name')} error={e.name}>{(a) => <Input {...a} value={f.name} onChange={(x) => up({ name: x.target.value })} placeholder={t('مثل: قائمة الشتاء', 'For example: Winter menu')} className="max-w-[460px]" />}</Field>
       <div>
         <div className="mb-2 flex items-center justify-between gap-2">{f.sourceKind === 'link' ? <label htmlFor={`${id}-l`} className="text-small font-semibold">{t('رابط الفيديو الأصلي', 'Link to the source video')}</label> : <span className="text-small font-semibold">{t('ملف الفيديو الأصلي', 'Source video file')}</span>}
@@ -128,7 +131,7 @@ function StepContent({ f, up, e }: StepProps) {
             <label key={k} className="group cursor-pointer">
               <input type="radio" name="category" value={k} checked={f.category === k} onChange={() => up({ category: k })} className="peer sr-only" />
               <span className="relative block aspect-[3/4] overflow-hidden rounded-[10px] bg-ink ring-offset-2 ring-offset-paper transition-shadow peer-checked:ring-3 peer-checked:ring-blue-600 peer-focus-visible:outline-3 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-focus">
-                <Poster media={CATEGORY_MEDIA[k]} className={cx('object-[50%_66%] transition-[transform,opacity] duration-300 ease-out-soft group-hover:scale-[1.04]', f.category && f.category !== k && 'opacity-60')} />
+                <Poster media={CATEGORY_MEDIA[k]} className={cx(CROP[k], 'transition-[transform,opacity] duration-300 ease-out-soft group-hover:scale-[1.04]', f.category && f.category !== k && 'opacity-60')} />
                 {f.category === k && <span className="absolute end-1.5 top-1.5 grid size-6 place-items-center rounded-full bg-blue-600 text-surface"><Icon name="check" size={14} /></span>}
               </span>
               <span className={cx('mt-1.5 block text-center text-[12px] leading-tight md:text-small', f.category === k ? 'font-semibold' : 'text-muted')}>{p(CATEGORY[k])}</span>
@@ -159,13 +162,13 @@ function StepAudience({ f, up, e }: StepProps) {
   const { t, p } = useApp();
   const flip = (k: Form['platforms'][number]) => up({ platforms: PLATFORMS.filter((x) => (x === k ? !f.platforms.includes(k) : f.platforms.includes(x))) });
   return (
-    <div className="grid gap-7">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-7">
       <Group label={t('المنصات المطلوبة', 'Platforms wanted')} error={e.platforms}>
-        <div className="grid divide-y divide-line overflow-hidden rounded-card bg-surface ring-1 ring-line sm:grid-cols-3 sm:divide-x sm:divide-y-0 rtl:sm:divide-x-reverse">
+        <div className="grid overflow-hidden rounded-card bg-surface ring-1 ring-line sm:grid-cols-3">
           {PLATFORMS.map((k) => {
             const on = f.platforms.includes(k);
             return (
-              <button key={k} type="button" aria-pressed={on} onClick={() => flip(k)} className={cx('flex min-h-16 items-center gap-3 px-4 text-start transition-colors -outline-offset-3', on ? 'bg-blue-100' : 'hover:bg-line-soft')}>
+              <button key={k} type="button" aria-pressed={on} onClick={() => flip(k)} className={cx('flex min-h-16 items-center gap-3 border-line px-4 text-start transition-colors -outline-offset-3 not-first:border-t sm:not-first:border-s sm:not-first:border-t-0', on ? 'bg-blue-100' : 'hover:bg-line-soft')}>
                 <PlatformIcon name={k} size={22} className={on ? 'text-blue-700' : 'text-muted'} />
                 <span className="flex-1"><span className="block font-semibold">{p(PLATFORM[k])}</span>{p(PLATFORM[k].format) !== p(PLATFORM[k]) && <span className="block text-micro text-muted">{p(PLATFORM[k].format)}</span>}</span>
                 <span aria-hidden="true" className={cx('grid size-6 place-items-center rounded-chip', on ? 'bg-blue-600 text-surface' : 'ring-1 ring-inset ring-muted/40')}>{on && <Icon name="check" size={15} />}</span>
@@ -195,12 +198,12 @@ function StepBudget({ f, up, e, budget }: StepProps & { budget: number | null })
   const most = viewsCovered(budget ?? 0, rates[0]!);
   const pct = ((f.rate - MIN_RATE) / (MAX_RATE - MIN_RATE)) * 100;
   return (
-    <div className="grid gap-8">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-8">
       <div>
         <label htmlFor={`${id}-b`} className="text-small font-semibold">{t('ميزانية المكافآت المطلوبة', 'Rewards budget wanted')}</label>
-        <div className="mt-1 flex items-baseline gap-3 border-b-2 border-ink pb-1 has-aria-invalid:border-no-fg">
+        <div className="mt-1.5 flex items-baseline gap-3 rounded-card bg-surface px-4 py-1.5 ring-1 ring-line has-aria-invalid:ring-no-fg has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus md:px-5">
           <input id={`${id}-b`} inputMode="decimal" autoComplete="off" value={f.budget} onChange={(x) => up({ budget: x.target.value })} placeholder="5,000" aria-invalid={e.budget ? true : undefined} aria-describedby={`${id}-bn`}
-            onBlur={() => { if (budget !== null) up({ budget: formatAmount(budget).replace(/\.00$/, '') }); }} className="fig min-w-0 flex-1 bg-transparent py-1 text-start text-[44px] outline-offset-4 placeholder:text-muted/45 rtl:text-right md:text-[56px]" />
+            onBlur={() => { if (budget !== null) up({ budget: formatAmount(budget).replace(/\.00$/, '') }); }} className="fig w-full min-w-0 flex-1 bg-transparent py-1 text-start text-[40px] outline-none placeholder:text-muted/60 rtl:text-right md:text-[52px]" />
           <span className="text-[17px] font-medium text-muted">{t('ر.س', 'SAR')}</span>
         </div>
         <p id={`${id}-bn`} className={cx('mt-2 text-micro', e.budget ? 'font-semibold text-no-fg' : 'text-muted')}>{e.budget ?? t('طلب وليس التزاماً. العمولة والضريبة تُضافان في العرض.', 'A request, not a commitment. Fee and VAT are added in the quote.')}</p>
@@ -285,7 +288,7 @@ function Summary({ f, budget, bare = false }: { f: Form; budget: number | null; 
   return (
     <div className={cx(!bare && 'overflow-hidden rounded-card bg-surface ring-1 ring-line')}>
       <div className={cx('flex gap-4', bare ? 'pb-4' : 'p-4')}>
-        <span className={cx('relative grid h-[136px] w-[76px] shrink-0 place-items-center overflow-hidden rounded-[10px]', f.category ? 'bg-ink' : 'border border-dashed border-muted/45 text-muted')}>{f.category ? <Poster key={f.category} media={CATEGORY_MEDIA[f.category]} className="animate-fade" /> : <Icon name="clip" size={22} />}</span>
+        <span className={cx('relative grid h-[136px] w-[76px] shrink-0 place-items-center overflow-hidden rounded-[10px]', f.category ? 'bg-ink' : 'border border-dashed border-muted/45 text-muted')}>{f.category ? <Poster key={f.category} media={CATEGORY_MEDIA[f.category]} /> : <Icon name="clip" size={22} />}</span>
         <div className="min-w-0 flex-1 self-center"><p className={cx('d-4 line-clamp-3 break-words', !f.name && 'text-muted')}>{f.name || t('حملة بلا اسم', 'Unnamed campaign')}</p>{f.category && <p className="mt-1 text-small text-muted">{p(CATEGORY[f.category])}</p>}{f.category && <p className="mt-1 text-micro text-muted">{t('الصورة للمثال', 'Picture is an example')}</p>}</div>
       </div>
       <dl className={cx('text-small', !bare && 'px-4')}>{rows.map(([k, v]) => <div key={k} className="flex min-h-10 items-center justify-between gap-3 border-t border-line-soft"><dt className="text-muted">{k}</dt><dd className="min-w-0">{v}</dd></div>)}</dl>
@@ -305,7 +308,7 @@ function Dock({ f, budget, step, label, onNext, onBack }: { f: Form; budget: num
   const id = useId();
   useEffect(() => { setOpen(false); }, [step]);
   return (
-    <div className="fixed inset-x-0 bottom-[calc(60px+env(safe-area-inset-bottom))] z-40 border-t border-line bg-surface shadow-float lg:hidden">
+    <div className="fixed inset-x-0 bottom-[calc(60px+env(safe-area-inset-bottom))] lg:bottom-0 lg:start-59 z-40 border-t border-line bg-surface shadow-float xl:hidden">
       {open && <div id={id} className="max-h-[56svh] animate-fade overflow-y-auto p-4"><Summary f={f} budget={budget} bare /></div>}
       <div className={cx('flex items-center gap-2 p-2.5', open && 'border-t border-line-soft')}>
         {step > 0 && <button type="button" onClick={onBack} aria-label={t('السابق', 'Back')} className="grid size-11 shrink-0 place-items-center rounded-control ring-1 ring-inset ring-line"><Icon name="arrow" size={20} className="rotate-180" /></button>}

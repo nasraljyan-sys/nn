@@ -4,10 +4,10 @@ import { useGSAP } from '@gsap/react';
 import { useApp } from '@/app/state';
 import { clipReward, episode, formatDay, timecode, type MediaKey } from '@/data/demo';
 import { Icon } from '@/ui/icons';
-import { buttonClass, CampaignStatusBadge, Count, cx, DemoTag, Money, PlatformTag, SourceTag, Tag } from '@/ui/kit';
+import { buttonClass, CampaignStatusBadge, Count, cx, DemoTag, Money, PlatformTag, SourceTag } from '@/ui/kit';
 import { ClipPlayer, PlaceholderTag, poster } from '@/video/player';
-import { cuts, Timeline } from './Timeline';
-import { daysAr, daysLeft, DUHA, Fact, FRAME_AT, ME, secondsAr, type View } from './parts';
+import { cutsFor, Timeline } from './Timeline';
+import { daysAr, daysLeft, DUHA, Fact, FRAME_AT, secondsAr, type View } from './parts';
 
 /** Share of a 16:9 picture's width that a full-height 9:16 frame takes. */
 const FRAME_W = (9 / 16) * (9 / 16);
@@ -22,6 +22,7 @@ export function Stage({ view, selected, onSelect, action, second }: { view: View
   const root = useRef<HTMLElement>(null);
   const [auto, setAuto] = useState(false);
   const [wide, setWide] = useState(false);
+  const cuts = cutsFor(view);
   const cut = cuts.find((k) => k.clip === selected) ?? cuts[0]!;
   const x = cut.x;
   const before = useRef<MediaKey>(x.media);
@@ -97,21 +98,21 @@ export function Stage({ view, selected, onSelect, action, second }: { view: View
         </div>
 
         {/* What the chosen clip did */}
-        <div id="cut-facts" role="tabpanel" aria-labelledby={`cut-${x.id}`} className="order-2 flex min-w-0 flex-col gap-4 md:order-none md:flex-row md:flex-wrap md:items-start md:justify-between md:gap-x-8 md:gap-y-3">
-          <div className="min-w-0 md:max-w-[340px]" data-cut-text>
-            <p className="text-micro text-blue-300">{t('المقطع المختار', 'Selected clip')}</p>
+        <div id="cut-facts" role="tabpanel" aria-labelledby={`cut-${x.id}`} className="order-2 flex min-w-0 flex-col gap-4 md:order-none md:flex-row md:items-start md:justify-between md:gap-x-6 desk:gap-x-8">
+          <div className="min-w-0 md:max-w-[340px] md:flex-1" data-cut-text>
+            <p className="text-micro text-blue-300">{view === 'clipper' ? t('مقطعك المختار', 'Your selected clip') : t('المقطع المختار', 'Selected clip')}</p>
             <h2 className="d-3 mt-0.5">{p(x.title)}</h2>
-            <p className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-small text-blue-on"><span dir="ltr">{x.handle}</span>{view === 'clipper' && x.handle === ME && <Tag className="self-center text-blue-300">{t('مقطعك', 'Yours')}</Tag>}<PlatformTag name={x.platform} /><span className={cx('hidden', view === 'advertiser' && 'md:inline')}>{t(secondsAr(cut.to - cut.from), `${cut.to - cut.from} seconds`)}</span></p>
+            <p className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-small text-blue-on"><span dir="ltr">{x.handle}</span><PlatformTag name={x.platform} /><span className={cx('hidden', view === 'advertiser' && 'md:inline')}>{t(secondsAr(cut.to - cut.from), `${cut.to - cut.from} seconds`)}</span></p>
           </div>
-          <dl className="grid gap-4 md:flex md:gap-8">
-            <Fact dark cutText label={t('مشاهدات معتمدة', 'Approved views')} note={<SourceTag source={x.source} className="!text-blue-300" />}><Count v={x.views} className="text-[30px] md:text-[34px]" /></Fact>
+          <dl className="grid gap-4 md:flex md:shrink-0 md:gap-6 desk:gap-8">
+            <Fact dark cutText label={t('مشاهدات معتمدة', 'Approved views')} note={<SourceTag source={x.source} className="!text-blue-300" />}><Count v={x.views} className="text-[30px] md:text-[26px] desk:text-[34px]" /></Fact>
             {view === 'advertiser'
-              ? <Fact dark cutText label={t('صُرف عليه', 'Spent on it')} note={t('محاكاة', 'Simulated')}><Money v={clipReward(x).total} className="text-[22px] md:text-[34px]" /></Fact>
-              : <Fact dark cutText label={t('طول المقطع', 'Clip length')} note={<>{t('يبدأ عند', 'Starts at')} <span className="fig">{timecode(cut.from)}</span></>}><Count v={cut.to - cut.from} className="text-[22px] md:text-[34px]" /> <span className="text-micro">{t('ثانية', 'seconds')}</span></Fact>}
+              ? <Fact dark cutText label={t('صُرف عليه', 'Spent on it')} note={t('محاكاة', 'Simulated')}><Money v={clipReward(x).total} className="text-[22px] md:text-[26px] desk:text-[34px]" /></Fact>
+              : <Fact dark cutText label={t('طول المقطع', 'Clip length')} note={<>{t('يبدأ عند', 'Starts at')} <span className="fig">{timecode(cut.from)}</span></>}><Count v={cut.to - cut.from} className="text-[22px] md:text-[26px] desk:text-[34px]" /> <span className="text-micro">{t('ثانية', 'seconds')}</span></Fact>}
           </dl>
         </div>
 
-        <div className="order-3 col-span-2 min-w-0 md:order-none md:mt-1 desk:col-span-3"><Timeline selected={x.id} onSelect={choose} /></div>
+        <div className="order-3 col-span-2 min-w-0 md:order-none md:mt-1 desk:col-span-3"><Timeline view={view} selected={x.id} onSelect={choose} /></div>
       </div>
     </section>
   );

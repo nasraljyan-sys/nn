@@ -36,8 +36,8 @@ export function Reports() {
   return (
     <>
       <ScreenHead title={t('التقارير', 'Reports')} lead={<span className="max-sm:hidden">{t('المشاهدات من قراءات معتمدة، والمبالغ من الدفتر المالي.', 'Views come from approved readings, amounts from the ledger.')}</span>} actions={<NewButton />} />
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_248px]">
-        <div className="lg:hidden">
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_248px]">
+        <div className="xl:hidden">
           <Select aria-label={t('اختر التقرير', 'Choose a report')} value={report} onChange={(e) => pick(e.target.value)}>
             <optgroup label={t('تقارير الحملات', 'Campaign reports')}>{[...RUNNING, ...FINAL].map((id) => <option key={id} value={id}>{p(find(id).name)}</option>)}</optgroup>
             <optgroup label={t('تقارير شهرية', 'Monthly reports')}>{MONTHS.map((m) => <option key={m.id} value={m.id}>{p(m)}</option>)}</optgroup>
@@ -57,7 +57,7 @@ export function Reports() {
           {month ? <MonthSheet ids={month.of} /> : <Sheet key={c.id} c={c} />}
         </article>
 
-        <nav aria-label={t('التقارير', 'Reports')} className="hidden lg:block">
+        <nav aria-label={t('التقارير', 'Reports')} className="hidden xl:block">
           <h2 className="px-2 pb-1 text-micro font-semibold text-muted">{t('تقارير الحملات', 'Campaign reports')}</h2>
           <ul className="grid gap-0.5">{RUNNING.map((id) => item(id, p(find(id).name), soFar, find(id)))}{FINAL.map((id) => item(id, p(find(id).name), `${t('ختامي، ', 'Final, ')}${formatDay(find(id).settledAt!, lang)}`, find(id)))}</ul>
           <h2 className="mt-4 border-t border-line px-2 pt-4 pb-1 text-micro font-semibold text-muted">{t('تقارير شهرية', 'Monthly reports')}</h2>

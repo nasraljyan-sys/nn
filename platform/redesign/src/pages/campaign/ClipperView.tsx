@@ -1,9 +1,9 @@
 import { useState, type CSSProperties } from 'react';
 import { useApp } from '@/app/state';
-import { clip, formatDay, type Pair, type Platform } from '@/data/demo';
+import { clipReward, clips, formatDay, type Pair, type Platform } from '@/data/demo';
 import { formatAmount, formatCount, rewardFor } from '@/data/rules';
 import { Icon, PlatformIcon } from '@/ui/icons';
-import { Badge, Count, cx, Money, Panel, Percent, PlatformTag, Tag, toast, type Tone } from '@/ui/kit';
+import { Badge, ClipStatusBadge, Count, cx, Money, Panel, Percent, PlatformTag, Tag, toast, type Tone } from '@/ui/kit';
 import { ClipPlayer } from '@/video/player';
 import { daysAr, daysLeft, DUHA, Expand, Fact, leftPct, ME, Rules } from './parts';
 
@@ -16,7 +16,7 @@ export function ClipperView() {
           <div className="contents min-w-0 content-start gap-10 lg:grid"><Ask /><Accounts /></div>
           <Calculator />
         </div>
-        <Samples />
+        <Mine />
         <Answers />
       </div>
     </>
@@ -93,7 +93,7 @@ function Calculator() {
           <div className="flex items-baseline gap-2 border-b-2 border-ink pb-1 focus-within:border-blue-600">
             <input id="calc-v" dir="ltr" inputMode="numeric" autoComplete="off" value={text} aria-describedby="calc-state"
               onChange={(e) => { const n = Number(e.target.value.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/\D/g, '').slice(0, 7)); setText(e.target.value); setViews(Math.min(5000000, n)); }} onBlur={() => set(views)}
-              className={cx('fig w-0 min-w-0 flex-1 rounded-chip bg-transparent text-[38px]', dir === 'rtl' ? 'text-right' : 'text-left')} />
+              className={cx('fig w-0 min-w-0 flex-1 rounded-chip bg-transparent text-[38px]', dir === 'rtl' ? 'text-end' : 'text-start')} />
             <span className="shrink-0 text-small font-medium">{t('مشاهدة معتمدة', 'approved views')}</span>
           </div>
         </div>
@@ -119,21 +119,21 @@ function Calculator() {
   );
 }
 
-/* ── Other people's accepted clips: watch them here. Their rewards are not shown. ─ */
-const SAMPLES = ['c03', 'c06', 'c08', 'c10', 'c11'].map(clip);
-function Samples() {
-  const { t, p } = useApp();
+/* ── The clipper's own clips here, with what each one earned. Nobody else's are shown. ─ */
+const MINE = clips.filter((x) => x.campaign === 'duha' && x.handle === ME);
+function Mine() {
+  const { t, p, href } = useApp();
   return (
-    <section aria-labelledby="samples-h" className="min-w-0">
-      <h2 id="samples-h" className="d-2">{t('مقاطع أخرى قُبلت في الحملة', 'Other clips accepted in this campaign')}</h2>
-      <p className="mb-4 text-small text-muted">{t('شاهد كيف تبدأ وأين تنتهي. قصّ لحظة لم تُقصّ بعد.', 'See how they open and where they end. Cut a moment nobody has cut yet.')}</p>
+    <section aria-labelledby="mine-h" className="min-w-0">
+      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-6"><h2 id="mine-h" className="d-2">{t('مقاطعك في هذه الحملة', 'Your clips in this campaign')}</h2><a href={href('clipper', 'clips')} className="inline-flex min-h-11 items-center gap-1 text-small font-semibold text-blue-700 hover:underline">{t('كل مقاطعي', 'All my clips')}<Icon name="chevron" size={16} /></a></div>
       <ul className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 [scroll-padding-inline:16px] md:mx-0 md:grid md:grid-cols-5 md:gap-4 md:overflow-visible md:px-0">
-        {SAMPLES.map((x) => (
+        {MINE.map((x) => (
           <li key={x.id} className="w-[58vw] max-w-[240px] shrink-0 snap-start md:w-auto md:max-w-none">
             <ClipPlayer media={x.media} label={p(x.title)} controls={false} className="aspect-[9/16] w-full" />
-            <p className="mt-2.5 leading-snug font-semibold text-balance">{p(x.title)}</p>
-            <p className="mt-1 flex flex-wrap items-baseline gap-x-2 text-small text-muted"><Count v={x.views} className="text-[19px] text-ink" />{t('مشاهدة معتمدة', 'approved views')}</p>
-            <p className="flex items-center gap-2 text-small text-muted"><PlatformIcon name={x.platform} size={13} /><span dir="ltr" className="truncate">{x.handle}</span>{x.handle === ME && <Tag className="text-blue-700">{t('مقطعك', 'Yours')}</Tag>}</p>
+            <p className="mt-2.5 mb-1.5 leading-snug font-semibold text-balance">{p(x.title)}</p>
+            {x.status === 'approved'
+              ? <><Money v={clipReward(x).total} className="text-[21px]" /><p className="mt-0.5 text-small text-muted"><Count v={x.views} className="text-[15px] text-ink" /> {t('مشاهدة معتمدة', 'approved views')}</p></>
+              : <ClipStatusBadge s={x.status} />}
           </li>
         ))}
       </ul>

@@ -41,7 +41,7 @@ function niceMax(v: number) {
 /** 212000 → "212K". Used on axes and in tight cells; exact values stay in tables and tooltips. */
 export function useCompact() {
   const { t } = useApp();
-  return (v: number) => (v >= 1e6 ? `${+(v / 1e6).toFixed(2)}${t(' مليون', 'M')}` : v >= 1000 ? `${+(v / 1000).toFixed(v < 10000 ? 1 : 0)}${t(' ألف', 'K')}` : String(v));
+  return (v: number) => (v >= 1e6 ? `${+(v / 1e6).toFixed(2)}${t(' مليون', 'M')}` : v >= 1000 ? `${+(v / 1000).toFixed(v < 100000 ? 1 : 0)}${t(' ألف', 'K')}` : String(v));
 }
 
 export function Legend({ items, className = '' }: { items: { label: ReactNode; color: string }[]; className?: string }) {

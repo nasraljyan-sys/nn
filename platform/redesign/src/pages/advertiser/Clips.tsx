@@ -3,7 +3,6 @@ import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { useApp } from '@/app/state';
 import { campaign, clipReward, formatDay, PLATFORM, readings, type Clip, type ClipStatus, type Platform } from '@/data/demo';
-import { formatCount } from '@/data/rules';
 import { Spark } from '@/ui/charts';
 import { Icon, PlatformIcon } from '@/ui/icons';
 import { Button, ClipStatusBadge, Count, cx, Empty, FilterChip, Money, Panel, PlatformTag, Segmented, Select } from '@/ui/kit';
@@ -80,9 +79,9 @@ function Awaiting() {
   return (
     <Panel className="mb-5 overflow-hidden" pad={false} title={t('بانتظار رأيك', 'Waiting for your opinion')}
       action={<span role="status" className="text-small text-muted">{left ? t('اختياري. القرار للوكالة.', 'Optional. The agency decides.') : t('أبديت رأيك في الكل. القرار للوكالة.', 'You reviewed them all. The agency decides.')}</span>}>
-      <ul className="no-scrollbar flex overflow-x-auto pb-4 pt-2 max-md:snap-x max-md:scroll-px-4 md:grid md:grid-cols-3">
+      <ul className="no-scrollbar flex overflow-x-auto pb-4 pt-2 max-xl:snap-x max-xl:scroll-px-4 xl:grid xl:grid-cols-3">
         {waiting.map((x) => (
-          <li key={x.id} className="flex w-[322px] shrink-0 snap-start gap-3.5 border-s border-line-soft ps-4 pe-3 first:border-0 md:w-auto md:px-5">
+          <li key={x.id} className="flex w-[322px] shrink-0 snap-start gap-3.5 border-s border-line-soft ps-4 pe-3 first:border-0 xl:w-auto xl:px-5">
             <ClipThumb x={x} list={waiting.map((w) => w.id)} audience="advertiser" className="w-[84px] shrink-0 self-start" />
             <div className="flex min-w-0 flex-1 flex-col">
               <p className="line-clamp-2 text-[15px] leading-snug font-semibold">{p(x.title)}</p>
@@ -113,8 +112,8 @@ function Tile({ x, list, best }: { x: Clip; list: string[]; best: boolean }) {
     <li data-tile className="min-w-0">
       <button type="button" onClick={() => open(x.id, list, 'advertiser')} onPointerEnter={(e) => { if (e.pointerType === 'mouse') setOver(true); }} onPointerLeave={() => setOver(false)}
         onFocus={(e) => setFocus(e.currentTarget.matches(':focus-visible'))} onBlur={() => setFocus(false)}
-        aria-label={t(`شاهد «${x.title.ar}»، ${PLATFORM[x.platform].ar}، ${formatCount(n)} ${x.views ? 'مشاهدة معتمدة' : 'في آخر قراءة'}`, `Watch “${p(x.title)}”, ${PLATFORM[x.platform].en}, ${formatCount(n)} ${x.views ? 'approved views' : 'in the latest reading'}`)}
         className={cx('relative block aspect-[9/16] w-full overflow-hidden rounded-[10px] bg-ink text-surface md:rounded-card', best && 'ring-2 ring-blue-600 ring-offset-2 ring-offset-paper')}>
+        <span className="sr-only">{t('شاهد: ', 'Watch: ')}{p(x.title)}{t('، ', ', ')}{p(PLATFORM[x.platform])}{t('، ', ', ')}</span>
         <Poster media={x.media} />
         <video {...v.props} aria-hidden="true" tabIndex={-1} className={cx('absolute inset-0 size-full object-cover transition-opacity duration-200', v.playing ? 'opacity-100' : 'opacity-0')} />
         <span className="absolute start-1.5 top-1.5 flex flex-col items-start gap-1 md:start-2 md:top-2">
@@ -122,10 +121,10 @@ function Tile({ x, list, best }: { x: Clip; list: string[]; best: boolean }) {
           {x.status !== 'approved' && <ClipStatusBadge s={x.status} />}
         </span>
         <span className={cx('absolute inset-x-1.5 bottom-1.5 flex items-center justify-between transition-opacity duration-150 md:inset-x-2 md:bottom-2', show && 'opacity-0')}>
-          <span className="flex h-6 items-center gap-1 rounded-chip bg-ink/70 px-1.5"><Icon name="play" size={11} /><Count v={n} className="text-[13px] md:text-[14px]" /></span>
+          <span className="flex h-6 items-center gap-1 rounded-chip bg-ink/70 px-1.5"><Icon name="play" size={11} /><Count v={n} className="text-[13px] md:text-[14px]" /><span className="sr-only">{x.views ? t(' مشاهدة معتمدة', ' approved views') : t(' في آخر قراءة، لم تُعتمد', ' in the latest reading, not approved')}</span></span>
           <span className="grid size-6 place-items-center rounded-chip bg-ink/70"><PlatformIcon name={x.platform} size={12} /></span>
         </span>
-        <span aria-hidden="true" className={cx('absolute inset-x-0 bottom-0 grid gap-1.5 bg-ink/88 p-3 text-start text-micro transition-transform duration-200 ease-out-soft', show ? 'translate-y-0' : 'translate-y-full')}>
+        <span aria-hidden="true" className={cx('absolute inset-x-0 bottom-0 grid gap-1.5 bg-ink/96 p-3 text-start text-micro transition-transform duration-200 ease-out-soft', show ? 'translate-y-0' : 'translate-y-full')}>
           <span className="flex items-end justify-between gap-2"><Count v={n} className="text-[20px]" /><Spark values={readings(x)} width={52} height={20} className="text-blue-300" /></span>
           <span className="text-blue-on">{x.views ? t('مشاهدة معتمدة', 'approved views') : t('آخر قراءة، لم تُعتمد', 'latest reading, not approved')}</span>
           <span className="flex items-center justify-between gap-2 border-t border-surface/20 pt-1.5"><span className="text-blue-on">{t('صُرف عليه', 'Spent')}</span>{x.status === 'approved' ? <Money v={clipReward(x).total} className="text-[14px]" /> : <span>–</span>}</span>

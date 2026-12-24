@@ -73,6 +73,7 @@ type Part = 'clips' | 'words' | 'campaigns' | 'figures';
 export function Content() {
   const { t, lang } = useApp();
   const wide = useMedia('(min-width: 1024px)');
+  const two = useMedia('(min-width: 768px)');
   const [published, setPublished] = useState(PUBLISHED);
   const [draft, setDraft] = useState(PUBLISHED);
   const [part, setPart] = useState<Part>('clips');
@@ -90,6 +91,8 @@ export function Content() {
   };
   const status = diff.length ? <span className="font-semibold text-ink">{counted(diff.length, CHANGES_N, lang)}</span> : <span className="inline-flex items-center gap-1.5 text-ok-fg"><Icon name="check" size={15} />{t('المنشور مطابق للمسودة', 'The draft is published')}</span>;
   const actions = <><Button v="secondary" disabled={!diff.length} onClick={() => setReview(true)}>{t('عاين التغييرات', 'Preview the changes')}</Button><Button disabled={!diff.length} onClick={() => setReview(true)} className="max-lg:flex-1">{t('انشر', 'Publish')}</Button></>;
+
+  const versions = <Segmented label={t('النسخة المعروضة', 'Version shown')} value={view} onChange={setView} options={[{ v: 'draft', label: t('المسودة', 'Draft') }, { v: 'live', label: t('المنشور', 'Published') }]} />;
 
   return (
     <>
@@ -110,7 +113,7 @@ export function Content() {
         {wide && (
           <aside aria-label={t('معاينة الصفحة الرئيسية', 'Homepage preview')} className="sticky top-[calc(var(--bar)+20px)]">
             <div className="mb-2.5 flex items-center justify-between gap-2">
-              <Segmented label={t('النسخة المعروضة', 'Version shown')} value={view} onChange={setView} options={[{ v: 'draft', label: t('المسودة', 'Draft') }, { v: 'live', label: t('المنشور', 'Published') }]} />
+              {versions}
               <LangSwitch value={siteLang} onChange={setSiteLang} />
             </div>
             <Phone className="h-[calc(100svh-var(--bar)-190px)] min-h-[480px] max-h-[690px]"><MiniSite site={view === 'draft' ? draft : published} lang={siteLang} focus={focus} part={part} /></Phone>
@@ -118,20 +121,25 @@ export function Content() {
         )}
       </div>
 
-      {!wide && <div className="sticky bottom-15 z-30 -mx-4 mt-5 grid gap-2 border-t border-line bg-surface px-4 py-3 md:-mx-6 md:px-6"><p role="status" className="text-micro">{status}</p><div className="flex gap-2">{actions}</div></div>}
+      {!wide && <div className="sticky bottom-15 z-30 -mx-4 mt-5 grid gap-2 border-t border-line bg-surface px-4 py-3 md:-mx-6 md:px-6">{diff.length > 0 ? <><p role="status" className="text-micro">{status}</p><div className="flex gap-2">{actions}</div></> : <Button v="secondary" icon="eye" onClick={() => setReview(true)}>{t('عاين الصفحة', 'Preview the page')}</Button>}</div>}
       <AddClip open={adding} onClose={() => setAdding(false)} onAdd={(x) => { edit({ items: [x, ...draft.items] }); setFocus(x.id); setAdding(false); toast(t('أُضيف المقطع إلى المسودة، في أول القائمة', 'Clip added to the draft, first in the list')); }} />
-      <Dialog open={review} onClose={() => setReview(false)} title={t('قبل النشر', 'Before publishing')} wide footer={<><Button v="ghost" onClick={() => { setDraft(published); setReview(false); toast(t('عادت المسودة إلى المنشور', 'The draft is back to the published page')); }} className="me-auto">{t('تجاهل المسودة', 'Discard the draft')}</Button><Button v="secondary" onClick={() => setReview(false)}>{t('أكمل التعديل', 'Keep editing')}</Button><Button onClick={publish}>{t('انشر التغييرات', 'Publish the changes')}</Button></>}>
-        <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_auto]">
-          <div className="min-w-0">
+      <Dialog open={review} onClose={() => setReview(false)} title={diff.length ? t('قبل النشر', 'Before publishing') : t('معاينة الصفحة الرئيسية', 'Homepage preview')} wide={two} footer={diff.length === 0 ? undefined : <><Button v="ghost" onClick={() => { setDraft(published); setReview(false); toast(t('عادت المسودة إلى المنشور', 'The draft is back to the published page')); }} className="me-auto">{t('تجاهل المسودة', 'Discard the draft')}</Button><Button v="secondary" onClick={() => setReview(false)} className="max-md:hidden">{t('أكمل التعديل', 'Keep editing')}</Button><Button onClick={publish}>{t('انشر التغييرات', 'Publish the changes')}</Button></>}>
+        <div className={cx('grid grid-cols-1 gap-6', diff.length > 0 && 'md:grid-cols-[minmax(0,1fr)_auto]')}>
+          {diff.length > 0 && <div className="min-w-0">
             <h3 className="mb-1 text-small font-semibold">{counted(diff.length, CHANGES_N, lang)}</h3>
             <ul className="divide-y divide-line-soft">{diff.map((d) => (
               <li key={d.key} className="flex items-start gap-3 py-2.5 text-small leading-snug">
                 {d.media ? <Thumb media={d.media} className="h-11 w-[25px] !rounded-[4px]" /> : <span className="grid h-11 w-[25px] place-items-center text-muted"><Icon name="edit" size={16} /></span>}
                 <span className="min-w-0"><span className="block font-semibold">{d.what[lang]}</span>{d.before !== undefined && <span className="block text-muted line-through decoration-muted/50">{d.before}</span>}{d.after !== undefined && <span className="block">{d.after}</span>}</span>
               </li>))}</ul>
-          </div>
-          <div className="flex justify-center gap-4 max-md:order-first max-md:-mx-2">
-            {([['live', t('المنشور', 'Published'), published], ['draft', t('المسودة', 'Draft'), draft]] as const).map(([k, label, s]) => <figure key={k} className="w-[224px] min-w-0"><Phone className="h-[430px]"><MiniSite site={s} lang={siteLang} focus={focus} part={part} still /></Phone><figcaption className="mt-2 text-center text-micro font-semibold text-muted">{label}</figcaption></figure>)}
+          </div>}
+          <div className="flex justify-center gap-4 max-md:order-first">
+            {two && diff.length > 0
+              ? ([['live', t('المنشور', 'Published'), published], ['draft', t('المسودة', 'Draft'), draft]] as const).map(([k, label, s]) => <figure key={k} className="w-[224px] min-w-0"><Phone className="h-[430px]"><MiniSite site={s} lang={siteLang} focus={focus} part={part} still /></Phone><figcaption className="mt-2 text-center text-micro font-semibold text-muted">{label}</figcaption></figure>)
+              : <div className="grid w-[272px] max-w-full grid-cols-1 gap-3">
+                  <div className="flex items-center justify-between gap-2">{diff.length > 0 && versions}<LangSwitch value={siteLang} onChange={setSiteLang} /></div>
+                  <Phone className="h-[min(520px,58svh)]"><MiniSite site={view === 'draft' ? draft : published} lang={siteLang} focus={focus} part={part} /></Phone>
+                </div>}
           </div>
         </div>
       </Dialog>
@@ -189,7 +197,7 @@ function Clips({ items, focus, onFocus, onChange }: { items: Item[]; focus: stri
               <span aria-hidden="true" className="fig hidden w-4 text-center text-small text-muted md:block">{i + 1}</span>
               <button type="button" onClick={() => onFocus(x.id)} aria-pressed={focus === x.id} className={cx('flex min-w-0 flex-1 items-center gap-3 rounded-[6px] text-start leading-snug', !x.on && 'text-muted')}>
                 <Still x={x} className={cx('h-[50px] w-7 shrink-0 rounded-[5px]', !x.on && 'opacity-45 grayscale')} />
-                <span className="min-w-0"><span className="block truncate text-small font-semibold">{p(x.title)}</span><span className="block truncate text-micro text-muted">{p(CATEGORY[x.category])} · <bdi dir="ltr">{x.credit}</bdi>{!x.on && <> · {t('مخفي', 'Hidden')}</>}</span></span>
+                <span className="min-w-0"><span className="block truncate text-small font-semibold">{p(x.title)}</span><span className="flex gap-1 text-micro text-muted"><span className="shrink-0">{p(CATEGORY[x.category])} ·</span><bdi dir="ltr" className="min-w-0 truncate">{x.credit}</bdi>{!x.on && <span className="shrink-0">· {t('مخفي', 'Hidden')}</span>}</span></span>
               </button>
               <span className="hidden md:flex">
                 <IconButton icon="chevron" size={16} label={t(`ارفع: ${x.title.ar}`, `Move up: ${x.title.en}`)} disabled={i === 0} onClick={() => move(x.id, i - 1)} className="!size-9 text-muted disabled:opacity-30 [&_svg]:-rotate-90 [&_svg]:rtl:[transform:none]" />
@@ -298,7 +306,9 @@ function MiniSite({ site, lang, focus, part, still = false }: { site: Site; lang
   const { t, motion } = useApp();
   const L = (x: Pair) => x[lang];
   const shown = site.items.filter((x) => x.on);
-  const at = Math.max(0, shown.findIndex((x) => x.id === focus));
+  // A hidden clip hands the middle of the strip to its nearest visible neighbour.
+  const here = site.items.findIndex((x) => x.id === focus);
+  const at = Math.max(0, Math.min(shown.length - 1, site.items.slice(0, Math.max(0, here)).filter((x) => x.on).length));
   const rail = useRef<HTMLUListElement>(null);
   const page = useRef<HTMLDivElement>(null);
   const smooth = motion === 'full' && !still ? 'smooth' : 'auto';
@@ -319,7 +329,7 @@ function MiniSite({ site, lang, focus, part, still = false }: { site: Site; lang
     <div ref={page} dir={lang === 'ar' ? 'rtl' : 'ltr'} lang={lang} tabIndex={0} role="group" aria-label={t('الصفحة الرئيسية مصغّرة', 'The homepage, small')} className="no-scrollbar relative h-full overflow-y-auto rounded-[23px]">
       <div data-part="words" className="on-dark bg-blue-600 px-4 pt-4 pb-5 text-surface">
         <p className="flex items-center gap-2 font-display text-[17px] font-black"><Mark size={20} onBlue />{L(BRAND)}</p>
-        <p className="mt-6 font-display text-[29px] leading-[1.12] font-black text-balance">{L(site.head) || '…'}</p>
+        <p className={cx('font-display leading-[1.12] font-black text-balance', still ? 'mt-4 text-[22px]' : 'mt-6 text-[29px]')}>{L(site.head) || '…'}</p>
         <p className="mt-4 flex flex-wrap gap-1.5 text-[12px] font-semibold"><span className="rounded-[8px] bg-surface px-3 py-2 text-blue-700">{L(site.cta) || '…'}</span><span className="rounded-[8px] px-3 py-2 ring-1 ring-surface/55 ring-inset">{L(site.cta2) || '…'}</span></p>
       </div>
       <div data-part="clips" className="pt-4 pb-3">

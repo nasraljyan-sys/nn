@@ -73,7 +73,7 @@ export function Eligibility({ c }: { c: Campaign }) {
   if (!list.length) return <p className="flex items-center gap-2 text-small text-no-fg"><Icon name="alert" size={17} />{t('ليس لك حساب موثَّق على منصات هذه الحملة.', 'You have no verified account on this campaign’s platforms.')}</p>;
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-small">
-      <span className="inline-flex items-center gap-1.5 font-semibold text-ok-fg"><Icon name="check" size={16} />{t('تشارك من', 'You can post from')}</span>
+      <span className="inline-flex items-center gap-1.5 font-semibold text-ok-fg"><Icon name="check" size={16} />{t('تشارك من', 'Post from')}</span>
       {list.map((a) => <span key={a.id} className="inline-flex items-center gap-1.5 text-muted"><PlatformTag name={a.platform} withName={false} /><span dir="ltr">{a.handle}</span></span>)}
     </div>
   );
@@ -125,7 +125,7 @@ export function Timeline({ steps, upright = false }: { steps: Step[]; upright?: 
   const { t } = useApp();
   const said: Record<StepState, string> = { done: t('تمّ', 'Done'), now: t('الآن', 'Now'), next: t('لاحقاً', 'Later'), stop: t('توقف هنا', 'Stopped here') };
   return (
-    <ol className={cx('grid', !upright && 'md:auto-cols-fr md:grid-flow-col')}>
+    <ol className={cx('grid', !upright && 'md:auto-cols-[minmax(0,150px)] md:grid-flow-col')}>
       {steps.map((s, i) => {
         const end = i === steps.length - 1;
         const filled = steps[i + 1] && steps[i + 1]!.state !== 'next';

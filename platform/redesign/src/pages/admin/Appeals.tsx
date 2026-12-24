@@ -8,7 +8,7 @@ import { Icon } from '@/ui/icons';
 import { Badge, Button, Count, cx, Dialog, Empty, Field, PlatformTag, SourceTag, Tag, Textarea, useDemoAction, type Tone } from '@/ui/kit';
 import { ClipPlayer, PlaceholderTag } from '@/video/player';
 import { openAppeals } from './nav';
-import { Age, FilterBar, Handle, Thumb, useAdmin, useMedia } from './shared';
+import { Age, FilterBar, Handle, takeAim, Thumb, useAdmin, useMedia } from './shared';
 import { Avatar, logAudit, ME, NOW, PEOPLE, When, type PersonId } from './System';
 import { useFlip } from './Withdrawals';
 
@@ -61,7 +61,7 @@ export function Appeals() {
   const wide = useMedia('(min-width: 1024px)');
   const [rows, setRows] = useState(SEED);
   const [filter, setFilter] = useState<'open' | 'decided' | 'all'>('all');
-  const [sel, setSel] = useState<string | null>(null);
+  const [sel, setSel] = useState<string | null>(takeAim);
   const box = useRef<HTMLUListElement>(null);
   const sorted = [...rows].sort((a, b) => Number(b.state === 'open') - Number(a.state === 'open') || b.hours - a.hours || (b.end?.at ?? '').localeCompare(a.end?.at ?? ''));
   const list = sorted.filter((x) => filter === 'all' || (filter === 'open') === (x.state === 'open'));

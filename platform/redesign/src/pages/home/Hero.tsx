@@ -45,18 +45,18 @@ export function Hero() {
       const f = field.current, tx = text.current;
       if (!f || !tx) return;
       const W = f.clientWidth, wide = matchMedia('(min-width: 64rem)').matches;
-      const count = wide ? 7 : W > 560 ? 5 : 3;
+      const count = wide ? (W > 1160 ? 7 : 5) : W > 560 ? 5 : 3;
       const views = all.slice(all.length - count).map((c) => c.clip.views);
-      let H: number;
-      if (wide) {
-        // The four shortest columns stand under the headline and must not reach it.
-        const room = f.getBoundingClientRect().bottom - tx.getBoundingClientRect().bottom - 46;
-        H = Math.max(300, Math.min(560, f.clientHeight - 96, room / (views[3]! / views[6]!)));
-      } else {
-        // Stacked layout: as tall as the width allows without cutting a column.
-        const sum = views.reduce((a, v) => a + v / Math.max(...views), 0);
-        H = Math.min(count === 5 ? 390 : 300, ((W - GAP * (count - 1)) * 16) / 9 / sum);
-      }
+      // Narrower than this and a column's number runs into its neighbour's.
+      const least = 74;
+      let H = wide ? Math.min(560, f.clientHeight - 96) : count === 5 ? 390 : 300;
+      const tr = tx.getBoundingClientRect(), room = f.getBoundingClientRect().bottom - tr.bottom - 46;
+      const fits = (h: number) => {
+        const boxes = solve(views, W, h), end = boxes[boxes.length - 1]!;
+        // Every column stays on the page, and those under the headline do not reach it.
+        return end.x + end.w <= W + 1 && boxes.every((b) => b.w >= least && (!wide || b.x > tr.width + 16 || b.h <= room));
+      };
+      while (H > 220 && !fits(H)) H -= 6;
       setN(count);
       setL({ boxes: solve(views, W, H), H, W });
     };

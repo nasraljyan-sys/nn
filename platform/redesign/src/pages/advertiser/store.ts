@@ -40,7 +40,7 @@ const series = (shape: number[], total: number, from: [number, number, number], 
 };
 export const daily: Record<string, Day[]> = {
   duha: duhaDaily,
-  summer: series([0, 0, 3, 6, 9, 14, 13, 18, 22, 26, 24, 21, 27, 31, 29, 25, 22, 28, 30, 26, 21, 19, 16, 11], SUMMER.views, [2026, 11, 1], 0.44),
+  summer: series([0, 0, 3, 6, 9, 14, 13, 18, 22, 27, 24, 21, 29, 37, 34, 30, 28, 24, 25, 25, 21, 19, 16, 11], SUMMER.views, [2026, 11, 1], 0.44),
   khobar: series([4, 9, 15, 24, 31, 38, 42, 39, 35, 40, 44, 37, 31, 28, 33, 29, 24, 20, 17, 14, 12, 9, 7, 5, 3], 496000, [2026, 9, 1], 0.62),
 };
 export const PLATFORMS: Platform[] = ['tiktok', 'instagram', 'youtube'];

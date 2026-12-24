@@ -5,9 +5,9 @@
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useApp, type Lang } from '@/app/state';
 import type { MediaKey, Pair } from '@/data/demo';
-import { formatCount } from '@/data/rules';
+import { formatAmount, formatCount } from '@/data/rules';
 import { Icon, type IconName } from '@/ui/icons';
-import { cx, IconButton } from '@/ui/kit';
+import { Button, cx, Field, IconButton, Tag, Textarea } from '@/ui/kit';
 import { Poster } from '@/video/viewer';
 import { queue, QUEUE_TYPES, type QueueItem, type QueueType } from './nav';
 
@@ -90,6 +90,11 @@ export function Thumb({ media, className = 'h-10 w-8' }: { media: MediaKey; clas
 export function ThumbIcon({ icon, className = 'h-10 w-8' }: { icon: IconName; className?: string }) {
   return <span aria-hidden="true" className={cx('grid shrink-0 place-items-center text-muted', className)}><Icon name={icon} size={20} /></span>;
 }
+/** A few stills, overlapped: what this person or client is working on. */
+export function Stack({ media, max = 3, className = 'h-9 w-7' }: { media: MediaKey[]; max?: number; className?: string }) {
+  const list = [...new Set(media)].slice(0, max);
+  return <span aria-hidden="true" className="flex">{list.map((m, i) => <Thumb key={m} media={m} className={cx(className, 'ring-2 ring-surface', i > 0 && '-ms-2')} />)}</span>;
+}
 export const Handle = ({ children, className = '' }: { children: string; className?: string }) => <bdi dir="ltr" className={className}>{children}</bdi>;
 
 /** Waiting time against its target. Past the target it says «متأخر», in words as well as colour. */
@@ -115,8 +120,8 @@ export function Kpi({ items, label, className = '' }: { items: KpiItem[]; label:
   return (
     <dl aria-label={label} className={cx('flex border-y border-line', className)}>
       {items.map((x) => (
-        <div key={x.key} className={cx('min-w-0 flex-1 flex-col-reverse justify-end border-s border-line px-3 py-2.5 first:border-s-0 first:ps-0 last:pe-0 md:px-5', x.wideOnly ? 'hidden md:flex' : 'flex')}>
-          <dt className="mt-1 truncate text-micro text-muted">{x.label}{x.note && <span className="ms-1.5">{x.note}</span>}</dt>
+        <div key={x.key} className={cx('min-w-0 flex-1 flex-col-reverse justify-end border-s border-line px-3 py-2.5 first:border-s-0 first:ps-0 last:pe-0 md:px-3 xl:px-5', x.wideOnly ? 'hidden md:flex' : 'flex')}>
+          <dt className="mt-1 truncate text-micro text-muted">{x.label}{x.note && <span className="ms-1.5 max-xl:hidden">{x.note}</span>}</dt>
           <dd className={cx('text-[22px] leading-none md:text-[25px]', x.alert && 'text-no-fg')}>{x.value}</dd>
         </div>
       ))}
@@ -137,7 +142,7 @@ export function FilterBar<V extends string>({ label, options, value, onChange, s
         <div role="group" aria-label={label} className="no-scrollbar -mx-4 flex min-w-0 max-w-[100vw] gap-1 overflow-x-auto px-4 py-0.5 md:mx-0 md:flex-wrap md:px-0">
           {options.map((o) => (
             <button key={o.v} type="button" aria-pressed={o.v === value} onClick={() => onChange?.(o.v)}
-              className={cx('inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[8px] px-3 text-small font-medium transition-colors duration-150 md:min-h-8 md:px-2', o.v === value ? 'bg-ink text-surface' : 'text-muted hover:bg-line-soft hover:text-ink')}>
+              className={cx('inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[8px] px-3 text-small font-medium transition-colors duration-150 md:min-h-8 md:px-2 md:max-xl:px-1.5', o.v === value ? 'bg-ink text-surface' : 'text-muted hover:bg-line-soft hover:text-ink')}>
               {o.label}{o.count !== undefined && <span className={cx('fig text-[13px]', o.v === value ? 'text-blue-on' : 'text-ink')}>{o.count}</span>}
             </button>
           ))}
@@ -166,24 +171,28 @@ export interface Column<T> {
   cell: (row: T) => ReactNode;
   /** Makes the column sortable by this value. */
   sort?: (row: T) => number | string;
-  /** Figures go to the end. */
-  align?: 'start' | 'end' | 'center';
+  /** 'num' lines figures up on their last digit in both directions; 'end' is the far edge of the row. */
+  align?: 'start' | 'num' | 'end' | 'center';
   /** The row's name: a row header, and the button that opens the row when onRow is given. */
   primary?: boolean;
   /** Hidden below 1280px, where the column would crowd the rest. */
   wide?: boolean;
   srHead?: boolean;
   width?: string;
+  /** Cell of the totals row, over the rows now shown. */
+  total?: (rows: T[]) => ReactNode;
 }
 export interface Selection<T> { selected: ReadonlySet<string>; onChange: (next: Set<string>) => void; label: (row: T) => string; can?: (row: T) => boolean }
 export interface SortState { key: string; dir: 1 | -1 }
 
-export function DataTable<T>({ rows, columns, rowKey, caption, onRow, activeKey, selection, renderCard, initialSort, empty, rowClass, stickyHead = false, foot }: {
+export function DataTable<T>({ rows, columns, rowKey, caption, onRow, activeKey, selection, renderCard, initialSort, empty, rowClass, stickyHead = false }: {
   rows: T[]; columns: Column<T>[]; rowKey: (row: T) => string; caption: string;
   onRow?: (row: T) => void; activeKey?: string | null; selection?: Selection<T>;
   /** The whole row on phones. `open` runs onRow. */
   renderCard: (row: T, open: () => void) => ReactNode;
-  initialSort?: SortState; empty?: ReactNode; rowClass?: string; stickyHead?: boolean; foot?: ReactNode;
+  initialSort?: SortState; empty?: ReactNode; rowClass?: string;
+  /** true: inside a scrolling box. 'page': stays under the top bar while the page scrolls (from 1280px). */
+  stickyHead?: boolean | 'page';
 }) {
   const { t, lang } = useApp();
   const phone = usePhone();
@@ -209,15 +218,14 @@ export function DataTable<T>({ rows, columns, rowKey, caption, onRow, activeKey,
           </label>
         )}
         <ul aria-label={caption} className="divide-y divide-line-soft">{list.map((r) => <li key={rowKey(r)} className="relative">{renderCard(r, () => onRow?.(r))}</li>)}</ul>
-        {foot}
       </>
     );
   }
   const can = selection ? list.filter((r) => selection.can?.(r) ?? true) : [];
   const all = can.length > 0 && can.every((r) => selection!.selected.has(rowKey(r)));
   const some = can.some((r) => selection!.selected.has(rowKey(r)));
-  const headCell = cx('h-9 border-b border-line bg-surface px-2.5 text-micro font-semibold whitespace-nowrap text-muted first:ps-4 last:pe-4', stickyHead && 'sticky top-0 z-10');
-  const al = (c: Column<T>) => (c.align === 'end' ? 'text-end' : c.align === 'center' ? 'text-center' : 'text-start');
+  const headCell = cx('h-9 border-b border-line bg-surface px-2.5 text-micro font-semibold whitespace-nowrap text-muted first:ps-4 last:pe-4', stickyHead === true && 'sticky top-0 z-10', stickyHead === 'page' && 'first:rounded-ss-card last:rounded-se-card xl:sticky xl:top-(--bar) xl:z-10');
+  const al = (c: Column<T>) => (c.align === 'num' ? 'text-end rtl:text-start' : c.align === 'end' ? 'text-end' : c.align === 'center' ? 'text-center' : 'text-start');
   return (
     <table className="w-full border-separate border-spacing-0 text-small">
       <caption className="sr-only">{caption}</caption>
@@ -229,7 +237,7 @@ export function DataTable<T>({ rows, columns, rowKey, caption, onRow, activeKey,
             return (
               <th key={c.key} scope="col" style={c.width ? { width: c.width } : undefined} aria-sort={c.sort ? (on ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none') : undefined} className={cx(headCell, al(c), c.wide && 'hidden xl:table-cell')}>
                 {c.sort ? (
-                  <button type="button" onClick={() => toggle(c.key, typeof c.sort!(rows[0]!) === 'string')} className={cx('group/s -mx-1.5 inline-flex h-7 items-center gap-1 rounded-chip px-1.5 font-semibold hover:bg-line-soft hover:text-ink', on && 'text-ink', c.align === 'end' && 'flex-row-reverse')}>
+                  <button type="button" onClick={() => toggle(c.key, typeof c.sort!(rows[0]!) === 'string')} className={cx('group/s -mx-1.5 inline-flex h-7 items-center gap-1 rounded-chip px-1.5 font-semibold hover:bg-line-soft hover:text-ink', on && 'text-ink', c.align === 'num' && 'ltr:flex-row-reverse')}>
                     {c.head}<Icon name="down" size={12} className={cx('transition-[rotate,opacity] duration-150', on ? (sort.dir === 1 ? 'rotate-180' : '') : 'opacity-0 group-hover/s:opacity-60 group-focus-visible/s:opacity-60')} />
                   </button>
                 ) : c.srHead ? <span className="sr-only">{c.head}</span> : c.head}
@@ -255,13 +263,20 @@ export function DataTable<T>({ rows, columns, rowKey, caption, onRow, activeKey,
           );
         })}
       </tbody>
-      {foot && <tfoot><tr><td colSpan={columns.length + (selection ? 1 : 0)} className="border-t border-line">{foot}</td></tr></tfoot>}
+      {columns.some((c) => c.total) && list.length > 1 && (
+        <tfoot>
+          <tr className="font-semibold">
+            {selection && <td />}
+            {columns.map((c, i) => { const cls = cx('h-11 border-t border-line px-2.5 first:ps-4 last:pe-4', al(c), c.wide && 'hidden xl:table-cell'); return i === 0 ? <th key={c.key} scope="row" className={cls}>{c.total?.(list) ?? t('الإجمالي', 'Total')}</th> : <td key={c.key} className={cls}>{c.total?.(list)}</td>; })}
+          </tr>
+        </tfoot>
+      )}
     </table>
   );
 }
 /** White surface around one table. */
 export function TableBox({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={cx('min-w-0 overflow-x-auto rounded-card bg-surface ring-1 ring-line', className)}>{children}</div>;
+  return <div className={cx('min-w-0 rounded-card max-xl:overflow-x-auto bg-surface ring-1 ring-line', className)}>{children}</div>;
 }
 export function Check({ checked, mixed = false, label, onChange }: { checked: boolean; mixed?: boolean; label: string; onChange: () => void }) {
   const ref = useRef<HTMLInputElement>(null);
@@ -319,12 +334,44 @@ export function Drawer({ id, open, onClose, title, head, children, footer }: { /
     </>
   );
 }
+/** Two to four figures side by side in a drawer, in riyals, marked as simulated once. */
+export function Sums({ items }: { items: (readonly [label: string, halalas: number, dot?: string])[] }) {
+  const { t } = useApp();
+  return (
+    <div>
+      <dl className="flex">
+        {items.map(([l, v, dot], i) => (
+          <div key={l} className={cx('min-w-0 flex-1', i > 0 && 'border-s border-line-soft ps-3')}>
+            <dt className="flex items-center gap-1.5 text-micro whitespace-nowrap text-muted">{dot && <span aria-hidden="true" className={cx('size-2 shrink-0 rounded-[2px]', dot)} />}{l}</dt><dd className="mt-1"><span className="fig text-[18px]">{formatAmount(v)}</span></dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-2 flex items-center gap-2 text-micro text-muted">{t('بالريال السعودي', 'In Saudi riyals')}<Tag>{t('محاكاة', 'Simulated')}</Tag></p>
+    </div>
+  );
+}
 /** Label and value lines inside a drawer. */
 export function Facts({ rows, className = '' }: { rows: (readonly [label: string, value: ReactNode] | null | false)[]; className?: string }) {
   return <dl className={cx('divide-y divide-line-soft text-small', className)}>{rows.filter((r): r is readonly [string, ReactNode] => !!r).map(([l, v]) => <div key={l} className="flex min-h-10 items-center justify-between gap-4 py-1.5"><dt className="shrink-0 text-muted">{l}</dt><dd className="min-w-0 text-end font-medium">{v}</dd></div>)}</dl>;
 }
 export function DrawerTitle({ children, note }: { children: ReactNode; note?: ReactNode }) {
   return <h3 className="mt-6 mb-1.5 flex items-baseline justify-between gap-3 text-small font-semibold first:mt-0"><span>{children}</span>{note && <span className="text-micro font-normal text-muted">{note}</span>}</h3>;
+}
+
+/** A change that needs a written reason, asked for in place. */
+export function ReasonForm({ title, label, hint, yes, danger = false, onYes, onNo }: { title: string; label: string; hint: string; yes: string; danger?: boolean; onYes: (reason: string) => void; onNo: () => void }) {
+  const { t } = useApp();
+  const [text, setText] = useState('');
+  const [tried, setTried] = useState(false);
+  const box = useRef<HTMLFormElement>(null);
+  useEffect(() => { box.current?.querySelector('textarea')?.focus(); }, []);
+  return (
+    <form ref={box} noValidate onSubmit={(e) => { e.preventDefault(); setTried(true); if (text.trim().length >= 3) onYes(text.trim()); }} className="grid w-full animate-fade gap-3">
+      <p className="text-small font-semibold">{title}</p>
+      <Field label={label} hint={hint} error={tried && text.trim().length < 3 ? t('اكتب السبب.', 'Write the reason.') : undefined}>{(ids) => <Textarea {...ids} rows={2} className="!min-h-18" value={text} onChange={(e) => setText(e.target.value)} />}</Field>
+      <div className="flex gap-2"><Button type="submit" v={danger ? 'danger' : 'primary'} className="flex-1">{yes}</Button><Button v="secondary" onClick={onNo}>{t('تراجع', 'Back')}</Button></div>
+    </form>
+  );
 }
 
 /* ── Keyboard ────────────────────────────────────────────────────────────── */

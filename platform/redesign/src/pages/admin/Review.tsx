@@ -83,13 +83,13 @@ export function Review() {
         {list.length > 0 && <p className="text-small font-semibold md:hidden"><span className="fig text-[17px]">{list.length}</span> {t('بانتظار القرار', 'awaiting a decision')}</p>}
         <DemoTag className="text-muted" />
         {late > 0 && <p className="text-small text-no-fg max-md:ms-auto">{lang === 'ar' ? (late === 1 ? 'مقطع واحد متأخر' : late === 2 ? 'مقطعان متأخران' : `${counted(late, CLIPS, 'ar')} متأخرة`) : `${late} late`}</p>}
-        <KeyHelp className="ms-auto" keys={[{ k: ['A'], label: t('اقبل', 'Accept') }, { k: ['E'], label: t('اطلب تعديلاً', 'Ask for an edit') }, { k: ['R'], label: t('ارفض', 'Reject') }, { k: ['J', 'K'], label: t('التالي، السابق', 'Next, previous') }, { k: ['Space'], label: t('شغّل أو أوقف', 'Play or pause') }]} />
+        <KeyHelp className="ms-auto" keys={[{ k: ['A'], label: t('اقبل', 'Accept') }, { k: ['E'], label: t('اطلب تعديلاً', 'Request edit') }, { k: ['R'], label: t('ارفض', 'Reject') }, { k: ['J', 'K'], label: t('التالي، السابق', 'Next, previous') }, { k: ['Space'], label: t('شغّل أو أوقف', 'Play or pause') }]} />
       </header>
       {x ? (
-        <div className="max-md:-mx-4 md:max-lg:grid md:max-lg:grid-cols-[300px_minmax(0,1fr)] md:max-lg:gap-x-5 max-lg:pb-16 lg:grid lg:h-(--h) lg:grid-cols-[80px_auto_minmax(0,1fr)] lg:overflow-hidden lg:rounded-card lg:bg-surface lg:ring-1 lg:ring-line xl:grid-cols-[264px_auto_minmax(0,1fr)]">
+        <div className="max-md:-mx-4 md:max-xl:grid md:max-xl:grid-cols-[300px_minmax(0,1fr)] md:max-xl:gap-x-5 max-lg:pb-16 lg:max-xl:grid-cols-[330px_minmax(0,1fr)] xl:grid xl:h-(--h) xl:grid-cols-[212px_minmax(0,1fr)_384px] xl:overflow-hidden xl:rounded-card xl:bg-surface xl:ring-1 xl:ring-line wide:grid-cols-[264px_auto_minmax(0,1fr)]">
           <QueueList list={list} current={x.id} onPick={open} decided={decided} />
-          <div ref={stage} className="relative grid place-items-center bg-ink md:max-lg:self-start md:max-lg:overflow-hidden md:max-lg:rounded-card">
-            <div data-player key={x.id} className={cx('h-[min(54svh,540px)] md:max-lg:h-auto md:max-lg:w-full lg:h-(--h)', 'aspect-[9/16]', motion === 'full' && 'animate-fade')}>
+          <div ref={stage} className="relative grid place-items-center bg-ink md:max-xl:self-start md:max-xl:overflow-hidden md:max-xl:rounded-card">
+            <div data-player key={x.id} className={cx('h-[min(54svh,540px)] md:h-auto md:w-full wide:h-(--h) wide:w-auto', 'aspect-[9/16] xl:max-h-(--h)', motion === 'full' && 'animate-fade')}>
               <ClipPlayer media={x.media} label={p(x.title)} active eager rounded="rounded-none" className="size-full"><PlaceholderTag className="absolute start-3 top-5" /></ClipPlayer>
             </div>
             <StageStep d={-1} off={at <= 0} onClick={() => step(-1)} />
@@ -139,7 +139,7 @@ function useSlide(ref: RefObject<HTMLElement | null>, key: string, on: boolean) 
 function QueueList({ list, current, onPick, decided }: { list: ReviewClip[]; current: string; onPick: (id: string) => void; decided: { id: string; v: Verdict }[] }) {
   const { t, p, motion } = useApp();
   const compact = useCompact();
-  const strip = useMedia('(max-width: 63.99rem)');
+  const strip = useMedia('(max-width: 79.99rem)');
   const box = useRef<HTMLOListElement>(null);
   useSlide(box, list.map((x) => x.id).join(), motion === 'full' && !strip);
   useEffect(() => { box.current?.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' }); }, [current]);
@@ -154,25 +154,25 @@ function QueueList({ list, current, onPick, decided }: { list: ReviewClip[]; cur
   );
   return (
     <div className="flex min-h-0 flex-col border-e border-line">
-      <p className="hidden items-baseline justify-between gap-2 border-b border-line-soft px-4 py-2.5 text-small xl:flex"><span className="font-semibold"><span className="fig text-[15px]">{list.length}</span> {t('بانتظار القرار', 'awaiting a decision')}</span><span className="text-micro text-muted">{t('الأقدم أولاً', 'Oldest first')}</span></p>
+      <p className="flex items-baseline justify-between gap-2 border-b border-line-soft px-4 py-2.5 text-small"><span className="font-semibold"><span className="fig text-[15px]">{list.length}</span> {t('بانتظار القرار', 'awaiting a decision')}</span><span className="text-micro text-muted">{t('الأقدم أولاً', 'Oldest first')}</span></p>
       <ol ref={box} aria-label={name} className="relative min-h-0 flex-1 overflow-y-auto p-1.5">
         {list.map((x) => {
           const on = x.id === current;
           return (
             <li key={x.id} data-id={x.id}>
-              <button type="button" aria-current={on ? 'true' : undefined} onClick={() => onPick(x.id)} className={cx('flex w-full items-center gap-3 rounded-[10px] p-1.5 text-start transition-colors duration-150 max-xl:justify-center', on ? 'bg-blue-100' : 'hover:bg-line-soft')}>
+              <button type="button" aria-current={on ? 'true' : undefined} onClick={() => onPick(x.id)} className={cx('flex w-full items-center gap-3 rounded-[10px] p-1.5 text-start transition-colors duration-150', on ? 'bg-blue-100' : 'hover:bg-line-soft')}>
                 <Thumb media={x.media} className="h-16 w-9" />
-                <span className="grid min-w-0 flex-1 gap-1 max-xl:sr-only">
+                <span className="grid min-w-0 flex-1 gap-1">
                   <span className="flex items-center justify-between gap-2"><Handle className="truncate text-small font-semibold">{x.handle}</Handle><span className="text-muted"><PlatformTag name={x.platform} withName={false} /></span></span>
                   <span className="truncate text-micro text-muted">{p(campaign(x.campaign).name)}</span>
-                  <span className="flex items-center justify-between gap-2"><Age hours={x.hours} target={TARGET.review} bar={false} className="[&_.fig]:!text-[13px] [&_span]:!text-micro" /><span className="inline-flex items-center gap-1 text-micro text-muted"><Icon name="eye" size={13} />{compact(x.reading)}<span className="sr-only">{t('مشاهدة', 'views')}</span></span></span>
+                  <span className="flex items-center justify-between gap-2"><Age hours={x.hours} target={TARGET.review} bar={false} className="[&_.fig]:!text-[13px] [&_span]:!text-micro" /><span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-micro text-muted"><Icon name="eye" size={13} className="max-wide:hidden" />{compact(x.reading)}<span className="sr-only">{t('مشاهدة', 'views')}</span></span></span>
                 </span>
               </button>
             </li>
           );
         })}
       </ol>
-      <Decided items={decided} className="hidden border-t border-line-soft px-4 py-3 xl:block" />
+      <Decided items={decided} className="border-t border-line-soft px-4 py-3" />
     </div>
   );
 }
@@ -202,7 +202,7 @@ function Decision({ x, head, at, total, ticks, onTick, asking, setAsking, onAcce
   const left = rules.length - ticks.length;
   const past = clippers.find((y) => y.handle === x.handle);
   return (
-    <div className="flex min-w-0 flex-col bg-surface max-lg:md:rounded-card max-lg:md:ring-1 max-lg:md:ring-line lg:h-(--h)">
+    <div className="flex min-w-0 flex-col bg-surface md:max-xl:overflow-hidden md:max-xl:rounded-card md:max-xl:ring-1 md:max-xl:ring-line lg:h-[calc(var(--h)-78px)] xl:h-(--h)">
       <div className="min-h-0 flex-1 px-4 py-4 md:px-5 lg:overflow-y-auto" tabIndex={-1}>
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
@@ -215,10 +215,10 @@ function Decision({ x, head, at, total, ticks, onTick, asking, setAsking, onAcce
         <dl className="mt-4 grid grid-cols-2 border-y border-line-soft py-3">
           <div className="min-w-0 pe-3">
             <dt className="text-micro text-muted">{t('آخر قراءة، لم تُعتمد', 'Latest reading, not approved')}</dt>
-            <dd className="mt-1.5"><span className="flex items-center justify-between gap-2"><Count v={x.reading} className="text-[26px]" /><Spark values={readingCurve(x)} width={64} height={24} className="text-blue-600 max-xl:hidden" /></span><SourceTag source={x.source} className="mt-1.5" /></dd>
+            <dd className="mt-1.5"><span className="flex items-center justify-between gap-2"><Count v={x.reading} className="text-[26px]" /><Spark values={readingCurve(x)} width={64} height={24} className="text-blue-600 max-wide:hidden" /></span><SourceTag source={x.source} className="mt-1.5" /></dd>
           </div>
           <div className="min-w-0 border-s border-line-soft ps-4">
-            <dt className="flex items-center gap-1.5 text-micro text-muted">{t('مكافأة محجوزة له، تقدير', 'Reward held, an estimate')}<Tag>{t('محاكاة', 'Simulated')}</Tag></dt>
+            <dt className="flex items-center gap-1.5 text-micro text-muted">{t('محجوز له، تقدير', 'Held, an estimate')}<Tag>{t('محاكاة', 'Simulated')}</Tag></dt>
             <dd className="mt-1.5"><Money v={reward.total} className="text-[26px]" />
               <span className="mt-1.5 block text-micro text-muted">{reward.belowMin
                 ? <>{t('دون الحد الأدنى', 'Below the minimum of')} <Count v={c.minViews} /> {t('مشاهدة', 'views')}</>
@@ -273,10 +273,10 @@ function Decision({ x, head, at, total, ticks, onTick, asking, setAsking, onAcce
             <div className="flex gap-2"><AcceptButton onClick={onAccept}>{t('نعم، اقبله', 'Yes, accept it')}</AcceptButton><Button v="secondary" onClick={() => setAsking(false)}>{t('تراجع', 'Back')}</Button></div>
           </div>
         ) : (
-          <div className="flex gap-2 md:max-lg:justify-end">
-            <Button v="ok" icon="check" className="flex-1 md:max-lg:max-w-80" onClick={() => setAsking(true)}>{t('اقبل', 'Accept')}<Key>A</Key></Button>
-            <Button v="secondary" onClick={() => onForm('edit')} className="max-md:px-3.5">{t('اطلب تعديلاً', 'Ask for an edit')}<Key>E</Key></Button>
-            <Button v="danger" onClick={() => onForm('reject')} className="max-md:px-3.5">{t('ارفض', 'Reject')}<Key>R</Key></Button>
+          <div className="flex gap-2 wide:gap-1.5 md:max-lg:justify-end">
+            <Button v="ok" icon="check" className="flex-1 !px-3 md:max-lg:max-w-80" onClick={() => setAsking(true)}>{t('اقبل', 'Accept')}<Key>A</Key></Button>
+            <Button v="secondary" onClick={() => onForm('edit')} className="!px-3.5">{t('اطلب تعديلاً', 'Request edit')}<Key>E</Key></Button>
+            <Button v="danger" onClick={() => onForm('reject')} className="!px-3.5">{t('ارفض', 'Reject')}<Key>R</Key></Button>
           </div>
         )}
       </div>
@@ -287,7 +287,7 @@ const RULES = { one: 'تعليمة واحدة', two: 'تعليمتين', few: '�
 function checklist(c: Campaign): { text: Pair; never?: boolean }[] {
   return [...c.must.map((text) => ({ text })), { text: { ar: `الطول ${c.clipLength.ar}`, en: `Length: ${c.clipLength.en}` } }, ...c.never.map((text) => ({ text, never: true }))];
 }
-const Key = ({ children }: { children: string }) => <Kbd className="opacity-75 max-xl:hidden">{children}</Kbd>;
+const Key = ({ children }: { children: string }) => <Kbd className="opacity-75 max-wide:hidden">{children}</Kbd>;
 /** Takes the focus when the question opens, so Enter answers it. */
 function AcceptButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
   const box = useRef<HTMLSpanElement>(null);

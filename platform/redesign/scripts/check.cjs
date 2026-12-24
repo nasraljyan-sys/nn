@@ -5,7 +5,7 @@ const path = require('path');
 const AxeBuilder = require(path.join(__dirname, '../../node_modules/@axe-core/playwright')).default;
 const base = process.env.BASE || 'http://127.0.0.1:4401/frame.html';
 const widths = (process.argv[2] || '390,820,1440').split(',').map(Number), langs = (process.argv[3] || 'ar,en').split(','), only = process.argv[4] && !process.argv[4].startsWith('--') ? new RegExp(process.argv[4]) : null, axe = !process.argv.includes('--noaxe');
-const routes = (process.env.ROUTES || 'home advertiser advertiser-campaigns advertiser-clips advertiser-reports advertiser-invoices advertiser-messages advertiser-notices advertiser-team advertiser-new clipper clipper-campaigns clipper-clips clipper-submit clipper-wallet clipper-notices clipper-accounts clipper-learn clipper-support admin admin-review admin-campaigns admin-clippers admin-clients admin-money admin-withdrawals admin-appeals admin-content admin-system campaign campaign-clipper').split(' ').filter((r) => !only || only.test(r));
+const routes = (process.env.ROUTES || 'home advertiser advertiser-campaigns advertiser-clips advertiser-reports advertiser-billing advertiser-new clipper clipper-campaigns clipper-clips clipper-submit clipper-wallet clipper-notifications admin admin-review admin-views admin-appeals admin-campaigns admin-clients admin-clippers admin-withdrawals admin-ledger admin-content admin-settings admin-audit admin-support campaign campaign-clipper').split(' ').filter((r) => !only || only.test(r));
 (async () => {
   const b = await chromium.launch(); const jobs = [];
   for (const w of widths) for (const l of langs) for (const r of routes) jobs.push({ w, l, r });

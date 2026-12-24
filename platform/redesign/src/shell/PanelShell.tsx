@@ -9,9 +9,12 @@ export interface NavGroup { title?: string; items: NavItem[] }
 /**
  * Frame of the three dashboards: side navigation from 1024px, a thumb-reach tab bar below it.
  * `tabs` lists the 4 destinations for the tab bar; everything else is under «المزيد».
+ * `within` names screens that are not destinations themselves, and the section each belongs to.
  */
-export function PanelShell({ page, groups, tabs, who, role, dark = false, children }: { page: Page; groups: NavGroup[]; tabs: string[]; who: string; role: string; dark?: boolean; children: ReactNode }) {
-  const { t, sub, href, p } = useApp();
+export function PanelShell({ page, groups, tabs, within = {}, who, role, dark = false, children }: { page: Page; groups: NavGroup[]; tabs: string[]; within?: Record<string, { of: string; label: string }>; who: string; role: string; dark?: boolean; children: ReactNode }) {
+  const { t, sub: at, href, p } = useApp();
+  const inner = within[at];
+  const sub = inner?.of ?? at;
   const [more, setMore] = useState(false);
   const all = groups.flatMap((g) => g.items);
   const current = all.find((x) => x.sub === sub);
@@ -22,8 +25,8 @@ export function PanelShell({ page, groups, tabs, who, role, dark = false, childr
   const link = (x: NavItem, onDark: boolean, onGo?: () => void) => {
     const on = x.sub === sub;
     return (
-      <a key={x.sub} href={href(page, x.sub)} onClick={onGo} aria-current={on ? 'page' : undefined}
-        className={cx('flex min-h-10 items-center gap-3 rounded-[8px] px-3 text-[14.5px] transition-colors duration-150', on ? (onDark ? 'bg-surface/14 font-semibold text-surface' : 'bg-blue-100 font-semibold text-blue-700') : onDark ? 'text-blue-on hover:bg-surface/8 hover:text-surface' : 'text-muted hover:bg-line-soft hover:text-ink')}>
+      <a key={x.sub} href={href(page, x.sub)} onClick={onGo} aria-current={on ? (inner ? 'true' : 'page') : undefined}
+        className={cx('flex min-h-11 items-center gap-3 rounded-[8px] px-3 text-[14.5px] lg:min-h-9 transition-colors duration-150', on ? (onDark ? 'bg-surface/14 font-semibold text-surface' : 'bg-blue-100 font-semibold text-blue-700') : onDark ? 'text-blue-on hover:bg-surface/8 hover:text-surface' : 'text-muted hover:bg-line-soft hover:text-ink')}>
         <Icon name={x.icon} size={19} /><span className="min-w-0 flex-1 truncate">{x.label}</span>
         {!!x.count && <span className={cx('fig rounded-chip px-1.5 py-1 text-micro leading-none', onDark ? 'bg-focus text-ink' : 'bg-blue-600 text-surface')}>{x.count}</span>}
       </a>
@@ -38,10 +41,10 @@ export function PanelShell({ page, groups, tabs, who, role, dark = false, childr
   return (
     <div className="lg:grid lg:grid-cols-[236px_minmax(0,1fr)]">
       <a href="#main-content" onClick={(e) => { e.preventDefault(); document.getElementById('main-content')?.focus(); }} className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-14 focus:z-[70] focus:rounded-control focus:bg-surface focus:px-4 focus:py-2">{t('تخطَّ إلى المحتوى', 'Skip to content')}</a>
-      <aside className={cx('sticky top-(--bar) hidden h-[calc(100svh-var(--bar))] flex-col overflow-y-auto lg:flex', dark ? 'on-dark bg-ink text-surface' : 'border-e border-line bg-surface')}>
-        <a href={href('home')} className="flex items-center gap-2.5 px-5 pt-5 pb-3"><Mark size={28} /><span className="font-display text-[23px] leading-none font-black">{p(BRAND)}</span></a>
-        <nav aria-label={t('أقسام اللوحة', 'Dashboard sections')} className="grid content-start gap-1 px-2.5 pb-4">{nav(dark)}</nav>
-        <div className={cx('mt-auto flex items-center gap-3 border-t px-4 py-3', dark ? 'border-surface/12' : 'border-line-soft')}>
+      <aside className={cx('sticky top-(--bar) hidden h-[calc(100svh-var(--bar))] flex-col lg:flex', dark ? 'on-dark bg-ink text-surface' : 'border-e border-line bg-surface')}>
+        <a href={href('home')} className="flex shrink-0 items-center gap-2.5 px-5 pt-5 pb-3"><Mark size={28} /><span className="font-display text-[23px] leading-none font-black">{p(BRAND)}</span></a>
+        <nav aria-label={t('أقسام اللوحة', 'Dashboard sections')} className="relative grid min-h-0 flex-1 content-start gap-1 overflow-y-auto px-2.5 pb-3 [scrollbar-width:thin]">{nav(dark)}</nav>
+        <div className={cx('flex shrink-0 items-center gap-3 border-t px-4 py-2.5', dark ? 'border-surface/12' : 'border-line-soft')}>
           <span aria-hidden="true" className={cx('grid size-9 place-items-center rounded-control font-display text-[17px] font-black', dark ? 'bg-surface/14' : 'bg-blue-100 text-blue-700')}>{who.slice(0, 1)}</span>
           <span className="min-w-0 leading-snug"><span className="block truncate text-small font-semibold">{who}</span><span className={cx('block truncate text-micro', dark ? 'text-blue-300' : 'text-muted')}>{role}</span></span>
         </div>
@@ -49,7 +52,7 @@ export function PanelShell({ page, groups, tabs, who, role, dark = false, childr
       <div className="min-w-0 pb-24 lg:pb-10">
         <header className="sticky top-(--bar) z-40 flex h-13 items-center gap-3 border-b border-line bg-surface/92 px-4 backdrop-blur-md lg:hidden">
           <a href={href('home')} aria-label={p(BRAND)}><Mark size={26} /></a>
-          <span className="d-4 min-w-0 truncate">{current?.label}</span>
+          <span className="d-4 min-w-0 truncate">{inner?.label ?? current?.label}</span>
           <span className="ms-auto text-micro text-muted">{role}</span>
         </header>
         <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[1320px] px-4 py-5 outline-none md:px-6 lg:px-8 lg:py-7">
@@ -58,7 +61,7 @@ export function PanelShell({ page, groups, tabs, who, role, dark = false, childr
       </div>
       <nav aria-label={t('التنقل السريع', 'Quick navigation')} className="fixed inset-x-0 bottom-0 z-50 grid auto-cols-fr grid-flow-col border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
         {tabItems.map((x) => (
-          <a key={x.sub} href={href(page, x.sub)} aria-current={x.sub === sub ? 'page' : undefined} className={cx('relative grid min-h-15 place-content-center justify-items-center gap-0.5 px-1 text-[11.5px] font-semibold', x.sub === sub ? 'text-blue-700' : 'text-muted')}>
+          <a key={x.sub} href={href(page, x.sub)} aria-current={x.sub === sub ? (inner ? 'true' : 'page') : undefined} className={cx('relative grid min-h-15 place-content-center justify-items-center gap-0.5 px-1 text-[11.5px] font-semibold', x.sub === sub ? 'text-blue-700' : 'text-muted')}>
             <span className="relative"><Icon name={x.icon} size={22} />{!!x.count && <span className="fig absolute -end-3 -top-1.5 rounded-full bg-blue-600 px-1.5 py-0.5 text-[10px] text-surface">{x.count}</span>}</span><span className="max-w-full truncate">{x.label}</span>
             {x.sub === sub && <span aria-hidden="true" className="absolute inset-x-5 top-0 h-[3px] rounded-b-full bg-blue-600" />}
           </a>

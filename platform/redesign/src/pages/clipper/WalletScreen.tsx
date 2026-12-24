@@ -13,7 +13,7 @@ export function WalletScreen() {
   return (
     <>
       <ScreenHead title={t('المحفظة', 'Wallet')} />
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_368px]">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_368px] lg:grid-rows-[auto_1fr]">
         <Sum />
         <aside className="grid gap-6 lg:row-span-2"><Withdraw /><History /></aside>
         <Log />
@@ -41,7 +41,7 @@ function Sum() {
         {rows.map((r, i) => (
           <div key={r.k} className={cx('flex items-baseline justify-between gap-3 border-line-soft py-2.5 max-md:border-b max-md:last:border-0 md:relative md:block md:py-0', i > 0 && 'md:ps-5')}>
             <dt className="flex items-center gap-2 text-small text-muted"><span aria-hidden="true" className={cx('size-2.5 rounded-[3px]', MONEY_TONE[r.k])} />{r.label}</dt>
-            <dd className={cx('md:mt-1', !r.v && 'text-muted')}>{i > 0 && <span aria-hidden="true" className="absolute start-0 bottom-1 text-muted max-md:hidden"><Icon name="plus" size={13} strokeWidth={2.4} /></span>}<Money v={r.v} className={cx('text-[22px]', r.k === 'available' && 'text-blue-700')} /></dd>
+            <dd className={cx('md:mt-1', !r.v && 'text-muted')}>{i > 0 && <span aria-hidden="true" className="absolute start-0 bottom-1.5 text-muted max-md:hidden"><Icon name="plus" size={13} strokeWidth={2.4} /></span>}<Money v={r.v} className={cx('text-[22px]', r.k === 'available' && 'text-blue-700')} /></dd>
           </div>
         ))}
       </dl>
@@ -61,7 +61,7 @@ function Withdraw() {
   const error = v === null ? t('اكتب مبلغاً بالأرقام، مثل 250.00', 'Enter an amount in figures, such as 250.00')
     : v < MIN_WITHDRAWAL ? t(`أدنى مبلغ للسحب ${formatAmount(MIN_WITHDRAWAL)} ر.س`, `The least you can withdraw is ${formatAmount(MIN_WITHDRAWAL)} SAR`)
       : v > w.available ? t(`المتاح لك الآن ${formatAmount(w.available)} ر.س`, `You have ${formatAmount(w.available)} SAR available now`) : undefined;
-  const send = (e: FormEvent) => { e.preventDefault(); setTried(true); if (error || v === null) return; ask(v); setText(''); setTried(false); demo('أُرسل طلب السحب.', 'The withdrawal request was sent.'); };
+  const send = (e: FormEvent<HTMLFormElement>) => { e.preventDefault(); setTried(true); if (error || v === null) { e.currentTarget.querySelector('input')?.focus(); return; } ask(v); setText(''); setTried(false); demo('أُرسل طلب السحب.', 'The withdrawal request was sent.'); };
   const method = (
     <div className="flex items-center justify-between gap-3 border-y border-line-soft py-3">
       <div><p className="text-micro text-muted">{t('وسيلة الصرف', 'Payout method')}</p><p className="mt-0.5 text-small font-semibold"><span dir="ltr" className="fig text-[16px]">•••• 4417</span> <span className="font-normal text-muted">{t('باسم ريان ع.', 'in the name of Rayan A.')}</span></p></div>
@@ -93,7 +93,7 @@ function Withdraw() {
         <Field label={t('المبلغ بالريال', 'Amount in SAR')} error={tried ? error : undefined} hint={<Txt>{t(`من ${formatAmount(MIN_WITHDRAWAL)} إلى ${formatAmount(w.available)}`, `From ${formatAmount(MIN_WITHDRAWAL)} to ${formatAmount(w.available)}`)}</Txt>}>
           {(ids) => <Input {...ids} inputMode="decimal" autoComplete="off" dir="ltr" placeholder="0.00" value={text} onChange={(e) => setText(e.target.value)} className="fig h-14 text-[28px] font-extrabold" />}
         </Field>
-        <div className="flex flex-wrap gap-2">{quick.map((q) => <button key={q} type="button" aria-pressed={v === q} onClick={() => setText(formatAmount(q))} className={cx('min-h-10 rounded-control px-3 text-small transition-colors', v === q ? 'bg-blue-100 font-semibold text-blue-700' : 'bg-line-soft hover:bg-line')}>{q === w.available ? t('كل المتاح', 'All available') : <span className="fig">{formatAmount(q)}</span>}</button>)}</div>
+        <div className="flex flex-wrap gap-2">{quick.map((q) => <button key={q} type="button" aria-pressed={v === q} onClick={() => setText(formatAmount(q))} className={cx('min-h-10 rounded-control px-2.5 text-small transition-colors', v === q ? 'bg-blue-100 font-semibold text-blue-700' : 'bg-line-soft hover:bg-line')}>{q === w.available ? t('كل المتاح', 'All available') : <span className="fig">{formatAmount(q)}</span>}</button>)}</div>
         {method}
         <Button s="lg" type="submit" disabled={w.available < MIN_WITHDRAWAL}>{t('أرسل الطلب', 'Send the request')}</Button>
         <p className="text-micro text-muted">{t('يعتمده شخص ويدفعه شخص آخر. لا يصل أي تحويل حقيقي.', 'One person approves it and another pays it. No real transfer is made.')}</p>
@@ -137,7 +137,7 @@ function Log() {
         <tbody className="divide-y divide-line-soft">
           {rows.map((r) => { const x = find(r.clip)!; return (
             <tr key={r.id} className="transition-colors hover:bg-paper">
-              <th scope="row" className="py-2 ps-5 pe-3 text-start font-normal"><span className="flex items-center gap-3"><Thumb x={x} className="w-8 shrink-0" /><span className="min-w-0"><span className="block truncate font-semibold leading-snug">{p(x.title)}</span><span className="text-micro text-muted"><Txt>{r.from ? t(`قراءة ${day(r.approvedAt)}، الزيادة فقط`, `Read ${day(r.approvedAt)}, the rise only`) : t(`قراءة ${day(r.approvedAt)}`, `Read ${day(r.approvedAt)}`)}</Txt></span></span></span></th>
+              <th scope="row" className="py-2 ps-5 pe-3 text-start font-normal"><span className="flex items-center gap-3"><Thumb x={x} className="w-8 shrink-0" /><span className="min-w-0"><span className="line-clamp-2 text-small font-semibold leading-snug">{p(x.title)}</span><span className="text-micro text-muted"><Txt>{r.from ? t(`قراءة ${day(r.approvedAt)}، الزيادة فقط`, `Read ${day(r.approvedAt)}, the rise only`) : t(`قراءة ${day(r.approvedAt)}`, `Read ${day(r.approvedAt)}`)}</Txt></span></span></span></th>
               <td className="px-3"><Formula views={r.to - r.from} terms={campaign(x.campaign)} total={r.amount} className="text-small text-muted" /></td>
               <td className="px-3">{state(r)}</td>
               <td className="pe-5 text-end"><Money v={r.amount} className="text-[18px]" /></td>

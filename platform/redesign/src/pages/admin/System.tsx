@@ -52,7 +52,7 @@ let audit: AuditRow[] = [
   { id: 'A-3118', at: '2026-12-24T12:41', who: 'abdullah', kind: 'withdrawal', what: { ar: 'اعتُمد طلب سحب', en: 'Withdrawal approved' }, target: { ar: 'W-115 · @layan.demo', en: 'W-115 · @layan.demo' }, before: { ar: 'بانتظار الاعتماد', en: 'Waiting for approval' }, after: { ar: 'بانتظار الدفع', en: 'Waiting for payment' }, confirmed: true },
   { id: 'A-3117', at: '2026-12-24T11:30', who: 'faisal', kind: 'reading', what: { ar: 'اعتُمدت قراءة مشاهدات', en: 'View reading approved' }, target: clipName('phone', '@majed.demo'), media: 'phone', before: '52,000', after: '71,000' },
   { id: 'A-3115', at: '2026-12-24T09:12', who: 'hind', kind: 'withdrawal', what: { ar: 'اعتُمد طلب سحب', en: 'Withdrawal approved' }, target: { ar: 'W-114 · @rayan.demo', en: 'W-114 · @rayan.demo' }, before: { ar: 'بانتظار الاعتماد', en: 'Waiting for approval' }, after: { ar: 'بانتظار الدفع', en: 'Waiting for payment' }, confirmed: true },
-  { id: 'A-3112', at: '2026-12-23T17:48', who: 'hind', kind: 'ledger', what: { ar: 'أُلغيت دفعة سُجّلت بالخطأ', en: 'Payment recorded by mistake voided' }, target: { ar: 'مسار للرحلات · L-2036', en: 'Masar Trips · L-2036' }, before: '6,000.00', after: '3,000.00', reason: { ar: 'سُجّلت الدفعة نفسها مرتين.', en: 'The same payment was recorded twice.' }, confirmed: true },
+  { id: 'A-3112', at: '2026-12-23T17:48', who: 'hind', kind: 'ledger', what: { ar: 'أُلغيت دفعة سُجّلت بالخطأ', en: 'Mistaken payment voided' }, target: { ar: 'مسار للرحلات · L-2036', en: 'Masar Trips · L-2036' }, before: '6,000.00', after: '3,000.00', reason: { ar: 'سُجّلت الدفعة نفسها مرتين.', en: 'The same payment was recorded twice.' }, confirmed: true },
   { id: 'A-3110', at: '2026-12-23T15:20', who: 'abdullah', kind: 'withdrawal', what: { ar: 'سُجّل دفع سحب', en: 'Withdrawal payment recorded' }, target: { ar: 'W-113 · @majed.demo', en: 'W-113 · @majed.demo' }, before: { ar: 'بانتظار الدفع', en: 'Waiting for payment' }, after: { ar: 'مدفوع (محاكاة)', en: 'Paid (simulated)' }, confirmed: true },
   { id: 'A-3108', at: '2026-12-23T13:02', who: 'system', kind: 'campaign', what: { ar: 'نُبّه مدير الحملة: صُرف 78% من الميزانية', en: 'Campaign manager told: 78% of the budget spent' }, target: campaign('corner').name, media: 'burger' },
   { id: 'A-3104', at: '2026-12-22T18:10', who: 'faisal', kind: 'setting', what: { ar: 'تغيّر إعداد', en: 'Setting changed' }, target: { ar: 'مهلة تعديل المقطع', en: 'Time to fix a clip' }, before: '48', after: '72', reason: { ar: 'يومان لا يكفيان من يسلّم نهاية الأسبوع.', en: 'Two days are not enough for weekend submissions.' }, confirmed: true },
@@ -157,7 +157,7 @@ function SettingsScreen() {
   };
   const last = (x: Setting) => (x.proposed || !x.by
     ? <span className="text-muted">{t('قيمة مقترحة، لم تتغيّر', 'Proposed, never changed')}</span>
-    : <span className="inline-flex items-center gap-2"><Avatar id={x.by} /><span><span className="font-medium">{p(PEOPLE[x.by].name)}</span> <span className="text-muted">{formatDay(x.on!, lang)}</span></span></span>);
+    : <span className="inline-flex items-center gap-2"><Avatar id={x.by} /><span><span className="font-medium">{p(PEOPLE[x.by].name)}</span> <span className="text-muted whitespace-nowrap">{formatDay(x.on!, lang)}</span></span></span>);
   const scope = (x: Setting) => <span className={cx('inline-flex items-center gap-1.5', x.sensitive ? 'font-semibold text-blue-700' : x.scope === 'now' ? 'font-semibold text-wait-fg' : 'text-muted')}>{x.sensitive && <Icon name="shield" size={15} />}{x.scope === 'now' && <Icon name="alert" size={15} />}{p(SCOPES[x.scope])}</span>;
 
   const cell = (x: Setting, i: number) => cx(i > 0 && 'border-t border-line-soft', open === x.key && 'bg-blue-100/50');
@@ -251,7 +251,7 @@ function SettingForm({ x, onSave, onCancel }: { x: Setting; onSave: (v: string, 
       </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <p className="flex min-w-0 flex-1 basis-64 items-center gap-2 text-micro text-muted"><Icon name={x.scope === 'now' ? 'alert' : 'info'} size={15} />{x.sensitive ? t('تسري على شروط الحملات الجديدة فقط. الحملات القائمة تبقى على شروطها المكتوبة.', 'Applies to new campaign terms only. Running campaigns keep their written terms.') : `${t('يسري على:', 'Applies to:')} ${p(SCOPES[x.scope])}`}</p>
-        <div className="flex gap-2"><Button v="secondary" s="sm" onClick={onCancel}>{t('إلغاء', 'Cancel')}</Button><Button s="sm" type="submit">{t('احفظ القيمة', 'Save the value')}</Button></div>
+        <div className="flex gap-2"><Button v="secondary" s="sm" className="max-md:!h-11" onClick={onCancel}>{t('إلغاء', 'Cancel')}</Button><Button s="sm" type="submit" className="max-md:!h-11">{t('احفظ القيمة', 'Save the value')}</Button></div>
       </div>
     </form>
   );

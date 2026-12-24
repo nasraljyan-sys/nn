@@ -44,7 +44,7 @@ The workspace cannot open these six sites in a browser, so **only their page tex
 
 ## What is needed from you
 
-The clips in the preview are **temporary 3D scenes made for it** with free software, at no cost. They are silent. They are not campaigns, and the names, numbers and accounts are invented and labelled as demo data.
+The clips in the preview are **temporary 3D scenes made for it** with free software, at no cost. Their sound is a simple original loop. They are not campaigns, and the names, numbers and accounts are invented and labelled as demo data.
 
 1. **8 to 12 finished vertical clips** (1080 × 1920, MP4, 10 to 45 seconds) from campaigns you may show, from at least three fields. With sound.
 2. For each clip: the original post's address, the account to credit, and **written permission** to show it from the content's owner and the clipper.
