@@ -28,7 +28,7 @@ Branch: `claude/sharp-newton-sby8nt` (the only branch to push to; no pull reques
 
 ## 2. Last full gates
 
-Module 12, 24 Dec 2026: 825 unit, 1,248 database and 2,051 stack tests, types, lint, conventions and build pass; full end-to-end run: 89 passed, none failed, 9 skipped (the screenshot tool). The daily upload limit for proofs came after that end-to-end run; the account file was run again after it (2 of 2). Lighthouse on the home page, locally: 98 to 99.
+Module 12, 24 Dec 2026: 825 unit, 1,248 database and 2,051 stack tests, types, lint, conventions and build pass; full end-to-end run: 89 passed, none failed, 9 skipped because they run on request (six screenshot runs, and three speed measurements that were run on their own). The daily upload limit for proofs came after that end-to-end run; the account file was run again after it (2 of 2). Lighthouse on the home page, locally: 98 to 99.
 
 Module 11, 23 Dec 2026: 825 unit, 1,208 database and 1,983 stack tests, types, lint, conventions and build pass; of the end-to-end tests only the views and flags screens were run again (2 of 2).
 
