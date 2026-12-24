@@ -16,7 +16,7 @@ const DWELL = 8000;
  * and stop for good once the reader touches anything in it.
  */
 export function Process() {
-  const { t, motion, dir, lang } = useApp();
+  const { t, motion, dir } = useApp();
   const id = useId();
   const [at, setAt] = useState(0);
   const [hands, setHands] = useState(false); // the reader has taken over
@@ -88,7 +88,7 @@ export function Process() {
       {(h) => (
         <div className="shell">
           <div className="grid items-end gap-x-[clamp(40px,6.8vw,98px)] gap-y-5 lg:grid-cols-2">
-            <Head id={h} align="start" className="max-lg:justify-items-center max-lg:text-center" badge={t('process.howWorks')} title={lang === 'ar' ? 'من حلقتك إلى مشاهدات معتمدة في أربع خطوات' : <>From your episode <span className="lg:whitespace-nowrap">to approved views</span> <span className="lg:whitespace-nowrap">in four steps</span></>} />
+            <Head id={h} align="start" className="max-lg:justify-items-center max-lg:text-center" badge={t('process.howWorks')} title={t.rich('process.title', { line: (words) => <span className="lg:whitespace-nowrap">{words}</span> })} />
             <div data-reveal className="grid justify-items-start gap-6 max-lg:justify-items-center max-lg:text-center lg:pb-2">
               <p className="lead max-w-[52ch] text-balance">{t('process.everyStepEndsSomethingWriting')}</p>
               <TileLink v="outline" href={'/join/advertiser'} className={phoneWide}>{t('process.startBrief')}</TileLink>

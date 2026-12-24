@@ -489,7 +489,7 @@
       "clippers": "Clippers taking part",
       "verified": "All on accounts we verified",
       "cpm": "Actual cost per 1,000",
-      "dates": "{from} to {to}"
+      "cpmNote": "Paid out, divided by approved views"
     },
     "brief": {
       "nav": "Brief",
@@ -539,6 +539,7 @@
       "nav": "Report",
       "title": "And at the close, a final report",
       "lead": "The Duha campaign is still running, so this is the report of an earlier campaign by the same client, settled, and also made up."
-    }
+    },
+    "dates": "{from} to {to}"
   }
 }

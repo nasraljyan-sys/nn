@@ -15,7 +15,8 @@ const OWN = clips.filter((x) => x.campaign === 'duha');
 
 /** The campaign's name and state on its own picture: the head of the page an advertiser opens. */
 export function ExampleHead() {
-  const { t } = useApp();
+  const { t, lang } = useApp();
+  const tPage = useTranslations('site.example');
   return (
     <div className="relative overflow-hidden rounded-stage bg-ink text-surface">
       {/* eslint-disable-next-line @next/next/no-img-element -- a fixed file with its size written on it */}
@@ -24,6 +25,7 @@ export function ExampleHead() {
       <div className="absolute inset-x-0 bottom-0 flex flex-col items-start gap-2 p-4 md:p-7">
         <CampaignStatusBadge s={DUHA.status} />
         <p className="font-display text-[clamp(24px,2.7vw,38px)] leading-[1.15] font-extrabold">{t(DUHA.name)}</p>
+        <p className="text-[15px] text-blue-on">{tPage('dates', { from: formatDay(DUHA.startsAt, lang), to: formatDay(DUHA.endsAt, lang, true) })}</p>
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px] text-blue-on">
           {DUHA.platforms.map((name) => (
             <PlatformTag key={name} name={name} />
@@ -53,7 +55,7 @@ export function ExampleFacts() {
       {fact(t('views'), <Count v={DUHA.views} className="text-[clamp(38px,4.4vw,60px)] text-blue-700" />, t('lastRead', { at: formatStamp(LAST_READ, lang) }), true)}
       {fact(t('clips'), <Count v={DUHA.accepted} className="text-[clamp(26px,2.6vw,36px)]" />, t('ofSubmitted', { submitted: DUHA.submitted }))}
       {fact(t('clippers'), <Count v={DUHA.clippers} className="text-[clamp(26px,2.6vw,36px)]" />, t('verified'))}
-      {fact(t('cpm'), <Money v={actualCpm(DUHA.spent, DUHA.views)} className="text-[clamp(26px,2.6vw,36px)]" />, t('dates', { from: formatDay(DUHA.startsAt, lang), to: formatDay(DUHA.endsAt, lang, true) }), true)}
+      {fact(t('cpm'), <Money v={actualCpm(DUHA.spent, DUHA.views)} className="text-[clamp(26px,2.6vw,36px)]" />, t('cpmNote'), true)}
     </dl>
   );
 }

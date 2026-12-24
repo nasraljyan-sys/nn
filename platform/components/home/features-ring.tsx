@@ -183,7 +183,7 @@ export function Ring() {
         onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) hold(true); }} onBlur={() => hold(false)}
         className="absolute inset-0 cursor-grab touch-pan-y overflow-hidden rounded-stage select-none active:cursor-grabbing focus-visible:-outline-offset-3"
       >
-        <div className="absolute top-1/2 left-1/2 size-0 [transform-style:preserve-3d]" ref={css({ transform: `translate3d(0, ${cy}px, ${-r}px) rotateX(${-TILT}deg)` })}>
+        <div className="absolute top-1/2 start-1/2 size-0 [transform-style:preserve-3d]" ref={css({ transform: `translate3d(0, ${cy}px, ${-r}px) rotateX(${-TILT}deg)` })}>
           <div ref={refs(floor, css({ width: r * 2.3, height: r * 2.3, left: -r * 1.15, top: -r * 1.15 }))} className="pointer-events-none absolute"><Floor /></div>
           <div className="pointer-events-none absolute overflow-hidden rounded-card bg-surface p-1.5 shadow-float" ref={css({ width: s.sw, height: s.sh, left: -s.sw / 2, top: -s.sh / 2, transform: `translateY(${s.sy}px) rotateX(${TILT}deg)` })}>
             <img src={poster('wide')} alt="" width={854} height={480} loading="lazy" draggable={false} className="size-full rounded-control object-cover" />
