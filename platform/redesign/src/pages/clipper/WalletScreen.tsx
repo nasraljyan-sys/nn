@@ -64,7 +64,7 @@ function Withdraw() {
   const send = (e: FormEvent<HTMLFormElement>) => { e.preventDefault(); setTried(true); if (error || v === null) { e.currentTarget.querySelector('input')?.focus(); return; } ask(v); setText(''); setTried(false); demo('أُرسل طلب السحب.', 'The withdrawal request was sent.'); };
   const method = (
     <div className="flex items-center justify-between gap-3 border-y border-line-soft py-3">
-      <div><p className="text-micro text-muted">{t('وسيلة الصرف', 'Payout method')}</p><p className="mt-0.5 text-small font-semibold"><span dir="ltr" className="fig text-[16px]">•••• 4417</span> <span className="font-normal text-muted">{t('باسم ريان ع.', 'in the name of Rayan A.')}</span></p></div>
+      <div><p className="text-micro text-muted">{t('وسيلة الصرف', 'Payout method')}</p><p className="mt-0.5 text-small font-semibold"><span dir="ltr" className="fig text-[16px]">•••• 4821</span> <span className="font-normal text-muted">{t('باسم ريان م.', 'in the name of Rayan M.')}</span></p></div>
       <Badge tone="ok">{t('معتمدة', 'Approved')}</Badge>
     </div>
   );

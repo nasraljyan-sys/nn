@@ -18,7 +18,7 @@ export function PreviewBar({ device, setDevice }: { device: 'desktop' | 'mobile'
   return (
     <div className="on-dark sticky top-0 z-[60] h-(--bar) border-b border-surface/12 bg-ink text-surface">
       <div className="flex h-full items-center gap-2 px-3 md:px-4">
-        <span className="hidden shrink-0 text-micro font-semibold text-blue-300 xl:inline">{t('معاينة خاصة، ببيانات تجريبية', 'Private preview, demo data')}</span>
+        <span className="shrink-0 text-micro font-semibold text-blue-300 max-sm:hidden"><span className="hidden xl:inline">{t('معاينة خاصة، ', 'Private preview, ')}</span>{t('بيانات تجريبية', 'demo data')}</span>
         <nav aria-label={t('شاشات المعاينة', 'Preview screens')} className="hidden gap-0.5 md:flex xl:ms-3">
           {pages.map((x) => <a key={x.id} href={href(x.id)} aria-current={page === x.id ? 'page' : undefined} className={cx(chip, page === x.id ? 'bg-surface text-ink' : 'text-blue-on hover:bg-surface/12')}>{x.label}</a>)}
         </nav>

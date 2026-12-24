@@ -3,7 +3,7 @@
  * Kept in memory only, so moving between screens feels continuous and a reload starts clean.
  */
 import { useSyncExternalStore } from 'react';
-import { campaigns, clips, duhaDaily, type Campaign, type Category, type Clip, type MediaKey, type Pair, type Platform } from '@/data/demo';
+import { campaigns, clips, duhaDaily, duhaMore, type Campaign, type Category, type Clip, type MediaKey, type Pair, type Platform } from '@/data/demo';
 
 /* ── Campaigns ───────────────────────────────────────────────────────────── */
 export interface Mine extends Omit<Campaign, 'media'> {
@@ -14,14 +14,15 @@ export interface Mine extends Omit<Campaign, 'media'> {
   sentAt?: string;
 }
 const shared = (id: string): Mine => ({ ...campaigns.find((x) => x.id === id)!, dates: 'set' });
-const blank = { client: { ar: 'قهوة الضحى', en: 'Duha Coffee' }, model: 'cpm', rate: 500, fixed: 0, minViews: 5000, clipCap: 100000, spent: 0, reserved: 0, views: 0, accepted: 0, submitted: 0, clippers: 0, brief: { ar: '', en: '' }, must: [], never: [], clipLength: { ar: '', en: '' } } as const;
+const more = (id: string): Campaign => duhaMore.find((x) => x.id === id)!;
+const blank = { ...more('eid'), views: 0 };
 export const DUHA = shared('duha');
 export const SUMMER = shared('summer');
 const own: Mine[] = [
   DUHA, SUMMER,
-  { ...blank, must: [], never: [], id: 'eid', name: { ar: 'هدايا العيد', en: 'Eid gifts' }, category: 'food', media: 'p05', status: 'review', budget: 400000, platforms: ['instagram', 'tiktok'], startsAt: '2027-02-20', endsAt: '2027-03-15', dates: 'asked', sentAt: '2026-12-22' },
-  { ...blank, must: [], never: [], id: 'winter', name: { ar: 'قائمة الشتاء', en: 'Winter menu' }, category: 'food', media: null, status: 'draft', budget: 300000, platforms: ['instagram'], startsAt: '2027-01-10', endsAt: '2027-02-10', dates: 'none' },
-  { ...blank, must: [], never: [], id: 'khobar', name: { ar: 'افتتاح فرع الخبر', en: 'Khobar branch opening' }, category: 'food', media: 'p06', status: 'settled', budget: 250000, spent: 248000, views: 496000, accepted: 14, submitted: 19, clippers: 9, platforms: ['tiktok', 'instagram'], startsAt: '2026-10-01', endsAt: '2026-10-25', dates: 'set', settledAt: '2026-11-12' },
+  { ...more('eid'), dates: 'asked', sentAt: '2026-12-22' },
+  { ...more('winter'), media: null, dates: 'none' },
+  { ...more('khobar'), dates: 'set', settledAt: '2026-11-12' },
 ];
 
 export const myClips: Clip[] = clips.filter((x) => x.campaign === 'duha' || x.campaign === 'summer');
@@ -88,7 +89,7 @@ export const openDraft = (en: boolean) => set({ form: winterForm(en), step: 0, r
 export function submitForm(budget: number, category: Category) {
   const f = state.form;
   const name: Pair = { ar: f.name.trim(), en: f.name.trim() };
-  const made: Mine = { ...blank, must: [], never: [], id: `req-${state.sent.length + 1}`, name, category, media: CATEGORY_MEDIA[category], status: 'review', budget, rate: f.rate, platforms: f.platforms, startsAt: '2027-01-15', endsAt: '2027-02-15', dates: 'none', sentAt: '2026-12-24' };
+  const made: Mine = { ...blank, id: `req-${state.sent.length + 1}`, name, category, media: CATEGORY_MEDIA[category], status: 'review', budget, rate: f.rate, platforms: f.platforms, startsAt: '2027-01-15', endsAt: '2027-02-15', dates: 'none', sentAt: '2026-12-24' };
   set({ sent: [made, ...state.sent], submitted: made.id });
 }
 /** Newest activity first. A finished draft leaves the list once it has been sent. */

@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react';
 import { createPortal } from 'react-dom';
 import { useApp } from '@/app/state';
-import { PLATFORM, type CampaignStatus, type ClipStatus, type Platform } from '@/data/demo';
+import { formatStamp, PLATFORM, type CampaignStatus, type ClipStatus, type Platform } from '@/data/demo';
 import { formatAmount, formatCount } from '@/data/rules';
 import { Icon, PlatformIcon, type IconName } from './icons';
 
@@ -41,8 +41,7 @@ export function Money({ v, className = '', sim = false }: { v: number; className
   const { t } = useApp();
   return (
     <span className="inline-flex flex-wrap items-baseline gap-x-1.5">
-      <span className={cx('fig', className)}>{formatAmount(v)}</span>
-      <span className="text-[0.78em] font-medium">{t('ر.س', 'SAR')}</span>
+      <span className="inline-flex items-baseline gap-x-1.5 whitespace-nowrap"><span className={cx('fig', className)}>{formatAmount(v)}</span><span className="text-[0.78em] font-medium">{t('ر.س', 'SAR')}</span></span>
       {sim && <Tag>{t('محاكاة', 'Simulated')}</Tag>}
     </span>
   );
@@ -81,10 +80,10 @@ export function PlatformTag({ name, className = '', withName = true }: { name: P
   const { p } = useApp();
   return <span className={cx('inline-flex items-center gap-1.5', className)}><PlatformIcon name={name} size={14} />{withName ? <span>{p(PLATFORM[name])}</span> : <span className="sr-only">{p(PLATFORM[name])}</span>}</span>;
 }
-/** Where a view count came from (BR-4). Always shown beside the count it belongs to. */
-export function SourceTag({ source, className = '' }: { source: 'platform' | 'manual'; className?: string }) {
-  const { t } = useApp();
-  return <span className={cx('inline-flex items-center gap-1 text-micro text-muted', className)}><Icon name={source === 'platform' ? 'link' : 'edit'} size={13} />{source === 'platform' ? t('قراءة من المنصة', 'Read from the platform') : t('إدخال يدوي بإثبات', 'Entered by hand, with proof')}</span>;
+/** Where a view count came from and when it was read (BR-4.6). Always shown beside the count it belongs to. */
+export function SourceTag({ source, at, className = '' }: { source: 'platform' | 'manual'; at?: string; className?: string }) {
+  const { t, lang } = useApp();
+  return <span className={cx('inline-flex items-center gap-1 text-micro text-muted', className)}><Icon name={source === 'platform' ? 'link' : 'edit'} size={13} />{source === 'platform' ? t('قراءة من المنصة', 'Read from the platform') : t('إدخال يدوي بإثبات', 'Entered by hand, with proof')}{at && <>{t('، ', ', ')}<span className="whitespace-nowrap">{formatStamp(at, lang)}</span></>}</span>;
 }
 
 /* ── Budget bar: spent, held for review, remaining ───────────────────────── */
@@ -204,20 +203,25 @@ export function Dialog({ open, onClose, title, children, wide = false, footer }:
 }
 
 /* ── Toast: one short confirmation, announced ────────────────────────────── */
-export function toast(text: string) { dispatchEvent(new CustomEvent('laqta-toast', { detail: text })); }
+export function toast(text: string, preview = false) { dispatchEvent(new CustomEvent('laqta-toast', { detail: { text, preview } })); }
 export function ToastHost() {
-  const [msg, setMsg] = useState<{ text: string; n: number } | null>(null);
+  const [msg, setMsg] = useState<{ text: string; preview: boolean; n: number } | null>(null);
+  const { t } = useApp();
   useEffect(() => {
-    let timer = 0;
-    const on = (e: Event) => { clearTimeout(timer); setMsg({ text: (e as CustomEvent<string>).detail, n: Date.now() }); timer = window.setTimeout(() => setMsg(null), 4200); };
-    addEventListener('laqta-toast', on);
-    return () => { removeEventListener('laqta-toast', on); clearTimeout(timer); };
+    let timer = 0, shownAt = 0;
+    const on = (e: Event) => { clearTimeout(timer); shownAt = Date.now(); setMsg({ ...(e as CustomEvent<{ text: string; preview: boolean }>).detail, n: Date.now() }); timer = window.setTimeout(() => setMsg(null), 4200); };
+    // It belongs to the screen it came from: leaving that screen, or opening a dialog, clears it.
+    const off = () => { clearTimeout(timer); setMsg(null); };
+    const left = () => { if (Date.now() - shownAt > 700) off(); }; // an action may confirm and move on at once
+    const onModal = (e: Event) => { if ((e as CustomEvent<boolean>).detail) off(); };
+    addEventListener('laqta-toast', on); addEventListener('hashchange', left); addEventListener('laqta-modal', onModal);
+    return () => { removeEventListener('laqta-toast', on); removeEventListener('hashchange', left); removeEventListener('laqta-modal', onModal); clearTimeout(timer); };
   }, []);
-  return <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-20 z-[95] flex justify-center px-4 md:bottom-8">{msg && <p key={msg.n} className="animate-sheet rounded-control bg-ink px-4 py-3 text-small font-semibold text-surface shadow-float">{msg.text}</p>}</div>;
+  return <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 top-[calc(var(--bar)+60px)] z-[95] flex justify-center px-4 lg:top-[calc(var(--bar)+14px)]">{msg && <p key={msg.n} className="on-dark flex max-w-full animate-fade items-center gap-2.5 rounded-control bg-ink px-4 py-2.5 text-small font-semibold text-surface shadow-float"><Icon name="check" size={17} className="text-blue-300" />{msg.text}{msg.preview && <Tag className="text-blue-300">{t('معاينة', 'Preview')}</Tag>}</p>}</div>;
 }
 
 /** «معاينة»: tells the reader that an action here changes nothing outside this page. */
 export function useDemoAction() {
   const { t } = useApp();
-  return (ar: string, en: string) => toast(`${t(ar, en)} ${t('(معاينة: لا يُحفظ شيء)', '(preview: nothing is saved)')}`);
+  return (ar: string, en: string) => toast(t(ar, en), true);
 }

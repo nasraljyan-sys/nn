@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import { useApp } from '@/app/state';
-import { campaign, clip, clipReward, formatDay, type Clip, type MediaKey } from '@/data/demo';
+import { campaign, clip, clipReward, formatDay, readAt, type Clip, type MediaKey } from '@/data/demo';
 import { Icon } from '@/ui/icons';
 import { ClipStatusBadge, Count, cx, DemoTag, Dialog, IconButton, Money, PlatformTag, SourceTag } from '@/ui/kit';
 import { ClipPlayer, PlaceholderTag, poster } from './player';
@@ -10,6 +10,8 @@ export type Audience = 'advertiser' | 'clipper' | 'agency';
 interface Viewer { open: (id: string, list?: string[], audience?: Audience) => void }
 const Ctx = createContext<Viewer>({ open: () => {} });
 export const useViewer = () => useContext(Ctx);
+/** What a side of the business adds under a clip's facts, such as the client's opinion buttons. Set by that side's own screens. */
+export const viewerExtra: Partial<Record<Audience, (x: Clip) => ReactNode>> = {};
 
 export function ViewerProvider({ children }: { children: ReactNode }) {
   const { t, p, lang, dir } = useApp();
@@ -30,13 +32,17 @@ export function ViewerProvider({ children }: { children: ReactNode }) {
             <div className="grid content-start gap-4">
               <div className="flex flex-wrap items-center gap-2"><ClipStatusBadge s={x.status} /><PlatformTag name={x.platform} className="text-small text-muted" /><span dir="ltr" className="text-small text-muted">{x.handle}</span><DemoTag className="text-muted" /></div>
               <dl className="grid grid-cols-2 gap-x-4 gap-y-3 border-y border-line-soft py-4">
-                <Fact label={x.views ? t('مشاهدات معتمدة', 'Approved views') : t('آخر قراءة، لم تُعتمد بعد', 'Latest reading, not approved yet')}><Count v={x.views || x.reading || 0} className="text-[24px]" /></Fact>
-                <Fact label={s.audience !== 'clipper' ? t('صُرف عليه', 'Spent on it') : x.handle === '@rayan.demo' ? t('مكافأتك', 'Your reward') : t('المكافأة', 'Reward')}>{x.status === 'approved' ? <Money v={clipReward(x).total} className="text-[24px]" sim /> : <span className="text-small text-muted">{t('تُحتسب بعد القبول', 'Counted once accepted')}</span>}</Fact>
+                {x.views > 0 ? <Fact label={t('مشاهدات معتمدة', 'Approved views')}><Count v={x.views} className="text-[24px]" /></Fact>
+                  : s.audience === 'agency' ? <Fact label={t('آخر قراءة، لم تُعتمد', 'Latest reading, not approved')}><Count v={x.reading ?? 0} className="text-[24px]" /></Fact>
+                    /* Clients and clippers see approved readings only (BR-4.3). */
+                    : <Fact label={t('المشاهدات', 'Views')}><span className="text-small text-muted">{x.status === 'rejected' ? t('لا تُحتسب', 'Not counted') : t('تظهر بعد اعتمادها', 'Shown once approved')}</span></Fact>}
+                <Fact label={s.audience !== 'clipper' ? t('صُرف عليه', 'Spent on it') : x.handle === '@rayan.demo' ? t('مكافأتك', 'Your reward') : t('المكافأة', 'Reward')}>{x.status === 'approved' ? <Money v={clipReward(x).total} className="text-[24px]" sim /> : <span className="text-small text-muted">{x.status === 'rejected' ? t('لا شيء، المقطع مرفوض', 'Nothing, the clip was rejected') : t('يُحتسب بعد القبول', 'Counted once accepted')}</span>}</Fact>
                 <Fact label={t('الحملة', 'Campaign')}><span className="text-small font-medium">{p(campaign(x.campaign).name)}</span></Fact>
                 <Fact label={t('نُشر في', 'Posted on')}><span className="text-small font-medium">{formatDay(x.postedAt, lang, true)}</span></Fact>
               </dl>
-              <SourceTag source={x.source} />
-              {x.reason && <div className="rounded-control bg-line-soft p-3 text-small"><p className="font-semibold">{p(x.reason.text)}</p><p className="text-muted">{p(x.reason.note)}</p></div>}
+              {x.views > 0 && <SourceTag source={x.source} at={readAt(x)} />}
+              {x.reason && <div className="rounded-control bg-line-soft p-3 text-small"><p className="font-semibold">{p(x.reason.text)}</p>{s.audience !== 'advertiser' && <p className="text-muted">{p(x.reason.note)}</p>}</div>}
+              {viewerExtra[s.audience]?.(x)}
               <p className="flex gap-2 text-micro text-muted"><Icon name="info" size={15} className="mt-0.5" />{t('مقطع مؤقت من إعدادنا لهذه المعاينة، فلا رابط أصلي له. المقاطع الحقيقية تُفتح من هنا على منصتها.', 'A placeholder made for this preview, so there is no original post. Real clips open on their platform from here.')}</p>
               {many && <div className="flex items-center gap-1"><IconButton icon="chevron" label={t('السابق', 'Previous')} className="[&_svg]:rotate-180 ring-1 ring-line" onClick={() => step(-1)} /><IconButton icon="chevron" label={t('التالي', 'Next')} className="ring-1 ring-line" onClick={() => step(1)} /><span className="fig ms-2 text-small text-muted">{i + 1} / {s.list.length}</span></div>}
             </div>

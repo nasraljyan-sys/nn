@@ -101,11 +101,11 @@ const release = (no: string, id: string, at: string): Entry => {
 const orbit = campaign('orbit'), dunes = campaign('dunes');
 const due = (b: number) => b + feeOf(b) + vatOf(b);
 const RAW: Entry[] = [
-  wd('W-118', 'L-2050', 'ask'), reserve('L-2049', 'c14', '2026-12-24T07:32'), reading('L-2051', 'c24', '2026-12-24T11:30', 52000, 'faisal'),
+  wd('W-118', 'L-2050', 'ask'), reserve('L-2049', 'c14', '2026-12-24T07:32'), reading('L-2051', 'c12', '2026-12-24T11:30', 0, 'faisal'),
   wd('W-117', 'L-2047', 'ask'),
   { id: 'L-2045', at: '2026-12-23T17:48', kind: 'funding_voided', by: 'hind', party: dunes.client, media: dunes.media, debit: one('client_funding', UNASSIGNED), credit: one('external', UNASSIGNED), source: { label: { ar: 'يعاكس L-2036', en: 'Reverses L-2036' } }, note: { ar: 'سُجّلت الدفعة نفسها مرتين.', en: 'The same payment was recorded twice.' }, reverses: 'L-2036' },
   wd('W-113', 'L-2044', 'paid'), reserve('L-2042', 'c13', '2026-12-23T12:30'), reserve('L-2041', 'c20', '2026-12-23T07:40'),
-  release('L-2039', 'c21', '2026-12-22T14:10'), wd('W-114', 'L-2040', 'ask'),
+  release('L-2039', 'c21', '2026-12-22T14:10'),
   { id: 'L-2036', at: '2026-12-22T11:26', kind: 'funding_recorded', by: 'hind', party: dunes.client, media: dunes.media, debit: one('external', UNASSIGNED), credit: one('client_funding', UNASSIGNED), source: { label: { ar: 'دفعة العميل', en: 'Client payment' }, sub: 'clients' }, reversedBy: 'L-2045' },
   { id: 'L-2035', at: '2026-12-22T11:20', kind: 'funding_recorded', by: 'hind', party: dunes.client, media: dunes.media, debit: one('external', UNASSIGNED), credit: one('client_funding', UNASSIGNED), source: { label: { ar: 'دفعة العميل', en: 'Client payment' }, sub: 'clients' }, can: true },
   wd('W-111', 'L-2031', 'paid'), wd('W-110', 'L-2028', 'no'), reading('L-2026', 'c19', '2026-12-19T16:05', 0, 'faisal'), wd('W-109', 'L-2024', 'paid'), wd('W-108', 'L-2021', 'paid'), wd('W-106', 'L-2014', 'paid'),

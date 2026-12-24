@@ -163,8 +163,8 @@ export function Work() {
 const LOG: { at: string; text: Pair }[] = [
   { at: '14:05', text: { ar: 'طلبت سارة تعديل مقطع \u2066@rayan.demo\u2069', en: 'Sara asked for an edit from @rayan.demo' } },
   { at: '12:41', text: { ar: 'اعتمدتَ سحب \u2066@layan.demo\u2069', en: 'You approved @layan.demo’s withdrawal' } },
-  { at: '11:30', text: { ar: 'اعتمد فيصل قراءة مقطع \u2066@majed.demo\u2069', en: 'Faisal approved a reading for @majed.demo' } },
-  { at: '09:12', text: { ar: 'اعتمدت هند سحب \u2066@rayan.demo\u2069', en: 'Hind approved @rayan.demo’s withdrawal' } },
+  { at: '11:30', text: { ar: 'اعتمد فيصل قراءة مقطع \u2066@rayan.demo\u2069', en: 'Faisal approved a reading for @rayan.demo' } },
+  { at: '09:12', text: { ar: 'اعتمدت هند سحب \u2066@noura.demo\u2069', en: 'Hind approved @noura.demo’s withdrawal' } },
   { at: 'yesterday', text: { ar: 'سجّلتَ دفع سحب \u2066@majed.demo\u2069', en: 'You recorded @majed.demo’s payment' } },
   { at: 'yesterday', text: { ar: 'صُرف 78% من ميزانية افتتاح فرع الدمام', en: 'Dammam branch opening reached 78% spent' } },
 ];

@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { BRAND, useApp, type Page } from '@/app/state';
 import { Icon, Mark, type IconName } from '@/ui/icons';
 import { cx, DemoTag, Dialog, Empty } from '@/ui/kit';
@@ -17,6 +17,14 @@ export function PanelShell({ page, groups, tabs, within = {}, who, role, dark = 
   const sub = inner?.of ?? at;
   const [more, setMore] = useState(false);
   const scrolled = useHeadingGone(at);
+  const rail = useRef<HTMLElement>(null);
+  /* A long menu keeps the open section in sight. */
+  useEffect(() => {
+    const box = rail.current, on = box?.querySelector<HTMLElement>('[aria-current]');
+    if (!box || !on) return;
+    const over = on.offsetTop + on.offsetHeight + 28 - (box.scrollTop + box.clientHeight), under = on.offsetTop - 28 - box.scrollTop;
+    if (over > 0) box.scrollTop += over; else if (under < 0) box.scrollTop += under;
+  }, [sub]);
   const all = groups.flatMap((g) => g.items);
   const current = all.find((x) => x.sub === sub);
   const tabItems = tabs.map((k) => all.find((x) => x.sub === k)).filter((x): x is NavItem => !!x);
@@ -44,7 +52,7 @@ export function PanelShell({ page, groups, tabs, within = {}, who, role, dark = 
       <a href="#main-content" onClick={(e) => { e.preventDefault(); document.getElementById('main-content')?.focus(); }} className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-14 focus:z-[70] focus:rounded-control focus:bg-surface focus:px-4 focus:py-2">{t('تخطَّ إلى المحتوى', 'Skip to content')}</a>
       <aside className={cx('sticky top-(--bar) hidden h-[calc(100svh-var(--bar))] flex-col lg:flex', dark ? 'on-dark bg-ink text-surface' : 'border-e border-line bg-surface')}>
         <a href={href('home')} className="flex shrink-0 items-center gap-2.5 px-5 pt-4.5 pb-2.5"><Mark size={28} /><span className="font-display text-[23px] leading-none font-black">{p(BRAND)}</span></a>
-        <nav aria-label={t('أقسام اللوحة', 'Dashboard sections')} className="relative grid min-h-0 flex-1 content-start gap-1 overflow-y-auto px-2.5 pb-3 [scrollbar-width:thin]">{nav(dark)}</nav>
+        <nav ref={rail} aria-label={t('أقسام اللوحة', 'Dashboard sections')} className="relative grid min-h-0 flex-1 content-start gap-1 overflow-y-auto px-2.5 [scrollbar-width:thin]">{nav(dark)}<span aria-hidden="true" className={cx('pointer-events-none sticky bottom-0 -mt-1 block h-7 bg-gradient-to-t to-transparent', dark ? 'from-ink' : 'from-surface')} /></nav>
         <div className={cx('flex shrink-0 items-center gap-3 border-t px-4 py-2.5', dark ? 'border-surface/12' : 'border-line-soft')}>
           <span aria-hidden="true" className={cx('grid size-9 place-items-center rounded-control font-display text-[17px] font-black', dark ? 'bg-surface/14' : 'bg-blue-100 text-blue-700')}>{who.slice(0, 1)}</span>
           <span className="min-w-0 leading-snug"><span className="block truncate text-small font-semibold">{who}</span><span className={cx('block truncate text-micro', dark ? 'text-blue-300' : 'text-muted')}>{role}</span></span>

@@ -39,6 +39,7 @@ export interface Campaign extends Terms {
   /** Rewards budget in halalas. Clients and the agency see it. Clippers only ever see a percentage. */
   budget: number;
   spent: number;
+  /** Exactly what the clips under review could earn (BR-5.4). */
   reserved: number;
   views: number;
   accepted: number;
@@ -58,7 +59,7 @@ export const campaigns: Campaign[] = [
   c({
     id: 'duha', name: { ar: 'بودكاست الضحى، الموسم 2', en: 'Duha Podcast, season 2' }, client: { ar: 'قهوة الضحى', en: 'Duha Coffee' },
     category: 'podcast', media: 'p01', status: 'active', model: 'cpm', rate: 500, fixed: 0, minViews: 5000, clipCap: 150000,
-    budget: 1000000, spent: 642000, reserved: 86000, views: 1284000, accepted: 38, submitted: 51, clippers: 17,
+    budget: 1000000, spent: 642000, reserved: 12250, views: 1284000, accepted: 38, submitted: 51, clippers: 17,
     platforms: ['tiktok', 'instagram', 'youtube'], startsAt: '2026-11-22', endsAt: '2027-01-15',
     brief: { ar: 'حوارات قصيرة مع أصحاب مشاريع صغيرة عن البداية والخسارة والتسعير. نريد اللحظة التي يتوقف عندها المشاهد، كاملة المعنى ومن دون سياق ناقص.', en: 'Short conversations with small-business owners about starting out, losing money and setting prices. We want the moment that makes someone stop, complete in meaning, with no missing context.' },
     must: [
@@ -75,7 +76,7 @@ export const campaigns: Campaign[] = [
   c({
     id: 'summer', name: { ar: 'وصفات الصيف الباردة', en: 'Cold summer recipes' }, client: { ar: 'قهوة الضحى', en: 'Duha Coffee' },
     category: 'food', media: 'coffee', status: 'active', model: 'hybrid', rate: 500, fixed: 2000, minViews: 3000, clipCap: 100000,
-    budget: 600000, spent: 198500, reserved: 41000, views: 353000, accepted: 11, submitted: 16, clippers: 8,
+    budget: 600000, spent: 198500, reserved: 7600, views: 353000, accepted: 11, submitted: 16, clippers: 8,
     platforms: ['tiktok', 'instagram'], startsAt: '2026-12-01', endsAt: '2027-01-31',
     brief: { ar: 'وصفة باردة واحدة في كل مقطع، من أول صبّة إلى أول رشفة.', en: 'One cold recipe per clip, from the first pour to the first sip.' },
     must: [{ ar: 'أظهر الكوب قبل أول ثانيتين', en: 'Show the cup within the first two seconds' }, { ar: 'اكتب المقادير على الشاشة', en: 'Put the measurements on screen' }],
@@ -85,7 +86,7 @@ export const campaigns: Campaign[] = [
   c({
     id: 'league', name: { ar: 'أهداف دوري الحي', en: 'Neighbourhood league goals' }, client: { ar: 'ملاعب الحي', en: 'Hayy Pitches' },
     category: 'sport', media: 'football', status: 'active', model: 'cpm', rate: 400, fixed: 0, minViews: 10000, clipCap: 120000,
-    budget: 800000, spent: 236000, reserved: 52000, views: 590000, accepted: 19, submitted: 27, clippers: 12,
+    budget: 800000, spent: 236000, reserved: 10920, views: 590000, accepted: 19, submitted: 27, clippers: 12,
     platforms: ['tiktok', 'instagram', 'youtube'], startsAt: '2026-12-05', endsAt: '2027-02-10',
     brief: { ar: 'لقطة هدف واحدة في كل مقطع، مع الدقيقة ونتيجة المباراة.', en: 'One goal per clip, with the minute and the score.' },
     must: [{ ar: 'اكتب نتيجة المباراة', en: 'Show the score' }, { ar: 'أبقِ صوت الملعب', en: 'Keep the pitch sound' }],
@@ -95,7 +96,7 @@ export const campaigns: Campaign[] = [
   c({
     id: 'dunes', name: { ar: 'طريق الكثبان', en: 'The dune road' }, client: { ar: 'مسار للرحلات', en: 'Masar Trips' },
     category: 'travel', media: 'desert', status: 'active', model: 'cpm', rate: 650, fixed: 0, minViews: 5000, clipCap: 200000,
-    budget: 1200000, spent: 169000, reserved: 32500, views: 260000, accepted: 7, submitted: 9, clippers: 5,
+    budget: 1200000, spent: 169000, reserved: 5785, views: 260000, accepted: 7, submitted: 9, clippers: 5,
     platforms: ['instagram', 'youtube'], startsAt: '2026-12-12', endsAt: '2027-02-28',
     brief: { ar: 'مشاهد القيادة على الرمل ساعة الغروب، بلا تعليق صوتي.', en: 'Driving on sand at sunset, with no voice-over.' },
     must: [{ ar: 'اذكر موقع الرحلة في الوصف', en: 'Name the location in the caption' }],
@@ -105,7 +106,7 @@ export const campaigns: Campaign[] = [
   c({
     id: 'corner', name: { ar: 'افتتاح فرع الدمام', en: 'Dammam branch opening' }, client: { ar: 'برجر الزاوية', en: 'Corner Burger' },
     category: 'food', media: 'burger', status: 'active', model: 'cpm', rate: 700, fixed: 0, minViews: 5000, clipCap: 140000,
-    budget: 500000, spent: 392000, reserved: 49000, views: 560000, accepted: 21, submitted: 30, clippers: 14,
+    budget: 500000, spent: 392000, reserved: 26880, views: 560000, accepted: 21, submitted: 30, clippers: 14,
     platforms: ['tiktok', 'instagram'], startsAt: '2026-11-28', endsAt: '2026-12-31',
     brief: { ar: 'تجربة أول زيارة: المكان، والطلب، وأول قضمة.', en: 'A first visit: the place, the order and the first bite.' },
     must: [{ ar: 'اذكر حي الفرع', en: 'Name the branch’s district' }, { ar: 'أظهر عبارة «إعلان» بوضوح', en: 'Show the word “إعلان” (ad) clearly' }],
@@ -115,7 +116,7 @@ export const campaigns: Campaign[] = [
   c({
     id: 'orbit', name: { ar: 'أول نظرة على الجهاز', en: 'First look at the handset' }, client: { ar: 'ركن التقنية', en: 'Tech Corner' },
     category: 'tech', media: 'phone', status: 'active', model: 'cpm', rate: 550, fixed: 0, minViews: 8000, clipCap: 160000,
-    budget: 900000, spent: 88000, reserved: 27500, views: 160000, accepted: 6, submitted: 11, clippers: 6,
+    budget: 900000, spent: 88000, reserved: 0, views: 160000, accepted: 6, submitted: 11, clippers: 6,
     platforms: ['tiktok', 'youtube'], startsAt: '2026-12-15', endsAt: '2027-02-05',
     brief: { ar: 'ميزة واحدة في كل مقطع، بتجربة حقيقية لا بقراءة المواصفات.', en: 'One feature per clip, tried for real rather than read from the spec sheet.' },
     must: [{ ar: 'أظهر الجهاز في اليد', en: 'Show the handset in hand' }],
@@ -190,7 +191,7 @@ const seeds: Seed[] = [
   ['c21', 'desert', 'dunes', '@majed.demo', 'instagram', 'approved', 109000, 'platform', '2026-12-17'],
   ['c22', 'burger', 'corner', '@noura.demo', 'tiktok', 'approved', 156000, 'platform', '2026-12-06', { opinion: 'like' }],
   ['c23', 'burger', 'corner', '@rayan.demo', 'instagram', 'review', 0, 'manual', '2026-12-24', { reading: 15800, waitingHours: 5 }],
-  ['c24', 'phone', 'orbit', '@majed.demo', 'youtube', 'approved', 71000, 'platform', '2026-12-19'],
+  ['c24', 'phone', 'orbit', '@majed.demo', 'youtube', 'approved', 71000, 'platform', '2026-12-16'],
 ];
 export const clips: Clip[] = seeds.map(([id, media, camp, handle, platform, status, views, source, postedAt, extra]) => ({
   id, media, title: title(media), campaign: camp, handle, platform, status, views, source, postedAt, ...extra,
@@ -214,12 +215,22 @@ export const duhaDaily: { day: string; tiktok: number; instagram: number; youtub
   });
 })();
 
-/** A stable small series for sparklines: a clip's readings growing to its current views. */
+/** A clip's own approved readings over time, for the small trend beside it. Each clip grows its own way. */
 export function readings(x: Clip): number[] {
   const end = x.views || x.reading || 0;
-  const k = 5 + (x.id.charCodeAt(2) % 4);
-  return Array.from({ length: 8 }, (_, i) => Math.round((end * (1 - Math.exp((-k * i) / 9))) / (1 - Math.exp((-k * 7) / 9))));
+  if (x.id === 'c01') return [0, 61000, 118000, 160000, 160000, 171000, 198000, end]; // its second reading added 52,000
+  const seed = [...x.id].reduce((a, ch) => a * 31 + ch.charCodeAt(0), 7);
+  const mid = 1.5 + (seed % 5), steep = 0.7 + (seed % 3) * 0.45; // when it took off, and how sharply
+  const s = (i: number) => 1 / (1 + Math.exp(-steep * (i - mid)));
+  return Array.from({ length: 8 }, (_, i) => Math.round((end * (s(i) - s(0))) / (s(7) - s(0))));
 }
+/** When a clip's latest approved reading was taken (BR-4.6: a count is shown with its source and its time). */
+const READ_AT: Record<string, string> = { c01: '2026-12-23T18:00', c04: '2026-12-14T16:10', c08: '2026-12-20T10:45', c12: '2026-12-24T11:30', c03: '2026-12-22T18:00', c09: '2026-12-18T18:00', c24: '2026-12-18T18:00', c21: '2026-12-19T18:00' };
+export const readAt = (x: Clip): string => READ_AT[x.id] ?? (x.source === 'manual' ? '2026-12-21T13:20' : '2026-12-24T06:00');
+/** The latest reading in a campaign, for its totals. */
+export const LAST_READ = '2026-12-24T11:30';
+/** «24 ديسمبر 11:30» */
+export function formatStamp(iso: string, lang: 'ar' | 'en'): string { return `${formatDay(iso.slice(0, 10), lang)} ${iso.slice(11, 16)}`; }
 
 /** Months are Gregorian in both languages (design system). */
 export function formatDay(iso: string, lang: 'ar' | 'en', withYear = false): string {
@@ -244,3 +255,17 @@ export function timecode(s: number): string {
   const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = Math.floor(s % 60);
   return `${h ? `${h}:` : ''}${String(m).padStart(h ? 2 : 1, '0')}:${String(x).padStart(2, '0')}`;
 }
+
+/**
+ * Duha Coffee's other campaigns: one the agency is reading, one unfinished request, one settled.
+ * The client's screens and the agency's screens list the same ones.
+ */
+const duhaBase = { client: { ar: 'قهوة الضحى', en: 'Duha Coffee' }, category: 'food', model: 'cpm', rate: 500, fixed: 0, minViews: 5000, clipCap: 100000, spent: 0, reserved: 0, views: 0, accepted: 0, submitted: 0, clippers: 0, brief: { ar: '', en: '' }, must: [], never: [], clipLength: { ar: '', en: '' } } as const;
+export const duhaMore: Campaign[] = [
+  { ...duhaBase, must: [], never: [], id: 'eid', name: { ar: 'هدايا العيد', en: 'Eid gifts' }, media: 'p05', status: 'review', budget: 400000, platforms: ['instagram', 'tiktok'], startsAt: '2027-02-20', endsAt: '2027-03-15' },
+  { ...duhaBase, must: [], never: [], id: 'winter', name: { ar: 'قائمة الشتاء', en: 'Winter menu' }, media: 'coffee', status: 'draft', budget: 300000, platforms: ['instagram'], startsAt: '2027-01-10', endsAt: '2027-02-10' },
+  { ...duhaBase, must: [], never: [], id: 'khobar', name: { ar: 'افتتاح فرع الخبر', en: 'Khobar branch opening' }, media: 'p06', status: 'settled', budget: 250000, spent: 248000, views: 496000, accepted: 14, submitted: 19, clippers: 9, platforms: ['tiktok', 'instagram'], startsAt: '2026-10-01', endsAt: '2026-10-25' },
+];
+/** What is left of a settled campaign and still belongs to the client (BR-2.8). */
+export const DUHA_REFUNDABLE = 2000;
+export const DUHA_SINCE = '2026-09-20';

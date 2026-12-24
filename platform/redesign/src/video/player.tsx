@@ -118,8 +118,8 @@ export function PlaceholderTag({ className = '' }: { className?: string }) {
  * The full 9:16 player: tap to play or pause, sound, progress, and what sits on top of it.
  * `children` are laid over the picture (caption, handle, figures).
  */
-export function ClipPlayer({ media, label, active = false, className = '', rounded = 'rounded-card', children, controls = true, loop = true, eager = false, onPlayingChange }: {
-  media: FileKey; label: string; active?: boolean; className?: string; rounded?: string; children?: ReactNode; controls?: boolean; loop?: boolean; eager?: boolean; onPlayingChange?: (p: boolean) => void;
+export function ClipPlayer({ media, label, active = false, className = '', rounded = 'rounded-card', children, controls = true, loop = true, eager = false, soundClassName = 'end-2.5 top-2.5', onPlayingChange }: {
+  media: FileKey; label: string; active?: boolean; className?: string; rounded?: string; children?: ReactNode; controls?: boolean; loop?: boolean; eager?: boolean; /** Where the sound button sits, so it can stay off a burnt-in caption. */ soundClassName?: string; onPlayingChange?: (p: boolean) => void;
 }) {
   const { t } = useApp();
   const v = useClipVideo({ media, active, loop });
@@ -142,7 +142,7 @@ export function ClipPlayer({ media, label, active = false, className = '', round
       </button>
       {failed && <p className="absolute inset-x-3 top-1/2 z-20 mt-10 rounded-control bg-ink/80 p-2 text-center text-micro">{t('تعذّر تشغيل المقطع. أعد المحاولة أو افتحه على المنصة.', 'This clip could not play. Try again, or open it on the platform.')}</p>}
       <div className="pointer-events-none absolute inset-0 z-20 [&_a]:pointer-events-auto [&_button]:pointer-events-auto">{children}</div>
-      {controls && <SoundButton className="absolute end-2.5 top-2.5 z-30" />}
+      {controls && <SoundButton className={cx('absolute z-30', soundClassName)} />}
       <span dir="ltr" className="absolute inset-x-0 bottom-0 z-30 h-1 bg-surface/25"><span ref={bar} className="block h-full origin-left scale-x-0 bg-surface" /></span>
     </div>
   );

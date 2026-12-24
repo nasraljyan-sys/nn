@@ -100,11 +100,10 @@ const request = (id: string, handle: string, step: 'approve' | 'pay', hours: num
 export const openWithdrawals = [
   request('W-116', '@sami.demo', 'approve', 44, ['c19']),
   request('W-117', '@majed.demo', 'approve', 19, ['c21', 'c03']),
-  request('W-118', '@noura.demo', 'approve', 6, ['c22']),
-  request('W-114', '@rayan.demo', 'pay', 41, ['c01']),
+  request('W-118', '@noura.demo', 'pay', 6, ['c22']),
   request('W-115', '@layan.demo', 'pay', 28, ['c02']),
 ];
-const paidClips: Record<string, string[]> = { '@majed.demo': ['c09', 'c24'], '@noura.demo': ['c05', 'c10'], '@rayan.demo': ['c04', 'c08'], '@layan.demo': ['c07', 'c17'], '@sami.demo': ['c06'] };
+const paidClips: Record<string, string[]> = { '@majed.demo': ['c09', 'c24'], '@noura.demo': ['c05', 'c10'], '@rayan.demo': ['c04'], '@layan.demo': ['c07', 'c17'], '@sami.demo': ['c06'] };
 
 /* ── Clippers ────────────────────────────────────────────────────────────── */
 export type ClipperStatus = 'approved' | 'suspended' | 'applied';
