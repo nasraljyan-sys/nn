@@ -9,13 +9,16 @@
 - **كل المبالغ محاكاة، والنظام غير منشور، ولا ربط حقيقياً بأي منصة أو مزود دفع.**
 - **قرارات مؤقتة تنتظر مراجعتك:** القسم ٦. **أسئلة مفتوحة:** القسم ٨، وأقربها أثراً: هل يجوز أن يكون الشخص نفسه عضواً في فريق عميل وكليبراً؟
 
-## Redesign (separate branch, waits for the owner's visual approval)
+## Redesign (separate branch; phases 3 and 4 in progress)
 
-- **Branch:** `claude/project-thread-dpvw8h`, from the stable `5bcbf66`. The stable branch, `platform/app/`, the database and the old website are untouched. Every commit message on it starts with `[CF-Pages-Skip]`, because Cloudflare Pages otherwise publishes a public copy of any pushed branch.
-- **Done:** phase 1 (audit) and phase 2 (interactive preview): homepage, advertiser, clipper, admin and campaign page, Arabic and English, desktop and phone. Code: `platform/redesign/` (its own README). Notes: `docs/redesign/AUDIT-AND-APPROACH.md`.
-- **Not started, on purpose:** phases 3 and 4 (moving the design into `platform/app/`). They need the owner's approval of the preview first.
-- **Waits for the owner:** approval or changes to the preview; the motion exception to `DESIGN-SYSTEM.md` §5; the final name (لقطة or Clip Mode); real approved clips; `docs/redesign/BACKEND-PROPOSAL.md` (nothing in it is built).
-- **Next step once approved:** move the shared parts first (type scale, buttons, tables, charts, player) into `platform/components/`, then one area at a time in this order: homepage, clipper, advertiser, admin, campaign page. Each keeps its existing commands and permissions and passes `npm run verify`.
+- **Approval:** on 25 December 2026 (Riyadh) the owner approved the preview, except its homepage: that one is to follow the homepage of clippingculture.com. Reading chosen and told to the owner: the same layout, order and flow, with our own colours, fonts, words and clips. The approval covers building; it does not cover merging into the stable branch or publishing.
+- **Branch:** `claude/project-thread-dpvw8h`, from the stable `5bcbf66`. The stable branch, the database and the old website are untouched. Every commit message on it starts with `[CF-Pages-Skip]`, because Cloudflare Pages otherwise publishes a public copy of any pushed branch.
+- **Done in `platform/`:** shared parts; the new homepage (`components/home/`); header and footer; the public pages, with a new `/example-campaign`; sign-in and sign-up; public and sign-in pages send the browser only their own texts (`lib/i18n/client-sections.ts`).
+- **In progress:** the clipper, advertiser and admin dashboards (page by page, same commands, permissions and figures; each checked by a second reader).
+- **Then:** the same trimming of texts for the dashboards; new pictures of the dashboards on the homepage, taken from the real screens; the full test gates; speed measurements; the before-and-after report in `docs/redesign/`.
+- **Provisional:** the name لقطة / Laqta is used in the platform, since the brief uses it; one text key changes it back. Booking a call is stored as a contact message (no calendar behind it), with working hours chosen for now: Sunday to Thursday, not the same day, up to three months ahead.
+- **Waits for the owner:** `docs/redesign/BACKEND-PROPOSAL.md` (nothing in it is built), real approved clips, the final name.
+- **Preview package:** `platform/redesign/` (its own README) holds the approved preview and is not part of the application.
 
 ## 1. Where the project stands
 

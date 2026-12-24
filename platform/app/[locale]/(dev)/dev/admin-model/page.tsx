@@ -10,13 +10,12 @@ import { DemoChip, SimulatedChip } from '@/components/ui/chips';
 import { ClipColumns } from '@/components/ui/clip-columns';
 import { ClipThumb } from '@/components/ui/clip-thumb';
 import { DataTable } from '@/components/ui/data-table';
-import { LanguageSwitch } from '@/components/ui/language-switch';
 import { SourcedNumber } from '@/components/ui/sourced-number';
 import { Stage } from '@/components/ui/stage';
 import { StatusChip } from '@/components/ui/status-chip';
 import { Link } from '@/lib/i18n/navigation';
 import { DemoReviewActions } from '@/components/dev/review-actions';
-import { PageHeader, PanelFrame, PanelNavList } from '@/components/panel/panel-shell';
+import { PageHeader, PanelFrame } from '@/components/panel/panel-shell';
 
 /**
  * The model of the agency's dashboard, shown to the owner before the real one is built

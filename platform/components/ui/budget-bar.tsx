@@ -38,13 +38,14 @@ export function BudgetBar({
   ];
   return (
     <div className="flex min-w-0 flex-col gap-3">
-      {/* Drawn as SVG so the widths are attributes, not styles. It fills from the start side. */}
+      {/* Drawn as SVG so the widths are attributes, not styles, and so that a printer keeps the empty part. It fills from the start side. */}
       <svg
         aria-hidden="true"
         viewBox="0 0 100 10"
         preserveAspectRatio="none"
-        className={`block h-2.5 w-full rounded-full rtl:-scale-x-100 ${onStage ? 'bg-surface/20' : 'bg-line'}`}
+        className="block h-2.5 w-full rounded-full rtl:-scale-x-100"
       >
+        <rect width="100" height="10" className={onStage ? 'fill-surface/20' : 'fill-line'} />
         <rect x="0" y="0" height="10" width={spentShare} className={onStage ? 'fill-surface' : 'fill-blue-600'} />
         <rect x={spentShare} y="0" height="10" width={reservedShare} className="fill-blue-300" />
       </svg>

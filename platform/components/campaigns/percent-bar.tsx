@@ -27,7 +27,7 @@ export function PercentBar({
   tone?: 'on-surface' | 'on-stage';
 }) {
   const onStage = tone === 'on-stage';
-  const quiet = onStage ? 'text-muted' : 'text-muted';
+  const quiet = onStage ? 'text-blue-on' : 'text-muted';
   const value = percent === null || !Number.isFinite(percent) ? null : Math.min(100, Math.max(0, percent));
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
