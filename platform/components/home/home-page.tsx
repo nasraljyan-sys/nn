@@ -18,7 +18,7 @@ import { Guides } from './guides';
 import { Hero, Reel } from './hero';
 import { Icon } from './icons';
 import { cx } from './kit';
-import { scrollToId, scrollToY, useReveal, useSmoothScroll } from './motion';
+import { scrollToId, scrollToY, useLaterSections, useReveal, useSmoothScroll } from './motion';
 import { Pricing } from './pricing';
 import { Problem } from './problem';
 import { Process } from './process';
@@ -32,10 +32,11 @@ import { ViewerProvider } from './viewer';
  * scrolling live here only, and only for visitors who have not asked for less motion.
  */
 export function HomePage() {
-  const { motion, lang } = useApp();
+  const { motion } = useApp();
   const root = useRef<HTMLDivElement>(null);
   useSmoothScroll(motion);
-  useReveal(root, motion, [lang]);
+  useLaterSections(root);
+  useReveal(root, motion);
 
   // Arriving at a section: once more after the page has woken up, when some parts change height.
   useEffect(() => {

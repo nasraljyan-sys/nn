@@ -3,7 +3,6 @@
 import { EXAMPLE, useApp, useMedia } from './app';
 import { Icon } from './icons';
 import { Head, Section, TextLink, TileLink } from './base';
-import { ScrollTrigger } from './motion';
 
 /** The advertisers' questions, answered from the platform's own texts and rules. Open on wide screens, folding on phones. */
 export function Faq() {
@@ -47,7 +46,7 @@ export function Faq() {
             <ul className="border-y border-line">
               {items.map((x, i) => (
                 <li key={x.q} className="border-line not-first:border-t">
-                  <details open={i === 0} onToggle={() => ScrollTrigger.refresh()} className="group">
+                  <details open={i === 0} className="group">
                     <summary className="flex min-h-14 list-none items-center justify-between gap-4 py-3.5 [&::-webkit-details-marker]:hidden">
                       <h3 className="font-display text-[19px] leading-[1.35] font-bold">{x.q}</h3>
                       <Icon name="plus" size={20} strokeWidth={2} className="text-blue-600 transition-transform duration-200 group-open:rotate-45" />

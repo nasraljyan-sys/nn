@@ -38,7 +38,7 @@ export function Head({ id, badge, title, sub, action, align = 'center', classNam
 /** A homepage section: white ground, generous air, named by its own heading. `children` gets the heading's id. */
 export function Section({ id, children, className = '', label }: { id?: string; children: ReactNode | ((heading: string) => ReactNode); className?: string; label?: string }) {
   const h = useId();
-  return <section id={id} {...(label ? { 'aria-label': label } : { 'aria-labelledby': h })} className={cx('bg-surface py-14 outline-none md:py-20 lg:py-[100px]', className)}>{typeof children === 'function' ? children(h) : children}</section>;
+  return <section id={id} {...(label ? { 'aria-label': label } : { 'aria-labelledby': h })} className={cx('later bg-surface py-14 outline-none md:py-20 lg:py-[100px]', className)}>{typeof children === 'function' ? children(h) : children}</section>;
 }
 
 export { phoneWide, TextLink, TileButton, TileLink } from '@/components/ui/tile';

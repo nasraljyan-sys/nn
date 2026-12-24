@@ -324,3 +324,9 @@
     box-shadow: 0 1px 6px rgb(12 20 48 / 0.35);
   }
 }
+
+/* A section far down a long page: laid out when it comes near, or when the page is idle (components/home/motion.ts). */
+.later {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}

@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { notFound } from 'next/navigation';
-import { hasLocale, NextIntlClientProvider } from 'next-intl';
+import { hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { isProduction } from '@/lib/env';
+import { preloadFonts } from '@/lib/fonts';
 import { directionOf, routing } from '@/lib/i18n/routing';
+import { ClientTexts } from '@/components/ui/client-texts';
 import { EnvBanner } from '@/components/ui/env-banner';
 import { ToastProvider } from '@/components/ui/toast';
 
@@ -39,6 +41,7 @@ export default async function LocaleLayout({
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  preloadFonts(locale);
   const t = await getTranslations('common');
 
   return (
@@ -51,9 +54,9 @@ export default async function LocaleLayout({
           {t('skipToContent')}
         </a>
         <EnvBanner />
-        <NextIntlClientProvider>
+        <ClientTexts area="root">
           <ToastProvider closeLabel={t('close')}>{children}</ToastProvider>
-        </NextIntlClientProvider>
+        </ClientTexts>
       </body>
     </html>
   );

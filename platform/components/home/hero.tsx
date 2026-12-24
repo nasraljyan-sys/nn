@@ -34,7 +34,7 @@ export function Hero() {
     <section ref={setRoot} aria-labelledby="hero-title" className="bg-surface pt-[104px] pb-10 md:pt-[124px] md:pb-12">
       <div className="shell grid justify-items-center text-center">
         <p data-in className="flex items-center gap-3 text-[14px] md:text-[15px]">
-          <span aria-hidden="true" className="flex">{(['p01', 'coffee', 'football'] as const).map((k, i) => <img key={k} src={poster(k)} alt="" width={36} height={36} className={cx('size-9 rounded-full object-cover object-[50%_28%] ring-3 ring-surface', i > 0 && '-ms-2.5')} />)}</span>
+          <span aria-hidden="true" className="flex">{(['p01', 'coffee', 'football'] as const).map((k, i) => <img key={k} src={`/media/face-${k}.jpg`} alt="" width={36} height={36} className={cx('size-9 rounded-full object-cover ring-3 ring-surface', i > 0 && '-ms-2.5')} />)}</span>
           <span className="text-muted">{t('hero.pay')}<strong className="font-semibold text-ink">{t('hero.verifiedViews')}</strong>{t('hero.notPromises')}</span>
         </p>
         <h1 id="hero-title" data-in className="h-hero mt-5 max-w-[15em]">{t('hero.turnLongContent')} <br className="max-sm:hidden" />{t('hero.into')}<Stroke>{t('hero.verified')}</Stroke>{t('hero.views')}</h1>
@@ -70,7 +70,7 @@ export function Reel() {
         {view === 'reel' && <source media={PHONE} srcSet={poster('reel-phone')} />}
         <img src={poster(view === 'wide' ? 'wide' : 'reel')} alt="" className="absolute inset-0 size-full object-cover" />
       </picture>
-      <video key={media} {...v.props} aria-label={t('hero.shortClipsComingOutOne')} className="absolute inset-0 size-full object-cover" />
+      <video key={media} {...v.props} poster={undefined} aria-label={t('hero.shortClipsComingOutOne')} className="absolute inset-0 size-full object-cover" />
 
       {/* What we cut. Real client or press logos can stand here once there are any. */}
       <div className="absolute start-0 top-0 h-(--strip) w-[82%] bg-surface text-ink [clip-path:polygon(0_0,100%_0,calc(100%-var(--cut))_100%,0_100%)] md:w-[58%] rtl:[clip-path:polygon(0_0,100%_0,100%_100%,var(--cut)_100%)]">
@@ -94,7 +94,7 @@ export function Reel() {
       </div>
 
       <button type="button" aria-haspopup="dialog" onClick={() => setHow(true)} className="group absolute end-4 bottom-[calc(var(--strip)+14px)] grid w-[196px] overflow-hidden rounded-card bg-ink text-start shadow-float ring-1 ring-surface/20 md:end-[clamp(20px,3.4vw,40px)] md:bottom-[calc(var(--strip)+24px)] md:w-[260px]">
-        <span className="relative block h-[72px] overflow-hidden md:h-[104px]"><img src={poster('wide')} alt="" loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-105" /></span>
+        <span className="relative block h-[72px] overflow-hidden md:h-[104px]"><img src="/media/wide-s.jpg" alt="" loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-105" /></span>
         <span className="absolute start-1/2 top-[72px] grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-blue-600 transition-transform duration-200 group-hover:scale-110 md:top-[104px] md:size-12 rtl:translate-x-1/2"><Icon name="play" size={20} /></span>
         <span className="grid gap-0.5 px-4 pt-7 pb-3"><span className="text-[15px] leading-6 font-semibold">{t('hero.howDoesLaqtaWork')}</span><span className="text-micro text-blue-300">{t('hero.sixStepsUnderMinute')}</span></span>
       </button>
