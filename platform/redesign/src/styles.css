@@ -25,6 +25,9 @@
   --radius-card: 14px;
   --radius-stage: 20px;
 
+  --text-body: 16px;
+  --text-body--line-height: 1.75;
+  --text-label--line-height: 1.4;
   --text-micro: 12px;
   --text-micro--line-height: 1.45;
   --text-small: 14px;
@@ -54,6 +57,12 @@
 /* A figure: Zain, tabular, always left to right. Pair with a text-size class. */
 @utility fig { font-family: var(--font-display); font-weight: 800; font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; line-height: 1.1; }
 
+/* Homepage: calm, centred headings one step lighter than the dashboards' own. */
+@utility h-hero { font-family: var(--font-display); font-weight: 800; font-size: clamp(min(11.4vw, 46px), 5.7vw, 84px); line-height: 1.06; text-wrap: balance; }
+@utility h-sec { font-family: var(--font-display); font-weight: 700; font-size: clamp(28px, 3.7vw, 53px); line-height: 1.16; text-wrap: balance; }
+@utility h-item { font-family: var(--font-display); font-weight: 700; font-size: clamp(20px, 1.7vw, 24px); line-height: 1.28; text-wrap: balance; }
+@utility lead { font-size: clamp(15px, 1.25vw, 17px); line-height: 1.75; color: var(--color-muted); text-wrap: pretty; }
+
 @utility no-scrollbar { scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
 @utility shell { width: 100%; max-width: 1360px; margin-inline: auto; padding-inline: clamp(16px, 3.4vw, 40px); }
 @utility tap { min-height: 44px; min-width: 44px; }
@@ -75,3 +84,11 @@
 }
 :root { --bar-origin: left; }
 [dir='rtl'] { --bar-origin: right; }
+
+/* Homepage details */
+.dash-flow { stroke-dasharray: 5 6; }
+@keyframes dash-flow { to { stroke-dashoffset: -22; } }
+@keyframes drift { to { transform: translateX(var(--drift, -50%)); } }
+[data-motion='full'] .dash-flow { animation: dash-flow 1.1s linear infinite; }
+[data-motion='full'] .drift { animation: drift var(--drift-time, 40s) linear infinite; }
+[data-motion='full'] .drift:hover, [data-motion='full'] .drift:focus-within { animation-play-state: paused; }

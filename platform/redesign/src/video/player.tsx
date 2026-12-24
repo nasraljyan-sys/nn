@@ -5,7 +5,7 @@ import { Icon } from '@/ui/icons';
 import { cx } from '@/ui/kit';
 
 /** Files live in public/media: <key>.mp4 (muted by default, sound on request) and <key>.jpg. */
-export type FileKey = MediaKey | 'wide' | 'wideraw';
+export type FileKey = MediaKey | 'wide' | 'wideraw' | 'reel' | 'reel-phone';
 export const poster = (k: FileKey) => `./media/${k}.jpg`;
 export const file = (k: FileKey) => `./media/${k}.mp4`;
 
@@ -21,12 +21,12 @@ export type PlayState = 'idle' | 'playing' | 'paused' | 'blocked' | 'error';
 /**
  * Plays one approved video file.
  * - Only one player on the page runs at a time.
- * - `active` asks for muted autoplay while at least half of the player is on screen; it pauses
+ * - `active` asks for muted autoplay while at least half of the player (or the given `share`) is on screen; it pauses
  *   on leaving. Under calm or reduced motion nothing starts by itself.
  * - The file is not requested before it is needed. If the browser refuses autoplay, or the file
  *   fails, the poster stays and a clear button takes over.
  */
-export function useClipVideo({ media, active = false, loop = true, onEnded }: { media: FileKey; active?: boolean; loop?: boolean; onEnded?: () => void }) {
+export function useClipVideo({ media, active = false, loop = true, share = 0.5, onEnded }: { media: FileKey; active?: boolean; loop?: boolean; /** How much of it must be on screen to play. */ share?: number; onEnded?: () => void }) {
   const { motion } = useApp();
   const id = useId();
   const ref = useRef<HTMLVideoElement>(null);
@@ -45,10 +45,10 @@ export function useClipVideo({ media, active = false, loop = true, onEnded }: { 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => { const seen = !!e && e.intersectionRatio >= 0.5; setInView(seen); if (!seen) setYielded(false); }, { threshold: [0, 0.5, 0.75] });
+    const io = new IntersectionObserver(([e]) => { const seen = !!e && e.isIntersecting && e.intersectionRatio >= share; setInView(seen); if (!seen) setYielded(false); }, { threshold: [0, share, 0.75] });
     io.observe(el);
     return () => io.disconnect();
-  }, []);
+  }, [share]);
   useEffect(() => { if (!active) { setHeld(false); setWanted(false); setYielded(false); } }, [active]);
   useEffect(() => {
     const inside = !!ref.current?.closest('[role="dialog"]');
@@ -111,7 +111,7 @@ export function SoundButton({ className = '', size = 18 }: { className?: string;
 /** «مقطع تجريبي»: placeholder clips are never presented as published work. */
 export function PlaceholderTag({ className = '' }: { className?: string }) {
   const { t } = useApp();
-  return <span className={cx('inline-flex items-center rounded-chip bg-ink/70 px-1.5 py-1 text-[11px] font-semibold leading-none text-surface backdrop-blur-sm', className)}>{t('مقطع تجريبي', 'Placeholder clip')}</span>;
+  return <span className={cx('inline-flex items-center rounded-chip bg-ink/70 px-1.5 py-1 text-micro font-semibold leading-none text-surface backdrop-blur-sm', className)}>{t('مقطع تجريبي', 'Placeholder clip')}</span>;
 }
 
 /**

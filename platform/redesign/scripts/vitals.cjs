@@ -1,7 +1,7 @@
 // Measures LCP, CLS and the slowest interaction on the built preview in a throttled phone-size Chromium (4x CPU, 10 Mbps, 40 ms). A lab reading, not field data.
 const { chromium } = require('playwright');
 const base = process.env.BASE || 'http://127.0.0.1:4401/frame.html';
-const list = (process.argv[2] || 'home,advertiser,clipper,admin,campaign').split(','), clicks = { home: ['#clips button[aria-label="المقطع التالي"]', '#calculator [role=group] button:nth-child(2)', '#campaigns li:nth-child(2) h3 button', '#faq li:nth-child(3) h3 button'] };
+const list = (process.argv[2] || 'home,advertiser,clipper,admin,campaign').split(','), clicks = { home: ['#clips button[aria-label="المقطع التالي"]', '#process ol button >> nth=2', '#faq summary >> nth=2', '#pricing button >> nth=0'] };
 (async () => { const b = await chromium.launch();
   for (const mobile of [true, false]) for (const h of list) {
     const ctx = await b.newContext(mobile ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { viewport: { width: 1440, height: 900 } }); const p = await ctx.newPage(); const c = await ctx.newCDPSession(p);

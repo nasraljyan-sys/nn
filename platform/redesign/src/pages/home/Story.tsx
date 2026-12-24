@@ -1,11 +1,11 @@
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from '@/app/state';
 import { campaign, clip, episode, PLATFORM, timecode } from '@/data/demo';
 import { formatAmount, formatCount, rewardFor } from '@/data/rules';
 import { Icon, PlatformIcon } from '@/ui/icons';
 import { cx, DemoTag, Tag } from '@/ui/kit';
 import { ClipPlayer, poster } from '@/video/player';
-import { gsap, ScrollTrigger, scrollToY, useGSAP } from './motion';
+import { gsap, useGSAP } from './motion';
 
 type Box = { x: number; y: number; w: number; h: number };
 const crop = (cx: number, y: number, h: number): Box => ({ w: (h * 9) / 16, h, x: cx - (h * 9) / 32, y });
@@ -25,13 +25,15 @@ const PHONE: typeof WIDE = {
   colW: 112, inY: 112, postY: 66, barMax: 236, small: 0.72, calcW: 236, calcBottom: 0,
 };
 
+/** The journey of an episode in six pictures. Plays by itself under full motion; every step can also be picked. */
 export function Story() {
   const { t, p, lang, dir, motion } = useApp();
   const section = useRef<HTMLElement>(null);
   const holder = useRef<HTMLDivElement>(null);
   const board = useRef<HTMLDivElement>(null);
   const tl = useRef<gsap.core.Timeline | null>(null);
-  const st = useRef<ScrollTrigger | null>(null);
+  const run = useRef<gsap.core.Tween | null>(null);
+  const [auto, setAuto] = useState(true);
   const [step, setStep] = useState(0);
   const now = useRef(0);
   const [scale, setScale] = useState(1);
@@ -104,56 +106,51 @@ export function Story() {
     rest(5);
     tl.current = T;
 
-    if (!full) { T.time(T.labels[`s${now.current}`]!); st.current = null; return; }
-    let placed = false;
-    let play: gsap.core.Tween | undefined;
-    const pick = (self: ScrollTrigger) => {
-      const i = Math.min(5, Math.floor(self.progress * 6));
-      if (placed && i === now.current) return;
-      const to = T.labels[`s${i}`]!;
-      // One step takes its own time. A long jump, either way, is played faster instead of being cut.
-      if (placed) play = T.tweenTo(to, { duration: Math.min(1.1, Math.abs(to - T.time())), overwrite: true });
-      else T.time(to);
-      placed = true;
-      now.current = i;
-      setStep(i);
-    };
-    st.current = ScrollTrigger.create({ trigger: section.current, start: 'top top', end: 'bottom bottom', onUpdate: pick, onRefresh: pick });
-    document.fonts.ready.then(() => ScrollTrigger.refresh());
-    return () => { play?.kill(); };
+    T.time(T.labels[`s${now.current}`]!);
+    return () => { run.current?.kill(); };
   }, { scope: section, dependencies: [full, lang, phone], revertOnUpdate: true });
 
-  const goTo = (i: number) => {
-    const T = tl.current, s = st.current;
+  const show = useCallback((i: number) => {
+    const T = tl.current;
     if (!T) return;
-    if (s) scrollToY(s.start + ((s.end - s.start) * (i ? i + 0.5 : 0)) / 6 + 2, motion);
-    else { T.time(T.labels[`s${i}`]!); now.current = i; setStep(i); }
-  };
+    now.current = i;
+    setStep(i);
+    const to = T.labels[`s${i}`]!;
+    run.current?.kill();
+    // One step takes its own time. A long jump, either way, is played faster instead of being cut.
+    if (full) run.current = T.tweenTo(to, { duration: Math.min(1.1, Math.abs(to - T.time())) });
+    else T.time(to);
+  }, [full]);
+  const goTo = (i: number) => { setAuto(false); show(i); };
+  useEffect(() => {
+    if (!full || !auto) return;
+    const id = setTimeout(() => { if (step < 5) show(step + 1); else setAuto(false); }, step ? 4600 : 2600);
+    return () => clearTimeout(id);
+  }, [full, auto, step, show]);
 
   return (
-    <section id="story" data-tone="ink" ref={section} aria-label={t('رحلة الحلقة من التسليم إلى المكافأة', 'The journey of an episode, from hand-over to reward')} className={cx('on-dark relative bg-ink text-surface', full && 'h-[430vh] lg:h-[520vh]')}>
-      <div className={cx('overflow-hidden', full ? 'sticky top-(--bar) h-[calc(100svh-var(--bar))]' : 'py-16')}>
-        <div className="shell grid h-full grid-cols-[minmax(0,1fr)] content-center gap-x-[5vw] gap-y-5 pt-[72px] pb-5 lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)] lg:items-center lg:pt-16">
-          <div className="order-2 lg:order-1">
-            <div className="mb-7 hidden flex-wrap items-center gap-x-4 gap-y-2 lg:flex"><h2 className="d-1">{t('رحلة الحلقة', 'The journey of an episode')}</h2><DemoTag className="text-blue-300" /></div>
-            <ol className="relative grid max-lg:min-h-[132px] lg:gap-0.5">
+    <section ref={section} aria-label={t('رحلة الحلقة من التسليم إلى المكافأة', 'The journey of an episode, from hand-over to reward')} className="on-dark relative overflow-hidden bg-ink text-surface">
+      <div>
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-4 p-4 md:grid-cols-[minmax(0,290px)_minmax(0,1fr)] md:items-center md:p-6">
+          <div className="order-2 md:order-1">
+            <DemoTag className="mb-4 text-blue-300 max-md:hidden" />
+            <ol className="relative grid max-md:min-h-[132px]">
               {steps.map((s, i) => (
-                <li key={i} className={cx('relative', i !== step && 'max-lg:hidden')}>
+                <li key={i} className={cx('relative', i !== step && 'max-md:hidden')}>
                   <button type="button" onClick={() => goTo(i)} aria-current={i === step ? 'step' : undefined} className="grid w-full grid-cols-[34px_1fr] items-start gap-x-3 rounded-control py-1.5 text-start">
                     <span className={cx('fig mt-0.5 grid size-8 place-items-center rounded-chip text-[16px] transition-colors duration-300', i === step ? 'bg-blue-600 text-surface' : i < step ? 'bg-surface/14 text-surface' : 'text-blue-300 ring-1 ring-inset ring-surface/20')}>{i + 1}</span>
                     <span className="min-w-0">
-                      <span className={cx('block font-display font-extrabold transition-[color,opacity] duration-300 text-[21px] leading-9 lg:text-[22px]', i === step ? 'text-surface' : 'text-blue-300 hover:text-surface')}>{s.title}</span>
+                      <span className={cx('block font-display font-extrabold transition-[color,opacity] duration-300 text-[20px] leading-9', i === step ? 'text-surface' : 'text-blue-300 hover:text-surface')}>{s.title}</span>
                       <span className={cx('grid transition-[grid-template-rows,opacity] duration-400 ease-out-soft', i === step ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0')}><span className="overflow-hidden text-[15.5px] leading-7 text-blue-on">{s.body}</span></span>
                     </span>
                   </button>
                 </li>
               ))}
             </ol>
-            <div className="mt-2 flex items-center gap-1.5 lg:hidden">{steps.map((s, i) => <button key={i} type="button" onClick={() => goTo(i)} aria-label={s.title} aria-current={i === step ? 'step' : undefined} className="grid h-7 flex-1 place-items-center"><span className={cx('h-1 w-full rounded-full transition-colors', i <= step ? 'bg-surface' : 'bg-surface/22')} /></button>)}<DemoTag className="ms-1.5 text-blue-300" /></div>
+            <div className="mt-2 flex items-center gap-1.5 md:hidden">{steps.map((s, i) => <button key={i} type="button" onClick={() => goTo(i)} aria-label={s.title} aria-current={i === step ? 'step' : undefined} className="grid h-7 flex-1 place-items-center"><span className={cx('h-1 w-full rounded-full transition-colors', i <= step ? 'bg-surface' : 'bg-surface/22')} /></button>)}<DemoTag className="ms-1.5 text-blue-300" /></div>
           </div>
 
-          <div ref={holder} className="order-1 grid h-[min(56svh,440px)] place-items-center sm:h-[min(52svh,520px)] lg:order-2 lg:h-[min(72svh,660px)]">
-            <h2 className="sr-only lg:hidden">{t('رحلة الحلقة', 'The journey of an episode')}</h2>
+          <div ref={holder} className="order-1 grid h-[min(50svh,440px)] place-items-center md:order-2 md:h-[min(66svh,470px)]">
             <div dir="ltr" style={{ width: BW * scale, height: BH * scale }}>
               <div ref={board} className="relative origin-top-left" style={{ width: BW, height: BH, transform: `scale(${scale})` }}>
                 <div data-ep className="absolute" style={{ left: EP.x, top: EP.y, width: EP.w, height: EP.h }}>

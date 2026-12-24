@@ -130,8 +130,8 @@ function Tile({ x, list, best }: { x: Clip; list: string[]; best: boolean }) {
           {ok ? <span><Count v={x.views} className="text-[15px] md:text-[17px]" /><span className="sr-only">{t(' مشاهدة معتمدة', ' approved views')}</span></span> : <ClipStatusBadge s={x.status} />}
           {opinion && <OpinionMark v={opinion.v} className="shrink-0 max-md:[&]:hidden" />}
         </p>
-        {ok ? <p className="flex items-center gap-1 text-[11px] text-muted md:text-micro"><Icon name={x.source === 'manual' ? 'edit' : 'link'} size={12} /><span className="sr-only">{x.source === 'manual' ? t('إدخال يدوي بإثبات، ', 'Entered by hand, with proof, ') : t('قراءة من المنصة، ', 'Read from the platform, ')}</span>{formatStamp(readAt(x), lang)}</p>
-          : <p className="text-[11px] leading-snug text-muted md:text-micro">{x.status === 'rejected' ? t('لا تُحتسب مشاهداته', 'Its views are not counted') : t('تظهر المشاهدات بعد اعتمادها', 'Views appear once approved')}</p>}
+        {ok ? <p className="flex items-center gap-1 text-micro text-muted"><Icon name={x.source === 'manual' ? 'edit' : 'link'} size={12} /><span className="sr-only">{x.source === 'manual' ? t('إدخال يدوي بإثبات، ', 'Entered by hand, with proof, ') : t('قراءة من المنصة، ', 'Read from the platform, ')}</span>{formatStamp(readAt(x), lang)}</p>
+          : <p className="text-micro leading-snug text-muted">{x.status === 'rejected' ? t('لا تُحتسب مشاهداته', 'Its views are not counted') : t('تظهر المشاهدات بعد اعتمادها', 'Views appear once approved')}</p>}
       </div>
     </li>
   );

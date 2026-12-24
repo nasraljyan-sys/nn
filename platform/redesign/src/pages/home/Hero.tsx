@@ -1,163 +1,109 @@
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { useApp } from '@/app/state';
-import { clip, episode, timecode, type Clip } from '@/data/demo';
-import { formatCount } from '@/data/rules';
-import { Icon, PlatformIcon } from '@/ui/icons';
-import { buttonClass, cx, DemoTag } from '@/ui/kit';
+import { Icon } from '@/ui/icons';
+import { cx, Dialog } from '@/ui/kit';
 import { poster, SoundButton, useClipVideo } from '@/video/player';
+import { phoneWide, TileLink } from './base';
 import { gsap, useGSAP } from './motion';
-import { JoinButton } from './Requests';
+import { Story } from './Story';
 
-interface Box { x: number; w: number; h: number; full: number }
-interface Layout { boxes: Box[]; H: number; W: number }
-const GAP = 10;
-
-/**
- * Column sizes. Height is always proportional to approved views. A clip taller than its 9:16
- * frame at the base width grows wider, so faces are never stretched; a shorter one stays partly
- * inside the timeline it was cut from.
- */
-export function solve(views: number[], W: number, H: number): Box[] {
-  const max = Math.max(...views);
-  const hs = views.map((v) => (v / max) * H);
-  const width = (u: number) => hs.map((h) => Math.max(u, (h * 9) / 16));
-  let lo = 40, hi = W;
-  for (let i = 0; i < 30; i++) { const u = (lo + hi) / 2; if (width(u).reduce((a, b) => a + b, 0) + GAP * (views.length - 1) > W) hi = u; else lo = u; }
-  const ws = width(lo);
-  let x = 0;
-  return ws.map((w, i) => { const b = { x, w, h: hs[i]!, full: Math.max(hs[i]!, (w * 16) / 9) }; x += w + GAP; return b; });
+/** One word carried by a drawn stroke. */
+function Stroke({ children }: { children: ReactNode }) {
+  return (
+    <span className="relative inline-block whitespace-nowrap">
+      {children}
+      <svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true" className="absolute inset-x-0 top-[96%] h-[0.13em] w-full overflow-visible"><path data-stroke d="M3 10.500C52 4 128 2.500 197 6.500" pathLength={1} fill="none" className="stroke-blue-600" strokeWidth="5" strokeLinecap="round" vectorEffect="non-scaling-stroke" /></svg>
+    </span>
+  );
 }
 
 export function Hero() {
-  const { t, dir, lang, motion, href } = useApp();
-  const root = useRef<HTMLElement>(null);
-  const text = useRef<HTMLDivElement>(null);
-  const field = useRef<HTMLDivElement>(null);
-  const [L, setL] = useState<Layout | null>(null);
-  const [n, setN] = useState(7);
-  const [active, setActive] = useState(6);
-  const [running, setRunning] = useState(true);
-  const all = useMemo(() => episode.cuts.map((c) => ({ ...c, clip: clip(c.clip) })), []);
-  const shown = all.slice(all.length - n);
-  const act = Math.min(active, n - 1);
-
-  useLayoutEffect(() => {
-    const measure = () => {
-      const f = field.current, tx = text.current;
-      if (!f || !tx) return;
-      const W = f.clientWidth, wide = matchMedia('(min-width: 64rem)').matches;
-      const count = wide ? (W > 1160 ? 7 : 5) : W > 560 ? 5 : 3;
-      const views = all.slice(all.length - count).map((c) => c.clip.views);
-      // Narrower than this and a column's number runs into its neighbour's.
-      const least = 74;
-      let H = wide ? Math.min(560, f.clientHeight - 96) : count === 5 ? 390 : 300;
-      const tr = tx.getBoundingClientRect(), room = f.getBoundingClientRect().bottom - tr.bottom - 46;
-      const fits = (h: number) => {
-        const boxes = solve(views, W, h), end = boxes[boxes.length - 1]!;
-        // Every column stays on the page, and those under the headline do not reach it.
-        return end.x + end.w <= W + 1 && boxes.every((b) => b.w >= least && (!wide || b.x > tr.width + 16 || b.h <= room));
-      };
-      while (H > 220 && !fits(H)) H -= 6;
-      setN(count);
-      setL({ boxes: solve(views, W, H), H, W });
-    };
-    measure();
-    document.fonts.ready.then(measure);
-    const ro = new ResizeObserver(measure);
-    if (field.current) ro.observe(field.current);
-    if (text.current) ro.observe(text.current);
-    return () => ro.disconnect();
-  }, [all, lang]);
-
-  const ready = !!L;
+  const { t, lang, motion, href } = useApp();
+  const [root, setRoot] = useState<HTMLElement | null>(null);
   useGSAP(() => {
-    if (!ready || motion !== 'full') return;
-    const tl = gsap.timeline({ defaults: { ease: 'power4.out' } });
-    tl.from('[data-word]', { yPercent: 105, duration: 0.85, stagger: 0.07 }, 0)
-      .from('[data-rise]', { yPercent: 118, duration: 1.05, stagger: 0.075, clearProps: 'transform' }, 0.12)
-      .from('[data-lead]', { y: 18, opacity: 0.01, duration: 0.6, stagger: 0.08, ease: 'power2.out', clearProps: 'all' }, 0.25)
-      .from('[data-tag]', { opacity: 0, y: 8, duration: 0.4, stagger: 0.075, clearProps: 'all' }, 0.75);
-  }, { scope: root, dependencies: [ready, motion, lang] });
-
-  const next = useCallback(() => setActive((a) => (Math.min(a, n - 1) - 1 + n) % n), [n]);
-  const words = (s: string) => s.split(' ').map((w, i) => <span key={i} className="inline-block overflow-clip pt-[.24em] -mt-[.24em] pb-[.2em] -mb-[.2em] me-[.24em] align-top"><span data-word className="inline-block">{w}</span></span>);
-  const cur = shown[act]!, box = L?.boxes[act];
-  const sign = dir === 'rtl' ? -1 : 1;
-
+    if (motion !== 'full' || !root) return;
+    gsap.timeline({ defaults: { ease: 'power3.out', duration: 0.7 } })
+      .from('[data-in]', { y: 22, stagger: 0.06, clearProps: 'transform' }, 0) // text stays readable from the first frame
+      .fromTo('[data-stroke]', { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.8, ease: 'power2.inOut' }, 0.35);
+  }, { scope: { current: root }, dependencies: [root, motion, lang], revertOnUpdate: true });
+  const facts = [t('سعر الألف مكتوب قبل البدء', 'The rate is written before you start'), t('المقطع المرفوض لا يُحسب عليك', 'Rejected clips cost you nothing'), t('المتبقي من ميزانيتك لك', 'What is left of your budget stays yours')];
   return (
-    <section ref={root} data-tone="blue" aria-label={t('من حلقة واحدة إلى كل شاشة', 'One episode, every screen')} className="on-dark relative flex flex-col overflow-x-clip bg-blue-600 text-surface lg:h-[calc(100svh-var(--bar))] lg:max-h-[980px] lg:min-h-[740px]">
-      <div className="shell relative flex flex-1 flex-col">
-        <div ref={text} className="relative z-10 max-w-[620px] pt-[104px] lg:max-w-[46%] lg:pt-[clamp(96px,13vh,136px)]">
-          <h1 className="d-hero" aria-label={t('من حلقة واحدة إلى كل شاشة', 'One episode. Every screen.')}>
-            <span aria-hidden="true" className="block">{words(t('من حلقة واحدة', 'One episode.'))}</span>
-            <span aria-hidden="true" className="block">{words(t('إلى كل شاشة', 'Every screen.'))}</span>
-          </h1>
-          <p data-lead className="mt-4 max-w-[33em] text-[17px] leading-[1.75] text-pretty text-blue-on md:text-[18px]">{t('كليبرز معتمدون يقصّون محتواك الطويل وينشرونه على حساباتهم. وأنت تدفع على المشاهدات الموثّقة فقط.', 'Approved clippers cut your long content and post it on their own accounts. You pay only for verified views.')}</p>
-          <div data-lead className="mt-6 flex flex-wrap gap-2.5">
-            <a href={href('advertiser', 'new')} className={buttonClass('white', 'lg')}>{t('ابدأ حملتك', 'Start a campaign')}<Icon name="arrow" size={19} /></a>
-            <JoinButton />
-          </div>
+    <section ref={setRoot} aria-labelledby="hero-title" className="bg-surface pt-[104px] pb-10 md:pt-[124px] md:pb-12">
+      <div className="shell grid justify-items-center text-center">
+        <p data-in className="flex items-center gap-3 text-[14px] md:text-[15px]">
+          <span aria-hidden="true" className="flex">{(['p01', 'coffee', 'football'] as const).map((k, i) => <img key={k} src={poster(k)} alt="" width={36} height={36} className={cx('size-9 rounded-full object-cover ring-3 ring-surface', i > 0 && '-ms-2.5')} style={{ objectPosition: '50% 28%' }} />)}</span>
+          <span className="text-muted">{t('تدفع على ', 'You pay for ')}<strong className="font-semibold text-ink">{t('المشاهدة الموثّقة', 'verified views')}</strong>{t('، لا على الوعد.', ', not for promises.')}</span>
+        </p>
+        <h1 id="hero-title" data-in className="h-hero mt-5 max-w-[15em]">{t('نحوّل محتواك الطويل', 'We turn long content')} <br className="max-sm:hidden" />{t('إلى مشاهدات ', 'into ')}<Stroke>{t('موثّقة', 'verified')}</Stroke>{t('', ' views')}</h1>
+        <p data-in className="mt-6 max-w-[56ch] text-[16px] leading-[1.8] text-muted text-pretty md:text-[18px]">{t('لقطة وكالة سعودية تقصّ حلقاتك وبثوثك إلى مقاطع قصيرة، وينشرها كليبرز معتمدون على تيك توك وريلز وشورتس. ندير الحملة من أولها إلى آخرها، ونحاسبك على المشاهدات التي اعتمدناها فقط.', 'Laqta is a Saudi agency that cuts your episodes and streams into short clips, posted by approved clippers on TikTok, Reels and Shorts. We run the campaign from start to finish, and you pay only for the views we approve.')}</p>
+        <div data-in className="mt-7 flex flex-wrap justify-center gap-3 max-sm:w-full max-sm:flex-col">
+          <TileLink href={href('advertiser', 'new')} className={phoneWide}>{t('ابدأ حملتك', 'Start a campaign')}</TileLink>
+          <TileLink v="outline" href={href('campaign')} className={phoneWide}>{t('شاهد حملة كاملة', 'See a full campaign')}</TileLink>
         </div>
-
-        <div ref={field} className="relative mt-12 h-[290px] sm:h-[430px] lg:absolute lg:inset-x-[clamp(16px,3.4vw,40px)] lg:bottom-0 lg:mt-0 lg:h-[calc(100%-68px)]">
-          <div className="absolute inset-0 [clip-path:inset(-400px_-60px_0_-60px)]" role="group" aria-label={t('مقاطع الحلقة. ارتفاع كل مقطع بقدر مشاهداته المعتمدة.', 'Clips from the episode. Each one stands as tall as its approved views.')}>
-            {L && shown.map((c, i) => {
-              const b = L.boxes[i]!;
-              const h = i === act ? b.full : b.h;
-              return <Column key={c.clip.id} c={c.clip} box={b} height={h} sign={sign} active={i === act} playing={running} onPick={() => setActive(i)} onDone={next} />;
-            })}
-          </div>
-        </div>
-      </div>
-
-      <div data-tone="ink" className="relative z-10 bg-ink">
-        <div className="shell relative py-3">
-          <div className="relative h-[58px] overflow-hidden rounded-chip">
-            <div aria-hidden="true" className="absolute inset-0 bg-[url('/media/strip.jpg')] bg-[length:auto_100%] bg-repeat-x opacity-35" style={{ backgroundImage: 'url(./media/strip.jpg)' }} />
-            {L && shown.map((c, i) => {
-              const b = L.boxes[i]!;
-              return (
-                <button key={c.clip.id} type="button" onClick={() => setActive(i)} aria-pressed={i === act} aria-label={t(`القصّة عند ${timecode(c.from)}`, `Cut at ${timecode(c.from)}`)}
-                  className={cx('absolute inset-y-0 start-0 overflow-hidden rounded-chip border-x-[5px] border-y-2 transition-[border-color,background-color] duration-300 -outline-offset-2', i === act ? 'border-surface' : 'border-blue-300/50 hover:border-blue-300')} style={{ width: b.w, transform: `translateX(${sign * b.x}px)` }}>
-                  <span aria-hidden="true" className={cx('absolute inset-0 bg-[length:auto_100%] transition-opacity duration-300', i === act ? 'opacity-100' : 'opacity-70')} style={{ backgroundImage: 'url(./media/strip.jpg)', backgroundPosition: `${i * 23}% 0` }} />
-                  <span className="fig absolute start-1 bottom-1 rounded-[4px] bg-ink/80 px-1 py-0.5 text-[11px]">{timecode(c.from)}</span>
-                </button>
-              );
-            })}
-            {box && <span aria-hidden="true" className="absolute inset-y-0 start-0 w-0.5 bg-focus transition-transform duration-500 ease-out-soft" style={{ transform: `translateX(${sign * (box.x + box.w / 2)}px)` }} />}
-          </div>
-          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-micro text-blue-on">
-            <button type="button" onClick={() => setRunning((v) => !v)} aria-pressed={!running} className="inline-flex min-h-8 items-center gap-1.5 rounded-chip bg-surface/12 px-2.5 font-semibold text-surface hover:bg-surface/20"><Icon name={running && motion === 'full' ? 'pause' : 'play'} size={14} />{running && motion === 'full' ? t('أوقف العرض', 'Pause') : t('شغّل العرض', 'Play')}</button>
-            <span className="hidden font-semibold text-surface md:inline">{t(episode.title.ar, episode.title.en)}</span>
-            <span className="fig hidden md:inline">{timecode(episode.length)}</span>
-            <span className="max-md:order-first max-md:w-full max-md:text-[13px]">{t('كل مقطع يرتفع بقدر مشاهداته المعتمدة', 'Each clip rises with its approved views')}</span>
-            <DemoTag className="ms-auto text-blue-300" />
-          </div>
-          <p className="sr-only" aria-live="off">{t(cur.clip.title.ar, cur.clip.title.en)}</p>
-        </div>
+        <ul data-in className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-1.5 text-small text-muted">{facts.map((x) => <li key={x} className="inline-flex items-center gap-1.5"><Icon name="check" size={16} strokeWidth={2.4} className="text-blue-600" />{x}</li>)}</ul>
       </div>
     </section>
   );
 }
 
-function Column({ c, box, height, sign, active, playing, onPick, onDone }: { c: Clip; box: Box; height: number; sign: number; active: boolean; playing: boolean; onPick: () => void; onDone: () => void }) {
-  const { p, t, motion } = useApp();
-  const v = useClipVideo({ media: c.media, active: active && playing, loop: false, onEnded: () => { if (motion === 'full') onDone(); } });
-  const press = () => { if (!active) onPick(); if (motion === 'calm' || active) v.toggle(); };
-  const cardH = Math.max(box.full, (box.w * 16) / 9);
+/* ── The band under the hero ─────────────────────────────────────────────── */
+/** The cuts lean at the angle of our mark: ten across for every fourteen up. */
+const lean = (h: string) => `calc(${h} * 0.714)`;
+
+export function Reel() {
+  const { t, dir, href } = useApp();
+  const [phone, setPhone] = useState(() => matchMedia('(max-width: 47.99rem)').matches);
+  useEffect(() => { const m = matchMedia('(max-width: 47.99rem)'); const on = () => setPhone(m.matches); m.addEventListener('change', on); return () => m.removeEventListener('change', on); }, []);
+  const [view, setView] = useState<'reel' | 'wide'>('reel');
+  const [how, setHow] = useState(false);
+  const media = view === 'wide' ? 'wide' : phone ? 'reel-phone' : 'reel';
+  const v = useClipVideo({ media, active: true, share: 0.12 });
+  const rtl = dir === 'rtl';
+  const cut = lean('var(--strip)');
+  const top = rtl ? `polygon(0 0, 100% 0, 100% 100%, ${cut} 100%)` : `polygon(0 0, 100% 0, calc(100% - ${cut}) 100%, 0 100%)`;
+  const bottom = rtl ? `polygon(0 0, calc(100% - ${cut}) 0, 100% 100%, 0 100%)` : `polygon(${cut} 0, 100% 0, 100% 100%, 0 100%)`;
+  const kinds = [t('بودكاست', 'Podcasts'), t('بثوث مباشرة', 'Live streams'), t('مقابلات', 'Interviews'), t('مباريات', 'Matches'), t('وصفات', 'Recipes'), t('رحلات', 'Trips'), t('مراجعات أجهزة', 'Device reviews')];
+  const who = [[t('بودكاست', 'Podcasts'), 'audience'], [t('علامات تجارية', 'Brands'), 'audience'], [t('مشاهير', 'Public figures'), 'audience'], [t('رياضة', 'Sports'), 'audience']] as const;
+  const round = 'grid size-12 place-items-center rounded-full bg-ink/60 text-surface transition-colors hover:bg-ink/85';
   return (
-    <div className="absolute start-0 bottom-0 transition-transform duration-600 ease-out-soft will-change-transform" style={{ width: box.w, height: cardH, transform: `translate(${sign * box.x}px, ${cardH - height}px)` }}>
-      <div data-rise className="absolute inset-0">
-        <span data-tag className={cx('absolute inset-x-0 -top-7 flex items-center justify-center gap-1.5 text-[13px] transition-opacity duration-300', active ? 'opacity-100' : 'opacity-85')}><PlatformIcon name={c.platform} size={13} /><span className="fig text-[15px]">{formatCount(c.views)}</span></span>
-        <div className={cx('absolute inset-0 overflow-hidden rounded-t-card bg-ink transition-shadow duration-300', active ? 'shadow-clip ring-[3px] ring-surface' : '')}>
-          <img src={poster(c.media)} alt="" decoding="async" fetchPriority={c.id === 'c01' ? 'high' : 'auto'} className="absolute inset-0 size-full object-cover object-top" />
-          <video {...v.props} aria-label={p(c.title)} className={cx('absolute inset-0 size-full object-cover object-top', !(v.playing || v.state === 'paused') && 'invisible')} />
-          <span aria-hidden="true" className={cx('absolute inset-0 bg-blue-700 transition-opacity duration-300', active ? 'opacity-0' : 'opacity-22')} />
-          <button type="button" onClick={press} aria-label={active && v.playing ? t(`أوقف: ${c.title.ar}`, `Pause: ${c.title.en}`) : t(`شغّل: ${c.title.ar}، ${formatCount(c.views)} مشاهدة`, `Play: ${c.title.en}, ${formatCount(c.views)} views`)} className="absolute inset-0 -outline-offset-4" />
-          {active && !v.playing && <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[38%] mx-auto grid size-14 place-items-center rounded-full bg-surface text-blue-700"><Icon name="play" size={26} /></span>}
-          {active && box.w > 130 && <SoundButton className="absolute end-2 top-2" />}
+    <section id="reel" aria-label={t('عرض المقاطع', 'Showreel')} className="on-dark relative isolate h-[560px] overflow-hidden bg-ink text-surface [--strip:76px] md:h-[clamp(520px,46vw,680px)] md:[--strip:104px]">
+      <img src={poster(media)} alt="" className="absolute inset-0 size-full object-cover" />
+      <video key={media} {...v.props} aria-label={t('مقاطع قصيرة تخرج من حلقة واحدة، بلا كلام', 'Short clips coming out of one episode, without words')} className="absolute inset-0 size-full object-cover" />
+
+      {/* What we cut. Real client or press logos can stand here once there are any. */}
+      <div className="absolute start-0 top-0 h-(--strip) w-[82%] bg-surface text-ink md:w-[58%]" style={{ clipPath: top, WebkitClipPath: top } as CSSProperties}>
+        <div className="grid h-full content-center gap-1.5 ps-4 md:gap-2 md:ps-[clamp(20px,3.4vw,40px)]" style={{ paddingInlineEnd: cut }}>
+          <p className="text-micro font-semibold text-muted">{t('نقصّ لك من', 'We clip from')}</p>
+          <div className="overflow-hidden [mask-image:linear-gradient(to_left,transparent,#000_12%,#000_88%,transparent)]">
+            <div className="drift flex w-max" style={{ '--drift': rtl ? '50%' : '-50%', '--drift-time': '34s' } as CSSProperties}>
+              {[0, 1].map((k) => <ul key={k} aria-hidden={k === 1 || undefined} className="flex shrink-0 items-center">{kinds.map((x) => <li key={x} className="flex items-center font-display text-[18px] leading-none font-bold whitespace-nowrap md:text-[23px]">{x}<span aria-hidden="true" className="mx-4 text-blue-600 md:mx-5">/</span></li>)}</ul>)}
+            </div>
+          </div>
         </div>
       </div>
-    </div>
+
+      <div role="group" aria-label={t('ماذا يعرض الفيديو', 'What the video shows')} className="absolute end-4 top-[calc(var(--strip)+14px)] flex rounded-[13px] bg-ink/70 p-1 md:end-[clamp(20px,3.4vw,40px)] md:top-7">
+        {([['reel', t('المقاطع', 'The clips')], ['wide', t('الحلقة الأصلية', 'The original episode')]] as const).map(([k, label]) => <button key={k} type="button" aria-pressed={view === k} onClick={() => setView(k)} className={cx('min-h-9 rounded-[9px] px-3.5 text-small font-semibold transition-colors', view === k ? 'bg-surface text-ink' : 'text-blue-on hover:text-surface')}>{label}</button>)}
+      </div>
+
+      <div className="absolute start-4 bottom-[calc(var(--strip)+14px)] flex gap-2 md:start-[clamp(20px,3.4vw,40px)] md:bottom-7">
+        <button type="button" onClick={v.toggle} aria-label={v.playing ? t('أوقف العرض', 'Pause the video') : t('شغّل العرض', 'Play the video')} className={round}><Icon name={v.playing ? 'pause' : 'play'} size={20} /></button>
+        {view === 'wide' && <SoundButton className="size-12! bg-ink/60!" />}
+      </div>
+
+      <button type="button" aria-haspopup="dialog" onClick={() => setHow(true)} className="group absolute end-4 bottom-[calc(var(--strip)+14px)] grid w-[196px] overflow-hidden rounded-card bg-ink text-start shadow-float ring-1 ring-surface/20 md:end-[clamp(20px,3.4vw,40px)] md:bottom-[calc(var(--strip)+24px)] md:w-[260px]">
+        <span className="relative block h-[72px] overflow-hidden md:h-[104px]"><img src={poster('wide')} alt="" loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-105" /></span>
+        <span className="absolute start-1/2 top-[72px] grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-blue-600 transition-transform duration-200 group-hover:scale-110 md:top-[104px] md:size-12 rtl:translate-x-1/2"><Icon name="play" size={20} /></span>
+        <span className="grid gap-0.5 px-4 pt-7 pb-3"><span className="text-[15px] leading-6 font-semibold">{t('كيف تعمل لقطة؟', 'How does Laqta work?')}</span><span className="text-micro text-blue-300">{t('ست خطوات، أقل من دقيقة', 'Six steps, under a minute')}</span></span>
+      </button>
+
+      <nav aria-label={t('لمن ندير الحملات', 'Who we run campaigns for')} className="absolute end-0 bottom-0 h-(--strip) w-full bg-surface text-ink md:w-[74%]" style={{ clipPath: bottom, WebkitClipPath: bottom } as CSSProperties}>
+        <ul className="no-scrollbar flex h-full items-center gap-x-1 overflow-x-auto md:justify-center" style={{ paddingInlineStart: `calc(${cut} + 14px)`, paddingInlineEnd: 16 }}>
+          <li className="pe-3 text-micro font-semibold whitespace-nowrap text-blue-700 md:pe-5 md:text-small">{t('حملات لـ', 'Campaigns for')}</li>
+          {who.map(([label, sub], i) => <li key={label} className={cx('flex items-center', i > 0 && 'border-s border-line')}><a href={href('home', sub)} className="inline-flex min-h-11 items-center gap-1.5 px-3 font-display text-[18px] font-bold whitespace-nowrap transition-colors hover:text-blue-700 md:px-5 md:text-[21px]">{label}<Icon name="arrow" size={14} className="-rotate-45 text-muted rtl:rotate-45" /></a></li>)}
+        </ul>
+      </nav>
+      <Dialog open={how} onClose={() => setHow(false)} title={t('كيف تعمل لقطة؟', 'How does Laqta work?')} wide><div className="-m-5"><Story /></div></Dialog>
+    </section>
   );
 }

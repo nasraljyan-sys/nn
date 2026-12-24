@@ -57,7 +57,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const onHash = () => {
       const next = parseHash(location.hash);
       setRoute((prev) => {
-        if (prev.page !== next.page || prev.sub !== next.sub) window.scrollTo(0, 0);
+        // Within the homepage a new `sub` is a place on the same page: Home.tsx scrolls there.
+        if (prev.page !== next.page || (prev.sub !== next.sub && !(next.page === 'home' && next.sub))) window.scrollTo(0, 0);
         return next;
       });
     };

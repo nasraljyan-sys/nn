@@ -55,7 +55,7 @@ export function Percent({ v, className = '' }: { v: number; className?: string }
 
 /* ── Labels ──────────────────────────────────────────────────────────────── */
 export function Tag({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <span className={cx('inline-flex items-center rounded-chip px-1.5 py-0.5 text-[11px] font-semibold leading-none ring-1 ring-inset ring-current/30', className)}>{children}</span>;
+  return <span className={cx('inline-flex items-center rounded-chip px-1.5 py-0.5 text-micro font-semibold leading-none ring-1 ring-inset ring-current/30', className)}>{children}</span>;
 }
 export function DemoTag({ className = '' }: { className?: string }) {
   const { t } = useApp();

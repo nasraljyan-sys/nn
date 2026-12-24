@@ -1,5 +1,5 @@
 // Looks at one screen in a real browser and reports what a machine can see.
-// usage: node scripts/shot.cjs <hash> <width> <out.png> [--full] [--calm] [--click "text or css"]... [--wait ms] [--scroll y] [--axe]
+// usage: node scripts/shot.cjs <hash> <width> <out.png> [--full] [--calm] [--click "text or css"]... [--wait ms] [--scroll y] [--axe] [--el "css"]
 const { chromium } = require('playwright');
 const path = require('path');
 const [, , hash, width, out, ...rest] = process.argv;
@@ -24,5 +24,5 @@ const base = process.env.BASE || 'http://127.0.0.1:4400/frame.html';
   });
   console.log(JSON.stringify(info)); if (errs.length) console.log('CONSOLE', [...new Set(errs)].slice(0, 8).join('\n'));
   if (has('--axe')) { const AxeBuilder = require(path.join(__dirname, '../../node_modules/@axe-core/playwright')).default; const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze(); console.log('AXE', r.violations.length ? r.violations.map((v) => `${v.id} (${v.impact}) x${v.nodes.length}: ${v.nodes.slice(0, 2).map((n) => n.target.join(' ') + ' — ' + (n.any[0]?.message || '').slice(0, 140)).join(' | ')}`).join('\n') : 'no violations'); }
-  await page.screenshot({ path: out, fullPage: has('--full') }); await b.close();
+  if (has('--el')) { const el = page.locator(val('--el')).first(); await el.scrollIntoViewIfNeeded(); await page.waitForTimeout(1500); await el.screenshot({ path: out }); } else await page.screenshot({ path: out, fullPage: has('--full') }); await b.close();
 })();

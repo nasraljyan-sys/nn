@@ -33,15 +33,15 @@ function Sum() {
     { k: 'paid', label: t('دُفع لك', 'Paid to you'), v: w.paid },
   ] as const;
   return (
-    <section aria-label={t('رصيدك', 'Your balance')} className="min-w-0 rounded-card bg-surface p-4 ring-1 ring-line md:p-6">
+    <section aria-label={t('رصيدك', 'Your balance')} className="@container min-w-0 rounded-card bg-surface p-4 ring-1 ring-line md:p-6">
       <div className="flex items-center justify-between gap-3"><h2 className="d-4">{t('مجموع ما كسبته', 'Earned in total')}</h2><Tag className="text-muted">{t('محاكاة', 'Simulated')}</Tag></div>
       <p className="mt-1 mb-4 font-semibold"><Money v={w.earned} className="text-[40px]" /></p>
       <BalanceBar className="h-3" />
-      <dl className="mt-4 grid md:grid-cols-4">
+      <dl className="mt-4 grid @min-[600px]:grid-cols-4">
         {rows.map((r, i) => (
-          <div key={r.k} className={cx('flex items-baseline justify-between gap-3 border-line-soft py-2.5 max-md:border-b max-md:last:border-0 md:relative md:block md:py-0', i > 0 && 'md:ps-5')}>
+          <div key={r.k} className={cx('flex items-baseline justify-between gap-3 border-line-soft py-2.5 @max-[600px]:border-b @max-[600px]:last:border-0 @min-[600px]:relative @min-[600px]:block @min-[600px]:py-0', i > 0 && '@min-[600px]:ps-5')}>
             <dt className="flex items-center gap-2 text-small text-muted"><span aria-hidden="true" className={cx('size-2.5 rounded-[3px]', MONEY_TONE[r.k])} />{r.label}</dt>
-            <dd className={cx('md:mt-1', !r.v && 'text-muted')}>{i > 0 && <span aria-hidden="true" className="absolute start-0 bottom-1.5 text-muted max-md:hidden"><Icon name="plus" size={13} strokeWidth={2.4} /></span>}<Money v={r.v} className={cx('text-[22px]', r.k === 'available' && 'text-blue-700')} /></dd>
+            <dd className={cx('@min-[600px]:mt-1', !r.v && 'text-muted')}>{i > 0 && <span aria-hidden="true" className="absolute start-0 bottom-1.5 text-muted @max-[600px]:hidden"><Icon name="plus" size={13} strokeWidth={2.4} /></span>}<Money v={r.v} className={cx('text-[22px]', r.k === 'available' && 'text-blue-700')} /></dd>
           </div>
         ))}
       </dl>
@@ -131,8 +131,8 @@ function Log() {
   const rows = [...parts].sort((a, b) => b.releaseAt.localeCompare(a.releaseAt));
   const state = (r: (typeof rows)[number]) => r.released ? <Badge tone="ok"><span><Txt>{t(`أُتيحت ${day(r.releaseAt)}`, `Available ${day(r.releaseAt)}`)}</Txt></span></Badge> : <Badge tone="wait"><span><Txt>{t(`تتاح ${day(r.releaseAt)}`, `Opens ${day(r.releaseAt)}`)}</Txt></span></Badge>;
   return (
-    <Panel title={t('سجل المكافآت', 'Rewards log')} pad={false} className="overflow-hidden" action={<span className="text-micro text-muted"><Txt>{t('تتاح كل مكافأة بعد 3 أيام من اعتماد القراءة', 'Each reward opens 3 days after its reading is approved')}</Txt></span>}>
-      <table className="mt-2 w-full table-fixed border-collapse max-md:hidden">
+    <Panel title={t('سجل المكافآت', 'Rewards log')} pad={false} className="@container overflow-hidden" action={<span className="text-micro text-muted"><Txt>{t('تتاح كل مكافأة بعد 3 أيام من اعتماد القراءة', 'Each reward opens 3 days after its reading is approved')}</Txt></span>}>
+      <table className="mt-2 w-full table-fixed border-collapse @max-[700px]:hidden">
         <colgroup><col /><col className="w-[222px]" /><col className="w-[150px]" /><col className="w-[124px]" /></colgroup>
         <thead className="border-y border-line-soft text-micro text-muted"><tr><th scope="col" className="py-2 ps-5 text-start font-normal">{t('المقطع', 'Clip')}</th><th scope="col" className="px-3 text-start font-normal">{t('الحساب', 'Calculation')}</th><th scope="col" className="px-3 text-start font-normal">{t('الإتاحة', 'Availability')}</th><th scope="col" className="pe-5 text-end font-normal">{t('المكافأة', 'Reward')}</th></tr></thead>
         <tbody className="divide-y divide-line-soft">
@@ -146,7 +146,7 @@ function Log() {
           ); })}
         </tbody>
       </table>
-      <ul className="mt-2 divide-y divide-line-soft border-t border-line-soft md:hidden">
+      <ul className="mt-2 divide-y divide-line-soft border-t border-line-soft @min-[700px]:hidden">
         {rows.map((r) => { const x = find(r.clip)!; return (
           <li key={r.id} className="flex gap-3 px-4 py-3"><Thumb x={x} className="w-10 shrink-0 self-start" />
             <div className="min-w-0 flex-1"><p className="flex items-baseline justify-between gap-2"><span className="truncate font-semibold">{p(x.title)}</span><Money v={r.amount} className="shrink-0 text-[17px]" /></p><p className="text-micro text-muted">{reading(r)}</p><Formula views={r.to - r.from} terms={campaign(x.campaign)} total={r.amount} className="mt-1 block text-micro text-muted rtl:text-end" /><div className="mt-2">{state(r)}</div></div>
