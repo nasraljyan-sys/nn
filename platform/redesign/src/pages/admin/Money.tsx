@@ -1,22 +1,24 @@
-import { Fragment, useMemo, useState, type ReactNode } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import { useApp } from '@/app/state';
-import { campaign, campaigns, clip, clipReward, formatDay, type MediaKey, type Pair } from '@/data/demo';
-import { formatAmount, rewardFor } from '@/data/rules';
+import { formatDay, type Pair } from '@/data/demo';
+import { formatAmount } from '@/data/rules';
 import { ScreenHead } from '@/shell/PanelShell';
 import { Icon } from '@/ui/icons';
 import { Badge, Button, cx, Dialog, Empty, Field, Input, Select, Tag, Textarea, useDemoAction } from '@/ui/kit';
-import { clippers, moneyNow } from './nav';
+import { CLIENT_ACCOUNTS, type Account, type Entry, type Kind, type Line } from './books';
+import { allCampaigns, findCampaign, unfunded } from './nav';
+import { PEOPLE } from './records';
 import { counted, FilterBar, Handle, Thumb, ThumbIcon, type Forms } from './shared';
-import { Avatar, logAudit, ME, NOW, PEOPLE, Th, useTable, When, type PersonId } from './System';
-import { REQUESTS, requestAmount } from './Withdrawals';
+import { opposite, reverseEntry, useAdmin } from './store';
+import { Avatar, Th, useTable, When } from './System';
 
-/* ── Accounts (BR-6.1). Every balance below is derived from the campaigns and the requests. ─ */
-type Account = 'external' | 'client_funding' | 'campaign_budget' | 'campaign_reserved' | 'clipper_pending' | 'clipper_available' | 'clipper_withdrawing' | 'payout_clearing' | 'agency_fees' | 'vat_payable';
+/* ── Accounts (BR-6.1). The balances themselves are derived in books.ts and store.ts. ─────── */
 const ACC: Record<Account, Pair> = {
   external: { ar: 'خارج النظام: ما سدّده العملاء', en: 'Outside the system: what clients paid' },
   client_funding: { ar: 'تمويل لم يُخصَّص لحملة', en: 'Funding not assigned to a campaign' },
   campaign_budget: { ar: 'ميزانيات الحملات', en: 'Campaign budgets' },
   campaign_reserved: { ar: 'محجوز للمراجعة', en: 'Reserved for review' },
+  client_refundable: { ar: 'يُعاد إلى العميل بعد التسوية', en: 'Goes back to the client after settlement' },
   clipper_pending: { ar: 'مكافآت قيد الانتظار', en: 'Pending rewards' },
   clipper_available: { ar: 'متاح للكليبرز', en: 'Available to clippers' },
   clipper_withdrawing: { ar: 'قيد السحب', en: 'Being withdrawn' },
@@ -24,42 +26,20 @@ const ACC: Record<Account, Pair> = {
   agency_fees: { ar: 'عمولة الوكالة', en: 'Agency fees' },
   vat_payable: { ar: 'ضريبة القيمة المضافة', en: 'VAT' },
 };
-const SHORT: Partial<Record<Account, Pair>> = { external: { ar: 'خارج النظام', en: 'Outside the system' }, client_funding: { ar: 'تمويل العملاء', en: 'Client funding' } };
+const SHORT: Partial<Record<Account, Pair>> = { external: { ar: 'خارج النظام', en: 'Outside the system' }, client_funding: { ar: 'تمويل العملاء', en: 'Client funding' }, client_refundable: { ar: 'يُعاد إلى العميل', en: 'Goes back to the client' } };
 const GROUPS: { id: string; title: Pair; color: string; acc: Account[] }[] = [
-  { id: 'clients', title: { ar: 'أموال العملاء المحفوظة', en: 'Client funds held' }, color: 'bg-blue-600', acc: ['client_funding', 'campaign_budget', 'campaign_reserved'] },
+  { id: 'clients', title: { ar: 'أموال العملاء المحفوظة', en: 'Client funds held' }, color: 'bg-blue-600', acc: CLIENT_ACCOUNTS },
   { id: 'clippers', title: { ar: 'مكافآت الكليبرز', en: 'Clippers’ rewards' }, color: 'bg-blue-300', acc: ['clipper_pending', 'clipper_available', 'clipper_withdrawing', 'payout_clearing'] },
   { id: 'agency', title: { ar: 'الوكالة والضريبة', en: 'Agency and tax' }, color: 'bg-ink', acc: ['agency_fees', 'vat_payable'] },
 ];
 
-/* Demo only: neither the agency's fee nor the tax base has been decided. */
-const FEE = 0.1, VAT = 0.15;
-const feeOf = (budget: number) => Math.floor(budget * FEE);
-const vatOf = (budget: number) => Math.floor(feeOf(budget) * VAT);
-const PENDING = 231000;
-const UNASSIGNED = 300000;
-const sum = (f: (x: (typeof campaigns)[number]) => number) => campaigns.reduce((s, x) => s + f(x), 0);
-const BASE: Record<Account, number> = (() => {
-  const b = {
-    client_funding: UNASSIGNED,
-    campaign_budget: sum((x) => x.budget - x.spent - x.reserved),
-    campaign_reserved: sum((x) => x.reserved),
-    clipper_pending: PENDING,
-    clipper_available: moneyNow.due - PENDING,
-    clipper_withdrawing: moneyNow.withdrawing,
-    payout_clearing: clippers.reduce((s, x) => s + x.paid, 0),
-    agency_fees: sum((x) => feeOf(x.budget)),
-    vat_payable: sum((x) => vatOf(x.budget)),
-  };
-  return { external: -Object.values(b).reduce((s, v) => s + v, 0), ...b };
-})();
-
 /* ── Entries. One transaction, two sides that are always equal. ─────────────────────────── */
-type Kind = 'funding_recorded' | 'funding_voided' | 'campaign_funded' | 'reward_reserved' | 'reserve_released' | 'reward_accrued' | 'reward_released' | 'reward_reversed' | 'withdrawal_requested' | 'withdrawal_paid' | 'withdrawal_rejected' | 'manual_adjustment';
 type Group = 'funding' | 'reward' | 'withdrawal' | 'reversal';
 const KIND: Record<Kind, Pair & { g: Group }> = {
   funding_recorded: { ar: 'سُجّلت دفعة عميل', en: 'Client payment recorded', g: 'funding' },
   funding_voided: { ar: 'أُلغيت دفعة سُجّلت بالخطأ', en: 'Mistaken payment voided', g: 'reversal' },
   campaign_funded: { ar: 'مُوّلت حملة', en: 'Campaign funded', g: 'funding' },
+  campaign_settled: { ar: 'سُوّيت حملة', en: 'Campaign settled', g: 'funding' },
   reward_reserved: { ar: 'حُجز مبلغ لقراءة', en: 'Reserved for a reading', g: 'reward' },
   reserve_released: { ar: 'فُكّ حجز', en: 'Reserve released', g: 'reward' },
   reward_accrued: { ar: 'احتُسبت مكافأة', en: 'Reward counted', g: 'reward' },
@@ -71,48 +51,6 @@ const KIND: Record<Kind, Pair & { g: Group }> = {
   manual_adjustment: { ar: 'قيد معاكس من المالك', en: 'Opposite entry by the owner', g: 'reversal' },
 };
 const GROUP_NAME: Record<'all' | Group, Pair> = { all: { ar: 'كل القيود', en: 'All entries' }, funding: { ar: 'التمويل', en: 'Funding' }, reward: { ar: 'المكافآت', en: 'Rewards' }, withdrawal: { ar: 'السحب', en: 'Withdrawals' }, reversal: { ar: 'قيود معاكسة', en: 'Reversals' } };
-interface Line { acc: Account; amount: number }
-interface Entry { id: string; at: string; kind: Kind; by: PersonId; camp?: string; party: string | Pair; media?: MediaKey; debit: Line[]; credit: Line[]; source: { label: Pair; sub?: string }; note?: Pair | string; reverses?: string; reversedBy?: string; can?: boolean }
-
-const one = (acc: Account, amount: number): Line[] => [{ acc, amount }];
-const wd = (id: string, no: string, step: 'ask' | 'paid' | 'no'): Entry => {
-  const r = REQUESTS.find((x) => x.id === id)!;
-  const a = requestAmount(r);
-  return {
-    id: no, party: r.handle, source: { label: { ar: `طلب السحب ${id}`, en: `Withdrawal ${id}` }, sub: 'withdrawals' },
-    ...(step === 'ask' ? { at: r.at, kind: 'withdrawal_requested' as const, by: 'system' as const, debit: one('clipper_available', a), credit: one('clipper_withdrawing', a) }
-      : step === 'paid' ? { at: r.paidAt!, kind: 'withdrawal_paid' as const, by: r.paidBy!, debit: one('clipper_withdrawing', a), credit: one('payout_clearing', a) }
-        : { at: r.rejectedAt!, kind: 'withdrawal_rejected' as const, by: r.rejectedBy!, debit: one('clipper_withdrawing', a), credit: one('clipper_available', a), note: r.reason }),
-  };
-};
-const reading = (no: string, id: string, at: string, from: number, by: PersonId = 'system'): Entry => {
-  const x = clip(id), c = campaign(x.campaign);
-  const a = rewardFor(x.views, c).total - (from ? rewardFor(from, c).total : 0);
-  return { id: no, at, kind: 'reward_accrued', by, camp: c.id, party: x.handle, media: x.media, debit: one('campaign_reserved', a), credit: one('clipper_pending', a), source: { label: { ar: 'قراءة معتمدة', en: 'Approved reading' }, sub: 'review' }, note: { ar: `من ${from.toLocaleString('en-US')} إلى ${x.views.toLocaleString('en-US')} مشاهدة`, en: `From ${from.toLocaleString('en-US')} to ${x.views.toLocaleString('en-US')} views` }, can: true };
-};
-const reserve = (no: string, id: string, at: string): Entry => {
-  const x = clip(id), c = campaign(x.campaign), a = rewardFor(x.reading ?? 0, c).total;
-  return { id: no, at, kind: 'reward_reserved', by: 'system', camp: c.id, party: x.handle, media: x.media, debit: one('campaign_budget', a), credit: one('campaign_reserved', a), source: { label: { ar: 'مقطع قيد المراجعة', en: 'Clip under review' }, sub: 'review' } };
-};
-const release = (no: string, id: string, at: string): Entry => {
-  const x = clip(id), a = clipReward(x).total;
-  return { id: no, at, kind: 'reward_released', by: 'system', camp: x.campaign, party: x.handle, media: x.media, debit: one('clipper_pending', a), credit: one('clipper_available', a), source: { label: { ar: 'انتهت مدة الحجز', en: 'Hold time ended' } }, note: { ar: 'بعد 3 أيام من اعتماد القراءة', en: '3 days after the reading was approved' } };
-};
-const orbit = campaign('orbit'), dunes = campaign('dunes');
-const due = (b: number) => b + feeOf(b) + vatOf(b);
-const RAW: Entry[] = [
-  wd('W-118', 'L-2050', 'ask'), reserve('L-2049', 'c14', '2026-12-24T07:32'), reading('L-2051', 'c12', '2026-12-24T11:30', 0, 'faisal'),
-  wd('W-117', 'L-2047', 'ask'),
-  { id: 'L-2045', at: '2026-12-23T17:48', kind: 'funding_voided', by: 'hind', party: dunes.client, media: dunes.media, debit: one('client_funding', UNASSIGNED), credit: one('external', UNASSIGNED), source: { label: { ar: 'يعاكس L-2036', en: 'Reverses L-2036' } }, note: { ar: 'سُجّلت الدفعة نفسها مرتين.', en: 'The same payment was recorded twice.' }, reverses: 'L-2036' },
-  wd('W-113', 'L-2044', 'paid'), reserve('L-2042', 'c13', '2026-12-23T12:30'), reserve('L-2041', 'c20', '2026-12-23T07:40'),
-  release('L-2039', 'c21', '2026-12-22T14:10'),
-  { id: 'L-2036', at: '2026-12-22T11:26', kind: 'funding_recorded', by: 'hind', party: dunes.client, media: dunes.media, debit: one('external', UNASSIGNED), credit: one('client_funding', UNASSIGNED), source: { label: { ar: 'دفعة العميل', en: 'Client payment' }, sub: 'clients' }, reversedBy: 'L-2045' },
-  { id: 'L-2035', at: '2026-12-22T11:20', kind: 'funding_recorded', by: 'hind', party: dunes.client, media: dunes.media, debit: one('external', UNASSIGNED), credit: one('client_funding', UNASSIGNED), source: { label: { ar: 'دفعة العميل', en: 'Client payment' }, sub: 'clients' }, can: true },
-  wd('W-111', 'L-2031', 'paid'), wd('W-110', 'L-2028', 'no'), reading('L-2026', 'c19', '2026-12-19T16:05', 0, 'faisal'), wd('W-109', 'L-2024', 'paid'), wd('W-108', 'L-2021', 'paid'), wd('W-106', 'L-2014', 'paid'),
-  { id: 'L-2011', at: '2026-12-15T09:15', kind: 'campaign_funded', by: 'hind', camp: 'orbit', party: orbit.client, media: orbit.media, debit: one('client_funding', due(orbit.budget)), credit: [{ acc: 'campaign_budget', amount: orbit.budget }, { acc: 'agency_fees', amount: feeOf(orbit.budget) }, { acc: 'vat_payable', amount: vatOf(orbit.budget) }], source: { label: { ar: 'شروط الحملة', en: 'Campaign terms' }, sub: 'campaigns' } },
-  { id: 'L-2010', at: '2026-12-15T09:08', kind: 'funding_recorded', by: 'hind', camp: 'orbit', party: orbit.client, media: orbit.media, debit: one('external', due(orbit.budget)), credit: one('client_funding', due(orbit.budget)), source: { label: { ar: 'دفعة العميل', en: 'Client payment' }, sub: 'clients' } },
-];
-const ENTRIES = [...RAW].sort((a, b) => b.at.localeCompare(a.at));
 
 const total = (l: Line[]) => l.reduce((s, x) => s + x.amount, 0);
 const ENTRIES_N: Forms = { one: 'قيد واحد', two: 'قيدان', few: 'قيود', many: 'قيداً', other: 'قيد', en: ['entry', 'entries'] };
@@ -124,7 +62,7 @@ export function Money() {
   const { t, p, lang, motion, href } = useApp();
   const act = useDemoAction();
   const table = useTable();
-  const [rows, setRows] = useState(ENTRIES);
+  const { entries: rows, balances: bal } = useAdmin();
   const [group, setGroup] = useState<'all' | Group>('all');
   const [camp, setCamp] = useState('all');
   const [acc, setAcc] = useState<Account | null>(null);
@@ -133,12 +71,6 @@ export function Money() {
   const [turn, setTurn] = useState<Entry | null>(null);
   const [full, setFull] = useState(false);
 
-  // Balances move with the entries added in this visit, so the statement always adds up.
-  const bal = useMemo(() => {
-    const b = { ...BASE };
-    rows.slice(0, rows.length - ENTRIES.length).forEach((r) => { r.debit.forEach((l) => { b[l.acc] -= l.amount; }); r.credit.forEach((l) => { b[l.acc] += l.amount; }); });
-    return b;
-  }, [rows]);
   const list = rows.filter((r) => (group === 'all' || KIND[r.kind].g === group) && (camp === 'all' || r.camp === camp) && (!acc || [...r.debit, ...r.credit].some((l) => l.acc === acc))
     && (!q.trim() || `${r.id} ${typeof r.party === 'string' ? r.party : `${r.party.ar} ${r.party.en}`} ${r.source.label.ar} ${r.source.label.en}`.toLowerCase().includes(q.trim().toLowerCase())));
   const shown = full || list.length <= 12 ? list : list.slice(0, 12);
@@ -147,9 +79,7 @@ export function Money() {
   const party = (r: Entry) => (typeof r.party === 'string' ? <Handle>{r.party}</Handle> : p(r.party));
 
   const reverse = (r: Entry, why: string) => {
-    const id = `L-${2052 + rows.length - ENTRIES.length}`;
-    setRows((all) => [{ id, at: NOW, kind: r.kind === 'reward_accrued' ? 'reward_reversed' : 'manual_adjustment', by: ME, camp: r.camp, party: r.party, media: r.media, debit: r.credit, credit: r.debit, source: { label: { ar: `يعاكس ${r.id}`, en: `Reverses ${r.id}` } }, note: why, reverses: r.id }, ...all.map((x) => (x.id === r.id ? { ...x, reversedBy: id, can: false } : x))]);
-    logAudit({ who: ME, kind: 'ledger', what: { ar: 'سُجّل قيد معاكس', en: 'Opposite entry recorded' }, target: { ar: `${id} يعاكس ${r.id}`, en: `${id} reverses ${r.id}` }, reason: why, confirmed: true });
+    const id = reverseEntry(r, why);
     setTurn(null); setGroup('all'); setCamp('all'); setAcc(null); setQ(''); setOpen(id);
     act('سُجّل القيد المعاكس، وبقي الأصل كما هو', 'Opposite entry recorded; the original stays as it is');
   };
@@ -182,13 +112,13 @@ export function Money() {
   return (
     <>
       <ScreenHead title={t('الدفتر المالي', 'Ledger')} lead={t('كل حركة مال بطرفيها. لا يُعدَّل قيد ولا يُحذف؛ الخطأ يُصحَّح بقيد معاكس.', 'Every movement of money with its two sides. No entry is changed or deleted; a mistake is answered by an opposite entry.')} />
-      <div className="grid items-start gap-5 min-[1240px]:grid-cols-[minmax(0,376px)_minmax(0,1fr)]">
+      <div className="grid items-start gap-5 min-[1400px]:grid-cols-[minmax(0,376px)_minmax(0,1fr)]">
         <Statement bal={bal} credits={credits} acc={acc} onPick={(a) => { setAcc(acc === a ? null : a); setOpen(null); }} />
 
         <section aria-label={t('القيود', 'Entries')} className="min-w-0">
           <FilterBar label={t('نوع الحركة', 'Kind')} value={group} onChange={(v) => { setGroup(v); setOpen(null); }} options={(Object.keys(GROUP_NAME) as ('all' | Group)[]).map((k) => ({ v: k, label: p(GROUP_NAME[k]) }))} />
           <div className="my-2.5 flex flex-wrap items-center gap-2">
-            <label className="block w-full sm:w-52"><span className="sr-only">{t('الحملة', 'Campaign')}</span><Select className="!h-10 !text-small" value={camp} onChange={(e) => setCamp(e.target.value)}><option value="all">{t('كل الحملات', 'All campaigns')}</option>{campaigns.map((x) => <option key={x.id} value={x.id}>{p(x.name)}</option>)}</Select></label>
+            <label className="block w-full sm:w-52"><span className="sr-only">{t('الحملة', 'Campaign')}</span><Select className="!h-10 !text-small" value={camp} onChange={(e) => setCamp(e.target.value)}><option value="all">{t('كل الحملات', 'All campaigns')}</option>{allCampaigns.filter((x) => !unfunded(x)).map((x) => <option key={x.id} value={x.id}>{p(x.name)}</option>)}</Select></label>
             <label className="relative block w-full sm:w-52"><span className="sr-only">{t('ابحث برقم القيد أو الاسم', 'Search by entry number or name')}</span><Icon name="search" size={16} className="pointer-events-none absolute inset-y-0 start-3 my-auto text-muted" /><Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('رقم القيد أو الاسم', 'Number or name')} className="!h-10 ps-9 !text-small" /></label>
             {acc && <button type="button" onClick={() => setAcc(null)} className="inline-flex min-h-10 items-center gap-2 rounded-control bg-blue-100 px-3 text-small font-semibold text-blue-700">{name(acc)}<Icon name="x" size={14} /><span className="sr-only">{t('أزل تصفية الحساب', 'Clear the account filter')}</span></button>}
             <p role="status" className="ms-auto text-micro text-muted">{counted(list.length, ENTRIES_N, lang)}</p>
@@ -204,7 +134,7 @@ export function Money() {
                     <Fragment key={r.id}>
                       <tr onClick={(e) => { if (!(e.target as HTMLElement).closest('a,button')) setOpen(open === r.id ? null : r.id); }} className={cx('cursor-pointer border-b border-line-soft', open === r.id ? 'bg-blue-100/50' : 'hover:bg-paper')}>
                         <td className="py-1.5 ps-4 text-micro"><span className="block whitespace-nowrap">{formatDay(r.at.slice(0, 10), lang)}</span><span className="fig font-medium text-muted">{r.id}</span></td>
-                        <th scope="row" className="px-3 py-1.5 text-start font-normal"><span className="flex items-center gap-2.5">{thumb(r)}<span className="min-w-0"><span className="block truncate font-semibold">{p(KIND[r.kind])}</span><span className="flex items-center gap-2 text-micro text-muted"><span className="truncate">{party(r)}{r.camp && <> · {p(campaign(r.camp).name)}</>}</span>{mark(r)}</span></span></span></th>
+                        <th scope="row" className="px-3 py-1.5 text-start font-normal"><span className="flex items-center gap-2.5">{thumb(r)}<span className="min-w-0"><span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-semibold">{p(KIND[r.kind])}{mark(r)}</span><span className="block text-micro text-muted">{party(r)}{r.camp && <> · {p(findCampaign(r.camp).name)}</>}</span></span></span></th>
                         <td className="px-3 py-1.5 text-micro">{name(r.debit[0]!.acc)}</td>
                         <td className="px-3 py-1.5 text-micro">{name(r.credit[0]!.acc)}{r.credit.length > 1 && <span className="text-muted"> {t(`+${r.credit.length - 1}`, `+${r.credit.length - 1}`)}</span>}</td>
                         <td className={cx('px-3 py-1.5', NUM)}><F v={total(r.debit)} className="text-[16px]" /></td>
@@ -219,7 +149,7 @@ export function Money() {
                   <li key={r.id} className={cx('border-b border-line-soft last:border-b-0', open === r.id && 'bg-blue-100/50')}>
                     <button type="button" aria-expanded={open === r.id} onClick={() => setOpen(open === r.id ? null : r.id)} className="flex w-full items-center gap-3 px-4 py-2.5 text-start text-small leading-snug">
                       {thumb(r)}
-                      <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{p(KIND[r.kind])}</span><span className="block truncate text-micro text-muted">{formatDay(r.at.slice(0, 10), lang)} · {party(r)}</span></span>
+                      <span className="min-w-0 flex-1"><span className="block font-semibold">{p(KIND[r.kind])}</span><span className="block truncate text-micro text-muted">{formatDay(r.at.slice(0, 10), lang)} · {party(r)}</span></span>
                       <span className="grid justify-items-end gap-1"><F v={total(r.debit)} className="text-[16px]" />{mark(r) ?? <span className="fig text-micro font-medium text-muted">{r.id}</span>}</span>
                     </button>
                     {open === r.id && <div className="px-4 pb-4">{sides(r)}</div>}
@@ -235,7 +165,7 @@ export function Money() {
   );
 }
 
-/** Where every riyal is now. One debit, nine credits, one total. Picking an account filters the entries. */
+/** Where every riyal is now. One debit, ten credits, one total. Picking an account filters the entries. */
 function Statement({ bal, credits, acc, onPick }: { bal: Record<Account, number>; credits: number; acc: Account | null; onPick: (a: Account) => void }) {
   const { t, p } = useApp();
   const row = (a: Account, side: 'd' | 'c', v: number) => (
@@ -246,14 +176,14 @@ function Statement({ bal, credits, acc, onPick }: { bal: Record<Account, number>
     </tr>
   );
   return (
-    <section aria-labelledby="st-title" className="overflow-hidden rounded-card bg-surface ring-1 ring-line min-[1240px]:sticky min-[1240px]:top-[calc(var(--bar)+20px)]">
+    <section aria-labelledby="st-title" className="overflow-hidden rounded-card bg-surface ring-1 ring-line min-[1400px]:sticky min-[1400px]:top-[calc(var(--bar)+20px)]">
       <header className="flex flex-wrap items-center justify-between gap-2 px-4 pt-3.5 pb-3"><h2 id="st-title" className="d-4 flex items-center gap-2">{t('الأرصدة الآن', 'Balances now')}<Tag className="font-sans text-muted">{t('محاكاة', 'Simulated')}</Tag></h2><Badge tone="ok">{t('متوازن', 'Balanced')}</Badge></header>
       <div role="img" aria-label={GROUPS.map((g) => `${p(g.title)}: ${formatAmount(g.acc.reduce((s, a) => s + bal[a], 0))}`).join(t('، ', ', '))} className="mx-4 mb-2 flex h-2 gap-0.5 overflow-hidden rounded-full">
         {GROUPS.map((g) => <span key={g.id} className={cx('h-full', g.color)} style={{ width: `${(g.acc.reduce((s, a) => s + bal[a], 0) / credits) * 100}%` }} />)}
       </div>
       <table className="w-full leading-snug">
         <caption className="sr-only">{t('أرصدة الحسابات بالريال، محاكاة', 'Account balances in SAR, simulated')}</caption>
-        <thead className="text-micro text-muted"><tr><Th className="ps-4">{t('الحساب', 'Account')}</Th><Th className={cx('!px-2', NUM)}>{t('مدين', 'Debit')}</Th><Th className={cx('!ps-2 !pe-4', NUM)}>{t('دائن', 'Credit')}</Th></tr></thead>
+        <thead className="text-micro text-muted"><tr><Th className="ps-4">{t('الحساب', 'Account')}</Th><Th className={cx('!px-2 md:max-[1400px]:w-36', NUM)}>{t('مدين', 'Debit')}</Th><Th className={cx('!ps-2 !pe-4 md:max-[1400px]:w-36', NUM)}>{t('دائن', 'Credit')}</Th></tr></thead>
         <tbody className="border-t border-line-soft">{row('external', 'd', -bal.external)}</tbody>
         {GROUPS.map((g) => (
           <tbody key={g.id} className="border-t border-line-soft">
@@ -272,13 +202,13 @@ function Reverse({ r, name, onClose, onSave }: { r: Entry; name: (a: Account) =>
   const { t, p } = useApp();
   const [why, setWhy] = useState('');
   const [tried, setTried] = useState(false);
-  const bad = why.trim().length < 5;
+  const bad = why.trim().length < 5, back = opposite(r);
   const line = (label: string, from: Line[], to: Line[], strong = false) => <div className={cx('flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2.5', strong && 'font-semibold')}><span className="text-micro text-muted">{label}</span><span className="inline-flex items-center gap-2 text-small">{name(from[0]!.acc)}<Icon name="arrow" size={14} className="text-muted" />{name(to[0]!.acc)}</span><F v={total(from)} className="text-[16px]" /></div>;
   return (
     <Dialog open onClose={onClose} title={t('قيد معاكس', 'Opposite entry')} footer={<><Button v="secondary" onClick={onClose}>{t('إلغاء', 'Cancel')}</Button><Button onClick={() => { setTried(true); if (!bad) onSave(why.trim()); }}>{t('سجّل القيد المعاكس', 'Record the opposite entry')}</Button></>}>
       <div className="grid gap-4">
         <p className="text-small text-muted">{p(KIND[r.kind])} · <span className="fig font-medium">{r.id}</span></p>
-        <div className="divide-y divide-line-soft border-y border-line-soft">{line(t('القيد الأصلي، يبقى', 'The original, which stays'), r.debit, r.credit)}{line(t('القيد المعاكس', 'The opposite entry'), r.credit, r.debit, true)}</div>
+        <div className="divide-y divide-line-soft border-y border-line-soft">{line(t('القيد الأصلي، يبقى', 'The original, which stays'), r.debit, r.credit)}{line(t('القيد المعاكس', 'The opposite entry'), back.debit, back.credit, true)}</div>
         <Field label={t('السبب', 'Reason')} hint={t('يُحفظ مع القيد ولا يُعدَّل بعده.', 'Kept with the entry and cannot be changed afterwards.')} error={tried && bad ? t('اكتب سبب القيد المعاكس.', 'Write why it is reversed.') : undefined}>{(ids) => <Textarea {...ids} data-autofocus value={why} onChange={(e) => setWhy(e.target.value)} />}</Field>
       </div>
     </Dialog>

@@ -1,9 +1,13 @@
 import { useState } from 'react';
 import { useApp } from '@/app/state';
+import { get, set, startNew } from '@/pages/advertiser/store';
+import { clipsAr } from '@/pages/campaign/parts';
+import { arrival } from '@/pages/clipper/store';
 import { campaigns, clips } from '@/data/demo';
 import { formatAmount, formatCount, parseAmountToHalalas, rewardFor, viewsCovered } from '@/data/rules';
-import { buttonClass, cx, Input, Segmented } from '@/ui/kit';
+import { buttonClass, cx, DemoTag, Input, Segmented } from '@/ui/kit';
 import { poster } from '@/video/player';
+import { Sum } from './parts';
 
 const tiles = clips.filter((c) => c.status === 'approved').map((c) => c.media);
 const track = (v: number, min: number, max: number, rtl: boolean) => ({ '--track': `linear-gradient(to ${rtl ? 'left' : 'right'}, var(--color-blue-600) ${((v - min) / (max - min)) * 100}%, var(--color-line) 0)` }) as React.CSSProperties;
@@ -60,17 +64,17 @@ function Brand() {
       </div>
       <div aria-live="polite" className="on-dark z-10 bg-blue-600 p-5 pb-4 text-surface max-lg:sticky max-lg:top-[calc(var(--bar)+68px)] md:p-8 md:pb-4">
           <p className="text-[15px] font-semibold text-blue-on">{t('مشاهدات معتمدة تغطيها هذه الميزانية', 'Approved views this budget covers')}</p>
-          <p className="fig mt-1 text-[clamp(44px,7vw,92px)] leading-none font-black!">{formatCount(views)}</p>
-          <p className="mt-3 flex flex-wrap items-center gap-x-2 text-[15px] text-blue-on"><span className="fig">{formatAmount(budget)}</span>÷<span className="fig">{formatAmount(rate)}</span>×<span className="fig">1,000</span></p>
+          <p className="mt-1 text-[clamp(44px,7vw,92px)] leading-none"><span className="fig leading-none! font-black!">{formatCount(views)}</span></p>
+          <p className="mt-3 text-[16px] text-blue-on"><Sum>{`${formatAmount(budget)} ÷ ${formatAmount(rate)} × 1,000`}</Sum></p>
       </div>
       <div className="on-dark grid content-between gap-6 bg-blue-600 p-5 pt-4 text-surface md:p-8 md:pt-4">
         <div>
-          <p className="mb-3 text-[15px]">{count === 0 ? t('أقل من مقطع واحد بهذا المتوسط', 'Less than one clip at this average') : <>{t('ما يعادل', 'About')} <strong className="fig text-[22px]">{formatCount(count)}</strong> {t(count >= 3 && count <= 10 ? 'مقاطع بهذا المتوسط' : 'مقطعاً بهذا المتوسط', count === 1 ? 'clip at this average' : 'clips at this average')}</>}</p>
-          <div aria-hidden="true" className="grid grid-cols-[repeat(auto-fill,minmax(30px,1fr))] content-start gap-1 max-md:max-h-[118px] overflow-hidden md:h-[246px] md:grid-cols-[repeat(auto-fill,minmax(42px,1fr))]">
+          <p className="mb-3 text-[15px]">{count === 0 ? t('أقل من مقطع واحد بهذا المتوسط', 'Less than one clip at this average') : <>{t('ما يعادل', 'About')} <strong className="font-display text-[22px] font-extrabold">{t(clipsAr(count), `${formatCount(count)} ${count === 1 ? 'clip' : 'clips'}`)}</strong> {t('بهذا المتوسط', 'at this average')}</>}</p>
+          <div aria-hidden="true" className={cx('grid auto-rows-max grid-cols-[repeat(auto-fill,minmax(30px,1fr))] content-start gap-1 overflow-hidden max-md:max-h-[118px] md:h-[246px]', shown > 40 ? 'md:grid-cols-[repeat(auto-fill,minmax(32px,1fr))]' : 'md:grid-cols-[repeat(auto-fill,minmax(42px,1fr))]')}>
             {Array.from({ length: shown }, (_, i) => <span key={i} className="aspect-[9/16] animate-fade overflow-hidden rounded-[4px] bg-blue-700"><img src={poster(tiles[(i * 5) % tiles.length]!)} alt="" loading="lazy" className="size-full object-cover" /></span>)}
           </div>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-surface/25 pt-5"><p className="max-w-[38ch] text-small text-blue-on">{t('تقدير حسابي. لا نعدك بعدد مشاهدات، وما لا يتحقق لا تدفع عليه.', 'An arithmetic estimate. We promise no view count, and you do not pay for what does not happen.')}</p><a href={href('advertiser', 'new')} className={buttonClass('white', 'lg')}>{t('ابدأ بهذه الميزانية', 'Start with this budget')}</a></div>
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-surface/25 pt-5"><p className="max-w-[38ch] text-small text-blue-on">{t('تقدير حسابي. لا نعدك بعدد مشاهدات، وما لا يتحقق لا تدفع عليه.', 'An arithmetic estimate. We promise no view count, and you do not pay for what does not happen.')}</p><a href={href('advertiser', 'new')} onClick={() => { startNew(); set({ form: { ...get().form, budget: formatAmount(budget).replace(/\.00$/, ''), rate } }); }} className={buttonClass('white', 'lg')}>{t('ابدأ بهذه الميزانية', 'Start with this budget')}</a></div>
       </div>
     </div>
   );
@@ -88,7 +92,7 @@ function Clipper() {
   return (
     <div className="grid overflow-clip rounded-stage bg-surface ring-1 ring-line lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-rows-[auto_1fr]">
       <div className="grid content-start gap-6 p-5 max-lg:row-start-2 md:p-8 lg:row-span-2">
-        <fieldset className="min-w-0"><legend className="mb-2 text-[15px] font-semibold">{t('الحملة', 'Campaign')}</legend>
+        <fieldset className="min-w-0"><legend className="mb-2 flex w-full items-center justify-between gap-3 text-[15px] font-semibold">{t('الحملة', 'Campaign')}<DemoTag className="text-muted" /></legend>
           <div className="grid grid-cols-3 gap-2">{campaigns.map((x) => (
             <button key={x.id} type="button" aria-pressed={x.id === id} onClick={() => setId(x.id)} className={cx('relative aspect-square overflow-hidden rounded-control bg-ink text-start transition-shadow', x.id === id ? 'ring-3 ring-blue-600 ring-offset-2 ring-offset-surface' : '')}>
               <img src={poster(x.media)} alt="" loading="lazy" className={cx('absolute inset-0 size-full object-cover transition-opacity', x.id === id ? '' : 'opacity-75')} /><span className="absolute inset-x-0 bottom-0 bg-ink/78 px-2 py-1.5 text-[12px] leading-tight font-semibold text-surface">{p(x.name)}</span>
@@ -99,14 +103,14 @@ function Clipper() {
       <div aria-live="polite" className="on-dark z-10 bg-ink p-5 pb-4 text-surface max-lg:sticky max-lg:top-[calc(var(--bar)+68px)] md:p-8 md:pb-4">
           <p className="text-[15px] font-semibold text-blue-on">{t('مكافأة هذا المقطع', 'Reward for this clip')}</p>
           <p className="mt-1 flex items-baseline gap-2"><span className="fig text-[clamp(46px,7vw,92px)] leading-none font-black!">{formatAmount(r.total)}</span><span className="text-[18px] text-blue-on">{t('ر.س', 'SAR')}</span></p>
-          <p className="mt-3 flex flex-wrap items-center gap-x-2 text-[15px] text-blue-on">{r.belowMin ? t(`لم تبلغ الحد الأدنى: ${formatCount(c.minViews)} مشاهدة`, `Below the minimum of ${formatCount(c.minViews)} views`) : <><span className="fig">{formatCount(views)}</span>×<span className="fig">{formatAmount(c.rate)}</span>÷<span className="fig">1,000</span>{r.fixed > 0 && <>+<span className="fig">{formatAmount(r.fixed)}</span>{t('ثابتة للمقطع', 'fixed per clip')}</>}{r.capped && <span className="rounded-chip bg-surface/14 px-2 py-0.5 font-semibold text-surface">{t('وصلت سقف المقطع', 'Clip cap reached')}</span>}</>}</p>
+          <p className="mt-3 flex flex-wrap items-center gap-x-2 text-[15px] text-blue-on">{r.belowMin ? t(`لم تبلغ الحد الأدنى: ${formatCount(c.minViews)} مشاهدة`, `Below the minimum of ${formatCount(c.minViews)} views`) : <><Sum className="text-[16px]">{`${formatCount(views)} ÷ 1,000 × ${formatAmount(c.rate)}${r.fixed > 0 ? ` + ${formatAmount(r.fixed)}` : ''}`}</Sum>{r.fixed > 0 && <span>{t(`منها ${formatAmount(r.fixed)} ثابتة لكل مقطع`, `including ${formatAmount(r.fixed)} fixed per clip`)}</span>}{r.capped && <span className="rounded-chip bg-surface/14 px-2 py-0.5 font-semibold text-surface">{t('وصلت سقف المقطع', 'Clip cap reached')}</span>}</>}</p>
       </div>
       <div className="on-dark grid content-between gap-8 bg-ink p-5 pt-4 text-surface md:p-8 md:pt-4">
         <div aria-hidden="true" className="relative pt-7 pb-9">
           <div className="h-5 overflow-hidden rounded-full bg-surface/14"><div className={cx('h-full rounded-full transition-[width] duration-200', r.belowMin ? 'bg-blue-300/60' : 'bg-blue-600')} style={{ width: `${pos(views)}%` }} /></div>
           {[{ v: c.minViews, l: t('الحد الأدنى', 'Minimum'), up: true }, ...(capViews < max ? [{ v: capViews, l: t('سقف المقطع', 'Clip cap'), up: false }] : [])].map((m) => <span key={m.l} className="absolute inset-y-0" style={{ insetInlineStart: `${pos(m.v)}%` }}><span className="absolute top-6 h-7 w-0.5 bg-surface" /><span className={cx('absolute whitespace-nowrap text-micro text-blue-on', m.up ? 'top-0' : 'bottom-0')}>{m.l} <span className="fig text-surface">{formatCount(m.v)}</span></span></span>)}
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-surface/18 pt-5"><p className="max-w-[40ch] text-small text-blue-on">{t('تقدير، لا وعد بأرباح. تُحتسب المكافأة على ما يُعتمد من مشاهدات، وتتاح للسحب بعد مدة انتظار مكتوبة في الحملة.', 'An estimate, not a promise of income. The reward counts approved views only, and can be withdrawn after the hold period written in the campaign.')}</p><a href={href('campaign', 'clipper')} className={buttonClass('white', 'lg')}>{t('اقرأ شروط الحملة', 'Read the campaign terms')}</a></div>
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-surface/18 pt-5"><p className="max-w-[40ch] text-small text-blue-on">{t('تقدير، لا وعد بأرباح. تُحتسب المكافأة على ما يُعتمد من مشاهدات، وتتاح للسحب بعد مدة انتظار مكتوبة في الحملة.', 'An estimate, not a promise of income. The reward counts approved views only, and can be withdrawn after the hold period written in the campaign.')}</p><a href={id === 'duha' ? href('campaign', 'clipper') : href('clipper', 'campaigns')} onClick={() => { arrival.id = id; }} className={buttonClass('white', 'lg')}>{t('اقرأ شروط الحملة', 'Read the campaign terms')}</a></div>
       </div>
     </div>
   );

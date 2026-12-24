@@ -46,7 +46,7 @@
 }
 
 /* Type scale of the redesign: same families, a tighter ladder. */
-@utility d-hero { font-family: var(--font-display); font-weight: 900; font-size: clamp(50px, 5.6vw, 82px); line-height: 1.02; letter-spacing: 0; text-wrap: balance; }
+@utility d-hero { font-family: var(--font-display); font-weight: 900; font-size: clamp(min(12.2vw, 50px), 5.6vw, 82px); line-height: 1.02; letter-spacing: 0; text-wrap: balance; }
 @utility d-1 { font-family: var(--font-display); font-weight: 900; font-size: clamp(32px, 3.9vw, 54px); line-height: 1.1; text-wrap: balance; }
 @utility d-2 { font-family: var(--font-display); font-weight: 800; font-size: clamp(24px, 2.2vw, 30px); line-height: 1.22; text-wrap: balance; }
 @utility d-3 { font-family: var(--font-display); font-weight: 800; font-size: 20px; line-height: 1.3; }

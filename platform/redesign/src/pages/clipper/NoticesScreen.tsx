@@ -5,7 +5,7 @@ import { ScreenHead } from '@/shell/PanelShell';
 import { Icon } from '@/ui/icons';
 import { Button, cx, Empty, Money, Segmented } from '@/ui/kit';
 import { Poster } from '@/video/viewer';
-import { addDays, notices, TODAY, useClipper, type Notice } from './store';
+import { addDays, arrival, notices, TODAY, useClipper, type Notice } from './store';
 import { Txt, useDay } from './parts';
 
 export function NoticesScreen() {
@@ -39,9 +39,9 @@ export function NoticesScreen() {
 }
 function Item({ n, fresh }: { n: Notice; fresh: boolean }) {
   const { t, p, href } = useApp();
-  const { markRead, openClip, pick } = useClipper();
+  const { markRead, openClip } = useClipper();
   const media = n.media ?? (n.clip ? clip(n.clip).media : undefined);
-  const go = () => { markRead([n.id]); if (n.to.clip) openClip(n.to.clip); if (n.to.campaign) pick(n.to.campaign); };
+  const go = () => { markRead([n.id]); if (n.to.clip) openClip(n.to.clip); if (n.to.campaign) arrival.id = n.to.campaign; };
   return (
     <li>
       <a href={href('clipper', n.to.sub)} onClick={go} className="grid grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-x-4 px-4 py-3 -outline-offset-4 transition-colors hover:bg-paper md:px-5">

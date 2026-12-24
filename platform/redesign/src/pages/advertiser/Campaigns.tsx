@@ -1,12 +1,13 @@
-import { useId, useMemo, useState } from 'react';
+import { useId, useMemo, useState, type ReactNode } from 'react';
 import { useApp } from '@/app/state';
-import { formatDay, type CampaignStatus } from '@/data/demo';
+import { formatDay, LAST_READ, type CampaignStatus } from '@/data/demo';
 import { actualCpm } from '@/data/rules';
 import { Icon } from '@/ui/icons';
 import { BudgetBar, Button, CampaignStatusBadge, Count, cx, Dialog, Empty, Field, FilterChip, Input, Money, PlatformTag, Select, Tag, Textarea, useDemoAction } from '@/ui/kit';
 import { ScreenHead } from '@/shell/PanelShell';
-import { CampaignStill, Pop, popItem, useDays } from './parts';
-import { mine, openDraft, set, useStore, type Mine } from './store';
+import { CampaignStill, Pop, popItem, ReadLine, useDays } from './parts';
+import { formOf, lacksSource, mine, openDraft, set, useStore, type Mine } from './store';
+import { RequestFacts, startText } from './NewCampaign';
 import { NewButton } from './Overview';
 
 type Key = 'date' | 'budget' | 'views';
@@ -24,7 +25,7 @@ export function Campaigns() {
   const find = useId();
   const count = (f: Filter) => all.filter((x) => f === 'all' || x.status === f).length;
   const rows = useMemo(() => {
-    const v = (x: Mine) => (sort.k === 'date' ? Date.parse(x.sentAt ?? (x.status === 'draft' ? '2026-12-20' : x.startsAt)) : x[sort.k]);
+    const v = (x: Mine) => (sort.k === 'date' ? Date.parse(x.sentAt ?? x.savedAt ?? x.startsAt) : x[sort.k]);
     return all.filter((x) => (filter === 'all' || x.status === filter) && (!q.trim() || `${x.name.ar} ${x.name.en}`.toLowerCase().includes(q.trim().toLowerCase()))).sort((a, b) => (v(a) - v(b)) * sort.d);
   }, [all, filter, q, sort]);
   const groups = [
@@ -36,7 +37,7 @@ export function Campaigns() {
   const open = (x: Mine) => {
     if (x.id === 'duha') go('campaign');
     else if (x.status === 'active') { set({ campaign: x.id as 'summer' }); go('advertiser', ''); }
-    else if (x.status === 'draft') { openDraft(lang === 'en'); go('advertiser', 'new'); }
+    else if (x.status === 'draft') { openDraft(x.id, lang === 'en'); go('advertiser', 'new'); }
     else if (x.status === 'settled') { set({ report: x.id }); go('advertiser', 'reports'); }
     else setAsked(x);
   };
@@ -75,7 +76,7 @@ export function Campaigns() {
             action={<Button v="secondary" onClick={clear}>{t('اعرض كل الحملات', 'Show all campaigns')}</Button>} />
         </div>
       ) : (
-        <div className="rounded-card bg-surface ring-1 ring-line max-xl:overflow-hidden">
+        <div className="rounded-card bg-surface ring-1 ring-line">
           <table className="block w-full xl:table">
             <caption className="sr-only">{t('حملاتك', 'Your campaigns')}</caption>
             <thead className="hidden text-micro text-muted xl:table-header-group">
@@ -89,15 +90,15 @@ export function Campaigns() {
               </tr>
             </thead>
             {groups.map((g) => (
-              <tbody key={g.k} className="block xl:table-row-group">
-                <tr className="block border-t border-line bg-paper max-xl:first:border-0 xl:table-row"><th scope="rowgroup" colSpan={6} className="block px-4 py-1.5 text-start text-micro font-semibold text-muted xl:table-cell xl:px-5">{g.label}</th></tr>
+              <tbody key={g.k} className="block max-xl:first-of-type:[&>tr:first-child]:rounded-t-card max-xl:first-of-type:[&>tr:first-child]:border-0 max-xl:last:[&>tr:last-child]:rounded-b-card xl:table-row-group">
+                <tr className="block border-t border-line bg-paper xl:table-row"><th scope="rowgroup" colSpan={6} className="block px-4 py-1.5 text-start text-micro font-semibold text-muted xl:table-cell xl:px-5">{g.label}</th></tr>
                 {g.rows.map((x) => <Row key={x.id} x={x} past={g.k === 'past'} onOpen={() => open(x)} onPause={() => setPause(x)} pausing={s.pauseAsked.includes(x.id)} />)}
               </tbody>
             ))}
           </table>
         </div>
       )}
-      {rows.length > 0 && <p className="mt-3 text-micro text-muted">{t('كل المبالغ محاكاة: لم ينتقل أي مال حقيقي.', 'Every amount is simulated: no real money has moved.')}</p>}
+      {rows.length > 0 && <div className="mt-3 text-micro text-muted"><ReadLine at={LAST_READ} /><p>{t('كل المبالغ محاكاة: لم ينتقل أي مال حقيقي.', 'Every amount is simulated: no real money has moved.')}</p></div>}
 
       <Dialog open={!!asked} onClose={() => setAsked(null)} title={asked ? p(asked.name) : ''} footer={<Button v="secondary" onClick={() => setAsked(null)}>{t('إغلاق', 'Close')}</Button>}>{asked && <Request c={asked} />}</Dialog>
       <PauseDialog c={pause} onClose={() => setPause(null)} />
@@ -117,28 +118,28 @@ function Row({ x, past = false, pausing, onOpen, onPause }: { x: Mine; past?: bo
   const goClips = () => { set({ clipCampaign: x.id as 'duha' }); go('advertiser', 'clips'); };
   const goReport = () => { set({ report: x.id }); go('advertiser', 'reports'); };
   return (
-    <tr className="group relative grid grid-cols-[52px_minmax(0,1fr)] gap-x-3.5 border-t border-line-soft px-4 py-3.5 transition-colors hover:bg-line-soft/60 xl:table-row xl:px-0 [&>td]:xl:py-3.5 [&>td]:xl:pe-6 [&>td]:xl:align-middle">
+    <tr className="group relative grid grid-cols-[52px_minmax(0,1fr)] gap-x-3.5 border-t border-line-soft px-4 py-3.5 transition-colors hover:bg-line-soft/60 md:grid-cols-[52px_minmax(0,1fr)_minmax(0,1.1fr)_178px] md:grid-rows-[auto_1fr] md:gap-x-5 md:pe-14 xl:table-row xl:px-0 [&>td]:xl:py-3.5 [&>td]:xl:pe-6 [&>td]:xl:align-middle">
       <th scope="row" className="contents text-start font-normal xl:table-cell xl:py-3.5 xl:ps-5 xl:pe-5 xl:align-middle">
         <div className="contents xl:flex xl:items-center xl:gap-3.5">
-          <CampaignStill c={x} className={cx('row-span-3 h-[92px] w-[52px]', past && 'opacity-70')} />
-          <div className="min-w-0 pe-10 xl:pe-0">
-            <button type="button" onClick={onOpen} className={cx('block min-h-6 max-w-full truncate text-start text-[15.5px] leading-snug font-semibold after:absolute after:inset-0 after:content-[""] group-hover:text-blue-700', past && 'text-muted')}>{p(x.name)}</button>
+          <CampaignStill c={x} className={cx('row-span-3 h-[92px] w-[52px] md:row-span-2', past && 'opacity-70')} />
+          <div className="min-w-0 pe-10 md:row-span-2 md:pe-0">
+            <button type="button" onClick={onOpen} className={cx('block min-h-6 max-w-full truncate text-start md:max-xl:whitespace-normal text-[15.5px] leading-snug font-semibold after:absolute after:inset-0 after:content-[""] group-hover:text-blue-700', past && 'text-muted')}>{p(x.name)}</button>
             <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1"><CampaignStatusBadge s={x.status} />{pausing && <Tag className="text-wait-fg">{t('طُلب إيقافها مؤقتاً', 'Pause requested')}</Tag>}<span className="flex gap-2 text-muted">{x.platforms.map((k) => <PlatformTag key={k} name={k} withName={false} />)}</span></div>
           </div>
         </div>
       </th>
-      <td className="mt-2.5 min-w-0 xl:mt-0">
+      <td className="mt-2.5 min-w-0 md:row-span-2 md:mt-1.5 xl:mt-0">
         {running && <><BudgetBar spent={x.spent} reserved={x.reserved} budget={x.budget} className="mb-2" /><p className="flex flex-wrap items-baseline justify-between gap-x-3 text-small"><span className="text-muted">{t('متبقٍ ', 'Left ')}<Money v={left} className="text-[16px] text-ink" /></span><span className="text-micro text-muted">{t('من ', 'of ')}<Money v={x.budget} /></span></p></>}
-        {past && <p className="text-small text-muted">{t('صُرف ', 'Spent ')}<Money v={x.spent} className="text-[16px]" />{t('، وعاد إليك ', ', returned to you ')}<Money v={left} /></p>}
-        {!running && !past && <p className="text-small text-muted">{t('الميزانية المطلوبة ', 'Budget requested ')}<Money v={x.budget} className="text-[16px] text-ink" /></p>}
+        {past && <p className="text-small text-muted">{t('صُرف ', 'Spent ')}<Money v={x.spent} className="text-[16px]" />{t('، وبقي لك ', ', left for you ')}<Money v={left} /></p>}
+        {!running && !past && <p className="text-small text-muted">{x.budget > 0 ? <>{t('الميزانية المطلوبة ', 'Budget requested ')}<Money v={x.budget} className="text-[16px] text-ink" /></> : t('لم تُكتب الميزانية بعد', 'No budget written yet')}</p>}
       </td>
-      <td className="mt-2 text-small xl:mt-0">
-        {x.views > 0 ? <span className={cx('inline-flex items-baseline gap-1.5', past && 'text-muted')}><Count v={x.views} className="text-[17px] xl:text-[19px]" /><span className="text-micro text-muted xl:sr-only">{t('مشاهدة', 'views')}</span><span className="ms-3 text-micro text-muted xl:hidden">{t('الألف بـ ', 'per 1,000: ')}<Money v={actualCpm(x.spent, x.views)} /></span></span>
-          : <span className="text-muted">{x.status === 'draft' ? t('ينقصها المحتوى', 'No footage yet') : t('لم تبدأ بعد', 'Not started')}</span>}
+      <td className="mt-2 text-small md:col-start-4 md:row-start-1 md:mt-0">
+        {x.views > 0 ? <span className={cx('inline-flex items-baseline gap-x-1.5 md:max-xl:flex-wrap', past && 'text-muted')}><Count v={x.views} className="text-[17px] xl:text-[19px]" /><span className="text-micro text-muted xl:sr-only">{t('مشاهدة', 'views')}</span><span className="ms-3 text-micro text-muted md:ms-0 md:block md:basis-full xl:hidden">{t('الألف بـ ', 'per 1,000: ')}<Money v={actualCpm(x.spent, x.views)} /></span></span>
+          : <span className="text-muted">{x.status !== 'draft' ? t('لم تبدأ بعد', 'Not started') : lacksSource(x) ? t('ينقصها المحتوى', 'No footage yet') : t('لم تُرسل بعد', 'Not sent yet')}</span>}
       </td>
       <td className="hidden xl:table-cell">{x.views > 0 ? <span className={past ? 'text-muted' : ''}><Money v={actualCpm(x.spent, x.views)} className="text-[17px]" /></span> : <span className="text-muted" aria-label={t('لا رقم بعد', 'No figure yet')}>–</span>}</td>
-      <td className={cx('col-start-2 mt-0.5 text-small whitespace-nowrap text-muted xl:mt-0', x.dates === 'none' && 'max-xl:hidden')}>
-        {x.dates === 'none' ? t('لم تُحدَّد بعد', 'Not set yet') : span(x.startsAt, x.endsAt)}
+      <td className={cx('col-start-2 mt-0.5 text-small whitespace-nowrap text-muted md:max-xl:col-start-4 md:max-xl:row-start-2 xl:mt-0', x.dates === 'none' && x.status === 'draft' && 'max-xl:hidden')}>
+        {x.dates === 'none' ? (x.status !== 'draft' && x.form ? <>{t('البداية: ', 'Start: ')}{startText(x.form.start, t)}</> : t('لم تُحدَّد بعد', 'Not set yet')) : span(x.startsAt, x.endsAt)}
         {x.dates === 'asked' && <span className="block text-micro">{t('مطلوبة، لم تُعتمد', 'Asked for, not agreed')}</span>}
         {x.settledAt && <span className="block text-micro">{t('سُوّيت ', 'Settled ')}{formatDay(x.settledAt, lang)}</span>}
       </td>
@@ -159,30 +160,29 @@ function Row({ x, past = false, pausing, onOpen, onPause }: { x: Mine; past?: bo
   );
 }
 
-/** What a client sees while the agency has the request. */
+/** What a client sees while the agency has the request: where it stands, then everything they sent. */
 function Request({ c }: { c: Mine }) {
   const { t, lang } = useApp();
   const span = useDays();
-  const steps = [t('أرسلتَ الطلب', 'You sent the request'), t('تراجعه الوكالة وتعدّ العرض', 'The agency reviews it and prepares a quote'), t('تعتمد العرض وتموّل الحملة', 'You approve the quote and fund the campaign'), t('تبدأ الحملة في تاريخها', 'The campaign starts on its date')];
+  const f = formOf(c, lang === 'en');
+  const steps: ReactNode[] = [<>{t('أرسلتَ الطلب', 'You sent the request')}{c.sentAt && <span className="text-micro">{t('، ', ', ')}{formatDay(c.sentAt, lang)}</span>}</>, t('تراجعه الوكالة وتحدّد الشروط', 'The agency reviews it and sets the terms'), t('تموّل أنت الحملة', 'You fund the campaign'), t('تبدأ الحملة في تاريخها', 'The campaign starts on its date')];
   return (
     <div className="grid gap-5">
-      <div className="flex gap-4">
+      <div className="flex items-center gap-4">
         <CampaignStill c={c} className="h-32 w-[72px]" />
-        <dl className="grid flex-1 content-center gap-2 text-small">
-          <div className="flex justify-between gap-3"><dt className="text-muted">{t('الميزانية المطلوبة', 'Budget requested')}</dt><dd><Money v={c.budget} sim /></dd></div>
-          <div className="flex justify-between gap-3"><dt className="text-muted">{t('المدة', 'Dates')}</dt><dd>{c.dates === 'none' ? t('لم تُحدَّد بعد', 'Not set yet') : span(c.startsAt, c.endsAt)}</dd></div>
-          <div className="flex justify-between gap-3"><dt className="text-muted">{t('المنصات', 'Platforms')}</dt><dd className="flex flex-wrap justify-end gap-x-3">{c.platforms.map((k) => <PlatformTag key={k} name={k} />)}</dd></div>
-          {c.sentAt && <div className="flex justify-between gap-3"><dt className="text-muted">{t('أُرسل', 'Sent')}</dt><dd>{formatDay(c.sentAt, lang)}</dd></div>}
-        </dl>
+        <ol className="min-w-0 flex-1">
+          {steps.map((x, i) => (
+            <li key={i} aria-current={i === 1 ? 'step' : undefined} className="relative flex items-center gap-3 pb-3.5 text-small last:pb-0 [&:not(:last-child)]:before:absolute [&:not(:last-child)]:before:start-[10px] [&:not(:last-child)]:before:top-6 [&:not(:last-child)]:before:h-[calc(100%-26px)] [&:not(:last-child)]:before:w-px [&:not(:last-child)]:before:bg-line">
+              <span className={cx('grid size-[21px] shrink-0 place-items-center rounded-full', i === 0 ? 'bg-ok-bg text-ok-fg' : i === 1 ? 'bg-blue-600 text-surface' : 'ring-1 ring-inset ring-line')}>{i === 0 ? <Icon name="check" size={13} /> : <span className="fig text-[11px]">{i + 1}</span>}</span>
+              <span className={i === 1 ? 'font-semibold' : 'text-muted'}>{x}</span>
+            </li>
+          ))}
+        </ol>
       </div>
-      <ol className="border-t border-line-soft pt-4">
-        {steps.map((x, i) => (
-          <li key={x} aria-current={i === 1 ? 'step' : undefined} className="relative flex items-center gap-3 pb-4 text-small last:pb-0 [&:not(:last-child)]:before:absolute [&:not(:last-child)]:before:start-[10px] [&:not(:last-child)]:before:top-6 [&:not(:last-child)]:before:h-[calc(100%-26px)] [&:not(:last-child)]:before:w-px [&:not(:last-child)]:before:bg-line">
-            <span className={cx('grid size-[21px] shrink-0 place-items-center rounded-full', i === 0 ? 'bg-ok-bg text-ok-fg' : i === 1 ? 'bg-blue-600 text-surface' : 'ring-1 ring-inset ring-line')}>{i === 0 ? <Icon name="check" size={13} /> : <span className="fig text-[11px]">{i + 1}</span>}</span>
-            <span className={i === 1 ? 'font-semibold' : 'text-muted'}>{x}</span>
-          </li>
-        ))}
-      </ol>
+      {/* Focusable, so the keyboard can scroll the dialog: nothing else in it takes focus. */}
+      {f && <section tabIndex={0} aria-label={t('ما أرسلته', 'What you sent')} className="border-t border-line pt-4">
+        <RequestFacts f={f} budget={c.budget} start={c.dates === 'asked' ? <>{span(c.startsAt, c.endsAt)}<span className="block text-micro text-muted">{t('مطلوبة، لم تُعتمد', 'Asked for, not agreed')}</span></> : undefined} />
+      </section>}
     </div>
   );
 }
@@ -203,7 +203,7 @@ function PauseDialog({ c, onClose }: { c: Mine | null; onClose: () => void }) {
   return (
     <Dialog open={!!c} onClose={onClose} title={t('طلب إيقاف الحملة مؤقتاً', 'Ask for a pause')} footer={<><Button v="secondary" onClick={onClose}>{t('تراجع', 'Go back')}</Button><Button onClick={send}>{t('أرسل الطلب', 'Send request')}</Button></>}>
       {c && <div className="grid gap-4">
-        <p className="text-small">{t(`تبقى «${p(c.name)}» نشطة حتى تردّ الوكالة. إن أُوقفت لم ينضم إليها كليبرز جدد حتى تُستأنف.`, `“${p(c.name)}” stays active until the agency answers. If it is paused, no new clippers join until it resumes.`)}</p>
+        <p className="text-small">{t(`تبقى «${p(c.name)}» نشطة حتى تردّ الوكالة. إن أُوقفت توقّف تسليم مقاطع جديدة، وتستمر مراجعة ما سُلّم واحتسابه.`, `“${p(c.name)}” stays active until the agency answers. If it is paused, no new clips can be submitted, while review and counting continue for clips already submitted.`)}</p>
         <Field label={t('سبب الطلب', 'Reason')} hint={t('تقرؤه الوكالة.', 'The agency reads it.')} error={tried && !why.trim() ? t('اكتب السبب.', 'Write the reason.') : undefined}>{(a) => <Textarea {...a} data-autofocus value={why} onChange={(e) => setWhy(e.target.value)} />}</Field>
       </div>}
     </Dialog>

@@ -1,10 +1,12 @@
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { BRAND, useApp } from '@/app/state';
 import { clips } from '@/data/demo';
 import { Icon, Mark } from '@/ui/icons';
 import { Button, buttonClass, cx, Money, Segmented } from '@/ui/kit';
+import '@/pages/advertiser/parts'; // adds the opinion buttons to the clip viewer
+import { setOpinion, useStore } from '@/pages/advertiser/store';
 import { AdvertiserView, PauseDialog, type PauseRequest } from './AdvertiserView';
 import { ClipperView } from './ClipperView';
 import type { ClipFilter, ClipMode } from './Clips';
@@ -21,7 +23,8 @@ export default function CampaignPage() {
   const [cut, setCut] = useState('c01');
   const [filter, setFilter] = useState<ClipFilter>('all');
   const [mode, setMode] = useState<ClipMode>('wall');
-  const [opinions, setOpinions] = useState<Record<string, 'like' | 'dislike'>>({});
+  const { opinions: said } = useStore(); // the dashboard's own store, so an opinion given in one place shows in the other
+  const opinions = useMemo(() => Object.fromEntries(Object.entries(said).flatMap(([id, o]) => (o ? [[id, o.v]] : []))), [said]);
   const [pause, setPause] = useState<PauseRequest | null>(null);
   const [asking, setAsking] = useState(false);
   const body = useRef<HTMLDivElement>(null);
@@ -67,7 +70,7 @@ export default function CampaignPage() {
         <Stage view={view} selected={cut} onSelect={setCut} action={action} second={second} />
         <div ref={body}>
           {view === 'advertiser'
-            ? <AdvertiserView filter={filter} setFilter={setFilter} mode={mode} setMode={setMode} opinions={opinions} setOpinion={(id, v) => setOpinions((o) => ({ ...o, [id]: v }))} pause={pause} askPause={() => setAsking(true)} />
+            ? <AdvertiserView filter={filter} setFilter={setFilter} mode={mode} setMode={setMode} opinions={opinions} setOpinion={(id, v) => setOpinion(id, { v })} pause={pause} askPause={() => setAsking(true)} />
             : <ClipperView />}
         </div>
       </main>

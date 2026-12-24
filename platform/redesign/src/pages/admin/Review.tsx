@@ -6,11 +6,11 @@ import { Spark, useCompact } from '@/ui/charts';
 import { Icon } from '@/ui/icons';
 import { Badge, Button, buttonClass, Count, cx, DemoTag, Dialog, Empty, Field, Money, PlatformTag, SourceTag, Tag, Textarea, useDemoAction, type Tone } from '@/ui/kit';
 import { ClipPlayer, PlaceholderTag } from '@/video/player';
-import { clippers, heldFor, reviewClips, TARGET, type ReviewClip } from './nav';
-import { logAudit, ME } from './System';
-import { Age, CLIPS, counted, Handle, Kbd, KeyHelp, takeAim, Thumb, useAdmin, useHotkeys, useMedia } from './shared';
+import { heldFor, reviewClips, TARGET, type ReviewClip } from './nav';
+import { iso } from './records';
+import { Age, aim, CLIPS, counted, Handle, Kbd, KeyHelp, takeAim, Thumb, useHotkeys, useMedia } from './shared';
+import { decideClip, useAdmin, type Verdict } from './store';
 
-type Verdict = 'accept' | 'edit' | 'reject';
 interface Reason { code: string; text: Pair; phrases: Pair[] }
 const p2 = (ar: string, en: string): Pair => ({ ar, en });
 const REASONS: Record<'edit' | 'reject', Reason[]> = {
@@ -29,16 +29,13 @@ const REASONS: Record<'edit' | 'reject', Reason[]> = {
   ],
 };
 const VERDICT: Record<Verdict, Pair & { tone: Tone }> = { accept: { ar: 'مقبول', en: 'Accepted', tone: 'ok' }, edit: { ar: 'بحاجة لتعديل', en: 'Needs an edit', tone: 'info' }, reject: { ar: 'مرفوض', en: 'Rejected', tone: 'no' } };
-/** Keeps a handle in its own direction inside an announced sentence. */
-const iso = (s: string) => `\u2066${s}\u2069`;
 
 export function Review() {
   const { t, p, lang, motion } = useApp();
   const act = useDemoAction();
-  const { isDone, finish, record } = useAdmin();
+  const { isDone, verdicts: decided } = useAdmin();
   const list = reviewClips.filter((x) => !isDone(x.id));
   const [id, setId] = useState(() => takeAim() ?? list[0]?.id ?? '');
-  const [decided, setDecided] = useState<{ id: string; v: Verdict }[]>([]);
   const [ticks, setTicks] = useState<Record<string, number[]>>({});
   const [asking, setAsking] = useState(false);
   const [form, setForm] = useState<'edit' | 'reject' | null>(null);
@@ -53,16 +50,12 @@ export function Review() {
     if (!x) return;
     const next = list[at + 1] ?? list[at - 1];
     const left = list.length - 1;
-    finish(x.id);
-    setDecided((d) => [{ id: x.id, v }, ...d]);
+    decideClip(x, v, reason && `${iso(reason.code)} · ${note}`);
     setForm(null);
     open(next?.id ?? '');
     const rest = left ? t(`، وبقي ${counted(left, CLIPS, 'ar')}`, `, ${counted(left, CLIPS, 'en')} left`) : t('، وانتهت القائمة', ', and the queue is clear');
     const said = { accept: ['قُبل مقطع', 'Accepted the clip by'], edit: ['طُلب تعديل مقطع', 'Asked for an edit from'], reject: ['رُفض مقطع', 'Rejected the clip by'] }[v] as [string, string];
     act(`${said[0]} ${iso(x.handle)}${rest}.`, `${said[1]} ${x.handle}${rest}.`);
-    record({ ar: `${{ accept: 'قبلتَ مقطع', edit: 'طلبتَ تعديل مقطع', reject: 'رفضتَ مقطع' }[v]} ${iso(x.handle)}`, en: `You ${{ accept: 'accepted a clip by', edit: 'asked for an edit from', reject: 'rejected a clip by' }[v]} ${x.handle}` }, x.media);
-    const what = { accept: ['قُبل المقطع', 'Clip accepted'], edit: ['طُلب تعديل المقطع', 'Clip sent back for an edit'], reject: ['رُفض المقطع', 'Clip rejected'] }[v] as [string, string];
-    logAudit({ who: ME, kind: 'clip', what: { ar: what[0], en: what[1] }, target: { ar: `${x.title.ar} · ${x.handle}`, en: `${x.title.en} · ${x.handle}` }, media: x.media, before: { ar: 'قيد المراجعة', en: 'Under review' }, after: VERDICT[v], ...(reason ? { reason: `${reason.code} · ${note}` } : {}) });
     requestAnimationFrame(() => head.current?.focus({ preventScroll: true }));
   };
   useHotkeys({
@@ -200,7 +193,7 @@ function Decision({ x, head, at, total, ticks, onTick, asking, setAsking, onAcce
   const reward = heldFor(x);
   const rules = checklist(c);
   const left = rules.length - ticks.length;
-  const past = clippers.find((y) => y.handle === x.handle);
+  const past = useAdmin().livePeople.find((y) => y.handle === x.handle);
   return (
     <div className="flex min-w-0 flex-col bg-surface md:max-xl:overflow-hidden md:max-xl:rounded-card md:max-xl:ring-1 md:max-xl:ring-line lg:h-[calc(var(--h)-78px)] xl:h-(--h)">
       <div className="min-h-0 flex-1 px-4 py-4 md:px-5 lg:overflow-y-auto" tabIndex={-1}>
@@ -246,7 +239,7 @@ function Decision({ x, head, at, total, ticks, onTick, asking, setAsking, onAcce
                   <label className="flex min-h-11 cursor-pointer items-center gap-3 py-1 text-small lg:min-h-9">
                     <input type="checkbox" checked={on} onChange={() => onTick(i)} className="size-[18px] shrink-0 accent-blue-600" />
                     <span className={cx('min-w-0 flex-1 transition-colors', on && 'text-muted')}>{p(r.text)}</span>
-                    {r.never && <span className="inline-flex shrink-0 items-center gap-1 text-micro font-semibold text-no-fg"><Icon name="x" size={12} strokeWidth={2.5} />{t('ممنوع', 'Not allowed')}</span>}
+                    {r.never && <span className="inline-flex shrink-0 items-center gap-1 text-micro font-semibold text-muted"><Icon name="alert" size={13} />{t('انتبه', 'Take care')}</span>}
                   </label>
                 </li>
               );
@@ -255,7 +248,7 @@ function Decision({ x, head, at, total, ticks, onTick, asking, setAsking, onAcce
         </fieldset>
 
         <dl className="mt-3 divide-y divide-line-soft border-t border-line text-small">
-          <Line label={t('الحملة', 'Campaign')}><a href={href('campaign')} className="font-medium text-blue-700 hover:underline">{p(c.name)}</a></Line>
+          <Line label={t('الحملة', 'Campaign')}><a href={href('admin', 'campaigns')} onClick={() => aim(c.id)} className="font-medium text-blue-700 hover:underline">{p(c.name)}</a></Line>
           <Line label={t('الحساب', 'Account')}><span className="inline-flex items-center gap-1.5 text-ok-fg"><Icon name="shield" size={15} />{t(`موثَّق منذ ${formatDay(x.verified, 'ar')}`, `Verified since ${formatDay(x.verified, 'en')}`)}</span></Line>
           {past && <Line label={t('مقاطعه السابقة', 'Earlier clips')}>{t('قُبل', 'Accepted')} <Count v={past.accepted} />{past.rejected > 0 && <>{t('، ورُفض', ', rejected')} <Count v={past.rejected} /></>}</Line>}
           <Line label={t('نُشر في', 'Posted on')}>{formatDay(x.postedAt, lang)}، {p(PLATFORM[x.platform].format)}</Line>

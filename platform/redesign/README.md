@@ -33,6 +33,7 @@ With `npm run build` done and `npx vite preview --port 4401 --host 127.0.0.1` ru
 
 ```bash
 node scripts/check.cjs          # overflow, console, failed requests, WCAG 2.2 AA rules that axe can test
+node scripts/keyboard.cjs       # keyboard alone: every stop named, visible, ringed; dialogs hold and return focus
 node scripts/video-check.cjs    # one clip at a time, muted, only in view
 node scripts/fallback-check.cjs # autoplay refused, file missing
 node scripts/vitals.cjs         # LCP, CLS, slowest interaction in a throttled browser

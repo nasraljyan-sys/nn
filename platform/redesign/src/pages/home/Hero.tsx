@@ -6,6 +6,7 @@ import { Icon, PlatformIcon } from '@/ui/icons';
 import { buttonClass, cx, DemoTag } from '@/ui/kit';
 import { poster, SoundButton, useClipVideo } from '@/video/player';
 import { gsap, useGSAP } from './motion';
+import { JoinButton } from './Requests';
 
 interface Box { x: number; w: number; h: number; full: number }
 interface Layout { boxes: Box[]; H: number; W: number }
@@ -16,7 +17,7 @@ const GAP = 10;
  * frame at the base width grows wider, so faces are never stretched; a shorter one stays partly
  * inside the timeline it was cut from.
  */
-function solve(views: number[], W: number, H: number): Box[] {
+export function solve(views: number[], W: number, H: number): Box[] {
   const max = Math.max(...views);
   const hs = views.map((v) => (v / max) * H);
   const width = (u: number) => hs.map((h) => Math.max(u, (h * 9) / 16));
@@ -91,10 +92,10 @@ export function Hero() {
             <span aria-hidden="true" className="block">{words(t('من حلقة واحدة', 'One episode.'))}</span>
             <span aria-hidden="true" className="block">{words(t('إلى كل شاشة', 'Every screen.'))}</span>
           </h1>
-          <p data-lead className="mt-4 max-w-[33em] text-[17px] leading-[1.75] text-blue-on md:text-[18px]">{t('كليبرز معتمدون يقصّون محتواك الطويل وينشرونه على حساباتهم. وأنت تدفع على المشاهدات الموثّقة فقط.', 'Approved clippers cut your long content and post it on their own accounts. You pay only for verified views.')}</p>
+          <p data-lead className="mt-4 max-w-[33em] text-[17px] leading-[1.75] text-pretty text-blue-on md:text-[18px]">{t('كليبرز معتمدون يقصّون محتواك الطويل وينشرونه على حساباتهم. وأنت تدفع على المشاهدات الموثّقة فقط.', 'Approved clippers cut your long content and post it on their own accounts. You pay only for verified views.')}</p>
           <div data-lead className="mt-6 flex flex-wrap gap-2.5">
             <a href={href('advertiser', 'new')} className={buttonClass('white', 'lg')}>{t('ابدأ حملتك', 'Start a campaign')}<Icon name="arrow" size={19} /></a>
-            <a href={href('clipper')} className={buttonClass('outlineWhite', 'lg')}>{t('انضم ككليبر', 'Join as a clipper')}</a>
+            <JoinButton />
           </div>
         </div>
 
@@ -109,7 +110,7 @@ export function Hero() {
         </div>
       </div>
 
-      <div className="relative z-10 bg-ink">
+      <div data-tone="ink" className="relative z-10 bg-ink">
         <div className="shell relative py-3">
           <div className="relative h-[58px] overflow-hidden rounded-chip">
             <div aria-hidden="true" className="absolute inset-0 bg-[url('/media/strip.jpg')] bg-[length:auto_100%] bg-repeat-x opacity-35" style={{ backgroundImage: 'url(./media/strip.jpg)' }} />
@@ -127,9 +128,9 @@ export function Hero() {
           </div>
           <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-micro text-blue-on">
             <button type="button" onClick={() => setRunning((v) => !v)} aria-pressed={!running} className="inline-flex min-h-8 items-center gap-1.5 rounded-chip bg-surface/12 px-2.5 font-semibold text-surface hover:bg-surface/20"><Icon name={running && motion === 'full' ? 'pause' : 'play'} size={14} />{running && motion === 'full' ? t('أوقف العرض', 'Pause') : t('شغّل العرض', 'Play')}</button>
-            <span className="font-semibold text-surface">{t(episode.title.ar, episode.title.en)}</span>
-            <span className="fig">{timecode(episode.length)}</span>
-            <span className="hidden md:inline">{t('كل مقطع يرتفع بقدر مشاهداته المعتمدة', 'Each clip rises with its approved views')}</span>
+            <span className="hidden font-semibold text-surface md:inline">{t(episode.title.ar, episode.title.en)}</span>
+            <span className="fig hidden md:inline">{timecode(episode.length)}</span>
+            <span className="max-md:order-first max-md:w-full max-md:text-[13px]">{t('كل مقطع يرتفع بقدر مشاهداته المعتمدة', 'Each clip rises with its approved views')}</span>
             <DemoTag className="ms-auto text-blue-300" />
           </div>
           <p className="sr-only" aria-live="off">{t(cur.clip.title.ar, cur.clip.title.en)}</p>

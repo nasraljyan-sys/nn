@@ -22,7 +22,7 @@ Looked at 27 screens of the running app at 1440 and 390 pixels wide.
 | Lenis | Smooth wheel scrolling on the homepage | Mouse and trackpad only. Off on phones, in dashboards, and under reduced motion |
 | React Bits | Patterns for the clip carousel, counting numbers, stacked media and button feedback | Rewritten for this design. Its letter-by-letter text effects are not used: they break joined Arabic letters |
 
-**Where it departs from the approved rule.** `DESIGN-SYSTEM.md` §5 forbids smooth scrolling and repeating motion. Your brief asks for scroll-driven motion, so on the homepage only: (1) smooth wheel scrolling, (2) motion tied to scrolling, (3) clips that play and repeat. The dashboards keep the old rule except for clips. The motion switch in the preview bar shows the page without all three. If you approve, §5 is changed for the public site; until then it stands.
+**Where it departs from the approved rule.** `DESIGN-SYSTEM.md` §5 forbids smooth scrolling and repeating motion. Your brief asks for scroll-driven motion, so on the homepage only: (1) smooth wheel scrolling, (2) a story whose steps change as you scroll, (3) clips that play and repeat. The dashboards keep the old rule except for clips. The motion switch in the preview bar shows the page without all three. If you approve, §5 is changed for the public site; until then it stands.
 
 ## What was kept
 
@@ -53,8 +53,24 @@ The clips in the preview are **temporary 3D scenes made for it** with free softw
 5. The final name, and the contact details and commercial registration number for the footer.
 6. Approved real campaign figures, only if you want them on the homepage. Otherwise it stays without any.
 
+## What was checked, on the built preview
+
+24 December 2026, in Chromium inside the workspace. Laboratory readings, not measurements from real visitors or real phones.
+
+| Check | Result |
+|---|---|
+| 28 screens × 390, 820 and 1440 px × Arabic and English (168 views) | No sideways scrolling, no console errors, no failed requests, no WCAG 2.2 AA violation that axe can detect |
+| Keyboard alone, 9 main screens and 2 dialogs | Every stop named, visible and ringed; dialogs hold focus, close with Escape and give focus back |
+| Video | One clip at a time, muted, only in view; poster and a working button when autoplay is refused; a message when the file is missing |
+| LCP on 5 main pages, phone size with a 4× slower processor and 10 Mbps | 0.9 to 1.0 s (target 2.5 s) |
+| CLS on the same pages, phone and laptop size | 0.08 or less (target 0.1) |
+| Slowest reaction to the taps the script made | 96 ms (target 200 ms) |
+
+Not checked: a screen reader with a person, Safari or Firefox, a real phone.
+
 ## Limits of the preview
 
 - Everything runs on demo data in the browser. Nothing is sent, saved or paid.
 - TikTok, Instagram and YouTube players are built, but the private preview page blocks outside players, so there they open the original post instead.
+- Each dashboard has its own demo state: a clip accepted in the admin panel does not change in the clipper's.
 - New server features are listed separately in `BACKEND-PROPOSAL.md` and are not built.

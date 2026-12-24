@@ -6,17 +6,19 @@ import { Badge, Button, Count, cx, Money, Panel, Tag, useDemoAction } from '@/ui
 import { ScreenHead } from '@/shell/PanelShell';
 import { NewButton } from './Overview';
 import { CampaignStill } from './parts';
-import { DUHA, find, SUMMER, type Mine } from './store';
+import { DUHA, find, SUMMER, TODAY, type Mine } from './store';
 import { num } from './Reports';
 
 /* The statement is computed from the campaigns, so it can never disagree with the other screens. */
 const KHOBAR = find('khobar');
-const TODAY = '2026-12-24';
-interface Doc { no: string; of: Mine; quote: string; approved: string; at: string }
+interface Doc { no: string; of: Mine; approved: string; at: string }
+/* The ledger's own example: neither the fee nor what is taxed has been decided. */
+const fee = (budget: number) => Math.floor(budget / 10);
+const vat = (budget: number) => Math.floor((fee(budget) * 15) / 100);
 const docs: Doc[] = [
-  { no: 'LQ-1042', of: SUMMER, quote: 'Q-0031', approved: '2026-11-26', at: '2026-11-29' },
-  { no: 'LQ-1038', of: DUHA, quote: 'Q-0028', approved: '2026-11-18', at: '2026-11-20' },
-  { no: 'LQ-1021', of: KHOBAR, quote: 'Q-0019', approved: '2026-09-24', at: '2026-09-28' },
+  { no: 'LQ-1042', of: SUMMER, approved: '2026-11-26', at: '2026-11-29' },
+  { no: 'LQ-1038', of: DUHA, approved: '2026-11-18', at: '2026-11-20' },
+  { no: 'LQ-1021', of: KHOBAR, approved: '2026-09-24', at: '2026-09-28' },
 ];
 type Kind = 'in' | 'spent' | 'back';
 interface Entry { at: string; kind: Kind; of: Mine; amount: number; doc?: string }
@@ -48,12 +50,12 @@ export function Billing() {
     { k: 'spent', label: t('صُرف مكافآت', 'Spent on rewards'), v: spent, c: 'bg-blue-600' },
     { k: 'held', label: t('محجوز للمراجعة', 'Held for review'), v: held, c: 'bg-blue-300' },
     { k: 'left', label: t('متبقٍ في حملاتك', 'Left in your campaigns'), v: left, c: 'bg-line ring-1 ring-inset ring-muted/30' },
-    { k: 'back', label: t('قابل للاسترداد', 'Refundable'), v: back, c: 'bg-ok-fg' },
+    { k: 'back', label: t('بقي لك بعد التسوية', 'Left after settlement'), v: back, c: 'bg-ok-fg' },
   ];
   const what = (e: Entry) => e.kind === 'in' ? t('تمويل حملة', 'Campaign funding') : e.of.status === 'settled' ? t('تسوية حملة، مكافآت صُرفت', 'Settlement, rewards spent') : t('مكافآت احتُسبت حتى اليوم', 'Rewards counted to date');
   return (
     <>
-      <ScreenHead title={t('الفواتير', 'Billing')} lead={<span className="max-sm:hidden">{t('ما دفعته، وما صُرف منه، وما يعود إليك. كل المبالغ محاكاة.', 'What you paid, what was spent and what comes back. Every amount is simulated.')}</span>} actions={<NewButton />} />
+      <ScreenHead title={t('الفواتير', 'Billing')} lead={<span className="max-sm:hidden">{t('ما دفعته، وما صُرف منه، وما بقي لك. كل المبالغ محاكاة.', 'What you paid, what was spent and what is left. Every amount is simulated.')}</span>} actions={<NewButton />} />
 
       <section aria-label={t('أين يقف تمويلك', 'Where your funding stands')} className="mb-6 border-y border-line py-4">
         <div className="mb-3 flex flex-wrap items-end justify-between gap-x-10 gap-y-3">
@@ -63,7 +65,7 @@ export function Billing() {
           </dl>
         </div>
         <div aria-hidden="true" className="flex h-2.5 gap-0.5 overflow-hidden rounded-full bg-line">{parts.map((x) => <span key={x.k} className={cx('h-full', x.k === 'left' ? 'bg-line' : x.c)} style={{ width: `${Math.max((x.v / received) * 100, 0.8)}%` }} />)}</div>
-        <p className="mt-3 text-micro text-muted">{t(`بقي ${formatAmount(back)} ر.س من «${KHOBAR.name.ar}» بعد تسويتها. تنسّق معك الوكالة ردّه أو ترحيله إلى حملة قادمة.`, `${formatAmount(back)} SAR was left from “${KHOBAR.name.en}” after settlement. The agency will arrange a refund with you, or carry it over to a coming campaign.`)}</p>
+        <p className="mt-3 text-micro text-muted">{t(`بقي لك ${formatAmount(back)} ر.س من «${KHOBAR.name.ar}» بعد تسويتها. تنسّق معك الوكالة ردّه أو ترحيله إلى حملة قادمة.`, `${formatAmount(back)} SAR is left for you from “${KHOBAR.name.en}” after settlement. The agency will arrange a refund with you, or carry it over to a coming campaign.`)}</p>
       </section>
 
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_372px]">
@@ -85,7 +87,7 @@ export function Billing() {
               ))}
             </tbody>
           </table>
-          <p className="border-t border-line-soft px-4 py-2.5 text-micro text-muted md:px-5">{t('الرصيد يشمل المحجوز للمراجعة. العمولة والضريبة في مستند كل حملة.', 'The balance includes what is held for review. Fee and VAT are on each campaign’s document.')}</p>
+          <p className="border-t border-line-soft px-4 py-2.5 text-micro text-muted md:px-5">{t('المبالغ هنا ميزانيات مكافآت، دون العمولة والضريبة. الرصيد يشمل المحجوز للمراجعة.', 'Amounts here are rewards budgets, without fee and VAT. The balance includes what is held for review.')}</p>
         </Panel>
         <Sheet doc={doc} onPick={setNo} />
       </div>
@@ -97,7 +99,7 @@ function Signed({ v }: { v: number }) {
   return <span className="inline-flex items-baseline gap-1.5"><span className="fig text-[16px]">{v > 0 ? '+' : '−'}{formatAmount(Math.abs(v))}</span><span className="text-[0.78em]">{t('ر.س', 'SAR')}</span></span>;
 }
 
-/** The document of one campaign: the quote you approved, then what it was invoiced as. */
+/** The document of one campaign: what its funding was made of, and what is left of it once settled. */
 function Sheet({ doc, onPick }: { doc: Doc; onPick: (no: string) => void }) {
   const { t, p, lang } = useApp();
   const demo = useDemoAction();
@@ -105,29 +107,31 @@ function Sheet({ doc, onPick }: { doc: Doc; onPick: (no: string) => void }) {
   const line = (label: string, value: React.ReactNode, note?: string) => (
     <div className="flex items-baseline justify-between gap-4 border-t border-line-soft py-2.5"><dt>{label}{note && <span className="block text-micro text-muted">{note}</span>}</dt><dd className="shrink-0 text-end">{value}</dd></div>
   );
-  const words = 'text-small text-muted';
+  const { budget, spent, settledAt } = doc.of;
+  const example = t('مثال، لم تُعتمد نسبة', 'Example, no rate has been approved');
   return (
     <section id="invoice" aria-label={t(`مستند ${doc.no}`, `Document ${doc.no}`)} className="scroll-mt-28 rounded-card bg-surface ring-1 ring-line xl:sticky xl:top-[calc(var(--bar)+24px)]">
-      <div className="flex gap-1 border-b border-line p-1.5" role="group" aria-label={t('الفواتير', 'Invoices')}>
+      <div className="flex gap-1 border-b border-line p-1.5" role="group" aria-label={t('المستندات', 'Documents')}>
         {docs.map((d) => <button key={d.no} type="button" aria-pressed={d === doc} onClick={() => onPick(d.no)} className={cx('min-h-11 flex-1 rounded-[8px] text-small transition-colors md:min-h-9', d === doc ? 'bg-ink text-surface' : 'text-muted hover:bg-line-soft hover:text-ink')}><span dir="ltr" className="fig">{d.no}</span></button>)}
       </div>
       <div key={doc.no} className="animate-fade p-4 text-small md:p-5">
         <div className="flex items-start gap-3.5 pb-4">
           <CampaignStill c={doc.of} className="h-[72px] w-[42px]" />
-          <div className="min-w-0 flex-1"><p className="text-micro text-muted">{t('فاتورة حملة', 'Campaign invoice')} <span dir="ltr" className="fig">{doc.no}</span></p><h2 className="d-4 mt-0.5">{p(doc.of.name)}</h2><div className="mt-1.5 flex flex-wrap gap-1.5"><Badge tone="ok">{t('مدفوعة', 'Paid')}</Badge><Tag className="h-6 text-muted">{t('محاكاة', 'Simulated')}</Tag></div></div>
+          <div className="min-w-0 flex-1"><p className="text-micro text-muted">{t('مستند تمويل', 'Funding record')} <span dir="ltr" className="fig">{doc.no}</span></p><h2 className="d-4 mt-0.5">{p(doc.of.name)}</h2><div className="mt-1.5 flex flex-wrap gap-1.5"><Badge tone="ok">{t('مدفوع', 'Paid')}</Badge><Tag className="h-6 text-muted">{t('محاكاة', 'Simulated')}</Tag></div></div>
         </div>
         <dl>
-          {line(t('العرض المعتمد', 'Approved quote'), <><span dir="ltr" className="fig">{doc.quote}</span> <span className="text-muted">{formatDay(doc.approved, lang)}</span></>)}
+          {line(t('حدّدت الوكالة الشروط', 'Terms set by the agency'), formatDay(doc.approved, lang, true))}
           {line(t('ورد التمويل', 'Funding received'), formatDay(doc.at, lang, true))}
-          {line(t('ميزانية المكافآت', 'Rewards budget'), <Money v={doc.of.budget} className="text-[17px]" />)}
-          {line(t('عمولة الوكالة', 'Agency fee'), <span className={words}>{t('تُكتب في العرض', 'Written in the quote')}</span>)}
-          {line(t('ضريبة القيمة المضافة', 'VAT'), <span className={words}>{t('كما في الفاتورة', 'As on the invoice')}</span>)}
-          {doc.of.settledAt && line(t('عاد إلى رصيدك', 'Returned to your balance'), <Money v={doc.of.budget - doc.of.spent} className="text-[17px]" />, formatDay(doc.of.settledAt, lang, true))}
+          {line(t('ميزانية المكافآت', 'Rewards budget'), <Money v={budget} className="text-[17px]" />)}
+          {line(t('عمولة الوكالة 10%', 'Agency fee 10%'), <Money v={fee(budget)} className="text-[17px]" />, example)}
+          {line(t('ضريبة القيمة المضافة 15% على العمولة', 'VAT 15%, on the fee'), <Money v={vat(budget)} className="text-[17px]" />, example)}
+          <div className="flex items-baseline justify-between gap-4 border-t-2 border-ink py-2.5 font-semibold"><dt>{t('الإجمالي', 'Total')}</dt><dd className="shrink-0 text-end"><Money v={budget + fee(budget) + vat(budget)} className="text-[19px]" /></dd></div>
+          {settledAt && line(t('بقي لك بعد التسوية', 'Left after settlement'), <Money v={budget - spent} className="text-[17px]" />, formatDay(settledAt, lang, true))}
         </dl>
-        <p className="border-t border-line-soft pt-3 text-micro text-muted">{t('لم تُحدَّد العمولة بعد، فلا تعرض المعاينة رقماً لها. هذا المستند ليس فاتورة ضريبية.', 'The fee has not been set, so the preview shows no figure for it. This is not a tax invoice.')}</p>
+        <p className="border-t border-line-soft pt-3 text-micro text-muted">{t('هذا المستند ليس فاتورة ضريبية.', 'This is not a tax invoice.')}</p>
         <div className="mt-3 flex items-center justify-between gap-2">
           <Button v="secondary" s="sm" className="max-md:h-11" onClick={() => demo('هذا الزر يفتح نافذة الطباعة لحفظ المستند PDF.', 'This button opens the print window to save the document as a PDF.')}>{t('اطبع أو احفظ PDF', 'Print or save a PDF')}</Button>
-          <span className="text-micro text-muted"><Count v={at + 1} /> / <Count v={docs.length} /></span>
+          <span dir="ltr" className="text-micro text-muted"><Count v={at + 1} /> / <Count v={docs.length} /></span>
         </div>
       </div>
     </section>

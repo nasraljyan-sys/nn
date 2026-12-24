@@ -1,27 +1,16 @@
-import { Fragment, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useApp } from '@/app/state';
-import { campaign, formatDay, title, type MediaKey, type Pair } from '@/data/demo';
+import { formatDay, type Pair } from '@/data/demo';
 import { formatAmount } from '@/data/rules';
 import { ScreenHead } from '@/shell/PanelShell';
 import { Icon, type IconName } from '@/ui/icons';
 import { Badge, Button, buttonClass, cx, Empty, Field, Input, Select, useDemoAction } from '@/ui/kit';
 import { Poster } from '@/video/viewer';
+import { ME, NOW, PEOPLE, type PersonId } from './records';
 import { counted, FilterBar, useMedia, type Forms } from './shared';
+import { saveSetting, useAdmin, type AuditKind, type AuditRow } from './store';
 
-/* ── People and time: used by the money, appeal and homepage screens too ──────────────────── */
-export type PersonId = 'abdullah' | 'hind' | 'faisal' | 'sara' | 'system';
-export const PEOPLE: Record<PersonId, { name: Pair; role: Pair }> = {
-  abdullah: { name: { ar: 'عبدالله', en: 'Abdullah' }, role: { ar: 'مالك الوكالة', en: 'Agency owner' } },
-  hind: { name: { ar: 'هند', en: 'Hind' }, role: { ar: 'مالية', en: 'Finance' } },
-  faisal: { name: { ar: 'فيصل', en: 'Faisal' }, role: { ar: 'مدير حملات', en: 'Campaign manager' } },
-  sara: { name: { ar: 'سارة', en: 'Sara' }, role: { ar: 'مراجِعة', en: 'Reviewer' } },
-  system: { name: { ar: 'النظام', en: 'System' }, role: { ar: 'تلقائي', en: 'Automatic' } },
-};
-/** The signed-in person of the admin preview. */
-export const ME: PersonId = 'abdullah';
-/** The moment this demo is frozen at. */
-export const NOW = '2026-12-24T14:30';
-
+/* ── People and time, as the money, appeal and homepage screens show them too ─────────────── */
 export const useTable = () => useMedia('(min-width: 760px)');
 
 export function Avatar({ id, className = '' }: { id: PersonId; className?: string }) {
@@ -38,38 +27,10 @@ export function When({ at, className = '' }: { at: string; className?: string })
   return <time dateTime={at} className={cx('whitespace-nowrap', className)}>{formatDay(at.slice(0, 10), lang)} <span className="fig font-medium">{at.slice(11)}</span></time>;
 }
 
-/* ── The audit log: one list the other screens write into while the preview is open ─────── */
-export type AuditKind = 'clip' | 'reading' | 'withdrawal' | 'ledger' | 'campaign' | 'appeal' | 'setting' | 'content' | 'team';
-export interface AuditRow { id: string; at: string; who: PersonId; kind: AuditKind; what: Pair; target?: Pair; media?: MediaKey; before?: Pair | string; after?: Pair | string; reason?: Pair | string; confirmed?: boolean; fresh?: boolean }
-
 const KINDS: Record<AuditKind, Pair> = {
-  clip: { ar: 'المقاطع', en: 'Clips' }, reading: { ar: 'قراءات المشاهدات', en: 'View readings' }, withdrawal: { ar: 'السحب', en: 'Withdrawals' }, ledger: { ar: 'الدفتر المالي', en: 'Ledger' },
-  campaign: { ar: 'الحملات', en: 'Campaigns' }, appeal: { ar: 'الاعتراضات', en: 'Appeals' }, setting: { ar: 'الإعدادات', en: 'Settings' }, content: { ar: 'واجهة الموقع', en: 'Homepage' }, team: { ar: 'الفرق والدعوات', en: 'Teams' },
+  clip: { ar: 'المقاطع', en: 'Clips' }, reading: { ar: 'قراءات المشاهدات', en: 'View readings' }, flag: { ar: 'البلاغات', en: 'Flags' }, withdrawal: { ar: 'السحب', en: 'Withdrawals' }, ledger: { ar: 'الدفتر المالي', en: 'Ledger' },
+  campaign: { ar: 'الحملات', en: 'Campaigns' }, appeal: { ar: 'الاعتراضات', en: 'Appeals' }, setting: { ar: 'الإعدادات', en: 'Settings' }, content: { ar: 'واجهة الموقع', en: 'Homepage' }, people: { ar: 'العملاء والكليبرز', en: 'Clients and clippers' }, team: { ar: 'الفرق والدعوات', en: 'Teams' }, support: { ar: 'الردود', en: 'Replies' },
 };
-const clipName = (m: MediaKey, handle: string): Pair => ({ ar: `${title(m).ar} · ${handle}`, en: `${title(m).en} · ${handle}` });
-let audit: AuditRow[] = [
-  { id: 'A-3120', at: '2026-12-24T14:05', who: 'sara', kind: 'clip', what: { ar: 'طُلب تعديل المقطع', en: 'Clip sent back for an edit' }, target: clipName('p02', '@rayan.demo'), media: 'p02', before: { ar: 'قيد المراجعة', en: 'Under review' }, after: { ar: 'بحاجة لتعديل', en: 'Needs an edit' }, reason: { ar: 'F1 · أضف وسم البودكاست في الوصف ثم أعد التسليم.', en: 'F1 · Add the podcast tag to the caption, then resubmit.' } },
-  { id: 'A-3118', at: '2026-12-24T12:41', who: 'abdullah', kind: 'withdrawal', what: { ar: 'اعتُمد طلب سحب', en: 'Withdrawal approved' }, target: { ar: 'W-115 · @layan.demo', en: 'W-115 · @layan.demo' }, before: { ar: 'بانتظار الاعتماد', en: 'Waiting for approval' }, after: { ar: 'بانتظار الدفع', en: 'Waiting for payment' }, confirmed: true },
-  { id: 'A-3117', at: '2026-12-24T11:30', who: 'faisal', kind: 'reading', what: { ar: 'اعتُمدت قراءة مشاهدات', en: 'View reading approved' }, target: clipName('p12', '@rayan.demo'), media: 'p12', before: '0', after: '29,000' },
-  { id: 'A-3115', at: '2026-12-24T09:12', who: 'hind', kind: 'withdrawal', what: { ar: 'اعتُمد طلب سحب', en: 'Withdrawal approved' }, target: { ar: 'W-118 · @noura.demo', en: 'W-118 · @noura.demo' }, before: { ar: 'بانتظار الاعتماد', en: 'Waiting for approval' }, after: { ar: 'بانتظار الدفع', en: 'Waiting for payment' }, confirmed: true },
-  { id: 'A-3112', at: '2026-12-23T17:48', who: 'hind', kind: 'ledger', what: { ar: 'أُلغيت دفعة سُجّلت بالخطأ', en: 'Mistaken payment voided' }, target: { ar: 'مسار للرحلات · L-2036', en: 'Masar Trips · L-2036' }, before: '6,000.00', after: '3,000.00', reason: { ar: 'سُجّلت الدفعة نفسها مرتين.', en: 'The same payment was recorded twice.' }, confirmed: true },
-  { id: 'A-3110', at: '2026-12-23T15:20', who: 'abdullah', kind: 'withdrawal', what: { ar: 'سُجّل دفع سحب', en: 'Withdrawal payment recorded' }, target: { ar: 'W-113 · @majed.demo', en: 'W-113 · @majed.demo' }, before: { ar: 'بانتظار الدفع', en: 'Waiting for payment' }, after: { ar: 'مدفوع (محاكاة)', en: 'Paid (simulated)' }, confirmed: true },
-  { id: 'A-3108', at: '2026-12-23T13:02', who: 'system', kind: 'campaign', what: { ar: 'نُبّه مدير الحملة: صُرف 78% من الميزانية', en: 'Campaign manager told: 78% of the budget spent' }, target: campaign('corner').name, media: 'burger' },
-  { id: 'A-3104', at: '2026-12-22T18:10', who: 'faisal', kind: 'setting', what: { ar: 'تغيّر إعداد', en: 'Setting changed' }, target: { ar: 'مهلة تعديل المقطع', en: 'Time to fix a clip' }, before: '48', after: '72', reason: { ar: 'يومان لا يكفيان من يسلّم نهاية الأسبوع.', en: 'Two days are not enough for weekend submissions.' }, confirmed: true },
-  { id: 'A-3101', at: '2026-12-22T10:05', who: 'abdullah', kind: 'setting', what: { ar: 'تغيّر إعداد', en: 'Setting changed' }, target: { ar: 'مدة حجز المكافأة', en: 'Reward hold' }, before: '5', after: '3', reason: { ar: 'ليصل الرصيد إلى الكليبر أسرع.', en: 'So clippers reach their balance sooner.' }, confirmed: true },
-  { id: 'A-3099', at: '2026-12-22T10:02', who: 'abdullah', kind: 'setting', what: { ar: 'تغيّر إعداد', en: 'Setting changed' }, target: { ar: 'أدنى مبلغ للسحب', en: 'Least amount to withdraw' }, before: '100.00', after: '50.00', reason: { ar: 'أغلب المكافآت الأولى دون المئة.', en: 'Most first rewards are below one hundred.' }, confirmed: true },
-  { id: 'A-3094', at: '2026-12-21T16:34', who: 'sara', kind: 'clip', what: { ar: 'رُفض المقطع', en: 'Clip rejected' }, target: clipName('p06', '@sami.demo'), media: 'p06', before: { ar: 'قيد المراجعة', en: 'Under review' }, after: { ar: 'مرفوض', en: 'Rejected' }, reason: { ar: 'R2 · القصّ حذف جواب الضيف، فصار المعنى عكس ما قاله.', en: 'R2 · The cut drops the guest’s answer, so it now says the opposite.' } },
-  { id: 'A-3090', at: '2026-12-21T11:18', who: 'faisal', kind: 'team', what: { ar: 'أُرسلت دعوة', en: 'Invitation sent' }, target: { ar: 'عضو جديد لعميل ركن التقنية', en: 'New member for Tech Corner' } },
-  { id: 'A-3086', at: '2026-12-20T19:25', who: 'abdullah', kind: 'appeal', what: { ar: 'قُبل الاعتراض', en: 'Appeal accepted' }, target: clipName('desert', '@majed.demo'), media: 'desert', before: { ar: 'مرفوض', en: 'Rejected' }, after: { ar: 'مقبول', en: 'Accepted' }, reason: { ar: 'موقع الرحلة مذكور في الوصف من أول نشر.', en: 'The location was in the caption from the first post.' } },
-  { id: 'A-3081', at: '2026-12-20T10:40', who: 'faisal', kind: 'campaign', what: { ar: 'فُتحت الحملة', en: 'Campaign opened' }, target: campaign('orbit').name, media: 'phone', before: { ar: 'معتمدة', en: 'Approved' }, after: { ar: 'نشطة', en: 'Active' } },
-];
-const subs = new Set<() => void>();
-let nextId = 3121;
-export function logAudit(row: Omit<AuditRow, 'id' | 'at' | 'fresh'>) {
-  audit = [{ ...row, id: `A-${nextId++}`, at: NOW, fresh: true }, ...audit];
-  subs.forEach((f) => f());
-}
-const useAudit = () => useSyncExternalStore((f) => { subs.add(f); return () => { subs.delete(f); }; }, () => audit);
 
 /* ── Settings ──────────────────────────────────────────────────────────────────────────── */
 type Scope = 'terms' | 'requests' | 'now' | 'past' | 'unfunded' | 'invites';
@@ -93,14 +54,14 @@ const SCOPES: Record<Scope, Pair> = {
 };
 const onOff = (on: Pair, off: Pair) => [{ v: 'true', label: on }, { v: 'false', label: off }];
 const SETTINGS: Setting[] = [
-  { key: 'hold_days', group: 'rewards', label: { ar: 'مدة حجز المكافأة', en: 'Reward hold' }, hint: { ar: 'من اعتماد القراءة إلى أن يصير المبلغ متاحاً للكليبر.', en: 'From approving a reading until the amount is available to the clipper.' }, unit: 'days', min: 0, max: 30, value: '3', scope: 'terms', sensitive: true, by: 'abdullah', on: '2026-12-22' },
-  { key: 'close_submissions_pct', group: 'rewards', label: { ar: 'إقفال التسليم عند صرف', en: 'Submissions close at' }, hint: { ar: 'نسبة المصروف والمحجوز من ميزانية المكافآت.', en: 'Share of the rewards budget spent or held.' }, unit: 'pct', min: 50, max: 100, value: '90', scope: 'terms', sensitive: true, by: 'abdullah', on: '2026-12-22' },
+  { key: 'hold_days', group: 'rewards', label: { ar: 'مدة حجز المكافأة', en: 'Reward hold' }, hint: { ar: 'من اعتماد القراءة إلى أن يصير المبلغ متاحاً للكليبر.', en: 'From approving a reading until the amount is available to the clipper.' }, unit: 'days', min: 0, max: 30, value: '3', scope: 'terms', sensitive: true, by: 'abdullah', on: '2026-11-14' },
+  { key: 'close_submissions_pct', group: 'rewards', label: { ar: 'إقفال التسليم عند صرف', en: 'Submissions close at' }, hint: { ar: 'نسبة المصروف والمحجوز من ميزانية المكافآت.', en: 'Share of the rewards budget spent or held.' }, unit: 'pct', min: 50, max: 100, value: '90', scope: 'terms', sensitive: true, by: 'abdullah', on: '2026-11-14' },
   { key: 'earning_window_days', group: 'rewards', label: { ar: 'نافذة احتساب مشاهدات المقطع', en: 'Days a clip’s views keep counting' }, hint: { ar: 'تبدأ من يوم تسليم المقطع.', en: 'Starts the day the clip is submitted.' }, unit: 'days', min: 1, max: 180, value: '30', scope: 'terms', sensitive: true, proposed: true },
   { key: 'min_withdrawal', group: 'payouts', label: { ar: 'أدنى مبلغ للسحب', en: 'Least amount to withdraw' }, hint: { ar: 'طلب واحد مفتوح لكل كليبر.', en: 'One open request for each clipper.' }, unit: 'sar', min: 1, max: 1000, value: '50.00', scope: 'requests', by: 'abdullah', on: '2026-12-22' },
   { key: 'require_dual_control', group: 'payouts', label: { ar: 'فصل المهام', en: 'Separation of duties' }, hint: { ar: 'من يعتمد السحب لا يدفعه.', en: 'Whoever approves a withdrawal does not pay it.' }, choices: onOff({ ar: 'مفعّل', en: 'On' }, { ar: 'معطّل', en: 'Off' }), value: 'true', scope: 'now', proposed: true },
   { key: 'payout_method_change_delay_hours', group: 'payouts', label: { ar: 'الانتظار بعد تغيير وسيلة الصرف', en: 'Wait after changing the payout method' }, hint: { ar: 'يحمي الكليبر إن غيّر الوسيلة غيره.', en: 'Protects the clipper if somebody else changed it.' }, unit: 'hours', min: 0, max: 336, value: '48', scope: 'requests', proposed: true },
   { key: 'payouts_frozen', group: 'payouts', label: { ar: 'الإيقاف الطارئ للسحب', en: 'Emergency stop' }, hint: { ar: 'يمنع الطلب والاعتماد والدفع. لا يمس الأرصدة.', en: 'Stops requests, approvals and payments. Balances are untouched.' }, choices: onOff({ ar: 'السحب موقوف', en: 'Withdrawals stopped' }, { ar: 'السحب مفتوح', en: 'Withdrawals open' }), value: 'false', scope: 'now', proposed: true },
-  { key: 'fix_window_hours', group: 'review', label: { ar: 'مهلة تعديل المقطع', en: 'Time to fix a clip' }, hint: { ar: 'تبدأ من طلب التعديل. المهل التي بدأت لا تتغيّر.', en: 'Starts when an edit is requested. Time already running does not change.' }, unit: 'hours', min: 1, max: 720, value: '72', scope: 'requests', by: 'faisal', on: '2026-12-22' },
+  { key: 'fix_window_hours', group: 'review', label: { ar: 'مهلة تعديل المقطع', en: 'Time to fix a clip' }, hint: { ar: 'تبدأ من طلب التعديل. المهل التي بدأت لا تتغيّر.', en: 'Starts when an edit is requested. Time already running does not change.' }, unit: 'hours', min: 1, max: 720, value: '72', scope: 'requests', by: 'abdullah', on: '2026-12-22' },
   { key: 'appeal_window_days', group: 'review', label: { ar: 'مهلة الاعتراض', en: 'Time to appeal' }, hint: { ar: 'من يوم القرار.', en: 'From the day of the decision.' }, unit: 'days', min: 1, max: 60, value: '7', scope: 'past', proposed: true },
   { key: 'evidence_retention_months', group: 'review', label: { ar: 'حفظ الإثباتات بعد التسوية', en: 'Proofs kept after settlement' }, hint: { ar: 'بعدها تُحذف نهائياً ولا تُستعاد.', en: 'After that they are deleted for good.' }, unit: 'months', min: 1, max: 60, value: '6', scope: 'now', proposed: true },
   { key: 'vat_base', group: 'tax', label: { ar: 'ما تُحسب عليه الضريبة', en: 'What the tax is charged on' }, hint: { ar: 'يُحدَّد مع محاسبك. لا تُموَّل حملة حقيقية قبله.', en: 'Decide it with your accountant. No real campaign is funded before it.' }, choices: [{ v: 'none', label: { ar: 'لم يُحدَّد بعد', en: 'Not decided yet' } }, { v: 'fee_only', label: { ar: 'رسوم الوكالة فقط', en: 'The agency’s fee only' } }, { v: 'full', label: { ar: 'الميزانية والرسوم معاً', en: 'The budget and the fee' } }], value: 'none', scope: 'unfunded', proposed: true },
@@ -141,7 +102,8 @@ function SettingsScreen() {
   const { t, p, lang, motion } = useApp();
   const act = useDemoAction();
   const table = useTable();
-  const [rows, setRows] = useState(SETTINGS);
+  const { settings } = useAdmin();
+  const rows = SETTINGS.map((x): Setting => (settings[x.key] ? { ...x, ...settings[x.key], proposed: false } : x));
   const [q, setQ] = useState('');
   const [only, setOnly] = useState('all');
   const [open, setOpen] = useState<string | null>(null);
@@ -150,8 +112,8 @@ function SettingsScreen() {
   const groups = GROUPS.map((g) => ({ ...g, items: hit.filter((x) => x.group === g.id) })).filter((g) => g.items.length);
 
   const save = (x: Setting, v: string, reason: string) => {
-    logAudit({ who: ME, kind: 'setting', what: { ar: 'تغيّر إعداد', en: 'Setting changed' }, target: x.label, before: x.choices ? x.choices.find((c) => c.v === x.value)?.label : x.value, after: x.choices ? x.choices.find((c) => c.v === v)?.label : v, reason, confirmed: true });
-    setRows((all) => all.map((r) => (r.key === x.key ? { ...r, value: v, by: ME, on: NOW.slice(0, 10), proposed: false } : r)));
+    const said = (k: string) => (x.choices ? x.choices.find((c) => c.v === k)?.label : k);
+    saveSetting(x.key, x.label, v, said(x.value), said(v), reason);
     setOpen(null);
     act('حُفظ الإعداد وكُتب في سجل التدقيق', 'Setting saved and written in the audit log');
   };
@@ -258,12 +220,12 @@ function SettingForm({ x, onSave, onCancel }: { x: Setting; onSave: (v: string, 
 }
 
 /* ── Audit log ─────────────────────────────────────────────────────────────────────────── */
-const KIND_ICON: Record<AuditKind, IconName> = { clip: 'clip', reading: 'eye', withdrawal: 'wallet', ledger: 'book', campaign: 'megaphone', appeal: 'scale', setting: 'sliders', content: 'home', team: 'users' };
+const KIND_ICON: Record<AuditKind, IconName> = { clip: 'clip', reading: 'eye', flag: 'flag', withdrawal: 'wallet', ledger: 'book', campaign: 'megaphone', appeal: 'scale', setting: 'sliders', content: 'home', people: 'user', team: 'users', support: 'support' };
 
 type Span = 'all' | 'today' | 'two' | 'custom';
 function AuditScreen() {
   const { t, p, lang, motion } = useApp();
-  const rows = useAudit();
+  const { audit: rows } = useAdmin();
   const table = useTable();
   const [who, setWho] = useState<'all' | PersonId>('all');
   const [kind, setKind] = useState<'all' | AuditKind>('all');

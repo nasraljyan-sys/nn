@@ -1,6 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { BRAND, useApp, type Lang } from '@/app/state';
-import { campaign, campaigns, CATEGORY, clip, PLATFORM, title, type Category, type MediaKey, type Pair } from '@/data/demo';
+import { campaign, CATEGORY, clip, PLATFORM, title, type Category, type MediaKey, type Pair } from '@/data/demo';
 import { actualCpm, formatAmount, formatCount } from '@/data/rules';
 import { ScreenHead } from '@/shell/PanelShell';
 import { Icon, Mark, PlatformIcon } from '@/ui/icons';
@@ -8,9 +8,8 @@ import { Button, cx, Dialog, Field, IconButton, Input, Segmented, Select, Tag, t
 import { ClipPlayer } from '@/video/player';
 import { EmbedPlayer, parseClipUrl, type ExternalClip } from '@/video/sources';
 import { Poster } from '@/video/viewer';
-import { clippers } from './nav';
 import { counted, FilterBar, Thumb, useMedia, type Forms } from './shared';
-import { logAudit, ME } from './System';
+import { decide, useAdmin, type LiveCampaign, type World } from './store';
 import { useFlip } from './Withdrawals';
 
 /* ── What the public homepage would read. Proposed: none of these tables exist yet. ─────── */
@@ -28,15 +27,16 @@ const PUBLISHED: Site = {
   feat: ['duha', 'league', 'dunes'],
   stats: ['views', 'accepted', 'campaigns'],
 };
-const live = campaigns.filter((x) => x.status === 'active');
-const spent = campaigns.reduce((s, x) => s + x.spent, 0), views = campaigns.reduce((s, x) => s + x.views, 0);
+/** Kept outside the screen, so the published page and the draft survive moving between sections. */
+let kept = { published: PUBLISHED, draft: PUBLISHED };
+const sum = (w: World, f: (x: LiveCampaign) => number) => w.liveCampaigns.reduce((s, x) => s + f(x), 0);
 /** Figures the system itself computes. An administrator picks from these; there is nowhere to type one. */
-const STATS: Record<StatKey, { label: Pair; from: Pair; value: string; money?: boolean }> = {
-  views: { label: { ar: 'مشاهدات معتمدة', en: 'Approved views' }, from: { ar: 'القراءات المعتمدة', en: 'Approved readings' }, value: formatCount(views) },
-  accepted: { label: { ar: 'مقاطع مقبولة', en: 'Accepted clips' }, from: { ar: 'قرارات المراجعة', en: 'Review decisions' }, value: formatCount(campaigns.reduce((s, x) => s + x.accepted, 0)) },
-  campaigns: { label: { ar: 'حملات نشطة', en: 'Active campaigns' }, from: { ar: 'حالات الحملات', en: 'Campaign states' }, value: formatCount(live.length) },
-  clippers: { label: { ar: 'كليبرز معتمدون', en: 'Approved clippers' }, from: { ar: 'حسابات الكليبرز', en: 'Clipper accounts' }, value: formatCount(clippers.filter((x) => x.status === 'approved').length) },
-  cpm: { label: { ar: 'تكلفة الألف الفعلية', en: 'Actual cost per 1,000' }, from: { ar: 'الدفتر المالي، محاكاة', en: 'The ledger, simulated' }, value: formatAmount(actualCpm(spent, views)), money: true },
+const STATS: Record<StatKey, { label: Pair; from: Pair; value: (w: World) => string; money?: boolean }> = {
+  views: { label: { ar: 'مشاهدات معتمدة', en: 'Approved views' }, from: { ar: 'القراءات المعتمدة', en: 'Approved readings' }, value: (w) => formatCount(sum(w, (x) => x.views)) },
+  accepted: { label: { ar: 'مقاطع مقبولة', en: 'Accepted clips' }, from: { ar: 'قرارات المراجعة', en: 'Review decisions' }, value: (w) => formatCount(sum(w, (x) => x.accepted)) },
+  campaigns: { label: { ar: 'حملات نشطة', en: 'Active campaigns' }, from: { ar: 'حالات الحملات', en: 'Campaign states' }, value: (w) => formatCount(sum(w, (x) => Number(x.status === 'active'))) },
+  clippers: { label: { ar: 'كليبرز معتمدون', en: 'Approved clippers' }, from: { ar: 'حسابات الكليبرز', en: 'Clipper accounts' }, value: (w) => formatCount(w.livePeople.filter((x) => x.status === 'approved').length) },
+  cpm: { label: { ar: 'تكلفة الألف الفعلية', en: 'Actual cost per 1,000' }, from: { ar: 'الدفتر المالي، محاكاة', en: 'The ledger, simulated' }, value: (w) => formatAmount(actualCpm(sum(w, (x) => x.spent), sum(w, (x) => x.views))), money: true },
 };
 const MAX = 3;
 
@@ -74,8 +74,9 @@ export function Content() {
   const { t, lang } = useApp();
   const wide = useMedia('(min-width: 1024px)');
   const two = useMedia('(min-width: 768px)');
-  const [published, setPublished] = useState(PUBLISHED);
-  const [draft, setDraft] = useState(PUBLISHED);
+  const [published, setPublished] = useState(kept.published);
+  const [draft, setDraft] = useState(kept.draft);
+  useEffect(() => { kept = { published, draft }; }, [published, draft]);
   const [part, setPart] = useState<Part>('clips');
   const [focus, setFocus] = useState('c01');
   const [view, setView] = useState<'draft' | 'live'>('draft');
@@ -85,7 +86,9 @@ export function Content() {
   const diff = useMemo(() => changes(published, draft, lang), [published, draft, lang]);
   const edit = (v: Partial<Site>) => { setDraft((d) => ({ ...d, ...v })); setView('draft'); };
   const publish = () => {
-    logAudit({ who: ME, kind: 'content', what: { ar: 'نُشرت واجهة الموقع', en: 'Homepage published' }, target: { ar: counted(diff.length, { one: 'تغيير واحد', two: 'تغييران', few: 'تغييرات', many: 'تغييراً', en: ['change', 'changes'] }, 'ar'), en: `${diff.length} changes` }, reason: diff.map((d) => d.what[lang]).slice(0, 4).join(lang === 'ar' ? '، ' : ', ') });
+    const CHANGE: Forms = { one: 'تغيير واحد', two: 'تغييران', few: 'تغييرات', many: 'تغييراً', other: 'تغيير', en: ['change', 'changes'] };
+    const list = (l: Lang) => changes(published, draft, l).map((d) => d.what[l]).slice(0, 4).join(l === 'ar' ? '، ' : ', ');
+    decide({ kind: 'content', what: { ar: 'نُشرت واجهة الموقع', en: 'Homepage published' }, line: { ar: 'نشرتَ واجهة الموقع', en: 'You published the homepage' }, target: { ar: counted(diff.length, CHANGE, 'ar'), en: counted(diff.length, CHANGE, 'en') }, reason: { ar: list('ar'), en: list('en') } });
     setPublished(draft); setReview(false);
     toast(t('صارت المسودة هي المنشورة هنا (معاينة: لا يتغيّر الموقع)', 'The draft is now the published one here (preview: the site does not change)'));
   };
@@ -96,7 +99,7 @@ export function Content() {
 
   return (
     <>
-      <ScreenHead title={t('واجهة الموقع', 'Site content')} lead={<span className="flex items-start gap-2 text-wait-fg"><Icon name="info" size={16} className="mt-1" /><span><strong className="font-semibold">{t('مقترح يحتاج موافقتك: جداول وتخزين جديدة.', 'Proposed, needs your approval: new tables and storage.')}</strong> {t('ما تغيّره هنا يبقى في هذه الصفحة.', 'What you change here stays on this page.')}</span></span>}
+      <ScreenHead title={t('واجهة الموقع', 'Site content')} lead={<span className="flex items-start gap-2 text-wait-fg"><Icon name="info" size={16} className="mt-1" /><span><strong className="font-semibold">{t('مقترح يحتاج موافقتك: جداول وتخزين جديدة.', 'Proposed, needs your approval: new tables and storage.')}</strong> {t('ما تغيّره هنا لا يصل إلى الموقع.', 'What you change here does not reach the site.')}</span></span>}
         actions={wide ? <div className="flex items-center gap-2"><span role="status" className="me-2 text-small">{status}</span>{actions}</div> : undefined} />
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_336px]">
@@ -272,12 +275,13 @@ function Note({ n, children }: { n: number; children: ReactNode }) {
 }
 function Featured({ feat, onChange }: { feat: string[]; onChange: (v: string[]) => void }) {
   const { t, p } = useApp();
+  const live = useAdmin().liveCampaigns.filter((x) => x.status === 'active' || feat.includes(x.id));
   return (
     <div className="overflow-hidden rounded-card bg-surface ring-1 ring-line">
       <Note n={feat.length}>{t('الحملات النشطة فقط. ترتيبها بحسب اختيارك.', 'Active campaigns only, in the order you choose them.')}</Note>
       <ul className="divide-y divide-line-soft">{live.map((x) => (
         <li key={x.id}><Pick on={feat.includes(x.id)} full={feat.length >= MAX} onToggle={() => onChange(flip(feat, x.id))}>
-          <Thumb media={x.media} className="h-[50px] w-7 !rounded-[5px]" /><span className="min-w-0 flex-1"><span className="block truncate font-semibold">{p(x.name)}</span><span className="block truncate text-micro text-muted">{p(x.client)} · {p(CATEGORY[x.category])}</span></span>
+          <Thumb media={x.media} className="h-[50px] w-7 !rounded-[5px]" /><span className="min-w-0 flex-1"><span className="block truncate font-semibold">{p(x.name)}</span><span className="block truncate text-micro text-muted">{x.status === 'active' ? <>{p(x.client)} · {p(CATEGORY[x.category])}</> : t('متوقفة الآن، فلا تظهر في الموقع', 'Paused now, so the site does not show it')}</span></span>
           {feat.includes(x.id) && <Tag className="text-blue-700">{t(`الموضع ${feat.indexOf(x.id) + 1}`, `Position ${feat.indexOf(x.id) + 1}`)}</Tag>}
         </Pick></li>))}</ul>
     </div>
@@ -285,15 +289,16 @@ function Featured({ feat, onChange }: { feat: string[]; onChange: (v: string[]) 
 }
 function Figures({ stats, onChange }: { stats: StatKey[]; onChange: (v: StatKey[]) => void }) {
   const { t, p } = useApp();
+  const world = useAdmin();
   return (
     <div className="overflow-hidden rounded-card bg-surface ring-1 ring-line">
       <Note n={stats.length}>{t('أرقام يحسبها النظام من سجلاته. لا يُكتب رقم باليد.', 'Figures the system works out from its records. None can be typed.')}</Note>
       <ul className="divide-y divide-line-soft">{(Object.keys(STATS) as StatKey[]).map((k) => (
         <li key={k}><Pick on={stats.includes(k)} full={stats.length >= MAX} onToggle={() => onChange(flip(stats, k))}>
           <span className="min-w-0 flex-1"><span className="block font-semibold">{p(STATS[k].label)}</span><span className="flex items-center gap-1.5 text-micro text-muted"><Icon name="shield" size={13} />{p(STATS[k].from)}</span></span>
-          <span className="inline-flex items-baseline gap-1.5"><span className="fig text-[18px]">{STATS[k].value}</span>{STATS[k].money && <span className="text-micro text-muted">{t('ر.س', 'SAR')}</span>}</span>
+          <span className="inline-flex items-baseline gap-1.5"><span className="fig text-[18px]">{STATS[k].value(world)}</span>{STATS[k].money && <span className="text-micro text-muted">{t('ر.س', 'SAR')}</span>}</span>
         </Pick></li>))}</ul>
-      <p className="border-t border-line-soft px-4 py-2.5 text-micro text-muted md:px-5">{t('هذه بيانات تجريبية، فلا تُنشر على موقع حقيقي. تظهر الأرقام بعد أول حملة مسوّاة.', 'These are demo data and would not go on a real site. Figures appear after the first settled campaign.')}</p>
+      <p className="border-t border-line-soft px-4 py-2.5 text-micro text-muted md:px-5">{t('هذه بيانات تجريبية، فلا تُنشر على موقع حقيقي. تظهر الأرقام الحقيقية بعد تسوية أول حملة فعلية.', 'These are demo data and would not go on a real site. Real figures appear once a real campaign is settled.')}</p>
     </div>
   );
 }
@@ -304,7 +309,9 @@ function Phone({ children, className = '' }: { children: ReactNode; className?: 
 }
 function MiniSite({ site, lang, focus, part, still = false }: { site: Site; lang: Lang; focus: string; part: Part; still?: boolean }) {
   const { t, motion } = useApp();
+  const world = useAdmin();
   const L = (x: Pair) => x[lang];
+  const feat = world.liveCampaigns.filter((x) => x.status === 'active' && site.feat.includes(x.id)).sort((a, b) => site.feat.indexOf(a.id) - site.feat.indexOf(b.id));
   const shown = site.items.filter((x) => x.on);
   // A hidden clip hands the middle of the strip to its nearest visible neighbour.
   const here = site.items.findIndex((x) => x.id === focus);
@@ -343,12 +350,12 @@ function MiniSite({ site, lang, focus, part, still = false }: { site: Site; lang
         </ul>
         {cur ? <p className="mt-2 px-4 text-center leading-snug"><span className="block font-display text-[16px] font-extrabold">{L(cur.title)}</span><bdi dir="ltr" className="text-[11px] text-muted">{cur.credit}</bdi></p> : <p className="px-4 py-10 text-center text-micro text-muted">{t('لا مقاطع ظاهرة.', 'No clips are shown.')}</p>}
       </div>
-      {site.feat.length > 0 && <div data-part="campaigns" className="border-t border-line-soft px-4 py-3">
+      {feat.length > 0 && <div data-part="campaigns" className="border-t border-line-soft px-4 py-3">
         <p className="mb-2 font-display text-[15px] font-extrabold">{lang === 'ar' ? 'حملات مفتوحة' : 'Open campaigns'}</p>
-        <ul className="grid gap-2">{site.feat.map((id) => { const c = campaign(id); return <li key={id} className="flex items-center gap-2.5 text-[12px] leading-snug"><Thumb media={c.media} className="h-10 w-[23px] !rounded-[4px]" /><span><span className="block font-semibold">{L(c.name)}</span><span className="text-muted">{L(CATEGORY[c.category])}</span></span></li>; })}</ul>
+        <ul className="grid gap-2">{feat.map((c) => <li key={c.id} className="flex items-center gap-2.5 text-[12px] leading-snug"><Thumb media={c.media} className="h-10 w-[23px] !rounded-[4px]" /><span><span className="block font-semibold">{L(c.name)}</span><span className="text-muted">{L(CATEGORY[c.category])}</span></span></li>)}</ul>
       </div>}
       {site.stats.length > 0 && <div data-part="figures" className="on-dark bg-ink px-4 py-4 text-surface">
-        <dl className="grid gap-2.5">{site.stats.map((k) => <div key={k} className="flex items-baseline justify-between gap-3"><dt className="text-[12px] text-blue-on">{L(STATS[k].label)}</dt><dd className="fig text-[19px]">{STATS[k].value}</dd></div>)}</dl>
+        <dl className="grid gap-2.5">{site.stats.map((k) => <div key={k} className="flex items-baseline justify-between gap-3"><dt className="text-[12px] text-blue-on">{L(STATS[k].label)}</dt><dd className="fig text-[19px]">{STATS[k].value(world)}</dd></div>)}</dl>
         <p className="mt-3 text-[10.5px] font-semibold text-blue-300">{lang === 'ar' ? 'بيانات تجريبية' : 'Demo data'}</p>
       </div>}
     </div>

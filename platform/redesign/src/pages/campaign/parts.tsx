@@ -76,14 +76,14 @@ export function Expand({ title, meta, children, className = '' }: { title: React
   );
 }
 
-/** What has to be in a clip and what must not. Sign, heading and colour say the same thing. */
+/** What has to be in a clip and what to watch for. The second list is written as «لا …» already, so its heading does not negate it again. */
 export function Rules({ kind, items, end }: { kind: 'must' | 'never'; items: Pair[]; end?: (i: number) => ReactNode }) {
   const { t, p } = useApp();
   const must = kind === 'must';
   return (
     <section className="min-w-0">
-      <h3 className={cx('flex items-center gap-2 border-b-2 pb-2 text-small font-semibold', must ? 'border-ok-fg text-ok-fg' : 'border-no-fg text-no-fg')}>
-        <Icon name={must ? 'check' : 'x'} size={18} strokeWidth={2.4} />{must ? t('افعل', 'Do') : t('لا تفعل', 'Don’t')}
+      <h3 className={cx('flex items-center gap-2 border-b-2 pb-2 text-small font-semibold', must ? 'border-ok-fg text-ok-fg' : 'border-muted/50 text-ink')}>
+        <Icon name={must ? 'check' : 'alert'} size={18} strokeWidth={2.2} />{must ? t('يلزم', 'Required') : t('انتبه', 'Take care')}
       </h3>
       <ul>
         {items.map((x, i) => (

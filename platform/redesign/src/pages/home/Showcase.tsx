@@ -27,7 +27,8 @@ export function Showcase() {
   }, []);
   const to = useCallback((i: number, smooth = true) => {
     const x = offsets()[i];
-    if (x !== undefined) rail.current?.scrollBy({ left: x, behavior: smooth && motion === 'full' ? 'smooth' : 'auto' });
+    // A scroll by nothing makes a snapping rail jump one clip back.
+    if (x !== undefined && Math.abs(x) > 1) rail.current?.scrollBy({ left: x, behavior: smooth && motion === 'full' ? 'smooth' : 'auto' });
   }, [offsets, motion]);
   useLayoutEffect(() => {
     const first = cat === 'all' ? 2 : 0;

@@ -6,7 +6,8 @@ import { ClipPlayer, poster } from '@/video/player';
 /** The same minute, raw on one side and finished on the other. */
 export function BeforeAfter() {
   const { t } = useApp();
-  const [v, setV] = useState(40);
+  // On a phone the finished clip fills most of the frame, so the line starts beside it.
+  const [v, setV] = useState(() => (window.innerWidth < 640 ? 26 : 40));
   const box = useRef<HTMLDivElement>(null);
   const drag = (e: React.PointerEvent) => {
     const r = box.current?.getBoundingClientRect();
@@ -32,7 +33,7 @@ export function BeforeAfter() {
           </div>
           <span className={`${label} left-3 md:left-4`}>{t('قبل', 'Before')}</span>
           <span className={`${label} right-3 md:right-4`}>{t('بعد', 'After')}</span>
-          <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 z-20 w-[3px] -translate-x-1/2 bg-surface" style={{ left: `${v}%` }}><span className="absolute top-[72%] left-1/2 grid size-13 sm:top-1/2 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-surface text-blue-700 shadow-float"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5" /></svg></span></div>
+          <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 z-20 w-[3px] -translate-x-1/2 bg-surface" style={{ left: `${v}%` }}><span className="absolute top-[88%] left-1/2 grid size-13 sm:top-1/2 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-surface text-blue-700 shadow-float"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5" /></svg></span></div>
           <input type="range" min={4} max={96} value={Math.round(v)} onChange={(e) => setV(+e.target.value)} aria-label={t('موضع الخط بين قبل وبعد', 'Position of the line between before and after')} className="pointer-events-none absolute inset-x-0 bottom-0 z-30 opacity-0 focus-visible:opacity-100" />
         </div>
       </div>

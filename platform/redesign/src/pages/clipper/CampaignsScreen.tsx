@@ -9,9 +9,11 @@ import { ClipPlayer, PlaceholderTag } from '@/video/player';
 import { Poster } from '@/video/viewer';
 import { Calculator } from './Calculator';
 import { Check, Eligibility, LeftBar, Rate, Txt, useDay, useFlip, useNouns } from './parts';
-import { HOLD_DAYS, pctLeft, useClipper } from './store';
+import { arrival, HOLD_DAYS, pctLeft, useClipper } from './store';
 
 type Sort = 'rate' | 'left' | 'soon';
+/** A 32px circle inside the 44px target, so it stays clear of the captions burnt into the clips. */
+const SMALL_SOUND = 'p-1.5 bg-clip-content backdrop-blur-none!';
 const plain = (s: string) => s.toLowerCase().replace(/[\u064b-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').trim();
 
 export function CampaignsScreen() {
@@ -23,6 +25,16 @@ export function CampaignsScreen() {
   const [plat, setPlat] = useState<Platform | 'all'>('all');
   const [sort, setSort] = useState<Sort>('rate');
   const [sheet, setSheet] = useState(false);
+  // A link that named one campaign: beside the list it fills the panel, on phones it opens the sheet over its film.
+  useEffect(() => {
+    const id = arrival.id;
+    if (!id) return;
+    arrival.id = null;
+    pick(id);
+    if (matchMedia('(min-width: 48rem)').matches) return;
+    document.getElementById(`film-${id}`)?.scrollIntoView();
+    setSheet(true);
+  }, [pick]);
   const list = useMemo(() => {
     const k = plain(q);
     return campaigns
@@ -131,9 +143,9 @@ function Terms({ c }: { c: Campaign }) {
 function Rules({ c }: { c: Campaign }) {
   const { t, p } = useApp();
   const col = (title: string, items: Campaign['must'], ok: boolean) => (
-    <div><h3 className="mb-1.5 text-small font-semibold">{title}</h3><ul className="grid gap-1.5 text-small">{items.map((x) => <li key={x.en} className="flex gap-2"><Icon name={ok ? 'check' : 'x'} size={16} className={cx('mt-[3px]', ok ? 'text-ok-fg' : 'text-no-fg')} />{p(x)}</li>)}</ul></div>
+    <div><h3 className="mb-1.5 text-small font-semibold">{title}</h3><ul className="grid gap-1.5 text-small">{items.map((x) => <li key={x.en} className="flex gap-2"><Icon name={ok ? 'check' : 'alert'} size={16} className={cx('mt-[3px]', ok ? 'text-ok-fg' : 'text-muted')} />{p(x)}</li>)}</ul></div>
   );
-  return <div className="grid gap-x-5 gap-y-4 @sm:grid-cols-2">{col(t('يلزم', 'Required'), c.must, true)}{col(t('ممنوع', 'Not allowed'), c.never, false)}</div>;
+  return <div className="grid gap-x-5 gap-y-4 @sm:grid-cols-2">{col(t('يلزم', 'Required'), c.must, true)}{col(t('انتبه', 'Take care'), c.never, false)}</div>;
 }
 /** Join first, then submit (BR-3.1). Joining records that the terms were read. */
 function Next({ c }: { c: Campaign }) {
@@ -151,21 +163,33 @@ function Next({ c }: { c: Campaign }) {
     </div>
   );
 }
+/** A soft edge over the end of a scrolling area for as long as part of it is still below. */
+function MoreBelow() {
+  const end = useRef<HTMLSpanElement>(null);
+  const [more, setMore] = useState(false);
+  useEffect(() => {
+    if (!end.current) return;
+    const io = new IntersectionObserver(([e]) => setMore(!e?.isIntersecting));
+    io.observe(end.current);
+    return () => io.disconnect();
+  }, []);
+  return <><span ref={end} aria-hidden="true" className="block h-px" /><span aria-hidden="true" className="pointer-events-none sticky -bottom-5 z-10 block h-0"><span className={cx('absolute -inset-x-5 bottom-0 h-14 bg-gradient-to-t from-surface to-transparent transition-opacity duration-150', !more && 'opacity-0')} /></span></>;
+}
 function Body({ c, player }: { c: Campaign; player: boolean }) {
   const { t, p } = useApp();
   return (
-    <div className="@container grid gap-4">
+    <div className="@container"><div className="grid gap-4">
       {player ? (
         <div className="grid grid-cols-[minmax(0,42%)_minmax(0,1fr)] gap-4">
-          <ClipPlayer media={c.media} label={p(c.name)} active eager className="aspect-[9/16] w-full self-start"><PlaceholderTag className="absolute start-2 bottom-3" /></ClipPlayer>
+          <ClipPlayer media={c.media} label={p(c.name)} active eager soundClassName={cx('end-0.5 bottom-1.5', SMALL_SOUND)} className="aspect-[9/16] w-full self-start"><PlaceholderTag className="absolute start-2 bottom-3" /></ClipPlayer>
           <div className="flex min-w-0 flex-col"><h2 className="d-3">{p(c.name)}</h2><p className="mt-0.5 mb-2 text-small text-muted">{p(c.client)} · {p(CATEGORY[c.category])}</p><Rate c={c} className="text-[34px]" small="text-muted" />{c.model === 'hybrid' && <p className="mt-0.5 text-small text-muted">+ <Money v={c.fixed} className="text-ink" /> {t('لكل مقطع مقبول', 'per accepted clip')}</p>}<div className="mt-auto pt-1"><Terms c={c} /></div></div>
         </div>
       ) : <div><Rate c={c} className="text-[38px]" small="text-muted" />{c.model === 'hybrid' && <p className="mt-0.5 text-small text-muted">+ <Money v={c.fixed} className="text-ink" /> {t('لكل مقطع مقبول', 'per accepted clip')}</p>}<div className="mt-1"><Terms c={c} /></div></div>}
       <Eligibility c={c} />
-      <Calculator key={c.id} c={c} />
+      <div className="border-t border-line-soft pt-3"><h3 className="mb-1 text-small font-semibold">{t('التعليمات', 'Instructions')}</h3><p className="text-small leading-relaxed">{p(c.brief)}</p></div>
       <Rules c={c} />
-      <p className="border-t border-line-soft pt-4 text-small leading-relaxed text-muted">{p(c.brief)}</p>
-    </div>
+      <Calculator key={c.id} c={c} />
+    </div><MoreBelow /></div>
   );
 }
 function Detail({ c }: { c: Campaign }) {
@@ -201,15 +225,15 @@ function Film({ c, onOpen }: { c: Campaign; onOpen: () => void }) {
     return () => io.disconnect();
   }, []);
   return (
-    <article ref={box} aria-label={p(c.name)} className="relative">
-      <ClipPlayer key={mid ? 'on' : 'off'} media={c.media} label={p(c.name)} active={mid} className="aspect-[2/3] w-full" rounded="rounded-t-card" />
+    <article ref={box} id={`film-${c.id}`} aria-label={p(c.name)} className="relative scroll-mt-[calc(var(--bar)+64px)]">
+      <ClipPlayer key={mid ? 'on' : 'off'} media={c.media} label={p(c.name)} active={mid} soundClassName={cx('end-0.5 top-0.5', SMALL_SOUND)} className="aspect-[2/3] w-full" rounded="rounded-t-card" />
       <div className="sticky bottom-[calc(60px+env(safe-area-inset-bottom))] z-10 rounded-b-card bg-surface ring-1 ring-line">
         <div className="grid grid-cols-[1fr_auto] items-center gap-x-3 px-3.5 pt-3">
           <div className="min-w-0"><h2 className="d-4 truncate">{p(c.name)}</h2><Rate c={c} className="text-[25px]" small="text-muted" /></div>
           <Button v={joined.has(c.id) ? 'secondary' : 'primary'} onClick={onOpen}>{joined.has(c.id) ? t('التفاصيل', 'Details') : t('اقرأ وانضم', 'Read and join')}</Button>
         </div>
-        <dl className="mt-2.5 grid grid-cols-4 divide-x divide-line-soft border-t border-line-soft text-center rtl:divide-x-reverse">
-          {([[t('متبقٍ', 'Left'), <Percent key="a" v={left} />], [t('من مشاهدة', 'From, views'), <span key="b" className="fig">{formatCount(c.minViews)}</span>], [t('السقف', 'Cap'), <span key="c" className="fig">{formatCount(c.clipCap / 100)}</span>], [t('تنتهي', 'Ends'), <Txt key="d">{day(c.endsAt)}</Txt>]] as const).map(([k, v]) => <div key={k} className="flex flex-col-reverse px-1 py-2"><dt className="text-micro text-muted">{k}</dt><dd className="text-[15px] font-semibold">{v}</dd></div>)}
+        <dl className="mt-2.5 grid grid-cols-4 divide-x divide-line-soft border-t border-line-soft text-center">
+          {([[t('متبقٍ', 'Left'), <Percent key="a" v={left} />], [t('أدنى مشاهدات', 'Min views'), <span key="b" className="fig">{formatCount(c.minViews)}</span>], [t('سقف المقطع', 'Clip cap'), <span key="c" className="whitespace-nowrap"><span className="fig">{formatCount(c.clipCap / 100)}</span> <span className="text-micro font-medium">{t('ر.س', 'SAR')}</span></span>], [t('تنتهي', 'Ends'), <Txt key="d">{day(c.endsAt)}</Txt>]] as const).map(([k, v]) => <div key={k} className="flex flex-col-reverse px-1 py-2"><dt className="text-micro text-muted">{k}</dt><dd className="text-[15px] font-semibold">{v}</dd></div>)}
         </dl>
       </div>
       <p className="mt-2.5 flex flex-wrap items-center gap-x-3 px-1 text-small text-muted"><span className="inline-flex gap-2">{c.platforms.map((x) => <PlatformTag key={x} name={x} withName={false} />)}</span><span><Txt>{p(c.clipLength)}</Txt></span>{joined.has(c.id) && <span className="font-semibold text-ok-fg">{t('أنت مشارك', 'Joined')}</span>}</p>

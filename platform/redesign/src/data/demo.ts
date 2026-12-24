@@ -178,7 +178,7 @@ const seeds: Seed[] = [
   ['c08', 'p08', 'duha', '@rayan.demo', 'instagram', 'approved', 61000, 'platform', '2026-12-13'],
   ['c09', 'p09', 'duha', '@majed.demo', 'tiktok', 'approved', 52000, 'platform', '2026-12-14'],
   ['c10', 'p10', 'duha', '@noura.demo', 'instagram', 'approved', 44000, 'platform', '2026-12-16'],
-  ['c11', 'p11', 'duha', '@sami.demo', 'tiktok', 'approved', 38000, 'manual', '2026-12-17'],
+  ['c11', 'p11', 'duha', '@sami.demo', 'tiktok', 'approved', 38000, 'manual', '2026-12-15'],
   ['c12', 'p12', 'duha', '@rayan.demo', 'youtube', 'approved', 29000, 'platform', '2026-12-18'],
   ['c13', 'p04', 'duha', '@layan.demo', 'tiktok', 'review', 0, 'platform', '2026-12-23', { reading: 18400, waitingHours: 26 }],
   ['c14', 'p08', 'duha', '@noura.demo', 'instagram', 'review', 0, 'platform', '2026-12-24', { reading: 6100, waitingHours: 7 }],
@@ -225,7 +225,12 @@ export function readings(x: Clip): number[] {
   return Array.from({ length: 8 }, (_, i) => Math.round((end * (s(i) - s(0))) / (s(7) - s(0))));
 }
 /** When a clip's latest approved reading was taken (BR-4.6: a count is shown with its source and its time). */
-const READ_AT: Record<string, string> = { c01: '2026-12-23T18:00', c04: '2026-12-14T16:10', c08: '2026-12-20T10:45', c12: '2026-12-24T11:30', c03: '2026-12-22T18:00', c09: '2026-12-18T18:00', c24: '2026-12-18T18:00', c21: '2026-12-19T18:00' };
+/* Each date leaves the three-day hold behind it before the withdrawal that paid it. */
+const READ_AT: Record<string, string> = {
+  c01: '2026-12-23T18:00', c02: '2026-12-19T18:00', c03: '2026-12-19T18:00', c04: '2026-12-14T16:10', c05: '2026-12-16T18:00', c06: '2026-12-12T15:00', c07: '2026-12-14T09:20',
+  c08: '2026-12-20T10:45', c09: '2026-12-18T18:00', c10: '2026-12-17T09:00', c11: '2026-12-16T13:20', c12: '2026-12-24T11:30', c17: '2026-12-13T18:00', c19: '2026-12-19T16:05',
+  c21: '2026-12-20T19:25', c22: '2026-12-20T18:00', c24: '2026-12-18T18:00',
+};
 export const readAt = (x: Clip): string => READ_AT[x.id] ?? (x.source === 'manual' ? '2026-12-21T13:20' : '2026-12-24T06:00');
 /** The latest reading in a campaign, for its totals. */
 export const LAST_READ = '2026-12-24T11:30';

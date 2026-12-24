@@ -1,30 +1,31 @@
 import { useState } from 'react';
 import { useApp } from '@/app/state';
-import { campaign, clips, formatDay, title } from '@/data/demo';
+import { clips, formatDay, title } from '@/data/demo';
 import { formatAmount } from '@/data/rules';
 import { ScreenHead } from '@/shell/PanelShell';
 import { Icon } from '@/ui/icons';
 import { Badge, Button, Count, cx, Empty, Money, Percent, PlatformTag, Tag, useDemoAction, type Tone } from '@/ui/kit';
 import { ClipThumb } from '@/video/viewer';
-import { applicants, clippers, openWithdrawals, TARGET, type AdminClipper, type ClipperStatus } from './nav';
-import { Age, CLIPS, counted, DataTable, Drawer, DrawerTitle, Facts, FilterBar, Handle, ReasonForm, Stack, Sums, TableBox, takeAim, Thumb, useAdmin, type Column } from './shared';
+import { findCampaign, TARGET, type AdminClipper, type ClipperStatus } from './nav';
+import { isOpen, iso } from './records';
+import { Age, aim, CLIPS, counted, DataTable, Drawer, DrawerTitle, Facts, FilterBar, Handle, ReasonForm, Stack, Sums, TableBox, takeAim, Thumb, type Column } from './shared';
+import { moveClipper, useAdmin } from './store';
 
 type Filter = 'all' | 'approved' | 'applied' | 'flagged' | 'suspended';
 const rate = (x: AdminClipper) => (x.accepted + x.rejected ? (x.accepted / (x.accepted + x.rejected)) * 100 : 0);
 /** What this person's work looks like: their own clips, or a still of each campaign they work on. */
-const stills = (x: AdminClipper) => x.samples ?? [...clips.filter((c) => c.handle === x.handle).map((c) => c.media), ...x.work.map((w) => campaign(w.campaign).media)];
+/** His own clips first, then the pictures of the running campaigns he did best in. */
+const stills = (x: AdminClipper) => x.samples ?? [...clips.filter((c) => c.handle === x.handle).map((c) => c.media), ...[...x.work].sort((a, b) => b.views - a.views).map((w) => findCampaign(w.campaign)).filter((c) => c.status !== 'settled').map((c) => c.media)];
 
 export function Clippers() {
   const { t, p, lang } = useApp();
   const act = useDemoAction();
-  const { isDone, finish, record, open: queue } = useAdmin();
-  const [over, setOver] = useState<Record<string, ClipperStatus | 'refused'>>({});
+  const { livePeople: everyone, open: queue } = useAdmin();
   const [q, setQ] = useState('');
   const [aimed] = useState(takeAim);
   const [sel, setSel] = useState<string | null>(() => (aimed?.startsWith('j@') ? aimed.slice(1) : aimed?.startsWith('@') ? aimed : null));
   const [filter, setFilter] = useState<Filter>(aimed?.startsWith('j@') ? 'applied' : 'all');
 
-  const everyone = [...applicants, ...clippers].filter((x) => over[x.handle] !== 'refused').map((x) => ({ ...x, status: (over[x.handle] as ClipperStatus | undefined) ?? (x.status === 'applied' && isDone(`j${x.handle}`) ? 'approved' : x.status) }));
   const flagsOf = (x: AdminClipper) => queue.filter((i) => i.type === 'flags' && i.who === x.handle).length;
   const match: Record<Filter, (x: AdminClipper) => boolean> = { all: () => true, approved: (x) => x.status === 'approved', applied: (x) => x.status === 'applied', flagged: (x) => flagsOf(x) > 0, suspended: (x) => x.status === 'suspended' };
   const count = (k: Filter) => everyone.filter(match[k]).length;
@@ -56,9 +57,9 @@ export function Clippers() {
     { key: 'wait', head: t('ينتظر منذ', 'Waiting'), sort: (x) => x.hours ?? 0, cell: (x) => <Age hours={x.hours ?? 0} target={TARGET.applicants} /> },
   ];
   const close = () => setSel(null);
-  const accept = (x: AdminClipper) => { setOver((o) => ({ ...o, [x.handle]: 'approved' })); finish(`j${x.handle}`); record({ ar: `قبلتَ انضمام \u2066${x.handle}\u2069`, en: `You accepted ${x.handle}` }); act(`صار \u2066${x.handle}\u2069 كليبراً معتمداً.`, `${x.handle} is now an approved clipper.`); };
-  const refuse = (x: AdminClipper) => { setOver((o) => ({ ...o, [x.handle]: 'refused' })); finish(`j${x.handle}`); close(); act(`رُفض طلب \u2066${x.handle}\u2069، ويستطيع التقديم من جديد.`, `${x.handle}’s application was rejected; they can apply again.`); };
-  const suspend = (x: AdminClipper, on: boolean) => { setOver((o) => ({ ...o, [x.handle]: on ? 'suspended' : 'approved' })); record(on ? { ar: `أوقفتَ \u2066${x.handle}\u2069 مؤقتاً`, en: `You suspended ${x.handle}` } : { ar: `أعدتَ تفعيل \u2066${x.handle}\u2069`, en: `You reinstated ${x.handle}` }); act(on ? 'أُوقف الكليبر مؤقتاً.' : 'أُعيد تفعيل الكليبر.', on ? 'The clipper is suspended.' : 'The clipper is reinstated.'); };
+  const accept = (x: AdminClipper) => { moveClipper(x.handle, 'accepted'); act(`صار ${iso(x.handle)} كليبراً معتمداً.`, `${x.handle} is now an approved clipper.`); };
+  const refuse = (x: AdminClipper, why: string) => { moveClipper(x.handle, 'refused', why); close(); act(`رُفض طلب ${iso(x.handle)}، ويستطيع التقديم من جديد.`, `${x.handle}’s application was rejected; they can apply again.`); };
+  const suspend = (x: AdminClipper, why?: string) => { moveClipper(x.handle, why ? 'suspended' : 'reinstated', why); act(why ? 'أُوقف الكليبر مؤقتاً.' : 'أُعيد تفعيل الكليبر.', why ? 'The clipper is suspended.' : 'The clipper is reinstated.'); };
 
   return (
     <>
@@ -82,23 +83,23 @@ export function Clippers() {
             </button>
           )} />
       </TableBox>
-      {current && <Profile key={current.handle} x={current} flags={flagsOf(current)} badge={status(current)} onClose={close} onAccept={() => accept(current)} onRefuse={() => refuse(current)} onSuspend={(on) => suspend(current, on)} />}
+      {current && <Profile key={current.handle} x={current} flags={flagsOf(current)} badge={status(current)} onClose={close} onAccept={() => accept(current)} onRefuse={(why) => refuse(current, why)} onSuspend={(why) => suspend(current, why)} />}
     </>
   );
 }
 const None = () => <span className="text-muted" aria-hidden="true">–</span>;
 
-function Profile({ x, flags, badge, onClose, onAccept, onRefuse, onSuspend }: { x: AdminClipper; flags: number; badge: React.ReactNode; onClose: () => void; onAccept: () => void; onRefuse: () => void; onSuspend: (on: boolean) => void }) {
+function Profile({ x, flags, badge, onClose, onAccept, onRefuse, onSuspend }: { x: AdminClipper; flags: number; badge: React.ReactNode; onClose: () => void; onAccept: () => void; onRefuse: (why: string) => void; /** With a reason it suspends, without one it reinstates. */ onSuspend: (why?: string) => void }) {
   const { t, p, lang, href } = useApp();
   const [form, setForm] = useState<'accept' | 'refuse' | 'suspend' | null>(null);
   const own = clips.filter((c) => c.handle === x.handle && c.status === 'approved').slice(0, 5);
-  const byCampaign = [...new Set(x.work.map((w) => w.campaign))].map((id) => { const w = x.work.filter((y) => y.campaign === id); return { c: campaign(id), n: w.length, views: w.reduce((s, y) => s + y.views, 0) }; }).sort((a, b) => b.views - a.views);
-  const requests = openWithdrawals.filter((w) => w.handle === x.handle);
+  const byCampaign = [...new Set(x.work.map((w) => w.campaign))].map((id) => { const w = x.work.filter((y) => y.campaign === id); return { c: findCampaign(id), n: w.length, views: w.reduce((s, y) => s + y.views, 0) }; }).sort((a, b) => b.views - a.views);
+  const requests = useAdmin().requests.filter((w) => isOpen(w) && w.handle === x.handle);
   const footer = form === 'refuse' ? <ReasonForm danger title={t('رفض طلب الانضمام', 'Reject the application')} label={t('سبب الرفض', 'Reason')} hint={t('يقرؤه المتقدّم. اكتب ما ينقص ليُقبل.', 'The applicant reads it. Say what is missing.')} yes={t('ارفض الطلب', 'Reject')} onYes={onRefuse} onNo={() => setForm(null)} />
-    : form === 'suspend' ? <ReasonForm danger title={t('إيقاف الكليبر مؤقتاً', 'Suspend the clipper')} label={t('سبب الإيقاف', 'Reason')} hint={t('يقرؤه الكليبر في لوحته.', 'The clipper reads it in their dashboard.')} yes={t('أوقفه مؤقتاً', 'Suspend')} onYes={() => { setForm(null); onSuspend(true); }} onNo={() => setForm(null)} />
+    : form === 'suspend' ? <ReasonForm danger title={t('إيقاف الكليبر مؤقتاً', 'Suspend the clipper')} label={t('سبب الإيقاف', 'Reason')} hint={t('يقرؤه الكليبر في لوحته.', 'The clipper reads it in their dashboard.')} yes={t('أوقفه مؤقتاً', 'Suspend')} onYes={(why) => { setForm(null); onSuspend(why); }} onNo={() => setForm(null)} />
       : form === 'accept' ? <div className="grid w-full animate-fade gap-2.5"><p className="text-small font-semibold">{t('يرى الحملات المفتوحة ويستطيع الانضمام إليها. هل تقبله؟', 'They will see open campaigns and can join them. Accept?')}</p><div className="flex gap-2"><Button v="ok" icon="check" className="flex-1" onClick={() => { setForm(null); onAccept(); }}>{t('نعم، اقبله', 'Yes, accept')}</Button><Button v="secondary" onClick={() => setForm(null)}>{t('تراجع', 'Back')}</Button></div></div>
         : x.status === 'applied' ? <><Button v="ok" icon="check" className="flex-1" onClick={() => setForm('accept')}>{t('اقبل الطلب', 'Accept')}</Button><Button v="danger" onClick={() => setForm('refuse')}>{t('ارفض', 'Reject')}</Button></>
-          : x.status === 'suspended' ? <Button className="flex-1" onClick={() => onSuspend(false)}>{t('أعد تفعيله', 'Reinstate')}</Button>
+          : x.status === 'suspended' ? <Button className="flex-1" onClick={() => onSuspend()}>{t('أعد تفعيله', 'Reinstate')}</Button>
             : <Button v="danger" className="flex-1" onClick={() => setForm('suspend')}>{t('أوقفه مؤقتاً', 'Suspend')}</Button>;
   return (
     <Drawer id={x.handle} open onClose={onClose} title={x.handle} footer={footer} head={<div className="flex items-center gap-3"><Thumb media={stills(x)[0]!} className="h-[78px] w-11" /><div className="min-w-0"><p className="d-4 truncate"><Handle>{x.handle}</Handle></p><p className="mb-1 text-small text-muted">{p(x.city)}{t('، سجّل ', ', signed up ')}{formatDay(x.joined, lang)}</p>{badge}</div></div>}>
@@ -108,7 +109,7 @@ function Profile({ x, flags, badge, onClose, onAccept, onRefuse, onSuspend }: { 
       {x.accepted > 0 && (
         <Sums items={[[t('مستحق', 'Owed'), x.due], [t('قيد السحب', 'In withdrawal'), x.withdrawing], [t('مدفوع', 'Paid'), x.paid]]} />
       )}
-      {requests.length > 0 && <a href={href('admin', 'withdrawals')} className="mt-3 flex min-h-11 items-center justify-between gap-2 rounded-control bg-blue-100 px-3.5 text-small font-semibold text-blue-700 hover:underline"><span>{t('طلب سحب', 'Withdrawal')} <span className="fig">{requests[0]!.id}</span></span><Icon name="chevron" size={15} /></a>}
+      {requests.length > 0 && <a href={href('admin', 'withdrawals')} onClick={() => aim(requests[0]!.id)} className="mt-3 flex min-h-11 items-center justify-between gap-2 rounded-control bg-blue-100 px-3.5 text-small font-semibold text-blue-700 hover:underline"><span>{t('طلب سحب', 'Withdrawal')} <span className="fig">{requests[0]!.id}</span></span><Icon name="chevron" size={15} /></a>}
       {own.length > 0 && <><DrawerTitle note={counted(x.accepted, CLIPS, lang)}>{t('مقاطع مقبولة', 'Accepted clips')}</DrawerTitle><ul className="flex gap-1.5">{own.map((c) => <li key={c.id} className="w-1/5"><ClipThumb x={c} list={own.map((y) => y.id)} audience="agency" glyph="sm" className="w-full" /></li>)}</ul></>}
       {byCampaign.length > 0 && <><DrawerTitle>{t('حملاته', 'Campaigns')}</DrawerTitle><ul className="divide-y divide-line-soft">{byCampaign.map((w) => <li key={w.c.id} className="flex items-center gap-3 py-2 text-small"><Thumb media={w.c.media} className="h-9 w-7" /><span className="min-w-0 flex-1 leading-snug"><span className="block truncate font-medium">{p(w.c.name)}</span><span className="text-micro text-muted">{counted(w.n, CLIPS, lang)}</span></span><Count v={w.views} className="text-[15px]" /></li>)}</ul></>}
       <DrawerTitle>{t('حساباته', 'Accounts')}</DrawerTitle>

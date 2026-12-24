@@ -3,7 +3,7 @@ import { useApp } from '@/app/state';
 import { campaign, clip, episode, PLATFORM, timecode } from '@/data/demo';
 import { formatAmount, formatCount, rewardFor } from '@/data/rules';
 import { Icon, PlatformIcon } from '@/ui/icons';
-import { cx, Tag } from '@/ui/kit';
+import { cx, DemoTag, Tag } from '@/ui/kit';
 import { ClipPlayer, poster } from '@/video/player';
 import { gsap, ScrollTrigger, scrollToY, useGSAP } from './motion';
 
@@ -33,6 +33,7 @@ export function Story() {
   const tl = useRef<gsap.core.Timeline | null>(null);
   const st = useRef<ScrollTrigger | null>(null);
   const [step, setStep] = useState(0);
+  const now = useRef(0);
   const [scale, setScale] = useState(1);
   const [phone, setPhone] = useState(() => window.innerWidth < 640);
   const { BW, BH, ids, ep: EP, stripTop, stripH, crops: CROP, colW: COL_W, inY, postY, barMax: BAR_MAX, small, calcW, calcBottom } = phone ? PHONE : WIDE;
@@ -67,51 +68,66 @@ export function Story() {
 
   useGSAP(() => {
     const q = gsap.utils.selector(board);
+    // Label s0 to s5 mark the finished pictures. Scrolling picks the label, time plays the way to it.
     const T = gsap.timeline({ paused: true, defaults: { ease: 'power2.inOut', duration: 0.6 } });
+    let b = 0.02;
+    const rest = (i: number) => { T.addLabel(`s${i}`, T.duration()); b = T.duration() + 0.02; };
     T.addLabel('s0', 0);
     // 2 — the clipper marks moments
-    T.addLabel('s1', 1)
-      .to(q('[data-dim]'), { opacity: 0.62, duration: 0.4 }, 0.5)
-      .fromTo(q('[data-crop]'), { opacity: 0, scale: 1.25 }, { opacity: 1, scale: 1, stagger: 0.08, duration: 0.35, ease: 'back.out(1.6)' }, 0.5)
-      .fromTo(q('[data-cut]'), { scaleY: 0 }, { scaleY: 1, stagger: 0.08, duration: 0.3 }, 0.55);
+    T.to(q('[data-dim]'), { opacity: 0.62, duration: 0.4 }, b)
+      .fromTo(q('[data-crop]'), { opacity: 0, scale: 1.25 }, { opacity: 1, scale: 1, stagger: 0.08, duration: 0.35, ease: 'back.out(1.6)' }, b)
+      .fromTo(q('[data-cut]'), { scaleY: 0 }, { scaleY: 1, stagger: 0.08, duration: 0.3 }, b + 0.05);
+    rest(1);
     // 3 — each frame leaves the episode as its own clip
-    T.addLabel('s2', 2)
-      .set(q('[data-crop]'), { opacity: 0 }, 1.42)
-      .set(q('[data-clip]'), { opacity: 1 }, 1.42)
-      .to(q('[data-ep]'), { opacity: 0, scale: 0.94, y: -22, duration: 0.45 }, 1.45)
-      .to(q('[data-strip]'), { opacity: 0, y: 24, duration: 0.35 }, 1.42)
-      .fromTo(q('[data-clip]'), { x: (i: number) => CROP[i]!.x - (COL_W - CROP[i]!.w) / 2, y: (i: number) => CROP[i]!.y, scale: (i: number) => CROP[i]!.w / COL_W }, { x: (i: number) => X(colX(i), COL_W), y: inY, scale: 1, stagger: 0.05, duration: 0.5, ease: 'power3.inOut' }, 1.44);
+    T.set(q('[data-crop]'), { opacity: 0 }, b)
+      .set(q('[data-clip]'), { opacity: 1 }, b)
+      .to(q('[data-ep]'), { opacity: 0, scale: 0.94, y: -22, duration: 0.45 }, b + 0.03)
+      .to(q('[data-strip]'), { opacity: 0, y: 24, duration: 0.35 }, b)
+      .fromTo(q('[data-clip]'), { x: (i: number) => CROP[i]!.x - (COL_W - CROP[i]!.w) / 2, y: (i: number) => CROP[i]!.y, scale: (i: number) => CROP[i]!.w / COL_W }, { x: (i: number) => X(colX(i), COL_W), y: inY, scale: 1, stagger: 0.05, duration: 0.5, ease: 'power3.inOut' }, b + 0.02);
+    rest(2);
     // 4 — posted, each on its platform
-    T.addLabel('s3', 3)
-      .to(q('[data-clip]'), { y: postY, stagger: 0.04, duration: 0.4 }, 2.4)
-      .fromTo(q('[data-post]'), { opacity: 0, y: 26 }, { opacity: 1, y: 0, stagger: 0.07, duration: 0.35, ease: 'power3.out' }, 2.5);
+    T.to(q('[data-clip]'), { y: postY, stagger: 0.04, duration: 0.4 }, b)
+      .fromTo(q('[data-post]'), { opacity: 0, y: 26 }, { opacity: 1, y: 0, stagger: 0.07, duration: 0.35, ease: 'power3.out' }, b + 0.1);
+    rest(3);
     // 5 — clips stand on their approved views
-    T.addLabel('s4', 4)
-      .to(q('[data-post]'), { opacity: 0, duration: 0.2 }, 3.38)
-      .to(q('[data-clip]'), { y: (i: number) => BH - BAR_MAX * (clipsShown[i]!.views / MAX) - COL_H * small - 8, scale: small, duration: 0.55, stagger: 0.05 }, 3.42)
-      .fromTo(q('[data-bar]'), { scaleY: 0 }, { scaleY: 1, duration: 0.55, stagger: 0.05 }, 3.42)
-      .fromTo(q('[data-views]'), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.25, stagger: 0.05 }, 3.7);
+    const tallest = { each: 0.05, from: 'end' as const }; // first, so the bars are never out of order
+    T.to(q('[data-post]'), { opacity: 0, duration: 0.2 }, b)
+      .to(q('[data-clip]'), { y: (i: number) => BH - BAR_MAX * (clipsShown[i]!.views / MAX) - COL_H * small - 8, scale: small, duration: 0.55, stagger: tallest }, b + 0.04)
+      .fromTo(q('[data-bar]'), { scaleY: 0 }, { scaleY: 1, duration: 0.55, stagger: tallest }, b + 0.04)
+      .fromTo(q('[data-views]'), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.25, stagger: tallest }, b + 0.32);
+    rest(4);
     // 6 — one clip, one formula
-    T.addLabel('s5', 5)
-      .to(q('[data-other]'), { opacity: 0.16, duration: 0.35 }, 4.4)
-      .fromTo(q('[data-calc]'), { opacity: 0, x: rtl ? 60 : -60 }, { opacity: 1, x: 0, duration: 0.45, ease: 'power3.out' }, 4.45)
-      .fromTo(q('[data-line]'), { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.2, stagger: 0.09 }, 4.6);
-    T.to({}, { duration: 0.3 }, 5.05);
+    T.to(q('[data-other]'), { opacity: 0.16, duration: 0.35 }, b)
+      .to(q('[data-other] [data-views]'), { opacity: 0, duration: 0.2 }, b) // or the card would cut their figures
+      .fromTo(q('[data-calc]'), { opacity: 0, x: rtl ? 60 : -60 }, { opacity: 1, x: 0, duration: 0.45, ease: 'power3.out' }, b + 0.05)
+      .fromTo(q('[data-line]'), { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.2, stagger: 0.09 }, b + 0.2);
+    rest(5);
     tl.current = T;
 
-    if (!full) { T.progress(0); st.current = null; return; }
-    st.current = ScrollTrigger.create({
-      trigger: section.current, start: 'top top', end: 'bottom bottom', scrub: 0.5, animation: T,
-      onUpdate: (self) => { const at = self.progress * T.duration(); setStep(Math.max(0, Math.min(5, Math.floor(at + 0.42)))); },
-    });
+    if (!full) { T.time(T.labels[`s${now.current}`]!); st.current = null; return; }
+    let placed = false;
+    let play: gsap.core.Tween | undefined;
+    const pick = (self: ScrollTrigger) => {
+      const i = Math.min(5, Math.floor(self.progress * 6));
+      if (placed && i === now.current) return;
+      const to = T.labels[`s${i}`]!;
+      // One step takes its own time. A long jump, either way, is played faster instead of being cut.
+      if (placed) play = T.tweenTo(to, { duration: Math.min(1.1, Math.abs(to - T.time())), overwrite: true });
+      else T.time(to);
+      placed = true;
+      now.current = i;
+      setStep(i);
+    };
+    st.current = ScrollTrigger.create({ trigger: section.current, start: 'top top', end: 'bottom bottom', onUpdate: pick, onRefresh: pick });
     document.fonts.ready.then(() => ScrollTrigger.refresh());
+    return () => { play?.kill(); };
   }, { scope: section, dependencies: [full, lang, phone], revertOnUpdate: true });
 
   const goTo = (i: number) => {
     const T = tl.current, s = st.current;
     if (!T) return;
-    if (s) scrollToY(s.start + ((s.end - s.start) * Math.min(i + (i ? 0.03 : 0), T.duration())) / T.duration() + 2, motion);
-    else { T.time(i + (i ? 0.02 : 0)); setStep(i); }
+    if (s) scrollToY(s.start + ((s.end - s.start) * (i ? i + 0.5 : 0)) / 6 + 2, motion);
+    else { T.time(T.labels[`s${i}`]!); now.current = i; setStep(i); }
   };
 
   return (
@@ -119,7 +135,7 @@ export function Story() {
       <div className={cx('overflow-hidden', full ? 'sticky top-(--bar) h-[calc(100svh-var(--bar))]' : 'py-16')}>
         <div className="shell grid h-full grid-cols-[minmax(0,1fr)] content-center gap-x-[5vw] gap-y-5 pt-[72px] pb-5 lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)] lg:items-center lg:pt-16">
           <div className="order-2 lg:order-1">
-            <h2 className="d-1 mb-7 hidden lg:block">{t('رحلة الحلقة', 'The journey of an episode')}</h2>
+            <div className="mb-7 hidden flex-wrap items-center gap-x-4 gap-y-2 lg:flex"><h2 className="d-1">{t('رحلة الحلقة', 'The journey of an episode')}</h2><DemoTag className="text-blue-300" /></div>
             <ol className="relative grid max-lg:min-h-[132px] lg:gap-0.5">
               {steps.map((s, i) => (
                 <li key={i} className={cx('relative', i !== step && 'max-lg:hidden')}>
@@ -133,7 +149,7 @@ export function Story() {
                 </li>
               ))}
             </ol>
-            <div className="mt-2 flex items-center gap-1.5 lg:hidden">{steps.map((s, i) => <button key={i} type="button" onClick={() => goTo(i)} aria-label={s.title} aria-current={i === step ? 'step' : undefined} className="grid h-7 flex-1 place-items-center"><span className={cx('h-1 w-full rounded-full transition-colors', i <= step ? 'bg-surface' : 'bg-surface/22')} /></button>)}</div>
+            <div className="mt-2 flex items-center gap-1.5 lg:hidden">{steps.map((s, i) => <button key={i} type="button" onClick={() => goTo(i)} aria-label={s.title} aria-current={i === step ? 'step' : undefined} className="grid h-7 flex-1 place-items-center"><span className={cx('h-1 w-full rounded-full transition-colors', i <= step ? 'bg-surface' : 'bg-surface/22')} /></button>)}<DemoTag className="ms-1.5 text-blue-300" /></div>
           </div>
 
           <div ref={holder} className="order-1 grid h-[min(56svh,440px)] place-items-center sm:h-[min(52svh,520px)] lg:order-2 lg:h-[min(72svh,660px)]">
@@ -159,7 +175,7 @@ export function Story() {
                   return (
                     <div key={c.id} {...(isTop ? {} : { 'data-other': '' })} className="pointer-events-none absolute inset-0">
                       <div data-bar className="absolute origin-bottom rounded-t-[8px] bg-blue-600" style={{ left: X(colX(i), COL_W), bottom: 0, width: COL_W, height: h, transform: 'scaleY(0)' }} />
-                      <div data-views dir={dir} className="absolute grid justify-items-center gap-1 text-center opacity-0" style={{ left: X(colX(i), COL_W), bottom: Math.max(14, h / 2 - 30), width: COL_W }}><span className="fig text-[21px] sm:text-[27px]">{formatCount(c.views)}</span><span className="inline-flex items-center gap-1 text-[12px] sm:text-[14px] font-medium text-blue-on"><Icon name="check" size={15} strokeWidth={2.6} />{c.source === 'platform' ? t('قراءة من المنصة', 'Platform reading') : t('إدخال بإثبات', 'Entered, with proof')}</span></div>
+                      <div data-views dir={dir} className="absolute grid justify-items-center gap-1 text-center opacity-0" style={{ left: X(colX(i), COL_W), bottom: Math.max(14, h / 2 - 30), width: COL_W }}><span className="fig text-[21px] sm:text-[27px]">{formatCount(c.views)}</span><span className="inline-flex items-center gap-1 text-[12px] font-medium whitespace-nowrap text-blue-on sm:text-[14px]">{!phone && <Icon name="check" size={15} strokeWidth={2.6} />}{c.source === 'platform' ? t('قراءة من المنصة', phone ? 'From platform' : 'Platform reading') : t('إدخال بإثبات', 'With proof')}</span></div>
                       <div data-clip className="absolute top-0 left-0 origin-top overflow-hidden rounded-[12px] opacity-0 shadow-clip" style={{ width: COL_W, height: COL_H }}><img src={poster(c.media)} alt="" loading="lazy" className="size-full object-cover" /></div>
                       <div data-post dir={dir} className="absolute grid justify-items-center gap-1.5 opacity-0" style={{ left: X(colX(i), COL_W), top: postY + COL_H + 16, width: COL_W }}><span className="grid size-11 place-items-center rounded-control bg-surface text-ink"><PlatformIcon name={c.platform} size={23} /></span><span className="text-[15px] font-semibold sm:text-[17px]">{p(PLATFORM[c.platform].format)}</span><span dir="ltr" className="text-[13px] text-blue-300 sm:text-[15px]">{c.handle}</span></div>
                     </div>
@@ -168,8 +184,8 @@ export function Story() {
                 <div data-calc dir={dir} className="absolute rounded-card bg-surface p-4 text-ink sm:p-6 opacity-0 shadow-float" style={{ [rtl ? 'right' : 'left']: 0, bottom: calcBottom, width: calcW }}>
                   {[
                     [t('مشاهدات معتمدة', 'Approved views'), formatCount(top.views)],
+                    [t('لكل ألف مشاهدة', 'Per 1,000 views'), '÷ 1,000'],
                     [t('سعر الألف', 'Rate per 1,000'), `× ${formatAmount(campaign('duha').rate)}`],
-                    ['', '÷ 1,000'],
                   ].map(([a, b], i) => <p key={i} data-line className="flex items-baseline justify-between py-1 text-[14px] sm:py-1.5 sm:text-[18px]"><span className="text-muted">{a}</span><span className="fig text-[19px] sm:text-[26px]">{b}</span></p>)}
                   <p data-line className="mt-2 flex flex-wrap items-baseline justify-between border-t-2 border-ink pt-2 sm:pt-3"><span className="inline-flex items-center gap-2 text-[15px] sm:text-[18px] font-semibold">{t('المكافأة', 'Reward')}<Tag className="text-muted">{t('محاكاة', 'Simulated')}</Tag></span><span className="inline-flex items-baseline gap-1.5"><span className="fig text-[32px] text-blue-600 sm:text-[38px]">{formatAmount(reward.total)}</span><span className="text-[15px] sm:text-[17px]">{t('ر.س', 'SAR')}</span></span></p>
                 </div>

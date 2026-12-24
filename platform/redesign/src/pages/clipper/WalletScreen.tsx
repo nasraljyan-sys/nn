@@ -127,6 +127,7 @@ function Log() {
   const day = useDay();
   const { find, mine } = useClipper();
   const waiting = mine.filter((x) => x.status === 'review').length;
+  const reading = (r: (typeof parts)[number]) => <Txt>{r.from ? t(`قراءة ${day(r.approvedAt)}، الزيادة فقط`, `Read ${day(r.approvedAt)}, the rise only`) : t(`قراءة ${day(r.approvedAt)}`, `Read ${day(r.approvedAt)}`)}</Txt>;
   const rows = [...parts].sort((a, b) => b.releaseAt.localeCompare(a.releaseAt));
   const state = (r: (typeof rows)[number]) => r.released ? <Badge tone="ok"><span><Txt>{t(`أُتيحت ${day(r.releaseAt)}`, `Available ${day(r.releaseAt)}`)}</Txt></span></Badge> : <Badge tone="wait"><span><Txt>{t(`تتاح ${day(r.releaseAt)}`, `Opens ${day(r.releaseAt)}`)}</Txt></span></Badge>;
   return (
@@ -137,7 +138,7 @@ function Log() {
         <tbody className="divide-y divide-line-soft">
           {rows.map((r) => { const x = find(r.clip)!; return (
             <tr key={r.id} className="transition-colors hover:bg-paper">
-              <th scope="row" className="py-2 ps-5 pe-3 text-start font-normal"><span className="flex items-center gap-3"><Thumb x={x} className="w-8 shrink-0" /><span className="min-w-0"><span className="line-clamp-2 text-small font-semibold leading-snug">{p(x.title)}</span><span className="text-micro text-muted"><Txt>{r.from ? t(`قراءة ${day(r.approvedAt)}، الزيادة فقط`, `Read ${day(r.approvedAt)}, the rise only`) : t(`قراءة ${day(r.approvedAt)}`, `Read ${day(r.approvedAt)}`)}</Txt></span></span></span></th>
+              <th scope="row" className="py-2 ps-5 pe-3 text-start font-normal"><span className="flex items-center gap-3"><Thumb x={x} className="w-8 shrink-0" /><span className="min-w-0"><span className="line-clamp-2 text-small font-semibold leading-snug">{p(x.title)}</span><span className="text-micro text-muted">{reading(r)}</span></span></span></th>
               <td className="px-3"><Formula views={r.to - r.from} terms={campaign(x.campaign)} total={r.amount} className="text-small text-muted" /></td>
               <td className="px-3">{state(r)}</td>
               <td className="pe-5 text-end"><Money v={r.amount} className="text-[18px]" /></td>
@@ -148,7 +149,7 @@ function Log() {
       <ul className="mt-2 divide-y divide-line-soft border-t border-line-soft md:hidden">
         {rows.map((r) => { const x = find(r.clip)!; return (
           <li key={r.id} className="flex gap-3 px-4 py-3"><Thumb x={x} className="w-10 shrink-0 self-start" />
-            <div className="min-w-0 flex-1"><p className="flex items-baseline justify-between gap-2"><span className="truncate font-semibold">{p(x.title)}</span><Money v={r.amount} className="shrink-0 text-[17px]" /></p><Formula views={r.to - r.from} terms={campaign(x.campaign)} total={r.amount} className="mt-1 block text-micro text-muted rtl:text-end" /><div className="mt-2">{state(r)}</div></div>
+            <div className="min-w-0 flex-1"><p className="flex items-baseline justify-between gap-2"><span className="truncate font-semibold">{p(x.title)}</span><Money v={r.amount} className="shrink-0 text-[17px]" /></p><p className="text-micro text-muted">{reading(r)}</p><Formula views={r.to - r.from} terms={campaign(x.campaign)} total={r.amount} className="mt-1 block text-micro text-muted rtl:text-end" /><div className="mt-2">{state(r)}</div></div>
           </li>
         ); })}
       </ul>

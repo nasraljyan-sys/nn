@@ -41,7 +41,7 @@ export function Calculator({ c }: { c: Campaign }) {
           style={{ '--track': `linear-gradient(to var(--fill-to), var(--color-blue-600) ${pct}%, var(--color-line) ${pct}%)`, '--fill-to': t('left', 'right') } as React.CSSProperties} />
         <div className="relative -mt-3 h-7 text-micro text-muted" aria-hidden="true">
           <Mark style={spot(c.minViews)} label={t('الأدنى', 'Min')} v={formatCount(c.minViews)} edge />
-          <Mark style={spot(capAt)} label={t('السقف', 'Cap')} v={formatCount(capAt)} />
+          <Mark style={spot(capAt)} label={t('يبلغ السقف عند', 'Cap hit at')} v={formatCount(capAt)} />
         </div>
       </div>
       <p className="mt-1.5 flex min-h-6 flex-wrap items-center gap-x-3 text-small">

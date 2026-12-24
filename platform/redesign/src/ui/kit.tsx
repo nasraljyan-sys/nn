@@ -83,7 +83,7 @@ export function PlatformTag({ name, className = '', withName = true }: { name: P
 /** Where a view count came from and when it was read (BR-4.6). Always shown beside the count it belongs to. */
 export function SourceTag({ source, at, className = '' }: { source: 'platform' | 'manual'; at?: string; className?: string }) {
   const { t, lang } = useApp();
-  return <span className={cx('inline-flex items-center gap-1 text-micro text-muted', className)}><Icon name={source === 'platform' ? 'link' : 'edit'} size={13} />{source === 'platform' ? t('قراءة من المنصة', 'Read from the platform') : t('إدخال يدوي بإثبات', 'Entered by hand, with proof')}{at && <>{t('، ', ', ')}<span className="whitespace-nowrap">{formatStamp(at, lang)}</span></>}</span>;
+  return <span className={cx('inline-flex items-center gap-1 text-micro text-muted', className)}><Icon name={source === 'platform' ? 'link' : 'edit'} size={13} className="shrink-0" /><span>{source === 'platform' ? t('قراءة من المنصة', 'Read from the platform') : t('إدخال يدوي بإثبات', 'Entered by hand, with proof')}{at && <>{t('، ', ', ')}<span className="whitespace-nowrap">{formatStamp(at, lang)}</span></>}</span></span>;
 }
 
 /* ── Budget bar: spent, held for review, remaining ───────────────────────── */
@@ -196,7 +196,7 @@ export function Dialog({ open, onClose, title, children, wide = false, footer }:
       <div ref={ref} role="dialog" aria-modal="true" aria-labelledby={id} tabIndex={-1}
         className={cx('relative flex max-h-[92svh] w-full animate-sheet flex-col overflow-hidden rounded-t-stage bg-surface shadow-float outline-none md:rounded-stage', wide ? 'md:max-w-[940px]' : 'md:max-w-[520px]')}>
         <header className="flex items-center justify-between gap-3 border-b border-line-soft ps-5 pe-2 py-1.5"><h2 id={id} className="d-3">{title}</h2><IconButton icon="x" label={t('إغلاق', 'Close')} onClick={onClose} /></header>
-        <div className="min-h-0 flex-1 overflow-y-auto p-5">{children}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto p-5 -outline-offset-2" ref={(el) => { /* long text with nothing to focus still scrolls by keyboard */ if (el) el.tabIndex = el.scrollHeight > el.clientHeight && !el.querySelector('a[href],button,input,select,textarea') ? 0 : -1; }}>{children}</div>
         {footer && <footer className="flex flex-wrap justify-end gap-2 border-t border-line-soft p-4">{footer}</footer>}
       </div>
     </div>, document.body);

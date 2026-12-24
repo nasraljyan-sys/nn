@@ -2,52 +2,14 @@
  * Compact parts of the admin dashboard: the table, its filters, inline figures, waiting time,
  * the side drawer and the keyboard. Dense by default; every one has a phone form.
  */
-import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useApp, type Lang } from '@/app/state';
-import type { MediaKey, Pair } from '@/data/demo';
+import type { MediaKey } from '@/data/demo';
 import { formatAmount, formatCount } from '@/data/rules';
 import { Icon, type IconName } from '@/ui/icons';
 import { Button, cx, Field, IconButton, Tag, Textarea } from '@/ui/kit';
 import { Poster } from '@/video/viewer';
-import { queue, QUEUE_TYPES, type QueueItem, type QueueType } from './nav';
-
-/* ── What is still open in this visit ────────────────────────────────────── */
-export interface Activity { text: Pair; media?: MediaKey; n: number }
-interface AdminState {
-  open: QueueItem[];
-  counts: Record<QueueType, number>;
-  isDone: (id: string) => boolean;
-  /** Takes one item off every list and count: finish('w1'). Local to this visit, nothing is saved. */
-  finish: (...ids: string[]) => void;
-  assigned: Record<string, string>;
-  assign: (ids: string[], person: string) => void;
-  /** What was done in this visit, newest first. */
-  activity: Activity[];
-  record: (text: Pair, media?: MediaKey) => void;
-  hotkeys: boolean;
-  setHotkeys: (on: boolean) => void;
-}
-const Ctx = createContext<AdminState | null>(null);
-export function useAdmin(): AdminState {
-  const v = useContext(Ctx);
-  if (!v) throw new Error('useAdmin outside AdminProvider');
-  return v;
-}
-export function AdminProvider({ children }: { children: ReactNode }) {
-  const [done, setDone] = useState<ReadonlySet<string>>(new Set());
-  const [assigned, setAssigned] = useState<Record<string, string>>({});
-  const [activity, setActivity] = useState<Activity[]>([]);
-  const [hotkeys, setHotkeys] = useState(true);
-  const record = useCallback((text: Pair, media?: MediaKey) => setActivity((s) => [{ text, media, n: s.length }, ...s]), []);
-  const finish = useCallback((...ids: string[]) => setDone((s) => new Set([...s, ...ids])), []);
-  const assign = useCallback((ids: string[], person: string) => setAssigned((s) => ({ ...s, ...Object.fromEntries(ids.map((id) => [id, person])) })), []);
-  const value = useMemo<AdminState>(() => {
-    const open = queue.filter((x) => !done.has(x.id));
-    const counts = Object.fromEntries(QUEUE_TYPES.map((k) => [k, open.filter((x) => x.type === k).length])) as Record<QueueType, number>;
-    return { open, counts, isDone: (id) => done.has(id), finish, assigned, assign, activity, record, hotkeys, setHotkeys };
-  }, [done, assigned, activity, hotkeys, finish, assign, record]);
-  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
-}
+import { setHotkeys, useAdmin } from './store';
 
 /** «العمل الآن» opens a screen on one record: aim('c13') before leaving, takeAim() where it lands. */
 let aimed: string | null = null;
@@ -65,6 +27,7 @@ export function counted(n: number, f: Forms, lang: Lang): string {
   return `${formatCount(n)} ${r >= 3 && r <= 10 ? f.few : r >= 11 ? f.many : (f.other ?? f.many)}`;
 }
 export const CLIPS: Forms = { one: 'مقطع واحد', two: 'مقطعان', few: 'مقاطع', many: 'مقطعاً', other: 'مقطع', en: ['clip', 'clips'] };
+export const CLIENTS: Forms = { one: 'عميل واحد', two: 'عميلان', few: 'عملاء', many: 'عميلاً', other: 'عميل', en: ['client', 'clients'] };
 export const CAMPAIGNS: Forms = { one: 'حملة واحدة', two: 'حملتان', few: 'حملات', many: 'حملة', en: ['campaign', 'campaigns'] };
 export const HOURS: Forms = { one: 'ساعة', two: 'ساعتان', few: 'ساعات', many: 'ساعة', en: ['hour', 'hours'] };
 
@@ -132,7 +95,9 @@ export function Kpi({ items, label, className = '' }: { items: KpiItem[]; label:
 
 /* ── Filters: one row, scrolls sideways on phones ────────────────────────── */
 export interface FilterOption<V extends string> { v: V; label: string; count?: number }
-export function FilterBar<V extends string>({ label, options, value, onChange, search, end, className = '' }: {
+export function FilterBar<V extends string>({ label, options, value, onChange, search, end, tight = false, className = '' }: {
+  /** Closer and smaller, for a long row of filters in a narrow column. */
+  tight?: boolean;
   label: string; options?: FilterOption<V>[]; value?: V; onChange?: (v: V) => void;
   search?: { value: string; onChange: (v: string) => void; placeholder: string }; end?: ReactNode; className?: string;
 }) {
@@ -140,10 +105,10 @@ export function FilterBar<V extends string>({ label, options, value, onChange, s
   return (
     <div className={cx('flex flex-wrap items-center gap-x-4 gap-y-2.5', className)}>
       {options && (
-        <div role="group" aria-label={label} className="no-scrollbar -mx-4 flex min-w-0 max-w-[100vw] gap-1 overflow-x-auto px-4 py-0.5 md:mx-0 md:flex-wrap md:px-0">
+        <div role="group" aria-label={label} className={cx('no-scrollbar -mx-4 flex min-w-0 max-w-[100vw] gap-1 overflow-x-auto px-4 py-0.5 md:mx-0 md:flex-wrap md:px-0', tight && 'md:gap-0')}>
           {options.map((o) => (
             <button key={o.v} type="button" aria-pressed={o.v === value} onClick={() => onChange?.(o.v)}
-              className={cx('inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[8px] px-3 text-small font-medium transition-colors duration-150 md:min-h-8 md:px-2 md:max-xl:px-1.5', o.v === value ? 'bg-ink text-surface' : 'text-muted hover:bg-line-soft hover:text-ink')}>
+              className={cx('inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[8px] px-3 text-small font-medium transition-colors duration-150 md:min-h-8 md:max-xl:px-1.5', tight ? 'md:px-1.5 md:text-[13px]' : 'md:px-2', o.v === value ? 'bg-ink text-surface' : 'text-muted hover:bg-line-soft hover:text-ink')}>
               {o.label}{o.count !== undefined && <span className={cx('fig text-[13px]', o.v === value ? 'text-blue-on' : 'text-ink')}>{o.count}</span>}
             </button>
           ))}
@@ -402,7 +367,7 @@ export function useHotkeys(map: Record<string, (e: KeyboardEvent) => void>, enab
 }
 export function KeyHelp({ keys, className = '' }: { keys: { k: string[]; label: string }[]; className?: string }) {
   const { t } = useApp();
-  const { hotkeys, setHotkeys } = useAdmin();
+  const { hotkeys } = useAdmin();
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const id = useId();

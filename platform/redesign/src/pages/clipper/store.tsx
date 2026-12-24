@@ -79,7 +79,7 @@ const sum = (v: number[]) => v.reduce((a, b) => a + b, 0);
 export interface Notice { id: string; day: string; time: string; title: Pair; body: Pair; amount?: number; clip?: string; icon?: 'wallet' | 'megaphone' | 'user'; media?: Clip['media']; to: { sub: string; clip?: string; campaign?: string } }
 export const notices: Notice[] = [
   { id: 'n1', day: '2026-12-24', time: '11:30', clip: 'c12', title: { ar: 'اعتُمدت 29,000 مشاهدة على «نصيحة أخيرة قبل ما تبدأ»', en: '29,000 views approved on “One last tip before you start”' }, body: { ar: 'مكافأتها قيد الانتظار، وتتاح في 27 ديسمبر.', en: 'The reward is on hold and becomes available on 27 December.' }, amount: 14500, to: { sub: 'wallet' } },
-  { id: 'n2', day: '2026-12-24', time: '13:05', clip: 'c23', title: { ar: 'وصلنا مقطعك «طبقة طبقة»', en: 'We received “Layer by layer”' }, body: { ar: 'هو الآن قيد المراجعة في حملة افتتاح فرع الدمام.', en: 'It is under review for the Dammam branch opening.' }, to: { sub: 'clips', clip: 'c23' } },
+  { id: 'n2', day: '2026-12-24', time: '09:30', clip: 'c23', title: { ar: 'وصلنا مقطعك «طبقة طبقة»', en: 'We received “Layer by layer”' }, body: { ar: 'هو الآن قيد المراجعة في حملة افتتاح فرع الدمام.', en: 'It is under review for the Dammam branch opening.' }, to: { sub: 'clips', clip: 'c23' } },
   { id: 'n3', day: '2026-12-23', time: '14:00', clip: 'c15', title: { ar: 'مقطعك «لا تفتح محل قبل ما تحسب الإيجار» بحاجة لتعديل', en: '“Don’t open before you work out the rent” needs an edit' }, body: { ar: 'الوصف أو الوسم ناقص. أمامك 72 ساعة من وقت الطلب.', en: 'The caption or tag is missing. You have 72 hours from the request.' }, to: { sub: 'clips', clip: 'c15' } },
   { id: 'n4', day: '2026-12-23', time: '09:00', icon: 'wallet', title: { ar: 'مكافأة أصبحت متاحة للسحب', en: 'A reward is now available to withdraw' }, body: { ar: 'عن مقطع «وش أول شيء تغيّره اليوم؟».', en: 'For “What would you change first today?”.' }, amount: 30500, to: { sub: 'wallet' } },
   { id: 'n6', day: '2026-12-20', time: '18:15', media: 'phone', title: { ar: 'رُفض مقطعك «أول نظرة على الجهاز»', en: '“First look at the handset” was rejected' }, body: { ar: 'السبب مكتوب مع المقطع. يمكنك الاعتراض حتى 27 ديسمبر.', en: 'The reason is written with the clip. You can appeal until 27 December.' }, to: { sub: 'clips', clip: 'r01' } },
@@ -93,7 +93,8 @@ interface Store {
   find: (id: string) => MyClip | undefined;
   joined: Set<string>;
   join: (id: string) => void;
-  submitClip: (x: { campaign: string; platform: Platform; url: string; handle: string }) => void;
+  /** Returns the new clip's id. */
+  submitClip: (x: { campaign: string; platform: Platform; url: string; handle: string }) => string;
   taken: (url: string) => boolean;
   resubmit: (id: string) => void;
   appealed: Set<string>;
@@ -140,7 +141,11 @@ export function ClipperStore({ children }: { children: ReactNode }) {
     return {
       mine, find: (id) => mine.find((x) => x.id === id),
       joined, join: (id) => setJoined((s) => new Set(s).add(id)),
-      submitClip: ({ campaign: id, platform, url, handle }) => setMine((v) => [{ id: `s${v.length}`, media: campaign(id).media, title: campaign(id).name, campaign: id, handle, platform, status: 'review', views: 0, source: 'platform', postedAt: TODAY, waitingHours: 0, local: true, url }, ...v]),
+      submitClip: ({ campaign: id, platform, url, handle }) => {
+        const key = `s${mine.length}`;
+        setMine((v) => [{ id: key, media: campaign(id).media, title: campaign(id).name, campaign: id, handle, platform, status: 'review', views: 0, source: 'platform', postedAt: TODAY, waitingHours: 0, local: true, url }, ...v]);
+        return key;
+      },
       taken: (url) => mine.some((x) => x.url === url),
       resubmit: (id) => setMine((v) => v.map((x) => (x.id === id ? { ...x, status: 'review' as const, waitingHours: 0 } : x))),
       appealed, appeal: (id) => setAppealed((s) => new Set(s).add(id)),

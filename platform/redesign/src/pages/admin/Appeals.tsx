@@ -8,8 +8,10 @@ import { Icon } from '@/ui/icons';
 import { Badge, Button, Count, cx, Dialog, Empty, Field, PlatformTag, SourceTag, Tag, Textarea, useDemoAction, type Tone } from '@/ui/kit';
 import { ClipPlayer, PlaceholderTag } from '@/video/player';
 import { openAppeals } from './nav';
-import { Age, FilterBar, Handle, takeAim, Thumb, useAdmin, useMedia } from './shared';
-import { Avatar, logAudit, ME, NOW, PEOPLE, When, type PersonId } from './System';
+import { ME, PEOPLE, type PersonId } from './records';
+import { Age, FilterBar, Handle, takeAim, Thumb, useMedia } from './shared';
+import { ruleAppeal, useAdmin } from './store';
+import { Avatar, When } from './System';
 import { useFlip } from './Withdrawals';
 
 type State = 'open' | 'upheld' | 'overturned';
@@ -24,7 +26,7 @@ type More = Pick<Appeal, 'no' | 'platform' | 'first' | 'says' | 'at' | 'readings
 const MORE: Record<string, More> = {
   a1: {
     no: 'AP-31', platform: 'tiktok', at: '2026-12-22T10:30', source: 'platform', readings: [0, 900, 1700, 2300, 2700, 2950, 3100],
-    first: { by: 'sara', at: '2026-12-21T16:34', code: 'R2', text: { ar: 'المعنى تغيّر أو العنوان مضلل', en: 'Meaning changed or misleading title' }, note: { ar: 'القصّ حذف جواب الضيف، فصار المعنى عكس ما قاله.', en: 'The cut drops the guest’s answer, so it now says the opposite.' } },
+    first: { by: 'sara', at: '2026-12-20T16:34', code: 'R2', text: { ar: 'المعنى تغيّر أو العنوان مضلل', en: 'Meaning changed or misleading title' }, note: { ar: 'القصّ حذف جواب الضيف، فصار المعنى عكس ما قاله.', en: 'The cut drops the guest’s answer, so it now says the opposite.' } },
     says: { ar: 'جواب الضيف موجود في آخر ثانيتين من المقطع: «الإدارة أصعب بكثير». قصصت السكتة بينهما فقط، وأرفقت توقيت الجملة في الحلقة: 24:11.', en: 'The guest’s answer is in the last two seconds: “running it is much harder”. I only cut the pause between them, and gave the time of the line in the episode: 24:11.' },
   },
   a2: {
@@ -39,7 +41,7 @@ const SEED: Appeal[] = [
     id: 'h1', no: 'AP-29', media: 'desert', campaign: 'dunes', handle: '@majed.demo', platform: 'instagram', state: 'overturned', hours: 0, at: '2026-12-19T12:00', source: 'platform', readings: [0, 31000, 58000, 79000, 94000, 109000],
     first: { by: 'sara', at: '2026-12-18T17:22', code: 'F1', text: { ar: 'الوصف أو الوسم ناقص', en: 'Caption or tag missing' }, note: { ar: 'موقع الرحلة غير مذكور في الوصف.', en: 'The trip’s location is not in the caption.' } },
     says: { ar: 'الموقع مكتوب في السطر الثاني من الوصف منذ أول نشر.', en: 'The location has been on the second line of the caption since the first post.' },
-    end: { by: 'abdullah', at: '2026-12-20T19:25', note: { ar: 'موقع الرحلة مذكور في الوصف من أول نشر.', en: 'The location was in the caption from the first post.' } },
+    end: { by: 'faisal', at: '2026-12-20T19:25', note: { ar: 'موقع الرحلة مذكور في الوصف من أول نشر.', en: 'The location was in the caption from the first post.' } },
   },
   {
     id: 'h2', no: 'AP-27', media: 'football', campaign: 'league', handle: '@turki.demo', platform: 'tiktok', state: 'upheld', hours: 0, at: '2026-12-17T21:40', source: 'platform', readings: [0, 4000, 7600, 9900, 11200],
@@ -57,9 +59,9 @@ const STATE: Record<State, Pair & { tone: Tone }> = {
 export function Appeals() {
   const { t, p, motion } = useApp();
   const act = useDemoAction();
-  const { finish } = useAdmin();
+  const { rulings } = useAdmin();
   const wide = useMedia('(min-width: 1024px)');
-  const [rows, setRows] = useState(SEED);
+  const rows = SEED.map((x): Appeal => { const end = rulings[x.id]; return end ? { ...x, state: end.state, end } : x; });
   const [filter, setFilter] = useState<'open' | 'decided' | 'all'>('all');
   const [sel, setSel] = useState<string | null>(takeAim);
   const box = useRef<HTMLUListElement>(null);
@@ -69,9 +71,7 @@ export function Appeals() {
   const current = list.find((x) => x.id === sel) ?? (wide ? list[0] : undefined);
 
   const decide = (x: Appeal, state: 'upheld' | 'overturned', note: string) => {
-    setRows((all) => all.map((r) => (r.id === x.id ? { ...r, state, end: { by: ME, at: NOW, note } } : r)));
-    finish(x.id);
-    logAudit({ who: ME, kind: 'appeal', what: state === 'overturned' ? { ar: 'قُبل الاعتراض', en: 'Appeal accepted' } : { ar: 'رُدّ الاعتراض', en: 'Appeal turned down' }, target: { ar: `${title(x.media).ar} · ${x.handle}`, en: `${title(x.media).en} · ${x.handle}` }, media: x.media, before: { ar: 'مرفوض', en: 'Rejected' }, after: state === 'overturned' ? { ar: 'مقبول', en: 'Accepted' } : { ar: 'مرفوض', en: 'Rejected' }, reason: note });
+    ruleAppeal(x, state, note);
     if (wide) setSel(x.id);
     act(state === 'overturned' ? 'قُبل الاعتراض، ورُدّ على الكليبر' : 'بقي القرار، ورُدّ على الكليبر', state === 'overturned' ? 'Appeal accepted, and the clipper was answered' : 'The decision stands, and the clipper was answered');
   };
@@ -122,7 +122,7 @@ function Detail({ x, onDecide }: { x: Appeal; onDecide: (s: 'upheld' | 'overturn
       <div className="grid content-start gap-3 max-sm:grid-cols-[132px_minmax(0,1fr)] max-sm:items-end">
         <ClipPlayer media={x.media} label={p(title(x.media))} className="aspect-[9/16] w-full"><PlaceholderTag className="absolute start-2.5 top-4 max-sm:hidden" /></ClipPlayer>
         <div className="text-small leading-snug">
-          <div className="flex items-end justify-between gap-3 max-sm:flex-col max-sm:items-start"><div><p className="text-micro text-muted">{t('آخر قراءة، لم تُعتمد', 'Latest reading, not approved')}</p><Count v={now} className="text-[22px]" /></div><Spark values={x.readings} width={76} height={30} /></div>
+          <div className="flex items-end justify-between gap-3 max-sm:flex-col max-sm:items-start"><div><p className="text-micro text-muted">{x.state === 'overturned' ? t('مشاهدات معتمدة', 'Approved views') : t('آخر قراءة، لم تُعتمد', 'Latest reading, not approved')}</p><Count v={now} className="text-[22px]" /></div><Spark values={x.readings} width={76} height={30} /></div>
           <SourceTag source={x.source} className="mt-1.5" />
         </div>
       </div>

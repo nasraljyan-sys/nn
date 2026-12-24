@@ -3,7 +3,8 @@ import { useApp } from '@/app/state';
 import { PanelShell } from '@/shell/PanelShell';
 import { Skeleton } from '@/ui/kit';
 import { adminNav, adminTabs } from './nav';
-import { AdminProvider, useAdmin, usePhone } from './shared';
+import { usePhone } from './shared';
+import { useAdmin } from './store';
 
 const Work = lazy(() => import('./Work').then((m) => ({ default: m.Work })));
 const Review = lazy(() => import('./Review').then((m) => ({ default: m.Review })));
@@ -17,10 +18,6 @@ const Content = lazy(() => import('./Content').then((m) => ({ default: m.Content
 const System = lazy(() => import('./System').then((m) => ({ default: m.System })));
 
 export default function Admin() {
-  return <AdminProvider><Frame /></AdminProvider>;
-}
-
-function Frame() {
   const { t, sub } = useApp();
   const { counts } = useAdmin();
   const phone = usePhone();

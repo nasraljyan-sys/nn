@@ -2,7 +2,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { useApp } from '@/app/state';
-import { duhaDaily, formatDay, PLATFORM, type Pair, type Platform } from '@/data/demo';
+import { duhaDaily, formatDay, formatStamp, LAST_READ, PLATFORM, type Pair, type Platform } from '@/data/demo';
 import { actualCpm } from '@/data/rules';
 import { BarList, SERIES, TimeColumns } from '@/ui/charts';
 import { Icon, PlatformIcon } from '@/ui/icons';
@@ -98,6 +98,7 @@ function Performance({ platform, setPlatform }: { platform: Platform | null; set
               <p className="text-micro text-muted">{platform ? p(PLATFORM[platform]) : t('كل المنصات', 'All platforms')}</p>
               <p><Count v={sum} className="text-[40px] md:text-[46px]" /></p>
               <p className="text-small text-muted">{t('أعلى يوم', 'Best day')}: {formatDay(duhaDaily[best]!.day, lang)}{t('،', ',')} <Count v={perDay[best]!} className="text-[15px] text-ink" /></p>
+              <p className="text-micro text-muted">{t(`من قراءات المنصات والإدخال بإثبات، آخرها ${formatStamp(LAST_READ, 'ar')}`, `From platform readings and entries with proof, latest ${formatStamp(LAST_READ, 'en')}`)}</p>
             </div>
             <div className="mt-4 mb-1 flex min-h-8 items-center justify-between"><h3 className="text-small font-semibold">{t('بحسب المنصة', 'By platform')}</h3>{platform && <button type="button" onClick={() => setPlatform(null)} className="min-h-8 rounded-chip px-2 text-micro font-semibold text-blue-700 hover:bg-blue-100">{t('اعرض الكل', 'Show all')}</button>}</div>
             <div className="-mx-2.5"><BarList active={platform} onPick={(k) => setPlatform(k === platform ? null : (k as Platform))}
@@ -186,7 +187,7 @@ export function PauseDialog({ open, onClose, onSend }: { open: boolean; onClose:
     <Dialog open={open} onClose={onClose} title={t('طلب إيقاف الحملة مؤقتاً', 'Request a pause of the campaign')}
       footer={<><Button v="secondary" onClick={onClose}>{t('تراجع', 'Go back')}</Button><Button onClick={send}>{t('أرسل الطلب', 'Send the request')}</Button></>}>
       <div className="grid gap-4">
-        <p className="text-[15px]">{t('تبقى الحملة نشطة حتى تردّ الوكالة. إن أُوقفت لم ينضم إليها كليبرز جدد حتى تُستأنف.', 'The campaign stays active until the agency answers. If it is paused, no new clippers can join until it resumes.')}</p>
+        <p className="text-[15px]">{t('تبقى الحملة نشطة حتى تردّ الوكالة. إن أُوقفت توقّف تسليم مقاطع جديدة، وتستمر مراجعة ما سُلّم واحتسابه.', 'The campaign stays active until the agency answers. If it is paused, no new clips can be submitted, and clips already submitted are still reviewed and counted.')}</p>
         <Field label={t('سبب الطلب', 'Reason for the request')} hint={t('تقرؤه الوكالة.', 'The agency reads it.')} {...(tried && short ? { error: t(`اكتب السبب في ${arCount(10, '', '', 'أحرف', 'حرفاً', 'حرف')} على الأقل.`, 'Write the reason in at least 10 characters.') } : {})}>
           {(ids) => <Textarea {...ids} data-autofocus rows={4} value={note} onChange={(e) => setNote(e.target.value)} />}
         </Field>

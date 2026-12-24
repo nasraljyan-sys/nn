@@ -8,7 +8,7 @@ import { ClipPlayer } from '@/video/player';
 import { parseClipUrl, type ExternalClip } from '@/video/sources';
 import { Poster } from '@/video/viewer';
 import { Check, LeftBar, Rate, Txt, useDay, useNouns } from './parts';
-import { accounts, HOLD_DAYS, pctLeft, qualifying, useClipper } from './store';
+import { accounts, arrival, HOLD_DAYS, pctLeft, qualifying, useClipper } from './store';
 
 type Stage = 1 | 2 | 3 | 4;
 /** One public-looking example per platform. The identifiers are made up. */
@@ -30,7 +30,7 @@ export function SubmitScreen() {
   const [account, setAccount] = useState<string | null>(null);
   const [ticks, setTicks] = useState<Set<string>>(() => new Set());
   /** Kept as it was sent: once submitted, the same link counts as taken. */
-  const [sent, setSent] = useState<{ c: Campaign; found: ExternalClip; handle: string } | null>(null);
+  const [sent, setSent] = useState<{ id: string; c: Campaign; found: ExternalClip; handle: string } | null>(null);
   const top = useRef<HTMLHeadingElement>(null);
   const first = useRef(true);
   useEffect(() => { setSubmitFor(null); /* carried in once */ }, [setSubmitFor]);
@@ -44,12 +44,12 @@ export function SubmitScreen() {
   const rules = c ? [...c.must, ...c.never] : [];
   const all = rules.length > 0 && rules.every((r) => ticks.has(r.en));
   const choose = (next: string) => { if (next !== id) { setUrl(''); setTicks(new Set()); } setId(next); };
-  const finish = () => { if (!c || !found || !chosen) return; submitClip({ campaign: c.id, platform: found.platform, url: found.url, handle: chosen.handle }); setSent({ c, found, handle: chosen.handle }); setStage(4); demo('سُلّم المقطع.', 'The clip was submitted.'); };
+  const finish = () => { if (!c || !found || !chosen) return; const key = submitClip({ campaign: c.id, platform: found.platform, url: found.url, handle: chosen.handle }); setSent({ id: key, c, found, handle: chosen.handle }); setStage(4); demo('سُلّم المقطع.', 'The clip was submitted.'); };
   const again = () => { setId(null); setUrl(''); setTicks(new Set()); setStage(1); };
 
   const names = [t('الحملة', 'Campaign'), t('الرابط', 'Link'), t('التسليم', 'Submit')];
   const heading = stage === 1 ? t('لأي حملة هذا المقطع؟', 'Which campaign is this clip for?') : stage === 2 ? t('الصق رابط المقطع', 'Paste the clip’s link') : t('راجع قبل التسليم', 'Check before you submit');
-  if (stage === 4 && sent) return <Done {...sent} onAgain={again} onFollow={() => openClip(null)} />;
+  if (stage === 4 && sent) return <Done {...sent} onAgain={again} onFollow={() => openClip(sent.id)} />;
   const ready = stage === 1 ? !!c : stage === 2 ? !!found && !problem && !!chosen : all;
   return (
     <div className="mx-auto max-w-[1000px] max-md:-mb-14 max-md:flex max-md:min-h-[calc(100svh-var(--bar)-132px)] max-md:flex-col">
@@ -106,8 +106,7 @@ export function SubmitScreen() {
             <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
               <Mini c={c} />
               <dl className="grid grid-cols-[minmax(0,1fr)] gap-2 border-y border-line-soft py-4 text-small"><div className="flex min-w-0 gap-3"><dt className="w-16 shrink-0 text-muted">{t('الرابط', 'Link')}</dt><dd dir="ltr" className="min-w-0 truncate font-medium">{found.url.replace('https://www.', '')}</dd></div><div className="flex gap-3"><dt className="w-16 shrink-0 text-muted">{t('الحساب', 'Account')}</dt><dd className="inline-flex items-center gap-2 font-medium"><PlatformTag name={found.platform} withName={false} /><span dir="ltr">{chosen.handle}</span></dd></div></dl>
-              <Group title={t('يلزم', 'Required')} items={c.must} ticks={ticks} setTicks={setTicks} />
-              <Group title={t('ممنوع', 'Not allowed')} items={c.never} ticks={ticks} setTicks={setTicks} />
+              <Group title={t('أؤكد أن المقطع ملتزم بما يلي', 'I confirm the clip follows these')} items={rules} ticks={ticks} setTicks={setTicks} />
               <p role="status" className="text-small text-muted"><Txt>{all ? t('كل البنود مؤكَّدة.', 'Every item is confirmed.') : t(`أكّدت ${rules.filter((r) => ticks.has(r.en)).length} من ${rules.length}`, `${rules.filter((r) => ticks.has(r.en)).length} of ${rules.length} confirmed`)}</Txt></p>
             </div>
           )}
@@ -150,7 +149,6 @@ function useProblem(url: string, found: ExternalClip | null, c: Campaign | null,
 
 function Choose({ list, joined, id, onPick }: { list: Campaign[]; joined: Set<string>; id: string | null; onPick: (id: string) => void }) {
   const { t, p, href } = useApp();
-  const { pick } = useClipper();
   const mine = list.filter((c) => joined.has(c.id)), rest = list.filter((c) => !joined.has(c.id));
   return (
     <>
@@ -160,8 +158,9 @@ function Choose({ list, joined, id, onPick }: { list: Campaign[]; joined: Set<st
           {mine.map((c) => { const on = id === c.id; return (
             <label key={c.id} className="group/c relative block cursor-pointer">
               <input type="radio" name="campaign" value={c.id} checked={on} onChange={() => onPick(c.id)} className="peer sr-only" />
-              <span className={cx('relative block aspect-[4/5] overflow-hidden rounded-card bg-ink transition-shadow duration-150 peer-focus-visible:outline-3 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-focus md:aspect-[3/4]', on && 'ring-[3px] ring-blue-600 ring-offset-[3px] ring-offset-paper')}>
-                <Poster media={c.media} className="transition-transform duration-300 ease-out-soft group-hover/c:scale-[1.03]" />
+              <span className={cx('relative block aspect-[4/5] overflow-hidden rounded-card bg-ink transition-shadow duration-150 peer-focus-visible:outline-3 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-focus', on && 'ring-[3px] ring-blue-600 ring-offset-[3px] ring-offset-paper')}>
+                {/* Captions are burnt in at different heights; this shape and position cut through none of them. */}
+                <Poster media={c.media} className="object-[50%_18%] transition-transform duration-300 ease-out-soft group-hover/c:scale-[1.03]" />
                 <span aria-hidden="true" className={cx('absolute end-2.5 top-2.5 grid size-7 place-items-center rounded-full', on ? 'bg-blue-600 text-surface' : 'bg-ink/45 ring-2 ring-inset ring-surface')}>{on && <Icon name="check" size={17} strokeWidth={2.8} />}</span>
               </span>
               <span className="d-4 mt-2.5 block leading-snug">{p(c.name)}</span>
@@ -174,7 +173,7 @@ function Choose({ list, joined, id, onPick }: { list: Campaign[]; joined: Set<st
       {rest.length > 0 && (
         <div className="mt-8 border-t border-line pt-4">
           <h2 className="text-small text-muted">{t('انضم أولاً لتسلّم لها', 'Join first to submit to these')}</h2>
-          <ul className="mt-2 grid gap-x-8 md:grid-cols-2">{rest.map((c) => <li key={c.id}><a href={href('clipper', 'campaigns')} onClick={() => pick(c.id)} className="flex items-center gap-3 py-2 hover:text-blue-700"><span className="relative block aspect-[9/16] w-8 shrink-0 overflow-hidden rounded-[6px] bg-ink"><Poster media={c.media} /></span><span className="min-w-0 flex-1 truncate font-semibold">{p(c.name)}</span><Icon name="chevron" size={16} className="text-muted" /></a></li>)}</ul>
+          <ul className="mt-2 grid gap-x-8 md:grid-cols-2">{rest.map((c) => <li key={c.id}><a href={href('clipper', 'campaigns')} onClick={() => { arrival.id = c.id; }} className="flex items-center gap-3 py-2 hover:text-blue-700"><span className="relative block aspect-[9/16] w-8 shrink-0 overflow-hidden rounded-[6px] bg-ink"><Poster media={c.media} /></span><span className="min-w-0 flex-1 truncate font-semibold">{p(c.name)}</span><Icon name="chevron" size={16} className="text-muted" /></a></li>)}</ul>
         </div>
       )}
     </>

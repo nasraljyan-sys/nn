@@ -7,8 +7,8 @@ import { Icon, PlatformIcon } from '@/ui/icons';
 import { BudgetBar, Button, buttonClass, CampaignStatusBadge, Count, cx, DemoTag, Money, Panel, Percent, Segmented } from '@/ui/kit';
 import { ClipThumb } from '@/video/viewer';
 import { BestClip, ClipColumns } from './ClipColumns';
-import { CampaignStill, MoreLink, N, OpinionButtons, Pop, popItem, useDays } from './parts';
-import { byPlatform, daily, find, mine, myClips, openDraft, PLATFORMS, set, startNew, useStore, waiting, type Mine } from './store';
+import { CampaignStill, MoreLink, N, OpinionButtons, Pop, popItem, ReadLine, useDays } from './parts';
+import { byPlatform, daily, find, lacksSource, lastRead, mine, myClips, openDraft, PLATFORMS, set, startNew, useStore, waiting, type Mine } from './store';
 
 export function Overview() {
   const { t, p, lang, href } = useApp();
@@ -32,7 +32,7 @@ export function Overview() {
 
       <section aria-label={t('أداء المقاطع', 'Clip performance')} className="mt-5 min-w-0 rounded-card bg-surface ring-1 ring-line">
         <div role="group" aria-label={t('قارن المنصات. اختيار منصة يصفّي المقاطع والرسم.', 'Compare platforms. Picking one filters the clips and the chart.')} className="grid grid-cols-6 border-b border-line md:grid-cols-[1.35fr_repeat(3,1fr)]">
-          <PlatformCell on={!pf} onClick={() => setPlatform(null)} label={t('مشاهدات معتمدة، كل المنصات', 'Approved views, all platforms')} v={c.views} share={100} big className="col-span-6 md:col-span-1" />
+          <PlatformCell on={!pf} onClick={() => setPlatform(null)} label={t('مشاهدات معتمدة، كل المنصات', 'Approved views, all platforms')} v={c.views} share={100} big note={<ReadLine at={lastRead(c)} className="mt-2" />} className="col-span-6 md:col-span-1" />
           {PLATFORMS.map((k) => c.platforms.includes(k)
             ? <PlatformCell key={k} on={pf === k} onClick={() => setPlatform(pf === k ? null : k)} platform={k} label={p(PLATFORM[k])} v={totals[k]} share={(totals[k] / c.views) * 100} className={c.platforms.length === 3 ? 'col-span-2 md:col-span-1' : 'col-span-3 md:col-span-1'} />
             : <div key={k} className="hidden border-s border-line px-4 py-3 text-small text-muted md:grid md:content-center">{t(`${PLATFORM[k].ar} ليس ضمن هذه الحملة`, `${PLATFORM[k].en} is not in this campaign`)}</div>)}
@@ -40,7 +40,7 @@ export function Overview() {
         <div className="px-4 pt-4 pb-4 md:px-5">
           <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-4">
             <h2 className="d-4">{pf ? t(`أعلى مقاطع ${PLATFORM[pf].ar} مشاهدة`, `Most watched on ${PLATFORM[pf].en}`) : t('أعلى المقاطع مشاهدة', 'Most watched clips')}</h2>
-            <p className="text-small text-muted">{t('قُبل ', '')}<N n={c.accepted} noun="clip" />{t(' من ', ' accepted of ')}<span className="fig">{c.submitted}</span>{t(' سُلّمت', ' submitted')}</p>
+            <p className="text-small text-muted">{t('قُبل ', '')}<N n={c.accepted} noun="clip" />{t(' من ', ' accepted of ')}<span className="fig">{c.submitted}</span>{t(' سُلّمت', ' submitted')}{pf && t(' في الحملة كلها', ' across the whole campaign')}</p>
           </div>
           <div className="sr-only" role="status">{pf ? t(`المعروض: ${PLATFORM[pf].ar}`, `Showing: ${PLATFORM[pf].en}`) : t('المعروض: كل المنصات', 'Showing: all platforms')}</div>
           {accepted.length >= 3 ? <ClipColumns clips={accepted} rest={rest} scope={`${c.id}-${pf}`} /> : accepted[0] ? <div className="pt-3"><BestClip key={accepted[0].id} x={accepted[0]} rest={rest} /></div>
@@ -75,7 +75,7 @@ function Head({ c, onPick }: { c: Mine; onPick: () => void }) {
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <h1 className="d-2 min-w-0">
-              <Pop label={t(`${c.name.ar}. اختر حملة أخرى`, `${c.name.en}. Choose another campaign`)} width="w-[340px]" buttonClass="-ms-2 inline-flex min-h-10 items-center gap-2 rounded-control px-2 text-start transition-colors hover:bg-line-soft" button={<>{p(c.name)}<Icon name="down" size={20} className="text-muted" /></>}>
+              <Pop label={t(`${c.name.ar}. اختر حملة أخرى`, `${c.name.en}. Choose another campaign`)} width="w-[min(340px,calc(100vw-92px))]" buttonClass="-ms-2 inline-flex min-h-10 items-center gap-2 rounded-control px-2 text-start transition-colors hover:bg-line-soft" button={<>{p(c.name)}<Icon name="down" size={20} className="text-muted" /></>}>
                 {(close) => (
                   <>
                     {running.map((x) => (
@@ -124,8 +124,8 @@ function Waiting() {
         {drafts.map((x) => (
           <li key={x.id} className="flex items-center gap-3 border-t border-line-soft py-2.5">
             <CampaignStill c={x} className="h-16 w-9" />
-            <div className="min-w-0 flex-1"><p className="truncate text-small font-semibold">{p(x.name)}</p><p className="text-micro text-muted">{t('مسودة ينقصها المحتوى', 'Draft with no footage yet')}</p></div>
-            <Button v="secondary" s="sm" className="max-md:h-11" onClick={() => { openDraft(lang === 'en'); go('advertiser', 'new'); }}>{t('أكملها', 'Finish it')}</Button>
+            <div className="min-w-0 flex-1"><p className="truncate text-small font-semibold">{p(x.name)}</p><p className="text-micro text-muted">{lacksSource(x) ? t('مسودة ينقصها المحتوى', 'Draft with no footage yet') : t('مسودة لم تُرسل بعد', 'Draft, not sent yet')}</p></div>
+            <Button v="secondary" s="sm" className="max-md:h-11" onClick={() => { openDraft(x.id, lang === 'en'); go('advertiser', 'new'); }}>{t('أكملها', 'Finish it')}</Button>
           </li>
         ))}
       </ul>
@@ -171,13 +171,14 @@ function Key({ swatch, label, children, className = '' }: { swatch?: string; lab
   return <div className={cx('shrink-0', className)}><dt className="flex items-center gap-1.5 whitespace-nowrap text-micro text-muted">{swatch && <span aria-hidden="true" className={cx('size-2.5 rounded-[3px]', swatch)} />}{label}</dt><dd className="leading-8 whitespace-nowrap sm:leading-10">{children}</dd></div>;
 }
 
-function PlatformCell({ on, onClick, platform, label, v, share, big = false, className = '' }: { on: boolean; onClick: () => void; platform?: Platform; label: string; v: number; share: number; big?: boolean; className?: string }) {
+function PlatformCell({ on, onClick, platform, label, v, share, big = false, note, className = '' }: { on: boolean; onClick: () => void; platform?: Platform; label: string; v: number; share: number; big?: boolean; note?: React.ReactNode; className?: string }) {
   const { t } = useApp();
   return (
     <button type="button" aria-pressed={on} onClick={onClick} className={cx('relative min-w-0 px-4 py-3 text-start transition-colors duration-150 -outline-offset-3 first:rounded-ss-card last:rounded-se-card md:px-5 [&:not(:first-child)]:border-s [&:not(:first-child)]:border-line max-md:[&:nth-child(2)]:border-s-0 max-md:[&:not(:first-child)]:border-t', on ? 'bg-blue-100' : 'hover:bg-line-soft', className)}>
       <span className={cx('flex items-center gap-1.5 text-micro font-medium', on ? 'text-blue-700' : 'text-muted')}>{platform && <PlatformIcon name={platform} size={13} />}<span className="truncate">{label}</span></span>
-      <span className="mt-1 flex items-baseline justify-between gap-2"><Count v={v} className={big ? 'text-[34px]' : 'text-[18px] md:text-[24px]'} />{!big && <Percent v={share} className="hidden text-small text-muted sm:inline" />}</span>
+      <span className="mt-1 flex items-baseline justify-between gap-2"><Count v={v} className={big ? 'text-[34px]' : 'text-[18px] md:text-[20px] xl:text-[24px]'} />{!big && <Percent v={share} className="hidden text-small text-muted sm:inline" />}</span>
       <span aria-hidden="true" className="mt-2 block h-1 overflow-hidden rounded-full bg-line"><span className={cx('block h-full rounded-full transition-colors', on ? 'bg-blue-600' : 'bg-blue-300')} style={{ width: `${share}%` }} /></span>
+      {note}
       {!big && <span className="sr-only">{t(`${Math.round(share)}٪ من المشاهدات`, `${Math.round(share)}% of views`)}</span>}
     </button>
   );

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useApp } from '@/app/state';
-import { clipReward, formatDay, PLATFORM } from '@/data/demo';
+import { clipReward, formatDay, PLATFORM, readAt } from '@/data/demo';
 import { actualCpm } from '@/data/rules';
 import { SERIES, TimeColumns } from '@/ui/charts';
 import { Icon, PlatformIcon } from '@/ui/icons';
@@ -8,11 +8,11 @@ import { Button, Count, cx, Money, Percent, PlatformTag, Segmented, Select, Sour
 import { ScreenHead } from '@/shell/PanelShell';
 import { ClipThumb } from '@/video/viewer';
 import { NewButton } from './Overview';
-import { CampaignStill, MoreLink, N, useDays } from './parts';
-import { byPlatform, daily, find, myClips, set, useStore, type Mine } from './store';
+import { CampaignStill, MoreLink, N, ReadLine, useDays } from './parts';
+import { byPlatform, daily, find, lastRead, myClips, set, useStore, type Mine } from './store';
 
 /** Figures line up on their last digit in both reading directions. */
-export const num = 'text-start ltr:text-end';
+export const num = 'ps-5 text-start ltr:text-end';
 const RUNNING = ['duha', 'summer'], FINAL = ['khobar'];
 const MONTHS = [{ id: 'm-12', ar: 'ديسمبر 2026', en: 'December 2026', of: ['duha', 'summer'], open: true }, { id: 'm-10', ar: 'أكتوبر 2026', en: 'October 2026', of: ['khobar'], open: false }];
 
@@ -68,13 +68,13 @@ export function Reports() {
   );
 }
 
-function Headline({ views, cpm, rate }: { views: number; cpm: number; rate?: number }) {
+function Headline({ views, cpm, rate, read }: { views: number; cpm: number; rate?: number; read: string }) {
   const { t } = useApp();
   return (
-    <p className="flex flex-wrap items-end gap-x-10 gap-y-3">
+    <div><p className="flex flex-wrap items-end gap-x-10 gap-y-3">
       <span><Count v={views} className="text-[44px] leading-none! md:text-[60px]" /><span className="mt-1 block text-small text-muted">{t('مشاهدة معتمدة', 'approved views')}</span></span>
       <span><Money v={cpm} className="text-[26px] leading-none! md:text-[34px]" /><span className="mt-1 block text-small text-muted">{t('كلفة الألف الفعلية', 'actual cost per 1,000')}{rate !== undefined && <>{t('، والمتفق عليه ', ', agreed ')}<Money v={rate} /></>}</span></span>
-    </p>
+    </p><ReadLine at={read} className="mt-3" /></div>
   );
 }
 
@@ -97,7 +97,7 @@ function Sheet({ c }: { c: Mine }) {
   ];
   return (
     <div className="grid gap-7 p-4 md:p-6">
-      <Headline views={c.views} cpm={actualCpm(c.spent, c.views)} rate={c.rate} />
+      <Headline views={c.views} cpm={actualCpm(c.spent, c.views)} rate={c.rate} read={lastRead(c)} />
       <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-y border-line-soft py-4 md:flex md:flex-wrap md:justify-between">
         {facts.map(([k, v]) => <div key={k}><dt className="text-micro text-muted">{k}</dt><dd className="mt-0.5">{v}</dd></div>)}
       </dl>
@@ -130,15 +130,15 @@ function Sheet({ c }: { c: Mine }) {
         <section>
           <div className="mb-1 flex items-baseline justify-between"><h3 className="d-4">{top.length > 1 ? t('أعلى المقاطع', 'Best clips') : t('أعلى مقطع', 'Best clip')}</h3><MoreLink href={href('advertiser', 'clips')} onClick={() => set({ clipCampaign: c.id as 'duha' })}>{t('كل المقاطع', 'All clips')}</MoreLink></div>
           <table className="block w-full text-small md:table">
-            <thead className="hidden text-micro text-muted md:table-header-group"><tr className="[&>th]:py-2 [&>th]:font-semibold"><th scope="col" className="text-start">{t('المقطع', 'Clip')}</th><th scope="col" className="text-start">{t('المنصة', 'Platform')}</th><th scope="col" className={num}>{t('المشاهدات المعتمدة', 'Approved views')}</th><th scope="col" className={num}>{t('صُرف عليه', 'Spent on it')}</th><th scope="col" className="ps-8 text-start">{t('مصدر الرقم', 'Where the figure is from')}</th></tr></thead>
+            <thead className="hidden text-micro text-muted md:table-header-group"><tr className="[&>th]:py-2 [&>th]:font-semibold"><th scope="col" className="text-start">{t('المقطع', 'Clip')}</th><th scope="col" className="text-start">{t('المنصة', 'Platform')}</th><th scope="col" className={num}>{t('المشاهدات المعتمدة', 'Approved views')}</th><th scope="col" className={num}>{t('صُرف عليه', 'Spent on it')}</th><th scope="col" className="ps-8 text-start">{t('المصدر', 'Source')}</th></tr></thead>
             <tbody className="block md:table-row-group">
               {top.map((x) => (
                 <tr key={x.id} className="grid grid-cols-[40px_1fr_auto] items-center gap-x-3 border-t border-line-soft py-2.5 md:table-row md:py-0 [&>td]:md:py-2">
-                  <th scope="row" className="contents text-start font-normal md:table-cell md:py-2"><span className="contents md:flex md:items-center md:gap-3"><ClipThumb x={x} list={top.map((y) => y.id)} audience="advertiser" glyph="sm" className="row-span-2 w-10 shrink-0 md:w-9" /><span className="min-w-0"><span className="block truncate font-semibold">{p(x.title)}</span><span dir="ltr" className="block text-micro text-muted rtl:text-right">{x.handle}</span></span></span></th>
-                  <td className="hidden md:table-cell"><PlatformTag name={x.platform} className="text-muted" /></td>
+                  <th scope="row" className="contents text-start font-normal md:table-cell md:py-2 md:pe-5"><span className="contents md:flex md:items-center md:gap-3"><ClipThumb x={x} list={top.map((y) => y.id)} audience="advertiser" glyph="sm" className="row-span-2 w-10 shrink-0 md:w-9" /><span className="min-w-0"><span className="line-clamp-2 font-semibold md:line-clamp-3">{p(x.title)}</span><span dir="ltr" className="block text-micro text-muted rtl:text-right">{x.handle}</span></span></span></th>
+                  <td className="hidden md:table-cell"><PlatformTag name={x.platform} className="text-muted [&>span]:max-xl:sr-only" /></td>
                   <td className={cx('max-md:text-end', num)}><Count v={x.views} className="text-[16px]" /></td>
                   <td className={cx('col-start-3 text-muted max-md:text-end md:text-ink', num)}><Money v={clipReward(x).total} className="md:text-[16px]" /></td>
-                  <td className="col-start-2 row-start-2 md:ps-8"><SourceTag source={x.source} /></td>
+                  <td className="col-start-2 row-start-2 md:min-w-[176px] md:ps-8"><SourceTag source={x.source} at={readAt(x)} /></td>
                 </tr>
               ))}
             </tbody>
@@ -156,7 +156,7 @@ function MonthSheet({ ids }: { ids: string[] }) {
   const views = rows.reduce((a, x) => a + x.views, 0), spent = rows.reduce((a, x) => a + x.spent, 0);
   return (
     <div className="grid gap-7 p-4 md:p-6">
-      <Headline views={views} cpm={actualCpm(spent, views)} />
+      <Headline views={views} cpm={actualCpm(spent, views)} read={lastRead(rows[0]!)} />
       <table className="w-full text-small">
         <thead className="text-micro text-muted"><tr className="[&>th]:py-2 [&>th]:font-semibold"><th scope="col" className="text-start">{t('الحملة', 'Campaign')}</th><th scope="col" className={num}>{t('المشاهدات المعتمدة', 'Approved views')}</th><th scope="col" className={num}>{t('صُرف مكافآت', 'Spent on rewards')}</th><th scope="col" className={cx('hidden sm:table-cell', num)}>{t('كلفة الألف الفعلية', 'Actual cost per 1,000')}</th></tr></thead>
         <tbody>{rows.map((c) => (

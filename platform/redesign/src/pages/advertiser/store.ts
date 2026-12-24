@@ -3,7 +3,7 @@
  * Kept in memory only, so moving between screens feels continuous and a reload starts clean.
  */
 import { useSyncExternalStore } from 'react';
-import { campaigns, clips, duhaDaily, duhaMore, type Campaign, type Category, type Clip, type MediaKey, type Pair, type Platform } from '@/data/demo';
+import { campaigns, clips, duhaDaily, duhaMore, LAST_READ, type Campaign, type Category, type Clip, type MediaKey, type Pair, type Platform } from '@/data/demo';
 
 /* ── Campaigns ───────────────────────────────────────────────────────────── */
 export interface Mine extends Omit<Campaign, 'media'> {
@@ -12,7 +12,11 @@ export interface Mine extends Omit<Campaign, 'media'> {
   dates: 'set' | 'asked' | 'none';
   settledAt?: string;
   sentAt?: string;
+  savedAt?: string;
+  /** What this person wrote, for a draft or a request. It stays with the campaign so it can be reopened. */
+  form?: Form;
 }
+export const TODAY = '2026-12-24';
 const shared = (id: string): Mine => ({ ...campaigns.find((x) => x.id === id)!, dates: 'set' });
 const more = (id: string): Campaign => duhaMore.find((x) => x.id === id)!;
 const blank = { ...more('eid'), views: 0 };
@@ -21,9 +25,11 @@ export const SUMMER = shared('summer');
 const own: Mine[] = [
   DUHA, SUMMER,
   { ...more('eid'), dates: 'asked', sentAt: '2026-12-22' },
-  { ...more('winter'), media: null, dates: 'none' },
   { ...more('khobar'), dates: 'set', settledAt: '2026-11-12' },
 ];
+const winter: Mine = { ...more('winter'), media: null, dates: 'none', savedAt: '2026-12-20' };
+/** The latest approved reading in a campaign. A settled one stopped being read before its settlement. */
+export const lastRead = (x: Mine): string => (x.settledAt ? '2026-11-10T06:00' : LAST_READ);
 
 export const myClips: Clip[] = clips.filter((x) => x.campaign === 'duha' || x.campaign === 'summer');
 export const waiting: Clip[] = myClips.filter((x) => x.status === 'review');
@@ -58,6 +64,16 @@ const winterForm = (en: boolean): Form => ({
   ...emptyForm, name: en ? 'Winter menu' : 'قائمة الشتاء', category: 'food', platforms: ['instagram'], budget: '3,000', length: 'short',
   goal: en ? 'Know the four winter drinks and come in to try one.' : 'أن يعرف المشاهد مشروبات الشتاء الأربعة ويزور الفرع ليجرّب واحداً منها.',
 });
+const eidForm = (en: boolean): Form => ({
+  ...emptyForm, name: en ? 'Eid gifts' : 'هدايا العيد', category: 'food', platforms: ['instagram', 'tiktok'], budget: '4,000', link: 'https://example.com/duha/eid-gifts',
+  goal: en ? 'Know that the gift boxes can be ordered before Eid.' : 'أن يعرف المشاهد أن علب الهدايا تُطلب قبل العيد.',
+  audience: en ? 'people who buy gifts for family' : 'من يشتري الهدايا لأهله',
+});
+/** What was written for a campaign: kept with it, or the demo's own text for the two that were there at the start. */
+export const formOf = (x: Mine, en: boolean): Form | undefined => x.form ?? (x.id === 'winter' ? winterForm(en) : x.id === 'eid' ? eidForm(en) : undefined);
+export const sourceOf = (f: Form) => (f.sourceKind === 'link' ? f.link : f.file).trim();
+/** A draft can wait for its footage or only for sending. */
+export const lacksSource = (x: Mine) => !(x.form && sourceOf(x.form));
 export const CATEGORY_MEDIA: Record<Category, MediaKey> = { podcast: 'p01', food: 'coffee', sport: 'football', travel: 'desert', tech: 'phone' };
 
 /* ── The store ───────────────────────────────────────────────────────────── */
@@ -67,6 +83,7 @@ interface State {
   opinions: Record<string, Opinion | undefined>;
   pauseAsked: string[];
   sent: Mine[];
+  drafts: Mine[];
   /** Clip filter carried over from another screen. */
   clipCampaign: 'all' | 'duha' | 'summer';
   report: string;
@@ -75,7 +92,7 @@ interface State {
 let state: State = {
   campaign: 'duha',
   opinions: Object.fromEntries(myClips.filter((x) => x.opinion).map((x) => [x.id, { v: x.opinion! }])),
-  pauseAsked: [], sent: [], clipCampaign: 'all', report: 'duha',
+  pauseAsked: [], sent: [], drafts: [winter], clipCampaign: 'all', report: 'duha',
   form: emptyForm, step: 0, reached: 0, draftOf: null, submitted: null,
 };
 const subs = new Set<() => void>();
@@ -85,16 +102,33 @@ export const useStore = () => useSyncExternalStore((f) => { subs.add(f); return 
 
 export const setOpinion = (id: string, o: Opinion | undefined) => set({ opinions: { ...state.opinions, [id]: o } });
 export const startNew = () => { if (state.submitted || state.draftOf) set({ form: emptyForm, step: 0, reached: 0, draftOf: null, submitted: null }); };
-export const openDraft = (en: boolean) => set({ form: winterForm(en), step: 0, reached: 0, draftOf: 'winter', submitted: null });
-export function submitForm(budget: number, category: Category) {
-  const f = state.form;
-  const name: Pair = { ar: f.name.trim(), en: f.name.trim() };
-  const made: Mine = { ...blank, id: `req-${state.sent.length + 1}`, name, category, media: CATEGORY_MEDIA[category], status: 'review', budget, rate: f.rate, platforms: f.platforms, startsAt: '2027-01-15', endsAt: '2027-02-15', dates: 'none', sentAt: '2026-12-24' };
-  set({ sent: [made, ...state.sent], submitted: made.id });
+/** Opening the draft that is already open keeps what was typed since the last save. */
+export function openDraft(id: string, en: boolean) {
+  if (state.draftOf === id && !state.submitted) return;
+  const x = state.drafts.find((d) => d.id === id);
+  if (x) set({ form: formOf(x, en) ?? emptyForm, step: 0, reached: 0, draftOf: id, submitted: null });
 }
-/** Newest activity first. A finished draft leaves the list once it has been sent. */
-export function mine(s: State): Mine[] {
-  const draftSent = s.draftOf === 'winter' && s.submitted;
-  return [...s.sent, ...own.filter((x) => !(draftSent && x.id === 'winter'))];
+/** What a form says about its campaign, whether it is kept as a draft or sent. */
+const rowOf = (f: Form, budget: number, old?: Mine): Mine => {
+  const typed = f.name.trim();
+  const name: Pair = old && (typed === old.name.ar || typed === old.name.en) ? old.name : typed ? { ar: typed, en: typed } : { ar: 'حملة بلا اسم', en: 'Unnamed campaign' };
+  return { ...(old ?? blank), id: old?.id ?? '', name, category: f.category || (old ?? blank).category, media: f.category && sourceOf(f) ? CATEGORY_MEDIA[f.category] : null, budget, rate: f.rate, platforms: f.platforms, dates: 'none', form: f };
+};
+/** False when nothing was written yet, so an empty draft never appears in the list. */
+export function saveDraft(budget: number): boolean {
+  const { form: f, drafts, draftOf } = state;
+  if (!draftOf && !(f.name.trim() || sourceOf(f) || f.category || f.goal.trim() || f.audience.trim() || f.must.trim() || f.platforms.length || f.budget.trim())) return false;
+  const old = drafts.find((x) => x.id === draftOf);
+  const id = old?.id ?? `draft-${drafts.reduce((n, x) => Math.max(n, Number(x.id.split('-')[1]) || 0), 0) + 1}`;
+  const made: Mine = { ...rowOf(f, budget, old), id, status: 'draft', savedAt: TODAY };
+  set({ drafts: old ? drafts.map((x) => (x === old ? made : x)) : [made, ...drafts], draftOf: id });
+  return true;
 }
+/** A draft leaves the list once it has been sent. */
+export function submitForm(budget: number) {
+  const { form: f, drafts, draftOf, sent } = state;
+  const made: Mine = { ...rowOf(f, budget, drafts.find((x) => x.id === draftOf)), id: `req-${sent.length + 1}`, status: 'review', startsAt: '2027-01-15', endsAt: '2027-02-15', sentAt: TODAY };
+  set({ sent: [made, ...sent], drafts: drafts.filter((x) => x.id !== draftOf), submitted: made.id });
+}
+export const mine = (s: State): Mine[] => [...s.sent, ...s.drafts, ...own];
 export const find = (id: string): Mine => own.find((x) => x.id === id) ?? DUHA;

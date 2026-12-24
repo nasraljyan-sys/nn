@@ -3,7 +3,7 @@ import gsap from 'gsap';
 import { Flip } from 'gsap/Flip';
 import { useGSAP } from '@gsap/react';
 import { useApp } from '@/app/state';
-import { clipReward, clips, formatDay, PLATFORM, type Clip, type ClipStatus, type Pair, type Platform } from '@/data/demo';
+import { clipReward, clips, formatDay, PLATFORM, readAt, type Clip, type ClipStatus, type Pair, type Platform } from '@/data/demo';
 import { Icon, PlatformIcon } from '@/ui/icons';
 import { Button, ClipStatusBadge, Count, cx, Dialog, Field, FilterChip, IconButton, Money, PlatformTag, Select, SourceTag, Textarea, useDemoAction } from '@/ui/kit';
 import { ClipThumb } from '@/video/viewer';
@@ -39,7 +39,7 @@ export function Clips({ platform, setPlatform, filter, setFilter, mode, setMode,
 
   const onPlatform = useMemo(() => mine.filter((x) => !platform || x.platform === platform), [platform]);
   const list = useMemo(() => onPlatform.filter((x) => filter === 'all' || x.status === filter)
-    .sort((a, b) => (sort.down ? -1 : 1) * (sort.k === 'views' ? a.views - b.views || (a.reading ?? 0) - (b.reading ?? 0) : a.postedAt.localeCompare(b.postedAt))), [onPlatform, filter, sort]);
+    .sort((a, b) => (sort.down ? -1 : 1) * (sort.k === 'views' ? a.views - b.views : a.postedAt.localeCompare(b.postedAt))), [onPlatform, filter, sort]);
   const shown = all ? list : list.slice(0, phone ? 4 : mode === 'wall' ? (tablet ? 8 : 16) : STEP);
   const ids = list.map((x) => x.id);
 
@@ -70,9 +70,9 @@ export function Clips({ platform, setPlatform, filter, setFilter, mode, setMode,
       </div>
     );
   };
-  const views = (x: Clip) => x.views
-    ? <Count v={x.views} className="text-[17px]" />
-    : <span className="text-small text-muted"><Count v={x.reading ?? 0} className="text-[15px]" /> <span className="whitespace-nowrap">{t('لم تُعتمد', 'not approved')}</span></span>;
+  /* A client sees approved readings only (BR-4.3). */
+  const pending = (x: Clip) => (x.status === 'rejected' ? t('لا تُحتسب', 'Not counted') : t('تظهر بعد اعتمادها', 'Shown once approved'));
+  const views = (x: Clip) => (x.views ? <Count v={x.views} className="text-[17px]" /> : <span className="text-small text-muted">{pending(x)}</span>);
   const th = (k: SortKey, label: string) => (
     <th scope="col" aria-sort={sort.k === k ? (sort.down ? 'descending' : 'ascending') : 'none'} className="px-3 py-1 text-start font-semibold">
       <button type="button" onClick={() => sortBy(k)} className={cx('-ms-2 inline-flex min-h-9 items-center gap-1 rounded-chip px-2 whitespace-nowrap hover:bg-line-soft', sort.k === k && 'text-ink')}>{label}<Icon name={sort.k === k ? 'down' : 'sort'} size={14} className={cx('transition-transform duration-200', sort.k === k && !sort.down && 'rotate-180')} /></button>
@@ -117,7 +117,7 @@ export function Clips({ platform, setPlatform, filter, setFilter, mode, setMode,
                     <th scope="row" className="py-2.5 ps-5 pe-3 text-start font-normal"><span className="flex items-center gap-3.5"><ClipThumb x={x} list={ids} glyph="sm" className="w-12 shrink-0 !rounded-[6px]" /><span className="min-w-0"><span className="block max-w-[34ch] font-semibold text-balance">{p(x.title)}</span><span className="mt-0.5 flex flex-wrap gap-x-3 text-small text-muted"><PlatformTag name={x.platform} /><span dir="ltr">{x.handle}</span></span></span></span></th>
                     <td className="px-3 whitespace-nowrap text-muted">{formatDay(x.postedAt, lang)}</td>
                     <td className="px-3 lg:w-[24%]">
-                      <span className="flex flex-wrap items-baseline gap-x-3">{views(x)}{x.source === 'manual' && <SourceTag source="manual" />}</span>
+                      <span className="flex flex-wrap items-baseline gap-x-3">{views(x)}{x.views > 0 && <SourceTag source={x.source} at={readAt(x)} />}</span>
                       {x.views > 0 && <span aria-hidden="true" className={cx("mt-1.5 block h-1.5 max-w-[240px] rounded-full", x.views === most ? "bg-blue-600" : "bg-blue-300")} style={{ width: `${(x.views / most) * 100}%` }} />}
                     </td>
                     <td className="hidden px-3 lg:table-cell">{x.views ? <Money v={clipReward(x).total} className="text-[17px]" /> : <span className="text-small text-muted">{t('لا شيء بعد', 'Nothing yet')}</span>}</td>
@@ -154,8 +154,8 @@ export function Clips({ platform, setPlatform, filter, setFilter, mode, setMode,
           {shown.map((x) => (
             <li key={x.id} data-item data-flip-id={x.id} className="min-w-0">
               <span className="relative block"><ClipThumb x={x} list={ids} glyph="sm" className="w-full" /><span className="pointer-events-none absolute start-2 top-2 grid size-6 place-items-center rounded-chip bg-ink/75 text-surface"><PlatformTag name={x.platform} withName={false} /></span></span>
-              <p className="mt-2 flex items-baseline justify-between gap-2"><span><Count v={x.views || x.reading || 0} className={cx('text-[19px]', !x.views && 'text-muted')} /><span className="sr-only"> {x.views ? t('مشاهدة معتمدة', 'approved views') : t('مشاهدة لم تُعتمد', 'views, not approved')}</span></span>{opinionOf(x) && <span className={opinionOf(x) === 'like' ? 'text-ok-fg' : 'text-no-fg'}><Icon name={opinionOf(x) === 'like' ? 'thumbUp' : 'thumbDown'} size={15} /><span className="sr-only">{opinionOf(x) === 'like' ? t('رأيكم: يُقبل', 'Your opinion: accept') : t('رأيكم: يُرفض', 'Your opinion: reject')}</span></span>}</p>
-              <p className="truncate text-micro text-muted" dir="ltr">{x.handle}</p>
+              <p className="mt-2 flex items-baseline justify-between gap-2">{x.views ? <span><Count v={x.views} className="text-[19px]" /><span className="sr-only"> {t('مشاهدة معتمدة', 'approved views')}</span></span> : <span className="min-h-7 text-micro text-muted">{pending(x)}</span>}{opinionOf(x) && <span className={opinionOf(x) === 'like' ? 'text-ok-fg' : 'text-no-fg'}><Icon name={opinionOf(x) === 'like' ? 'thumbUp' : 'thumbDown'} size={15} /><span className="sr-only">{opinionOf(x) === 'like' ? t('رأيكم: يُقبل', 'Your opinion: accept') : t('رأيكم: يُرفض', 'Your opinion: reject')}</span></span>}</p>
+              <p className="truncate text-micro text-muted"><span dir="ltr">{x.handle}</span></p>
               {x.status !== 'approved' && <ClipStatusBadge s={x.status} className="mt-1" />}
               {x.status === 'review' && (
                 <div role="group" aria-label={t(`رأيك في: ${x.title.ar}`, `Your opinion on: ${p(x.title)}`)} className="mt-2 grid grid-cols-2 gap-1.5">
@@ -177,7 +177,7 @@ export function Clips({ platform, setPlatform, filter, setFilter, mode, setMode,
 
 function Said({ v }: { v: 'like' | 'dislike' }) {
   const { t } = useApp();
-  return <span className={cx('inline-flex items-center gap-1.5 text-small font-semibold whitespace-nowrap', v === 'like' ? 'text-ok-fg' : 'text-no-fg')}><Icon name={v === 'like' ? 'thumbUp' : 'thumbDown'} size={15} />{v === 'like' ? t('يُقبل', 'Accept') : t('يُرفض', 'Reject')}</span>;
+  return <span className="inline-flex items-center gap-1.5 text-micro whitespace-nowrap text-muted"><Icon name={v === 'like' ? 'thumbUp' : 'thumbDown'} size={14} />{v === 'like' ? t('رأيكم: قبول', 'You: accept') : t('رأيكم: رفض', 'You: reject')}</span>;
 }
 
 /** A client who would reject a clip says why, in writing. It still does not decide. */

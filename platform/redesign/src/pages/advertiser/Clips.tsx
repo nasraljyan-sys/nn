@@ -2,10 +2,9 @@ import { useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { useApp } from '@/app/state';
-import { campaign, clipReward, formatDay, PLATFORM, readings, type Clip, type ClipStatus, type Platform } from '@/data/demo';
-import { Spark } from '@/ui/charts';
-import { Icon, PlatformIcon } from '@/ui/icons';
-import { Button, ClipStatusBadge, Count, cx, Empty, FilterChip, Money, Panel, PlatformTag, Segmented, Select } from '@/ui/kit';
+import { campaign, clipReward, formatDay, formatStamp, PLATFORM, readAt, type Clip, type ClipStatus, type Platform } from '@/data/demo';
+import { Icon } from '@/ui/icons';
+import { Button, ClipStatusBadge, Count, cx, Empty, FilterChip, Money, Panel, PlatformTag, Segmented, Select, SourceTag } from '@/ui/kit';
 import { ScreenHead } from '@/shell/PanelShell';
 import { useClipVideo } from '@/video/player';
 import { ClipThumb, Poster, useViewer } from '@/video/viewer';
@@ -23,7 +22,7 @@ export function Clips() {
   const [sort, setSort] = useState<'views' | 'new'>('views');
   const grid = useRef<HTMLUListElement>(null);
   const base = useMemo(() => myClips.filter((x) => (s.clipCampaign === 'all' || x.campaign === s.clipCampaign) && (platform === 'all' || x.platform === platform)), [s.clipCampaign, platform]);
-  const shown = useMemo(() => base.filter((x) => status === 'all' || x.status === status).sort((a, b) => (sort === 'views' ? b.views - a.views || (b.reading ?? 0) - (a.reading ?? 0) : b.postedAt.localeCompare(a.postedAt) || b.views - a.views)), [base, status, sort]);
+  const shown = useMemo(() => base.filter((x) => status === 'all' || x.status === status).sort((a, b) => (sort === 'views' ? b.views - a.views || b.postedAt.localeCompare(a.postedAt) : b.postedAt.localeCompare(a.postedAt) || b.views - a.views)), [base, status, sort]);
   const best = myClips.reduce((a, b) => (b.views > a.views ? b : a)).id;
   const list = shown.map((x) => x.id);
   const chips: { v: Status; label: string }[] = [
@@ -62,7 +61,8 @@ export function Clips() {
           {shown.map((x) => <Tile key={x.id} x={x} list={list} best={x.id === best} />)}
         </ul>
       )}
-      <p className="mt-6 border-t border-line pt-3 text-micro text-muted">{t('تعرض المعاينة 18 مقطعاً من 67 سُلّمت للحملتين. المبالغ محاكاة.', 'This preview shows 18 of the 67 clips submitted to both campaigns. Amounts are simulated.')}</p>
+      <p className="mt-6 flex flex-wrap gap-x-5 gap-y-1 border-t border-line pt-3 text-micro text-muted"><span>{t('تحت كل عدد مشاهدات مصدره ووقت قراءته:', 'Each view count has its source and reading time under it:')}</span><SourceTag source="platform" /><SourceTag source="manual" /></p>
+      <p className="mt-1 text-micro text-muted">{t('تعرض المعاينة 18 مقطعاً من 67 سُلّمت للحملتين. المبالغ محاكاة.', 'This preview shows 18 of the 67 clips submitted to both campaigns. Amounts are simulated.')}</p>
     </>
   );
 }
@@ -87,7 +87,7 @@ function Awaiting() {
               <p className="line-clamp-2 text-[15px] leading-snug font-semibold">{p(x.title)}</p>
               <p className="mt-1 truncate text-micro text-muted">{p(campaign(x.campaign).name)}</p>
               <p className="mt-0.5 flex flex-wrap items-center gap-x-2.5 text-micro text-muted"><PlatformTag name={x.platform} /><span>{t('منذ ', '')}<N n={x.waitingHours ?? 0} noun="hour" />{t('', ' ago')}</span></p>
-              <p className="mt-1 text-micro text-muted"><Count v={x.reading ?? 0} className="text-[15px] text-ink" /> {t('آخر قراءة، لم تُعتمد', 'latest reading, not approved')}</p>
+              <p className="mt-1 text-micro text-muted">{t('تظهر المشاهدات بعد اعتمادها.', 'Views appear once approved.')}</p>
               <OpinionButtons x={x} words className="mt-auto pt-2" />
             </div>
           </li>
@@ -107,33 +107,31 @@ function Tile({ x, list, best }: { x: Clip; list: string[]; best: boolean }) {
   const v = useClipVideo({ media: x.media, active: over, loop: false });
   const opinion = opinions[x.id];
   const show = over || focus;
-  const n = x.views || x.reading || 0;
+  const ok = x.status === 'approved';
   return (
     <li data-tile className="min-w-0">
       <button type="button" onClick={() => open(x.id, list, 'advertiser')} onPointerEnter={(e) => { if (e.pointerType === 'mouse') setOver(true); }} onPointerLeave={() => setOver(false)}
         onFocus={(e) => setFocus(e.currentTarget.matches(':focus-visible'))} onBlur={() => setFocus(false)}
         className={cx('relative block aspect-[9/16] w-full overflow-hidden rounded-[10px] bg-ink text-surface md:rounded-card', best && 'ring-2 ring-blue-600 ring-offset-2 ring-offset-paper')}>
-        <span className="sr-only">{t('شاهد: ', 'Watch: ')}{p(x.title)}{t('، ', ', ')}{p(PLATFORM[x.platform])}{t('، ', ', ')}</span>
+        <span className="sr-only">{t('شاهد: ', 'Watch: ')}{p(x.title)}</span>
         <Poster media={x.media} />
         <video {...v.props} aria-hidden="true" tabIndex={-1} className={cx('absolute inset-0 size-full object-cover transition-opacity duration-200', v.playing ? 'opacity-100' : 'opacity-0')} />
-        <span className="absolute start-1.5 top-1.5 flex flex-col items-start gap-1 md:start-2 md:top-2">
-          {best && <span className="rounded-chip bg-blue-600 px-2 py-1 text-[11.5px] leading-none font-semibold">{t('الأعلى مشاهدة', 'Most watched')}</span>}
-          {x.status !== 'approved' && <ClipStatusBadge s={x.status} />}
-        </span>
-        <span className={cx('absolute inset-x-1.5 bottom-1.5 flex items-center justify-between transition-opacity duration-150 md:inset-x-2 md:bottom-2', show && 'opacity-0')}>
-          <span className="flex h-6 items-center gap-1 rounded-chip bg-ink/70 px-1.5"><Icon name="play" size={11} /><Count v={n} className="text-[13px] md:text-[14px]" /><span className="sr-only">{x.views ? t(' مشاهدة معتمدة', ' approved views') : t(' في آخر قراءة، لم تُعتمد', ' in the latest reading, not approved')}</span></span>
-          <span className="grid size-6 place-items-center rounded-chip bg-ink/70"><PlatformIcon name={x.platform} size={12} /></span>
-        </span>
+        {best && <span className="absolute start-1.5 top-1.5 rounded-chip bg-blue-600 px-2 py-1 text-[11.5px] leading-none font-semibold md:start-2 md:top-2">{t('الأعلى مشاهدة', 'Most watched')}</span>}
         <span aria-hidden="true" className={cx('absolute inset-x-0 bottom-0 grid gap-1.5 bg-ink/96 p-3 text-start text-micro transition-transform duration-200 ease-out-soft', show ? 'translate-y-0' : 'translate-y-full')}>
-          <span className="flex items-end justify-between gap-2"><Count v={n} className="text-[20px]" /><Spark values={readings(x)} width={52} height={20} className="text-blue-300" /></span>
-          <span className="text-blue-on">{x.views ? t('مشاهدة معتمدة', 'approved views') : t('آخر قراءة، لم تُعتمد', 'latest reading, not approved')}</span>
-          <span className="flex items-center justify-between gap-2 border-t border-surface/20 pt-1.5"><span className="text-blue-on">{t('صُرف عليه', 'Spent')}</span>{x.status === 'approved' ? <Money v={clipReward(x).total} className="text-[14px]" /> : <span>–</span>}</span>
+          {ok && <span className="flex items-center justify-between gap-2"><span className="text-blue-on">{t('صُرف عليه', 'Spent')}</span><Money v={clipReward(x).total} className="text-[14px]" /></span>}
           <span className="flex items-center justify-between gap-2"><span className="text-blue-on">{t('نُشر', 'Posted')}</span><span>{formatDay(x.postedAt, lang)}</span></span>
         </span>
       </button>
-      <div className="mt-2 px-0.5">
-        <p className="truncate text-[12px] font-semibold md:text-[13.5px]">{p(x.title)}</p>
-        <p className="flex min-h-5 items-center justify-between gap-2 text-[11.5px] text-muted md:text-micro"><span dir="ltr" className="truncate">{x.handle}</span>{opinion && <OpinionMark v={opinion.v} className="shrink-0 max-md:[&]:hidden" />}</p>
+      {/* Figures and status stand under the picture: nothing covers the captions inside it. */}
+      <div className="mt-2 grid gap-0.5 px-0.5">
+        <p className="line-clamp-2 min-h-[2lh] text-[12px] leading-[1.45] font-semibold md:text-[13.5px]">{p(x.title)}</p>
+        <p className="flex min-w-0 items-center gap-1.5 text-[11.5px] text-muted md:text-micro"><PlatformTag name={x.platform} withName={false} /><span dir="ltr" className="truncate">{x.handle}</span></p>
+        <p className="mt-0.5 flex min-h-6 flex-wrap items-center justify-between gap-x-2">
+          {ok ? <span><Count v={x.views} className="text-[15px] md:text-[17px]" /><span className="sr-only">{t(' مشاهدة معتمدة', ' approved views')}</span></span> : <ClipStatusBadge s={x.status} />}
+          {opinion && <OpinionMark v={opinion.v} className="shrink-0 max-md:[&]:hidden" />}
+        </p>
+        {ok ? <p className="flex items-center gap-1 text-[11px] text-muted md:text-micro"><Icon name={x.source === 'manual' ? 'edit' : 'link'} size={12} /><span className="sr-only">{x.source === 'manual' ? t('إدخال يدوي بإثبات، ', 'Entered by hand, with proof, ') : t('قراءة من المنصة، ', 'Read from the platform, ')}</span>{formatStamp(readAt(x), lang)}</p>
+          : <p className="text-[11px] leading-snug text-muted md:text-micro">{x.status === 'rejected' ? t('لا تُحتسب مشاهداته', 'Its views are not counted') : t('تظهر المشاهدات بعد اعتمادها', 'Views appear once approved')}</p>}
       </div>
     </li>
   );

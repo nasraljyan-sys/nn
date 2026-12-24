@@ -1,11 +1,11 @@
 /** Small pieces shared by the clipper's screens. Anything general lives in src/ui. */
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useApp } from '@/app/state';
-import { campaign, formatDay, type Campaign } from '@/data/demo';
+import { campaign, formatDay, readAt, type Campaign } from '@/data/demo';
 import { formatAmount, formatCount } from '@/data/rules';
 import { useSeen } from '@/ui/charts';
 import { Icon } from '@/ui/icons';
-import { Button, buttonClass, ClipStatusBadge, cx, Dialog, Money, Percent, PlatformTag, Textarea, useDemoAction, Field } from '@/ui/kit';
+import { Button, buttonClass, ClipStatusBadge, cx, Dialog, Money, Percent, PlatformTag, SourceTag, Textarea, useDemoAction, Field } from '@/ui/kit';
 import { ClipPlayer, PlaceholderTag } from '@/video/player';
 import { ClipThumb, Poster } from '@/video/viewer';
 import { addDays, APPEAL_DAYS, partsOf, qualifying, useClipper, type MyClip } from './store';
@@ -32,7 +32,8 @@ export function useNouns() {
     days: (n: number) => say(n, ['يوم واحد', 'يومان', '# أيام', '# يوماً', '# يوم'], ['# day', '# days']),
   };
 }
-export function useDay() { const { lang } = useApp(); return (iso: string) => formatDay(iso, lang); }
+/** A day and its month stay on one line. */
+export function useDay() { const { lang } = useApp(); return (iso: string) => formatDay(iso, lang).replaceAll(' ', '\u00a0'); }
 
 /** "80,000 ÷ 1,000 × 5.00 = 400.00", always written left to right. */
 export function Formula({ views, terms, total, fixed = 0, className = '' }: { views: number; terms: Campaign; total: number; fixed?: number; className?: string }) {
@@ -94,6 +95,13 @@ export function Thumb({ x, list, className = '' }: { x: MyClip; list?: string[];
   );
 }
 
+/** Approved views carry their source and time (BR-4.6). An unapproved reading is never shown to a clipper (BR-4.3). */
+export function ViewsNote({ x, className = '' }: { x: MyClip; className?: string }) {
+  const { t } = useApp();
+  if (x.views) return <SourceTag source={x.source} at={readAt(x)} className={className} />;
+  return <span className={cx('inline-block text-micro leading-snug text-muted', className)}>{x.status === 'rejected' ? t('لا تُحتسب مشاهداته', 'Its views are not counted') : t('تظهر المشاهدات بعد اعتمادها', 'Views appear once approved')}</span>;
+}
+
 type StepState = 'done' | 'now' | 'next' | 'stop';
 export interface Step { label: string; note: string; state: StepState }
 /** Submitted, reviewed, reading approved, on hold, available: the same five words everywhere. */
@@ -103,9 +111,12 @@ export function useSteps(x: MyClip): Step[] {
   const n = useNouns();
   const mineParts = partsOf(x.id);
   const last = mineParts[0];
+  /* An earlier reading may be available while the latest is still on hold: then both steps say how much. */
+  const before = last?.released ? [] : mineParts.filter((r) => r.released);
+  const ready = before.reduce((s, r) => s + r.amount, 0);
   const submitted: Step = { label: t('سُلّم', 'Submitted'), note: day(x.postedAt), state: 'done' };
   const rest = (from: number): Step[] => [
-    { label: t('اعتُمدت القراءة', 'Reading approved'), note: t('بعد القبول', 'After acceptance'), state: 'next' as const },
+    { label: t('اعتماد القراءة', 'Reading approval'), note: t('بعد القبول', 'After acceptance'), state: 'next' as const },
     { label: t('قيد الانتظار', 'On hold'), note: t('3 أيام', '3 days'), state: 'next' as const },
     { label: t('متاح', 'Available'), note: t('للسحب', 'To withdraw'), state: 'next' as const },
   ].slice(from);
@@ -116,8 +127,9 @@ export function useSteps(x: MyClip): Step[] {
     submitted,
     { label: t('رُوجع وقُبل', 'Reviewed, accepted'), note: day(x.reviewedAt ?? x.postedAt), state: 'done' },
     { label: t('اعتُمدت القراءة', 'Reading approved'), note: last ? day(last.approvedAt) : '', state: 'done' },
-    { label: t('قيد الانتظار', 'On hold'), note: last ? t(`حتى ${day(last.releaseAt)}`, `Until ${day(last.releaseAt)}`) : '', state: last?.released ? 'done' : 'now' },
-    { label: t('متاح', 'Available'), note: last ? (last.released ? day(last.releaseAt) : t(`في ${day(last.releaseAt)}`, `On ${day(last.releaseAt)}`)) : '', state: last?.released ? 'done' : 'next' },
+    { label: t('قيد الانتظار', 'On hold'), note: !last ? '' : ready ? t(`${formatAmount(last.amount)} حتى ${day(last.releaseAt)}`, `${formatAmount(last.amount)} until ${day(last.releaseAt)}`) : t(`حتى ${day(last.releaseAt)}`, `Until ${day(last.releaseAt)}`), state: last?.released ? 'done' : 'now' },
+    ready ? { label: t('متاح', 'Available'), note: t(`${formatAmount(ready)} منذ ${day(before[0]!.releaseAt)}`, `${formatAmount(ready)} since ${day(before[0]!.releaseAt)}`), state: 'done' }
+      : { label: t('متاح', 'Available'), note: last ? (last.released ? day(last.releaseAt) : t(`في ${day(last.releaseAt)}`, `On ${day(last.releaseAt)}`)) : '', state: last?.released ? 'done' : 'next' },
   ];
 }
 /** Upright on phones, along the line on wide screens. State is said in words, not only by the mark. */
@@ -237,10 +249,17 @@ export function SubmitLink({ className = '' }: { className?: string }) {
   const { t, href } = useApp();
   return <a href={href('clipper', 'submit')} className={buttonClass('primary', 'md', className)}><Icon name="plus" size={18} />{t('سلّم مقطعاً', 'Submit a clip')}</a>;
 }
-/** On phones the main action floats above the tab bar, where the thumb is. */
-export function SubmitFloat() {
+/** On phones the main action floats above the tab bar, where the thumb is. It steps aside while `under` would be covered by it. */
+export function SubmitFloat({ under = null }: { under?: HTMLElement | null }) {
   const { t, href } = useApp();
-  return <><div aria-hidden="true" className="h-15 md:hidden" /><a href={href('clipper', 'submit')} className={buttonClass('primary', 'md', 'fixed end-4 bottom-[calc(72px+env(safe-area-inset-bottom))] z-40 h-12 shadow-float md:hidden')}><Icon name="plus" size={19} />{t('سلّم مقطعاً', 'Submit a clip')}</a></>;
+  const [aside, setAside] = useState(false);
+  useEffect(() => {
+    if (!under) return;
+    const io = new IntersectionObserver(([e]) => setAside(!!e?.isIntersecting), { rootMargin: '-82% 0px 0px' });
+    io.observe(under);
+    return () => { io.disconnect(); setAside(false); };
+  }, [under]);
+  return <><div aria-hidden="true" className="h-15 md:hidden" /><a href={href('clipper', 'submit')} className={buttonClass('primary', 'md', cx('fixed end-4 bottom-[calc(72px+env(safe-area-inset-bottom))] z-40 h-12 shadow-float md:hidden', aside && 'invisible'))}><Icon name="plus" size={19} />{t('سلّم مقطعاً', 'Submit a clip')}</a></>;
 }
 export function MoreLink({ to, children, onClick }: { to: string; children: ReactNode; onClick?: () => void }) {
   return <a href={to} onClick={onClick} className="inline-flex min-h-9 items-center gap-1 rounded-chip px-1 text-small font-semibold text-blue-700 hover:underline">{children}<Icon name="chevron" size={15} /></a>;

@@ -2,7 +2,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { useApp } from '@/app/state';
-import { clipReward, episode, formatDay, timecode, type MediaKey } from '@/data/demo';
+import { clipReward, episode, formatDay, readAt, timecode, type MediaKey } from '@/data/demo';
 import { Icon } from '@/ui/icons';
 import { buttonClass, CampaignStatusBadge, Count, cx, DemoTag, Money, PlatformTag, SourceTag } from '@/ui/kit';
 import { ClipPlayer, PlaceholderTag, poster } from '@/video/player';
@@ -105,7 +105,7 @@ export function Stage({ view, selected, onSelect, action, second }: { view: View
             <p className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-small text-blue-on"><span dir="ltr">{x.handle}</span><PlatformTag name={x.platform} /><span className={cx('hidden', view === 'advertiser' && 'md:inline')}>{t(secondsAr(cut.to - cut.from), `${cut.to - cut.from} seconds`)}</span></p>
           </div>
           <dl className="grid gap-4 md:flex md:shrink-0 md:gap-6 desk:gap-8">
-            <Fact dark cutText label={t('مشاهدات معتمدة', 'Approved views')} note={<SourceTag source={x.source} className="!text-blue-300" />}><Count v={x.views} className="text-[30px] md:text-[26px] desk:text-[34px]" /></Fact>
+            <Fact dark cutText label={t('مشاهدات معتمدة', 'Approved views')} note={<SourceTag source={x.source} at={readAt(x)} className="!text-blue-300" />}><Count v={x.views} className="text-[30px] md:text-[26px] desk:text-[34px]" /></Fact>
             {view === 'advertiser'
               ? <Fact dark cutText label={t('صُرف عليه', 'Spent on it')} note={t('محاكاة', 'Simulated')}><Money v={clipReward(x).total} className="text-[22px] md:text-[26px] desk:text-[34px]" /></Fact>
               : <Fact dark cutText label={t('طول المقطع', 'Clip length')} note={<>{t('يبدأ عند', 'Starts at')} <span className="fig">{timecode(cut.from)}</span></>}><Count v={cut.to - cut.from} className="text-[22px] md:text-[26px] desk:text-[34px]" /> <span className="text-micro">{t('ثانية', 'seconds')}</span></Fact>}

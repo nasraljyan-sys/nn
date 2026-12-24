@@ -8,7 +8,7 @@ import { Icon, PlatformIcon } from '@/ui/icons';
 import { Button, buttonClass, Count, cx, Field, FilterChip, Input, Money, PlatformTag, Segmented, Tag, Textarea, useDemoAction } from '@/ui/kit';
 import { ScreenHead } from '@/shell/PanelShell';
 import { Poster } from '@/video/viewer';
-import { CATEGORY_MEDIA, emptyForm, PLATFORMS, set, submitForm, useStore, type Form } from './store';
+import { CATEGORY_MEDIA, emptyForm, PLATFORMS, saveDraft, set, sourceOf, submitForm, useStore, type Form } from './store';
 
 type Errors = Partial<Record<keyof Form | 'source', string>>;
 const MIN_RATE = 100, MAX_RATE = 1500;
@@ -21,6 +21,8 @@ export function NewCampaign() {
   const { form, step, reached, submitted, draftOf } = useStore();
   const demo = useDemoAction();
   const [tried, setTried] = useState(false);
+  /** «احفظ المسودة» was pressed on an empty form. */
+  const [bare, setBare] = useState(false);
   const body = useRef<HTMLDivElement>(null);
   const head = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
@@ -29,23 +31,29 @@ export function NewCampaign() {
   const errors = check(form, budget, t);
   const mineOf = (i: number): (keyof Errors)[] => [['name', 'source', 'category', 'goal'], ['platforms'], ['budget'], []][i] as (keyof Errors)[];
   const bad = (i: number) => mineOf(i).some((k) => errors[k]);
-  const e: Errors = tried ? errors : {};
+  const e: Errors = tried ? errors : bare && !form.name.trim() ? { name: t('اكتب اسم الحملة لتُحفظ المسودة.', 'Write the campaign name to save a draft.') } : {};
   const short = [t('المحتوى', 'Content'), t('الجمهور', 'Audience'), t('الميزانية', 'Budget'), t('المراجعة', 'Review')];
   const steps = [t('المحتوى', 'Content'), t('الجمهور والمنصات', 'Audience and platforms'), t('الميزانية', 'Budget'), t('المراجعة والإرسال', 'Review and send')];
 
   const move = (to: number) => { moved.current = true; setTried(false); set({ step: to, reached: Math.max(reached, to) }); };
+  const toWrong = () => requestAnimationFrame(() => body.current?.querySelector<HTMLElement>('[aria-invalid="true"], [data-invalid] input, [data-invalid] button')?.focus());
   const next = () => {
     if (bad(step)) {
       setTried(true);
-      requestAnimationFrame(() => body.current?.querySelector<HTMLElement>('[aria-invalid="true"], [data-invalid] input, [data-invalid] button')?.focus());
+      toWrong();
       return;
     }
     if (step < 3) { move(step + 1); return; }
     const wrong = [0, 1, 2].find(bad);
     if (wrong !== undefined) { move(wrong); setTried(true); return; }
-    submitForm(budget!, form.category as Category);
+    submitForm(budget!);
     demo('أُرسل طلبك إلى الوكالة.', 'Your request was sent to the agency.');
     moved.current = true;
+  };
+  const save = () => {
+    if (!saveDraft(budget ?? 0)) { setBare(true); toWrong(); return; }
+    demo('حُفظت المسودة. تجدها في الحملات.', 'Draft saved. It is in your campaigns.');
+    go('advertiser', 'campaigns');
   };
   useEffect(() => { if (!moved.current) return; moved.current = false; window.scrollTo({ top: 0 }); head.current?.focus({ preventScroll: true }); }, [step, submitted]);
   useGSAP(() => { if (motion === 'full' && body.current) gsap.fromTo(body.current, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.26, ease: 'power2.out', clearProps: 'all' }); }, { dependencies: [step, submitted] });
@@ -54,7 +62,7 @@ export function NewCampaign() {
   const nextLabel = step === 3 ? t('أرسل للمراجعة', 'Send for review') : t('التالي', 'Next');
   return (
     <>
-      <ScreenHead title={draftOf ? t('أكمل المسودة', 'Finish the draft') : <><span className="max-sm:hidden">{t('طلب حملة جديدة', 'Request a campaign')}</span><span className="sm:hidden">{t('حملة جديدة', 'New campaign')}</span></>} actions={<Button v="secondary" className="max-sm:px-3 max-sm:text-small" onClick={() => { demo('حُفظت المسودة.', 'Draft saved.'); go('advertiser', 'campaigns'); }}>{t('احفظ المسودة', 'Save draft')}</Button>} />
+      <ScreenHead title={draftOf ? t('أكمل المسودة', 'Finish the draft') : <><span className="max-sm:hidden">{t('طلب حملة جديدة', 'Request a campaign')}</span><span className="sm:hidden">{t('حملة جديدة', 'New campaign')}</span></>} actions={<Button v="secondary" className="max-sm:px-3 max-sm:text-small" onClick={save}>{t('احفظ المسودة', 'Save draft')}</Button>} />
       <ol className="mb-5 grid grid-cols-4 gap-1.5 md:mb-7 md:gap-3" aria-label={t('خطوات الطلب', 'Request steps')}>
         {steps.map((x, i) => {
           const done = i < reached && !bad(i) && i !== step;
@@ -79,7 +87,6 @@ export function NewCampaign() {
           <div className="mt-8 hidden items-center gap-3 border-t border-line pt-5 xl:flex">
             {step > 0 && <Button v="secondary" onClick={() => move(step - 1)}>{t('السابق', 'Back')}</Button>}
             <Button type="submit" iconEnd={step < 3 ? 'arrow' : undefined}>{nextLabel}</Button>
-            {step === 3 && <p className="text-small text-muted">{t('لا يُعدَّل الطلب بعد إرساله إلا إذا أعادته الوكالة إليك.', 'After sending, you can edit it only if the agency returns it to you.')}</p>}
           </div>
           <button type="submit" className="sr-only" tabIndex={-1} aria-hidden="true" />
         </form>
@@ -206,14 +213,14 @@ function StepBudget({ f, up, e, budget }: StepProps & { budget: number | null })
             onBlur={() => { if (budget !== null) up({ budget: formatAmount(budget).replace(/\.00$/, '') }); }} className="fig w-full min-w-0 flex-1 bg-transparent py-1 text-start text-[40px] outline-none placeholder:text-muted/60 rtl:text-right md:text-[52px]" />
           <span className="text-[17px] font-medium text-muted">{t('ر.س', 'SAR')}</span>
         </div>
-        <p id={`${id}-bn`} className={cx('mt-2 text-micro', e.budget ? 'font-semibold text-no-fg' : 'text-muted')}>{e.budget ?? t('طلب وليس التزاماً. العمولة والضريبة تُضافان في العرض.', 'A request, not a commitment. Fee and VAT are added in the quote.')}</p>
+        <p id={`${id}-bn`} className={cx('mt-2 text-micro', e.budget ? 'font-semibold text-no-fg' : 'text-muted')}>{e.budget ?? t('طلب وليس التزاماً. تُضاف العمولة والضريبة إليها حين تحدّد الوكالة الشروط.', 'A request, not a commitment. Fee and VAT are added when the agency sets the terms.')}</p>
         <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label={t('مبالغ جاهزة', 'Ready amounts')}>{[250000, 500000, 1000000, 2000000].map((v) => <FilterChip key={v} on={budget === v} onClick={() => up({ budget: formatAmount(v).replace(/\.00$/, '') })}><span className="fig">{formatCount(v / 100)}</span></FilterChip>)}</div>
       </div>
 
       <div>
         <div className="flex items-baseline justify-between gap-3"><label htmlFor={`${id}-r`} className="text-small font-semibold">{t('سعر الألف مشاهدة، للمثال', 'Rate per 1,000 views, as an example')}</label><Money v={f.rate} className="text-[24px]" /></div>
         <input id={`${id}-r`} type="range" min={MIN_RATE} max={MAX_RATE} step={25} value={f.rate} onChange={(x) => up({ rate: Number(x.target.value) })} aria-valuetext={t(`${formatAmount(f.rate)} ريال`, `${formatAmount(f.rate)} SAR`)} style={{ '--track': `linear-gradient(to var(--range-end), var(--color-blue-600) ${pct}%, var(--color-line) ${pct}%)` } as React.CSSProperties} className="[--range-end:right] rtl:[--range-end:left]" />
-        <p className="text-micro text-muted">{t('حرّكه لترى الأثر. السعر النهائي تقترحه الوكالة في العرض.', 'Move it to see the effect. The agency proposes the final rate in its quote.')}</p>
+        <p className="text-micro text-muted">{t('حرّكه لترى الأثر. تحدّد الوكالة السعر النهائي.', 'Move it to see the effect. The agency sets the final rate.')}</p>
       </div>
 
       <section aria-live="polite" className="border-t border-line pt-5">
@@ -223,10 +230,10 @@ function StepBudget({ f, up, e, budget }: StepProps & { budget: number | null })
             const v = viewsCovered(budget ?? 0, r);
             const me = r === f.rate;
             return (
-              <li key={r} className="grid grid-cols-[78px_1fr_auto] items-center gap-3 text-small">
+              <li key={r} className="grid grid-cols-[78px_minmax(0,1fr)_116px] items-center gap-3 text-small">
                 <span className={me ? 'font-semibold' : 'text-muted'}><Money v={r} className="text-[16px]" /></span>
                 <span aria-hidden="true" className="h-6 overflow-hidden rounded-chip bg-line-soft"><span className={cx('block h-full origin-[var(--bar-origin)] rounded-chip transition-transform duration-300 ease-out-soft', me ? 'bg-blue-600' : 'bg-blue-300')} style={{ transform: `scaleX(${most ? v / most : 0})` }} /></span>
-                <Count v={v} className={cx('min-w-[92px] text-end', me ? 'text-[22px]' : 'text-[16px] text-muted')} />
+                <Count v={v} className={cx('text-end', me ? 'text-[20px]' : 'text-[16px] text-muted')} />
               </li>
             );
           })}
@@ -239,22 +246,32 @@ function StepBudget({ f, up, e, budget }: StepProps & { budget: number | null })
   );
 }
 const STARTS = ['soon', 'twoWeeks', 'month'] as const;
-const startText = (k: Form['start'], t: (a: string, e: string) => string) => ({ soon: t('فور الاعتماد', 'Once approved'), twoWeeks: t('بعد أسبوعين', 'In two weeks'), month: t('بعد شهر', 'In a month') })[k];
+export const startText = (k: Form['start'], t: (a: string, e: string) => string) => ({ soon: t('فور الاعتماد', 'Once approved'), twoWeeks: t('بعد أسبوعين', 'In two weeks'), month: t('بعد شهر', 'In a month') })[k];
 const regionText = (k: Form['region'], t: (a: string, e: string) => string) => ({ sa: t('السعودية', 'Saudi Arabia'), gulf: t('الخليج', 'The Gulf'), any: t('أي مكان', 'Anywhere') })[k];
 
 function StepReview({ f, budget, edit }: { f: Form; budget: number | null; edit: (i: number) => void }) {
+  const { t } = useApp();
+  return (
+    <div>
+      <RequestFacts f={f} budget={budget ?? 0} edit={edit} />
+      <p className="flex gap-2.5 rounded-control bg-blue-100 p-3.5 text-small text-blue-700"><Icon name="info" size={18} className="mt-0.5" /><span>{t('إرسال الطلب لا يطلق الحملة. تراجعه الوكالة وتحدّد الشروط، ثم تموّل أنت الحملة. ', 'Sending the request does not launch the campaign. The agency reviews it and sets the terms, then you fund the campaign. ')}<strong className="font-semibold">{t('لا يُعدَّل الطلب بعد إرساله إلا إذا أعادته الوكالة إليك.', 'After sending, you can edit it only if the agency returns it to you.')}</strong></span></p>
+    </div>
+  );
+}
+/** Everything written in a request. With `edit` it is the last step of the form, without it the record of what was sent. */
+export function RequestFacts({ f, budget, edit, start }: { f: Form; budget: number; edit?: (i: number) => void; start?: ReactNode }) {
   const { t, p } = useApp();
   const block = (i: number, title: string, rows: [string, ReactNode][]) => (
-    <section className="grid gap-x-8 gap-y-2 border-t border-line py-5 first:border-0 first:pt-0 sm:grid-cols-[150px_1fr]">
-      <div className="flex items-baseline justify-between gap-2 sm:block"><h3 className="d-4">{title}</h3><button type="button" onClick={() => edit(i)} aria-label={t(`عدّل: ${title}`, `Edit: ${title}`)} className="min-h-9 text-small font-semibold text-blue-700 hover:underline">{t('عدّل', 'Edit')}</button></div>
-      <dl className="grid gap-2.5 text-small">{rows.map(([k, v]) => <div key={k} className="grid grid-cols-[112px_1fr] gap-3"><dt className="text-muted">{k}</dt><dd className="min-w-0 break-words">{v}</dd></div>)}</dl>
+    <section className={cx('grid gap-x-8 gap-y-2 border-t border-line first:border-0 first:pt-0', edit ? 'py-5 sm:grid-cols-[150px_1fr]' : 'py-4 last:pb-0')}>
+      <div className="flex items-baseline justify-between gap-2 sm:block"><h3 className="d-4">{title}</h3>{edit && <button type="button" onClick={() => edit(i)} aria-label={t(`عدّل: ${title}`, `Edit: ${title}`)} className="min-h-9 text-small font-semibold text-blue-700 hover:underline">{t('عدّل', 'Edit')}</button>}</div>
+      <dl className="grid gap-2.5 text-small">{rows.map(([k, v]) => <div key={k} className="grid grid-cols-[112px_minmax(0,1fr)] gap-3"><dt className="text-muted">{k}</dt><dd className="min-w-0 break-words">{v}</dd></div>)}</dl>
     </section>
   );
   return (
     <div>
       {block(0, t('المحتوى', 'Content'), [
         [t('الاسم', 'Name'), <span key="n" className="font-semibold">{f.name}</span>],
-        [t('المصدر', 'Source'), <span key="s" dir="ltr" className="break-all">{f.sourceKind === 'link' ? f.link : f.file}</span>],
+        [t('المصدر', 'Source'), <span key="s" dir="ltr" className="break-all">{sourceOf(f)}</span>],
         [t('النوع', 'Type'), f.category ? p(CATEGORY[f.category]) : ''],
         [t('الهدف', 'Goal'), f.goal],
       ])}
@@ -265,12 +282,11 @@ function StepReview({ f, budget, edit }: { f: Form; budget: number | null; edit:
         ...(f.must.trim() ? [[t('يجب أن يظهر', 'Has to appear'), f.must] as [string, ReactNode]] : []),
       ])}
       {block(2, t('الميزانية', 'Budget'), [
-        [t('المطلوبة', 'Requested'), <Money key="b" v={budget ?? 0} className="text-[18px]" sim />],
+        [t('المطلوبة', 'Requested'), <Money key="b" v={budget} className="text-[18px]" sim />],
         [t('سعر المثال', 'Example rate'), <Money key="r" v={f.rate} className="text-[16px]" />],
-        [t('تغطي تقديراً', 'Covers, estimated'), <span key="v"><Count v={viewsCovered(budget ?? 0, f.rate)} className="text-[16px]" /> {t('مشاهدة', 'views')}</span>],
-        [t('البداية', 'Start'), startText(f.start, t)],
+        [t('تغطي تقديراً', 'Covers, estimated'), <span key="v"><Count v={viewsCovered(budget, f.rate)} className="text-[16px]" /> {t('مشاهدة', 'views')}</span>],
+        [t('البداية', 'Start'), start ?? startText(f.start, t)],
       ])}
-      <p className="flex gap-2.5 rounded-control bg-blue-100 p-3.5 text-small text-blue-700"><Icon name="info" size={18} className="mt-0.5" />{t('إرسال الطلب لا يطلق الحملة. تراجعه الوكالة ثم تعيد إليك عرضاً بالسعر والعمولة والتواريخ، وتقرر أنت.', 'Sending the request does not launch the campaign. The agency reviews it, then returns a quote with the rate, fee and dates, and you decide.')}</p>
     </div>
   );
 }
@@ -280,7 +296,7 @@ function Summary({ f, budget, bare = false }: { f: Form; budget: number | null; 
   const { t, p } = useApp();
   const none = <span className="text-muted">{t('لم يُحدَّد', 'Not set')}</span>;
   const rows: [string, ReactNode][] = [
-    [t('المصدر', 'Source'), (f.sourceKind === 'link' ? f.link : f.file) ? <span dir="ltr" className="block max-w-[170px] truncate">{(f.sourceKind === 'link' ? f.link : f.file).replace(/^https:\/\/(www\.)?/, '')}</span> : none],
+    [t('المصدر', 'Source'), sourceOf(f) ? <span dir="ltr" className="block max-w-[170px] truncate">{sourceOf(f).replace(/^https:\/\/(www\.)?/, '')}</span> : none],
     [t('المنصات', 'Platforms'), f.platforms.length ? <span className="flex gap-2.5">{f.platforms.map((k) => <PlatformTag key={k} name={k} withName={false} />)}</span> : none],
     [t('الجمهور', 'Audience'), regionText(f.region, t)],
     [t('الميزانية', 'Budget'), budget ? <Money v={budget} className="text-[17px]" /> : none],
@@ -328,8 +344,8 @@ function Sent({ headRef }: { headRef: React.RefObject<HTMLHeadingElement | null>
   const budget = parseAmountToHalalas(f.budget) ?? 0;
   const next: [string, string][] = [
     [t('تراجع الوكالة الطلب', 'The agency reviews the request'), t('إن احتاج تعديلاً أعادته إليك بملاحظة.', 'If it needs a change, it comes back to you with a note.')],
-    [t('يصلك عرض مكتوب', 'You get a written quote'), t('فيه سعر الألف والعمولة والضريبة والتواريخ.', 'With the rate per 1,000, the fee, VAT and dates.')],
-    [t('تعتمد العرض وتموّل', 'You approve it and fund it'), t('لا يُصرف شيء قبل اعتمادك.', 'Nothing is spent before you approve.')],
+    [t('تحدّد الوكالة الشروط', 'The agency sets the terms'), t('سعر الألف والعمولة والضريبة والتواريخ. تراها قبل أن تموّل.', 'The rate per 1,000, the fee, VAT and dates. You see them before you fund.')],
+    [t('تموّل أنت الحملة', 'You fund the campaign'), t('لا يُصرف شيء قبل أن تموّل.', 'Nothing is spent before you fund it.')],
     [t('تبدأ الحملة', 'The campaign starts'), t('تُفتح للكليبرز في تاريخ بدايتها.', 'It opens to clippers on its start date.')],
   ];
   return (
