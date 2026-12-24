@@ -15,3 +15,6 @@ supabase/.temp
 /screenshots/
 # Throwaway specs written while looking at a screen during development; never committed.
 tests/e2e/zz-look-*.spec.ts
+
+# The private preview: its demo password and codes.
+preview/.accounts.json

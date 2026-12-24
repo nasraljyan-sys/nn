@@ -1,0 +1,15 @@
+{
+  // The private preview of the new platform (platform/preview/README.md). It touches nothing else in the repository.
+  "name": "معاينة Clip Mode",
+  // GitHub's own image: it brings Node and Docker, which the local database runs in.
+  "image": "mcr.microsoft.com/devcontainers/universal:6",
+  "hostRequirements": { "cpus": 4 },
+  "forwardPorts": [3000, 54324],
+  "portsAttributes": {
+    "3000": { "label": "معاينة Clip Mode", "onAutoForward": "openBrowser" },
+    "54324": { "label": "صندوق البريد التجريبي", "onAutoForward": "silent" }
+  },
+  "otherPortsAttributes": { "onAutoForward": "ignore" },
+  "onCreateCommand": "cd platform && npm ci --no-audit --no-fund",
+  "postAttachCommand": "platform/preview/start.sh"
+}

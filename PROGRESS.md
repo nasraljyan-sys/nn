@@ -254,7 +254,7 @@ Taken to keep the work moving (D12). Each is easy to change and none is recorded
 
 ## 9. Exact next step
 
-1. **The owner's turn:** try `docs/ACCEPTANCE-LIST.md` with the team, then approve Modules 4 to 12 or send remarks. Remarks are the next work.
+1. **The owner's turn:** open the private preview (`platform/preview/README.md`; asked for by the owner on 24 Dec 2026, tested in GitHub's own container image but not yet inside a real codespace), try `docs/ACCEPTANCE-LIST.md` with the team, then approve Modules 4 to 12 or send remarks. Remarks are the next work.
 2. **Decisions that unblock the launch**, each with its build: payment provider, mail provider, a hosted test environment, a scheduler for the periodic work, prices and VAT base, the lawyer's review (operations guide §8).
 3. Waiting for approval and a developer account: YouTube.
 4. Still in force: no real payments, no real platform or provider connection, no deployment, no paid tools (`CLAUDE.md` §3).
