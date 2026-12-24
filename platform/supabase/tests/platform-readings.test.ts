@@ -82,7 +82,7 @@ describe('readings from a platform', () => {
       expect(await flags(db, clip)).toEqual(['views_dropped']);
     }));
 
-  it('falls back to the hand when the platform fails, waits longer each time, and flags a clip that disappeared once', () =>
+  it('BR-3.10 falls back to the hand when the platform fails, waits longer each time, and flags a clip that disappeared once', () =>
     within(async (db, people) => {
       await on(db);
       const clip = await acceptedClip(db, people, await rewardCampaign(db));

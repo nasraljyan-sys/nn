@@ -21,7 +21,7 @@ async function figuresAreSourced(page: Page): Promise<number> {
   return figures.length;
 }
 
-test('a reward goes from pending to available, and both sides read the views with their source', async ({ page, browser }) => {
+test('BR-4.6 a reward goes from pending to available, and both sides read the views with their source', async ({ page, browser }) => {
   test.setTimeout(180_000);
   const { clipId, campaignId, handle, people } = await earningClip('approved', { campaign: { terms: { hold_days: 2 } } });
   const main = page.locator('main');

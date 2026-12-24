@@ -1549,7 +1549,7 @@ describe('campaign content', () => {
   it('opens a file only for someone who may read its record, and writes down that they did (SECURITY-PLAN §3.7)', async () => {
     await inWorld(async (db, world) => {
       const files = (await db.query(`select f.id, l.label from public.files f join test_world.labels l on l.id = f.id order by l.label, f.id`)).rows as Array<{ id: string; label: string }>;
-      expect(files.map((f) => f.label)).toEqual(['ev', 'ev', 'fA', 'fA2', 'fB', 'fB2', 'fLeft']);
+      expect(files.map((f) => f.label)).toEqual(['ev', 'ev', 'fA', 'fA2', 'fAudience', 'fB', 'fB2', 'fLeft']);
       const openings = async () => (await one<{ n: number }>(db, `select count(*)::int as n from public.audit_log where action = 'file.opened'`)).n;
 
       // The rule is the one that guards the `files` table: for every person and every file, the two agree.
@@ -1567,9 +1567,9 @@ describe('campaign content', () => {
           }
         }
       }
-      // 5 staff × 7 files, brand A × 3 (four people), brand B × 2, each clipper's one shown file.
+      // 5 staff × 8 files, brand A × 3 (four people), brand B × 2, each clipper's one shown file.
       // 'fLeft' is opened by none of them as its uploader: applicantZ, who sent it, is refused.
-      expect(opened).toBe(35 + 12 + 2 + 2);
+      expect(opened).toBe(40 + 12 + 2 + 2);
       expect(await call(db, world, 'applicantZ', 'public.cmd_file_open($1)', [files.find((f) => f.label === 'fLeft')!.id])).toEqual(fails('NOT_FOUND'));
       expect(await openings()).toBe(opened); // one row for each time a file was opened, none for a refusal
 
@@ -1630,7 +1630,7 @@ describe('funding a campaign', () => {
     });
   });
 
-  it('BR-6.2, BR-6.24 allocates rewards, fee and VAT in one balanced entry, for each VAT base — and exactly once', async () => {
+  it('BR-6.2, BR-6.23, BR-6.24 allocates rewards, fee and VAT in one balanced entry, for each VAT base — and exactly once', async () => {
     await inWorld(async (db, world) => {
       const cases = [
         { base: 'null', vat: 0, label: 'undecided' }, // not decided: VAT is not computed, and says so

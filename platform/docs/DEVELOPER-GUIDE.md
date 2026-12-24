@@ -297,8 +297,7 @@ with a free-form path.
   drawn as if it worked.
 - Every screen has its empty state, its error state and survives long names and large
   numbers at 360, 768 and 1440 pixels without scrolling sideways.
-- A new dashboard section: add or update its line in `lib/panel/nav.ts` (`built: true` when
-  its page exists) and its texts under `panel.<panel>.sections.<key>`.
+- A new dashboard section: add its page, its line in `lib/panel/nav.ts` and its texts under `panel.<panel>.sections.<key>`.
 
 ### 4.1 Clips and social accounts
 
@@ -417,6 +416,18 @@ npm run i18n:index
 - `npm run test:stack` and `npm run verify:stack` empty the shared local database. Nothing
   made by hand in it survives.
 - There is no formatter here. Never run one: match the lines around yours.
+
+### 6.2 Lists that grow
+
+Measured on 10,000 clips and 100,000 readings (`npm run db:bulk`, then `npm run perf`):
+
+- A reader of a long list takes `p_limit` and `p_offset` and cuts **inside** the database (`takeOf` in
+  `lib/campaigns/paging.ts`). Cutting its answer through the Data API computes every row first.
+- Work out who is asking once per call, not once per row: a role check inside a `where` runs for each row.
+- A reader with optional filters is `plpgsql` with `set plan_cache_mode = force_custom_plan`; a plan made
+  for every filter at once reads the whole table.
+- The end of a clip's earning window for many clips comes from the view `internal.clip_windows`, not from
+  calling `internal.clip_window_end()` for each.
 
 ## 7. The gates
 

@@ -42,7 +42,13 @@ declare
   v_expires timestamptz := now() + interval '15 minutes';
 begin
   -- A clipper sends one for their own clip, when its campaign asks about the audience (BR-4.7).
-  if not internal.may_send_audience(p_clip, authz.uid()) then
+  if internal.may_send_audience(p_clip, authz.uid()) then
+    -- Counted here and not only in the application: a place holds up to a whole recording.
+    perform 1 from public.clipper_profiles k where k.user_id = authz.uid() for no key update;
+    if (select count(*) from internal.proof_tickets t where t.user_id = authz.uid() and t.created_at > now() - interval '1 day') >= 10 then
+      perform internal.fail('RATE_LIMITED', '3600');
+    end if;
+  else
     perform internal.require_agency_role('reviewer');
   end if;
   select k.status into v_status from public.clips k where k.id = p_clip;

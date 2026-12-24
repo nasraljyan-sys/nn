@@ -4,7 +4,7 @@
 
 ## الخلاصة بالعربية
 
-- **أين نحن:** المرحلة ٤ (التنفيذ)، مستمرة دون اعتمادات وسيطة. الوحدات ١ إلى ٣ معتمدة. **الوحدات ٤ إلى ١٠ أُغلقت ببواباتها ولم تعتمدها أنت بعد.** الوحدة ١١ أُنجز منها ما لا يحتاج ربطاً. التالية: الوحدة ١٢ (الاختبارات الشاملة).
+- **أين نحن:** نهاية المرحلة ٤ (التنفيذ). الوحدات ١ إلى ٣ معتمدة. **الوحدات ٤ إلى ١٢ مبنية ومختبرة ولم تعتمدها أنت بعد.** التالي عندك: قائمة القبول `docs/ACCEPTANCE-LIST.md`.
 - **الملاحظات الأمنية الثلاث أُصلحت**، ولكل منها اختبار فشل قبل الإصلاح ونجح بعده.
 - **كل المبالغ محاكاة، والنظام غير منشور، ولا ربط حقيقياً بأي منصة أو مزود دفع.**
 - **قرارات مؤقتة تنتظر مراجعتك:** القسم ٦. **أسئلة مفتوحة:** القسم ٨، وأقربها أثراً: هل يجوز أن يكون الشخص نفسه عضواً في فريق عميل وكليبراً؟
@@ -22,11 +22,13 @@
 | 9 ledger and reports | Closed by its gate; not yet approved | `MODULE-09-REPORT.md` |
 | 10 notifications and support | Closed by its gate; not yet approved | `MODULE-10-REPORT.md` |
 | 11 integrations | Adapter built and off; the roadmap's gate (running against the platform itself) is **not met** and waits for the owner | `MODULE-11-REPORT.md` |
-| 12 | In progress | — |
+| 12 full testing | Done; the acceptance trial by the owner is pending | `MODULE-12-REPORT.md` |
 
 Branch: `claude/sharp-newton-sby8nt` (the only branch to push to; no pull request unless asked).
 
 ## 2. Last full gates
+
+Module 12, 24 Dec 2026: 825 unit, 1,248 database and 2,051 stack tests, types, lint, conventions and build pass; full end-to-end run: 89 passed, none failed, 9 skipped (the screenshot tool). The daily upload limit for proofs came after that end-to-end run; the account file was run again after it (2 of 2). Lighthouse on the home page, locally: 98 to 99.
 
 Module 11, 23 Dec 2026: 825 unit, 1,208 database and 1,983 stack tests, types, lint, conventions and build pass; of the end-to-end tests only the views and flags screens were run again (2 of 2).
 
@@ -191,6 +193,15 @@ Taken to keep the work moving (D12). Each is easy to change and none is recorded
 140. A platform that fails is tried again after 1, 2, 4 hours and so on up to a day; the clip stays on the list of those read by hand.
 141. No payment provider interface was written, because its shape follows the provider that is chosen.
 
+**Module 12**
+142. A proof of audience is one picture or recording at a time; a refused one may be followed by another. It changes neither the clip's state nor its reward, and does not hold up a decision or a settlement.
+143. A reviewer or a campaign manager judges it. The clipper reads the answer, not who gave it.
+144. Anybody but the agency's staff asks to be erased from their account page and may take it back. Only the owner carries it out, after confirming their identity. It waits while there is a balance, an open withdrawal or appeal, a clip in an unsettled campaign, or a client left without an owner.
+145. Erased: name, phone, email and sign-in, profile, application, social handles, payout names, notifications, own support conversations, notes and appeal texts. Kept without a name: the ledger, the audit log, clips with their links (a link may show the platform's own account name), and what the person wrote for a client. Needs the lawyer.
+146. A banned person may be erased too; if they return with a new email the system does not know them.
+147. A clipper may ask for ten upload places a day for proofs.
+148. The long lists of the agency are cut to a page inside the database, and "all clips" is ordered by submission, newest first.
+
 **Working method**
 39. The working papers of the module in progress are kept in `docs/build/` so that work can resume from GitHub. A module's folder is removed when the module closes.
 40. A module's own migrations may be corrected in place until its report is committed; migrations of closed modules are never edited (developer guide).
@@ -218,15 +229,17 @@ Taken to keep the work moving (D12). Each is easy to change and none is recorded
 
 - **Module 6:** the moment of a reading is chosen by whoever enters it; only the second person's look at the proof checks it. The release task runs from the scheduler, or when an agency campaign page is opened.
 
-- **Module 7:** a client's overview works out its figures on every visit, not measured on thousands of clips.
+- **Module 7:** a client's overview works out its figures on every visit (measured in Module 12: under 0.7 s on 10,000 clips).
 
-- **Module 8:** periodic work, the deletion of proofs included, runs when the operations room or a campaign page is opened. The audit log shows field names as the database has them. Speed not measured on large data.
+- **Module 8:** periodic work, the deletion of proofs included, runs when the operations room or a campaign page is opened. The audit log shows field names as the database has them.
 
-- **Module 9:** an amount paid for an accepted appeal is not taken back when the same clip is reversed later; the owner corrects it by hand. Speed of the hourly check and of reports not measured on a large ledger.
+- **Module 9:** an amount paid for an accepted appeal is not taken back when the same clip is reversed later; the owner corrects it by hand. (Measured in Module 12: the check takes 0.22 s on 240,000 entries.)
 
 - **Module 10:** once turned on, emails leave only when an agency page is opened (no scheduler). Invitation links are still handed over by hand.
 
 - **Module 11:** the YouTube adapter was written from Google's published description of the interface and tested against sample answers, never against YouTube itself. Its views count from the first moment of playback, so a campaign's instructions must say which figure counts.
+
+- **Module 12:** the list of campaign reports takes up to 270 ms in the database on 200 campaigns (target 200). An erased person remains in earlier backups (operations guide §5). The five journeys are covered in parts, not in one continuous run. Engagement ratio, shared account and duplicate link (BR-7.1) are raised by hand.
 
 ## 8. Questions still open from earlier reports
 
@@ -241,10 +254,11 @@ Taken to keep the work moving (D12). Each is easy to change and none is recorded
 
 ## 9. Exact next step
 
-1. **Module 12**: performance on the volumes of TEST-PLAN §8, a trial restore from a backup (§9), the operations guide (`platform/docs/OPERATIONS-GUIDE.md`), the acceptance list for the owner, all suites together, report.
-2. Waiting for the owner, not blocking: approval and a developer account to connect YouTube.
-3. Still in force: no real payments, no real platform or provider connection, no deployment, no paid tools (`CLAUDE.md` §3).
-4. After every push, look at the result of the automatic check on GitHub.
+1. **The owner's turn:** try `docs/ACCEPTANCE-LIST.md` with the team, then approve Modules 4 to 12 or send remarks. Remarks are the next work.
+2. **Decisions that unblock the launch**, each with its build: payment provider, mail provider, a hosted test environment, a scheduler for the periodic work, prices and VAT base, the lawyer's review (operations guide §8).
+3. Waiting for approval and a developer account: YouTube.
+4. Still in force: no real payments, no real platform or provider connection, no deployment, no paid tools (`CLAUDE.md` §3).
+5. After every push, look at the result of the automatic check on GitHub.
 
 ## 10. Resuming the environment
 

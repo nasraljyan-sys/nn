@@ -166,7 +166,7 @@ describe('BR-5 · the calculation table (TEST-PLAN §3.3)', () => {
 
   row('C1 below the minimum: nothing', {}, [999], { accrued: 0, budget: 100_000 });
   row('C2 exactly the minimum: every view counts', {}, [1000], { accrued: 1500, budget: 98_500 });
-  row('C3 two readings: only the difference', {}, [2000, 5000], { accrued: 7500, budget: 92_500 });
+  row('BR-5.1 C3 two readings: only the difference', {}, [2000, 5000], { accrued: 7500, budget: 92_500 });
   row('C5 over the clip’s cap', {}, [30_000], { accrued: 30_000, uncovered: 0, budget: 70_000 });
   row('C7 the budget runs out: what is left is counted, the rest is noted', {}, [2000, 4000], { accrued: 2000, uncovered: 4000, budget: 0 }, 2000);
   row('C8 a lower reading takes nothing back', {}, [5000, 3000], { accrued: 7500, budget: 92_500 });
@@ -174,7 +174,7 @@ describe('BR-5 · the calculation table (TEST-PLAN §3.3)', () => {
   row('C13 a fixed reward above the clip’s cap', { pricing_model: 'fixed', fixed_reward: 5000, clip_cap: 4000 }, [], { accrued: 4000, budget: 96_000 });
   for (const [rate, views, expected] of [[1500, 1001, 1501], [333, 1000, 333], [333, 1999, 665], [1, 1999, 1], [1, 999, 0]] as const)
     row(`C10 rounding down: ${views} views at ${rate}`, { rate_per_1000: rate, min_views: 0 }, [views], { accrued: expected, budget: 100_000 - expected });
-  row('C10 three readings add up to one rounding, not three', { min_views: 0 }, [1001, 1002, 1003], { accrued: 1504, budget: 98_496 });
+  row('BR-5.7 C10 three readings add up to one rounding, not three', { min_views: 0 }, [1001, 1002, 1003], { accrued: 1504, budget: 98_496 });
 
   it('C2x the other mode: only the views above the minimum', () =>
     within(async (db, people) => {
@@ -235,7 +235,7 @@ describe('BR-5 · the calculation table (TEST-PLAN §3.3)', () => {
       expect((await one<{ n: number }>(db, 'select count(*)::int as n from public.reward_holds where clip_id = $1', [clip])).n).toBe(1);
     }));
 
-  it('C11r, C14 rejected or expired, what was set aside returns; accepted after an appeal, it is counted', () =>
+  it('BR-5.4, 6.4 C11r, C14 rejected or expired, what was set aside returns; accepted after an appeal, it is counted', () =>
     within(async (db, people) => {
       const campaign = await rewardCampaign(db, { terms: { pricing_model: 'fixed', fixed_reward: 5000 } });
       const clip = await submitClip(db, campaign);
@@ -271,7 +271,7 @@ describe('BR-5 · the calculation table (TEST-PLAN §3.3)', () => {
       ]);
     }));
 
-  it('the formula alone: no caps, and the fixed part only for an accepted clip', () =>
+  it('BR-5.8 the formula alone: no caps, and the fixed part only for an accepted clip', () =>
     within(async (db) => {
       const target = async (terms: Partial<Terms>, views: number, accepted: boolean, room: number | null = null) =>
         Number((await one<{ v: string }>(db, `select internal.reward_target($1, $2, $3, 'threshold', $4) as v`, [JSON.stringify({ ...T, ...terms }), views, accepted, room])).v);

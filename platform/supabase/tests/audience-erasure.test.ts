@@ -85,6 +85,9 @@ describe('BR-4.7 the proof of an audience', () => {
       // A clipper's upload never becomes a reading.
       const mine = await proof(db, me, clip);
       expect(await call(db, me, 'public.cmd_view_reading_record($1, 5, now()::text, $2)', [clip, mine])).toEqual(fails('NOT_FOUND'));
+      // Ten places a day, whoever calls: storage is not the clipper's to fill.
+      for (let n = 1; n < 10; n += 1) await run(db, me, PREPARE, [clip]);
+      expect(await call(db, me, PREPARE, [clip])).toEqual(fails('RATE_LIMITED'));
       await reject(db, people, clip);
       expect(await call(db, me, SUBMIT, [clip, mine, null])).toEqual(fails('INVALID_STATE'));
     }));
