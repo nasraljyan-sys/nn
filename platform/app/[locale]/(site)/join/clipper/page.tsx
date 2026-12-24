@@ -1,15 +1,11 @@
 import { getTranslations } from 'next-intl/server';
-import { Link } from '@/lib/i18n/navigation';
 import { getSessionContext, homePathOf } from '@/lib/auth/context';
 import { pageStart, type PageProps } from '@/lib/auth/page';
 import { siteMetadata } from '@/lib/site-metadata';
 import { createClient } from '@/lib/supabase/server';
 import { Alert } from '@/components/ui/alert';
-import { buttonClass } from '@/components/ui/button';
-import { Icon } from '@/components/ui/icon';
-import { Stage } from '@/components/ui/stage';
-import { textLinkClass } from '@/components/auth/auth-shell';
-import { PageBody, PageIntro } from '@/components/site/site-shell';
+import { TextLink, TileLink } from '@/components/ui/tile';
+import { BluePanel, FormLayout, PageBody, PageIntro, PanelSteps, Ticks } from '@/components/site/site-shell';
 
 export const generateMetadata = siteMetadata('joinClipper');
 
@@ -33,56 +29,33 @@ export default async function JoinClipperPage(props: PageProps) {
 
   return (
     <PageBody>
-      <PageIntro title={t('title')} lead={t('lead')} />
-      <div className="grid items-start gap-6 desk:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        <Stage title={t('stageTitle')} titleAs="h2">
-          <p className="text-body max-w-[45ch] text-blue-on">{t('stageLead')}</p>
-          {next ? (
-            <div className="mt-2">
-              <Link href={next.href} className={buttonClass('on-stage')}>
-                {next.label}
-              </Link>
-            </div>
-          ) : null}
-        </Stage>
-        <div className="flex flex-col gap-6 rounded-card bg-surface p-[clamp(16px,4vw,32px)] shadow-card">
-          {!open && !context ? <Alert tone="info">{t('closed')}</Alert> : null}
-          <section className="flex flex-col gap-3">
-            <h2 className="t-h3">{t('needTitle')}</h2>
-            <ul className="flex flex-col gap-2">
-              {(['n1', 'n2', 'n3', 'n4'] as const).map((key) => (
-                <li key={key} className="text-body flex items-start gap-3 text-muted">
-                  <span className="mt-1 text-blue-700">
-                    <Icon name="check" />
-                  </span>
-                  {t(key)}
-                </li>
-              ))}
-            </ul>
-          </section>
-          <section className="flex flex-col gap-3 border-t border-line-soft pt-5">
-            <h2 className="t-h3">{t('stepsTitle')}</h2>
-            <ol className="flex flex-col gap-2">
-              {(['s1', 's2', 's3'] as const).map((key, index) => (
-                <li key={key} className="text-body flex items-start gap-3 text-muted">
-                  <span aria-hidden="true" className="num flex size-7 shrink-0 items-center justify-center rounded-chip bg-blue-100 text-[15px] font-extrabold text-blue-700">
-                    {index + 1}
-                  </span>
-                  {t(key)}
-                </li>
-              ))}
-            </ol>
-          </section>
-          {!context ? (
-            <p className="text-small border-t border-line-soft pt-4 text-muted">
-              {t('haveAccount')}{' '}
-              <Link href="/login?next=/clipper/application" className={textLinkClass}>
-                {t('signIn')}
-              </Link>
-            </p>
-          ) : null}
-        </div>
-      </div>
+      <PageIntro badge={t('badge')} title={t('title')} lead={t('lead')} />
+      <FormLayout
+        side={
+          <BluePanel>
+            <h2 className="font-display text-[clamp(26px,2.8vw,38px)] leading-[1.18] font-bold text-balance">{t('stageTitle')}</h2>
+            <p className="max-w-[45ch] text-[16px] leading-[1.75] text-blue-on">{t('stageLead')}</p>
+            <h3 className="text-small mt-3 font-bold">{t('stepsTitle')}</h3>
+            <PanelSteps items={(['s1', 's2', 's3'] as const).map((key) => t(key))} />
+          </BluePanel>
+        }
+      >
+        {!open && !context ? <Alert tone="info">{t('closed')}</Alert> : null}
+        <section className="flex flex-col gap-4">
+          <h2 className="h-item">{t('needTitle')}</h2>
+          <Ticks items={(['n1', 'n2', 'n3', 'n4'] as const).map((key) => t(key))} />
+        </section>
+        {next ? (
+          <div className="flex flex-col sm:flex-row">
+            <TileLink href={next.href}>{next.label}</TileLink>
+          </div>
+        ) : null}
+        {!context ? (
+          <p className="text-small border-t border-line-soft pt-5 text-muted">
+            {t('haveAccount')} <TextLink href="/login?next=/clipper/application">{t('signIn')}</TextLink>
+          </p>
+        ) : null}
+      </FormLayout>
     </PageBody>
   );
 }

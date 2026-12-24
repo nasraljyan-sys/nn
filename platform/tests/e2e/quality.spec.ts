@@ -68,7 +68,7 @@ test.describe('quality of every screen', () => {
     });
 
     test(`the public site (${locale})`, async ({ page }) => {
-      for (const path of ['/', '/how-it-works', '/advertisers', '/clippers', '/faq', '/contact', '/join/advertiser', '/join/clipper', '/terms', '/privacy']) {
+      for (const path of ['/', '/example-campaign', '/how-it-works', '/advertisers', '/clippers', '/faq', '/contact', '/join/advertiser', '/join/clipper', '/terms', '/privacy']) {
         await check(page, path, locale);
       }
       // Forms showing their errors, and the site's menu open on a phone.

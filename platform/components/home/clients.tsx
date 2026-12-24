@@ -31,9 +31,9 @@ function Symbol({ id, className = '' }: { id: Id; className?: string }) {
 
 type Skin = 'blue' | 'white' | 'ink' | 'pale';
 const skin: Record<Skin, { box: string; soft: string; ghost: string }> = {
-  blue: { box: 'bg-blue-600 text-surface on-dark', soft: 'text-blue-on', ghost: 'text-surface opacity-12' },
+  blue: { box: 'bg-blue-600 text-surface', soft: 'text-blue-on', ghost: 'text-surface opacity-12' },
   white: { box: 'bg-surface text-ink ring-1 ring-inset ring-line', soft: 'text-muted', ghost: 'text-blue-100' },
-  ink: { box: 'bg-ink text-surface on-dark', soft: 'text-blue-on', ghost: 'text-surface opacity-8' },
+  ink: { box: 'bg-ink text-surface', soft: 'text-blue-on', ghost: 'text-surface opacity-8' },
   pale: { box: 'bg-blue-100 text-blue-700', soft: 'text-muted', ghost: '' },
 };
 /** `at` places the card in the phone's two uneven columns. Desktop follows the source order, three by two. */

@@ -3,7 +3,8 @@
 import { EXAMPLE, useApp } from './app';
 import { DemoTag } from './kit';
 import { PhoneShot } from './about-phone';
-import { Eyebrow, phoneWide, Section, TextLink, TileLink } from './base';
+import { Eyebrow } from '@/components/ui/eyebrow';
+import { phoneWide, Section, TextLink, TileLink } from './base';
 
 /** Who we are: the screen a client sees, the claim with three facts under it, and the plain account of how we work. */
 export function About() {

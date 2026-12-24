@@ -1,45 +1,39 @@
 import { getTranslations } from 'next-intl/server';
-import { Link } from '@/lib/i18n/navigation';
 import { pageStart, type PageProps } from '@/lib/auth/page';
 import { siteMetadata } from '@/lib/site-metadata';
-import { Stage } from '@/components/ui/stage';
-import { textLinkClass } from '@/components/auth/auth-shell';
+import { budgetRanges } from '@/lib/validation/site';
+import { TextLink } from '@/components/ui/tile';
 import { InquiryForm } from '@/components/site/inquiry-form';
-import { PageBody, PageIntro } from '@/components/site/site-shell';
+import { BluePanel, FormLayout, PageBody, PageIntro, PanelSteps } from '@/components/site/site-shell';
 
 export const generateMetadata = siteMetadata('joinBrand');
 
-export default async function RequestCampaignPage(props: PageProps) {
+/** `?budget=` comes from the homepage's calculator: the range the visitor worked out there is already chosen here. */
+export default async function RequestCampaignPage(props: PageProps & { searchParams: Promise<{ budget?: string | string[] }> }) {
   await pageStart(props);
   const t = await getTranslations('site.joinBrand');
+  const { budget } = await props.searchParams;
   return (
     <PageBody>
-      <PageIntro title={t('title')} lead={t('lead')} />
-      <div className="grid items-start gap-6 desk:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        <Stage title={t('stageTitle')} titleAs="h2">
-          <p className="text-body max-w-[45ch] text-blue-on">{t('stageLead')}</p>
-          <h3 className="text-small mt-3 font-bold">{t('nextTitle')}</h3>
-          <ol className="flex flex-col gap-2">
-            {(['n1', 'n2', 'n3'] as const).map((key, index) => (
-              <li key={key} className="text-body flex items-start gap-3">
-                <span aria-hidden="true" className="num flex size-7 shrink-0 items-center justify-center rounded-chip bg-surface text-[15px] font-extrabold text-blue-700">
-                  {index + 1}
-                </span>
-                {t(key)}
-              </li>
-            ))}
-          </ol>
-        </Stage>
-        <div className="flex flex-col gap-5 rounded-card bg-surface p-[clamp(16px,4vw,32px)] shadow-card">
-          <InquiryForm kind="campaign" />
-          <p className="text-small border-t border-line-soft pt-4 text-muted">
-            {t('haveAccount')}{' '}
-            <Link href="/login" className={textLinkClass}>
-              {t('signIn')}
-            </Link>
-          </p>
-        </div>
-      </div>
+      <PageIntro badge={t('badge')} title={t('title')} lead={t('lead')} />
+      <FormLayout
+        side={
+          <BluePanel>
+            <h2 className="font-display text-[clamp(26px,2.8vw,38px)] leading-[1.18] font-bold text-balance">{t('stageTitle')}</h2>
+            <p className="max-w-[45ch] text-[16px] leading-[1.75] text-blue-on">{t('stageLead')}</p>
+            <h3 className="text-small mt-3 font-bold">{t('nextTitle')}</h3>
+            <PanelSteps items={(['n1', 'n2', 'n3'] as const).map((key) => t(key))} />
+            <TextLink href="/#booking" className="inline-flex min-h-11 items-center self-start text-surface!">
+              {t('callLink')}
+            </TextLink>
+          </BluePanel>
+        }
+      >
+        <InquiryForm kind="campaign" budget={budgetRanges.find((range) => range === budget)} />
+        <p className="text-small border-t border-line-soft pt-5 text-muted">
+          {t('haveAccount')} <TextLink href="/login">{t('signIn')}</TextLink>
+        </p>
+      </FormLayout>
     </PageBody>
   );
 }

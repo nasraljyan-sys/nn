@@ -2,6 +2,7 @@
 
 import { css } from './css';
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { Eyebrow } from '@/components/ui/eyebrow';
 import { useApp, useMedia } from './app';
 import { Icon } from './icons';
 import { cx } from './kit';
@@ -20,16 +21,6 @@ export function useSeen<T extends HTMLElement>(margin = '0px 0px -18% 0px') {
     return () => io.disconnect();
   }, [seen, margin]);
   return [ref, seen] as const;
-}
-
-/** Our slash in an ink tile, then the section's name. */
-export function Eyebrow({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return (
-    <span className={cx('inline-flex items-center gap-2 rounded-control bg-surface py-1 ps-1 pe-3 text-[13px] font-medium text-ink ring-1 ring-line ring-inset', className)}>
-      <span className="grid h-6 w-8 place-items-center rounded-chip bg-ink"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.6 11.4 10.4 4.6" className="stroke-surface" strokeWidth="2" strokeLinecap="round" /></svg></span>
-      {children}
-    </span>
-  );
 }
 
 export function Head({ id, badge, title, sub, action, align = 'center', className = '' }: { id?: string; badge: string; title: ReactNode; sub?: ReactNode; action?: ReactNode; align?: 'center' | 'start'; className?: string }) {

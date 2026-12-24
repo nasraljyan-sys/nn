@@ -1,79 +1,86 @@
 import { getTranslations } from 'next-intl/server';
 import { pageStart, type PageProps } from '@/lib/auth/page';
 import { siteMetadata } from '@/lib/site-metadata';
-import { Stage } from '@/components/ui/stage';
+import { Brief, Open, Review, Settled } from '@/components/home/process-pieces';
 import { StatusChip } from '@/components/ui/status-chip';
-import { CardGrid, ClosingCta, InfoCard, PageBody, PageIntro, Section } from '@/components/site/site-shell';
+import { TileLink } from '@/components/ui/tile';
+import { Actions, ClosingCta, PageBody, PageIntro, Section } from '@/components/site/site-shell';
 
 export const generateMetadata = siteMetadata('how');
+
+/** The four steps, each with the screen it ends in. The third one can be tried. */
+const steps = [
+  { n: 1, Screen: Brief },
+  { n: 2, Screen: Open },
+  { n: 3, Screen: Review },
+  { n: 4, Screen: Settled },
+] as const;
+const decisions = [
+  { key: 'accept', tone: 'ok' },
+  { key: 'edit', tone: 'info' },
+  { key: 'reject', tone: 'no' },
+] as const;
 
 export default async function HowItWorksPage(props: PageProps) {
   await pageStart(props);
   const t = await getTranslations('site.how');
-  const tHome = await getTranslations('site.home');
-  const steps = [1, 2, 3, 4] as const;
 
   return (
     <PageBody>
-      <div className="flex flex-col gap-8">
-        <PageIntro title={t('title')} lead={t('lead')} />
-        <Stage title={t('stageTitle')} titleAs="h2">
-          <p className="text-body max-w-[60ch] text-blue-on">{t('stageLead')}</p>
-          <ol className="mt-2 grid gap-3 md:grid-cols-2 desk:grid-cols-4">
-            {steps.map((n) => (
-              <li key={n} className="flex items-center gap-3 rounded-card bg-blue-700 p-4">
-                <span aria-hidden="true" className="num flex size-9 shrink-0 items-center justify-center rounded-chip bg-surface font-extrabold text-blue-700">
-                  {n}
-                </span>
-                <span className="text-body font-bold">{t(`s${n}.t`)}</span>
-              </li>
-            ))}
-          </ol>
-        </Stage>
-      </div>
+      <PageIntro badge={t('badge')} title={t('stageTitle')} lead={`${t('lead')} ${t('stageLead')}`}>
+        <Actions>
+          <TileLink href="/example-campaign">{t('seeExample')}</TileLink>
+        </Actions>
+      </PageIntro>
 
-      <div className="flex flex-col gap-4">
-        {steps.map((n) => (
-          <section key={n} className="flex flex-col gap-4 rounded-card bg-surface p-[clamp(16px,3vw,28px)] shadow-card">
-            <h2 className="t-h2 flex items-center gap-3">
-              <span aria-hidden="true" className="num flex size-10 shrink-0 items-center justify-center rounded-chip bg-blue-100 text-[20px] text-blue-700">
-                {n}
-              </span>
-              {t(`s${n}.t`)}
-            </h2>
-            <dl className="grid gap-4 md:grid-cols-3">
-              {(['you', 'us', 'see'] as const).map((who) => (
-                <div key={who} className="flex flex-col items-start gap-2 border-t border-line-soft pt-4">
-                  <dt>
-                    <StatusChip tone={who === 'us' ? 'info' : 'mute'}>{t(who)}</StatusChip>
-                  </dt>
-                  <dd className="text-body text-muted">{t(`s${n}.${who}`)}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
+      <ol className="flex flex-col gap-14 md:gap-24">
+        {steps.map(({ n, Screen }) => (
+          <li key={n} className="grid items-center gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,6fr)] lg:gap-16">
+            <div className="flex min-w-0 flex-col gap-5 lg:order-2">
+              <h2 className="flex items-center gap-3.5 font-display text-[clamp(26px,3vw,40px)] leading-[1.18] font-bold">
+                <span aria-hidden="true" className="fig grid h-9 w-12 shrink-0 place-items-center rounded-control bg-ink text-[17px] text-surface">
+                  {String(n).padStart(2, '0')}
+                </span>
+                {t(`s${n}.t`)}
+              </h2>
+              <dl className="divide-y divide-line border-y border-line">
+                {(['you', 'us', 'see'] as const).map((who) => (
+                  <div key={who} className="grid gap-1 py-4 sm:grid-cols-[96px_minmax(0,1fr)] sm:gap-4">
+                    <dt className="text-[15px] leading-[1.7] font-semibold">{t(who)}</dt>
+                    <dd className="text-[15px] leading-[1.7] text-pretty text-muted">{t(`s${n}.${who}`)}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+            <div className="grid min-h-[430px] min-w-0 lg:order-1">
+              <Screen />
+            </div>
+          </li>
         ))}
-      </div>
+      </ol>
 
       <Section title={t('clip.title')}>
-        <CardGrid>
-          {(['accept', 'edit', 'reject'] as const).map((key) => (
-            <InfoCard key={key} title={t(`clip.${key}.t`)} body={t(`clip.${key}.d`)} />
+        <ul className="grid gap-3 md:grid-cols-3 md:gap-5">
+          {decisions.map(({ key, tone }) => (
+            <li key={key} className="flex flex-col items-start gap-3 rounded-card p-5 ring-1 ring-line ring-inset md:p-6">
+              <h3>
+                <StatusChip tone={tone}>{t(`clip.${key}.t`)}</StatusChip>
+              </h3>
+              <p className="text-[15px] leading-[1.75] text-pretty text-muted md:text-[16px]">{t(`clip.${key}.d`)}</p>
+            </li>
           ))}
-        </CardGrid>
+        </ul>
       </Section>
 
-      <Section title={t('views.title')}>
-        <div className="flex max-w-[75ch] flex-col gap-4 rounded-card bg-surface p-[clamp(16px,3vw,28px)] shadow-card">
+      <Section title={t('views.title')} split>
+        <div className="flex max-w-[68ch] flex-col gap-5 text-[16px] leading-[1.9] text-pretty text-muted md:text-[18px]">
           {(['p1', 'p2', 'p3'] as const).map((key) => (
-            <p key={key} className="text-body text-muted">
-              {t(`views.${key}`)}
-            </p>
+            <p key={key}>{t(`views.${key}`)}</p>
           ))}
         </div>
       </Section>
 
-      <ClosingCta title={tHome('closing')} />
+      <ClosingCta title={t('closing')} />
     </PageBody>
   );
 }

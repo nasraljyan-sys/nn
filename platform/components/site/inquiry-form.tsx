@@ -18,7 +18,7 @@ import { useFormMessages } from '@/components/auth/use-form-messages';
  * they belong to and what was typed is kept. After sending, the form is replaced by a
  * confirmation that says what happens next, and focus moves to it.
  */
-export function InquiryForm({ kind }: { kind: 'campaign' | 'contact' }) {
+export function InquiryForm({ kind, budget }: { kind: 'campaign' | 'contact'; /** The range chosen before the form opened. */ budget?: string }) {
   const t = useTranslations('site');
   const tc = useTranslations('common');
   const tp = useTranslations('platforms');
@@ -79,7 +79,7 @@ export function InquiryForm({ kind }: { kind: 'campaign' | 'contact' }) {
               hint={t('joinBrand.budgetHint')}
               placeholder={t('joinBrand.budgetChoose')}
               options={budgetRanges.map((range) => ({ value: range, label: t(`joinBrand.budgets.${range}`) }))}
-              defaultValue={valueOf('budget_range')}
+              defaultValue={valueOf('budget_range', budget)}
               error={fieldError('budget_range')}
             />
             <Field key={k('content_url')} name="content_url" type="url" label={t('joinBrand.content_url')} optionalLabel={tc('optional')} hint={t('joinBrand.contentHint')} placeholder="https://" defaultValue={valueOf('content_url')} error={fieldError('content_url')} />

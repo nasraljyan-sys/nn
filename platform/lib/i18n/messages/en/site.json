@@ -46,92 +46,10 @@
     "nameThere": "لقطة"
   },
   "home": {
-    "metaTitle": "Laqta — pay for verified views",
-    "chip": "A Saudi clipping agency run by one team",
-    "title1": "Pay for verified views.",
-    "title2": "Not for promises.",
-    "lead": "Laqta runs short-clip campaigns from brief to settlement: approved clippers, a human review of every clip, and a report that shows where every riyal went.",
-    "stage": {
-      "title": "Each column is a clip. Its height is its approved views.",
-      "unit": "The campaign’s top 12 clips, in thousands of views.",
-      "tableValue": "Views, in thousands"
-    },
-    "demo": {
-      "campaign": "Sadeem Coffee campaign",
-      "views": "approved views",
-      "accepted": "Accepted clips",
-      "clippers": "Clippers taking part",
-      "spent": "Rewards paid out"
-    },
-    "take": {
-      "title": "What do you get from Laqta?",
-      "toggle": "Choose what describes you",
-      "brand": "I advertise",
-      "clipper": "I’m a clipper",
-      "b1": {
-        "t": "We write the campaign with you",
-        "d": "Goal, audience, platforms and clip rules in one brief that you approve before launch."
-      },
-      "b2": {
-        "t": "We review every clip",
-        "d": "A human reviewer accepts or rejects with a written reason, and every decision shows in your dashboard."
-      },
-      "b3": {
-        "t": "You pay for what happened",
-        "d": "Rewards are counted on approved views only, and whatever is not paid out is settled when the campaign closes."
-      },
-      "c1": {
-        "t": "You know the terms before you start",
-        "d": "The rate per thousand, the minimum and the cap per clip are written on every campaign page."
-      },
-      "c2": {
-        "t": "A clear decision on every clip",
-        "d": "Accepted, an edit requested, or rejected with a written reason. And you may appeal."
-      },
-      "c3": {
-        "t": "Your earnings in front of you",
-        "d": "Approved views, available balance and the rewards log in one dashboard."
-      }
-    },
-    "steps": {
-      "title": "From brief to settlement",
-      "more": "How it works, in detail",
-      "s1": {
-        "t": "The brief",
-        "d": "You set the goal and the budget, and hand over your raw content."
-      },
-      "s2": {
-        "t": "Opening the campaign",
-        "d": "It opens to approved clippers, under written terms."
-      },
-      "s3": {
-        "t": "Review and counting",
-        "d": "Every clip is reviewed and its views approved."
-      },
-      "s4": {
-        "t": "Report and settlement",
-        "d": "A final report, then the campaign is settled."
-      }
-    },
-    "source": {
-      "title": "Every number has a source",
-      "lead": "Next to every view count you see where it came from and when it was last read. When the platform cannot be read, the reviewer enters the number with its proof, and you are shown that.",
-      "r1": "A clip on TikTok",
-      "r1when": "2 hours ago",
-      "r2": "A clip on Instagram",
-      "r2when": "yesterday",
-      "note": "An illustration with demo data.",
-      "listLabel": "Two example numbers and their sources"
-    },
-    "faq": {
-      "title": "Common questions",
-      "all": "All questions"
-    },
-    "closing": "Start with one campaign, and a budget you can follow."
+    "metaTitle": "Laqta — pay for verified views"
   },
   "how": {
     "metaTitle": "How it works — Laqta",
-    "title": "How it works",
     "lead": "Four stages, from the campaign brief to its settlement. At each one you know what you do, what we do, and what you see.",
     "stageTitle": "From brief to settlement",
     "stageLead": "No stage starts before the one before it is complete.",
@@ -182,15 +100,16 @@
       "p1": "We read the count from the platform through its official interfaces when that is possible. When it is not, the reviewer enters the count by hand, with proof.",
       "p2": "Either way, the source and the time of the last reading are shown next to the number. The reward is counted on the increase between two readings, so no view is counted twice.",
       "p3": "Unusual numbers open a flag that a person reviews. The system points; it does not judge."
-    }
+    },
+    "closing": "Start with one campaign, and a budget you can follow.",
+    "badge": "How it works",
+    "seeExample": "See a full campaign"
   },
   "advertisers": {
     "metaTitle": "For advertisers — Laqta",
     "title": "A clip campaign run for you, and accounted for by the number.",
     "lead": "You hand us the long content and the goal. We run the clippers, the review and the counting, and you see all of it in your dashboard.",
-    "stageTitle": "Your rewards budget, in front of you at every moment",
-    "stageLead": "What was paid out, what is held for clips under review, and what is left.",
-    "stageFigure": "of the rewards budget",
+    "stageFigure": "Paid out of the rewards budget",
     "who": {
       "title": "Who is it for?",
       "w1": {
@@ -213,17 +132,23 @@
       "d2": "Every clip: its status, its approved views, and where the number came from.",
       "d3": "Approved views, day by day.",
       "d4": "The actual cost per thousand: what was paid out divided by approved views.",
-      "d5": "A final report when the campaign closes."
+      "d5": "A final report when the campaign closes.",
+      "alt": "A campaign’s page in the advertiser’s dashboard, with demo data."
     },
     "pricing": {
       "title": "How do we price?",
-      "body": "There is no fixed price list. The rate per thousand, the management fee, the minimum and the cap per clip are written in each campaign’s offer, and you approve them before launch. Whatever is not paid out of the rewards budget is settled at closing."
+      "body": "There is no fixed price list. The rate per thousand, the management fee, the minimum and the cap per clip are written in each campaign’s offer, and you approve them before launch. Whatever is not paid out of the rewards budget is settled at closing.",
+      "link": "Work out a rough budget"
     },
     "manage": {
       "title": "Want us to run all of it?",
-      "body": "Your campaign manager creates and follows the campaign on your behalf, and everything they do shows in your dashboard."
+      "body": "Your campaign manager creates and follows the campaign on your behalf, and everything they do shows in your dashboard.",
+      "link": "See how the work runs"
     },
-    "closing": "Tell us what you want to reach people, and we come back with a brief and an offer."
+    "closing": "Tell us what you want to reach people, and we come back with a brief and an offer.",
+    "badge": "For advertisers",
+    "seeExample": "See a full campaign",
+    "shotAlt": "The advertiser’s dashboard on a phone: the budget, the approved views and the top clips, with demo data."
   },
   "clippers": {
     "metaTitle": "For clippers — Laqta",
@@ -260,9 +185,14 @@
     },
     "pay": {
       "title": "When does the reward arrive?",
-      "body": "Once a clip is accepted, its reward is counted on its approved views and stays pending for a written period before it becomes available to withdraw. The payout method is announced before the first campaign opens."
+      "body": "Once a clip is accepted, its reward is counted on its approved views and stays pending for a written period before it becomes available to withdraw. The payout method is announced before the first campaign opens.",
+      "link": "Questions about rewards and withdrawals",
+      "alt": "A clipper’s wallet on a phone: the available balance and the rewards log, with demo data."
     },
-    "closing": "One application, reviewed by a person, then campaigns open to you."
+    "closing": "One application, reviewed by a person, then campaigns open to you.",
+    "tableValue": "Views, in thousands",
+    "badge": "For clippers",
+    "seeFaq": "Clippers’ questions"
   },
   "faq": {
     "metaTitle": "FAQ — Laqta",
@@ -336,7 +266,9 @@
         "q": "How do I reach you?",
         "a": "Through the “Contact us” page. Your message reaches the team and we reply by email."
       }
-    }
+    },
+    "badge": "Questions",
+    "groupsLabel": "Groups of questions"
   },
   "form": {
     "full_name": "Your name",
@@ -352,7 +284,7 @@
     "title": "Contact us",
     "lead": "Write to us and your message reaches the agency team. We reply by email.",
     "stageTitle": "We read every message.",
-    "stageLead": "For campaigns, use “Request a campaign” so your request arrives complete.",
+    "stageLead": "If it is a campaign you want, its own form asks for what we need to write you an offer.",
     "subject": "Subject",
     "message": "Your message",
     "submit": "Send the message",
@@ -361,7 +293,9 @@
     "direct": "Direct contact",
     "directEmail": "Email",
     "directPhone": "Phone",
-    "directMissing": "Direct contact details are added before launch."
+    "directMissing": "Direct contact details are added before launch.",
+    "badge": "Contact",
+    "campaignLink": "Open the campaign form"
   },
   "joinBrand": {
     "metaTitle": "Request a campaign — Laqta",
@@ -393,7 +327,9 @@
     "doneBody": "The campaign manager will contact you by email.",
     "doneHome": "Back to the home page",
     "haveAccount": "Already have an advertiser account?",
-    "signIn": "Open your dashboard"
+    "signIn": "Open your dashboard",
+    "badge": "For advertisers",
+    "callLink": "Or book a call"
   },
   "joinClipper": {
     "metaTitle": "Join as a clipper — Laqta",
@@ -415,7 +351,8 @@
     "open": "Open your dashboard",
     "closed": "Joining is by invitation only at the moment. If you received an invitation, open its link.",
     "haveAccount": "Already have an account?",
-    "signIn": "Sign in"
+    "signIn": "Sign in",
+    "badge": "For clippers"
   },
   "legal": {
     "draft": "A draft for legal review. It is not the final text and is not in force until a specialist has reviewed it.",
@@ -493,7 +430,8 @@
         "t": "Contact",
         "b": "For any request about your data, use the “Contact us” page."
       }
-    }
+    },
+    "badge": "Terms and privacy"
   },
   "header": {
     "management": "Full campaign management",
@@ -509,5 +447,98 @@
     "about": "About",
     "questions": "Questions",
     "services": "Services"
+  },
+  "take": {
+    "b1": {
+      "t": "We write the campaign with you",
+      "d": "Goal, audience, platforms and clip rules in one brief that you approve before launch."
+    },
+    "b2": {
+      "t": "We review every clip",
+      "d": "A human reviewer accepts or rejects with a written reason, and every decision shows in your dashboard."
+    },
+    "b3": {
+      "t": "You pay for what happened",
+      "d": "Rewards are counted on approved views only, and whatever is not paid out is settled when the campaign closes."
+    },
+    "c1": {
+      "t": "You know the terms before you start",
+      "d": "The rate per thousand, the minimum and the cap per clip are written on every campaign page."
+    },
+    "c2": {
+      "t": "A clear decision on every clip",
+      "d": "Accepted, an edit requested, or rejected with a written reason. And you may appeal."
+    },
+    "c3": {
+      "t": "Your earnings in front of you",
+      "d": "Approved views, available balance and the rewards log in one dashboard."
+    }
+  },
+  "example": {
+    "metaTitle": "A full example campaign — Laqta",
+    "badge": "A full example",
+    "title": "One campaign, from its brief to its report",
+    "lead": "This is how an advertiser sees a campaign with us: what the brief says, which clips came in, which views we approved, and where the budget went. The campaign, its client and its figures are made up.",
+    "navLabel": "Parts of the campaign",
+    "closing": "Want a campaign this clear?",
+    "facts": {
+      "views": "Approved views",
+      "lastRead": "Last read {at}",
+      "clips": "Accepted clips",
+      "ofSubmitted": "of {submitted} submitted",
+      "clippers": "Clippers taking part",
+      "verified": "All on accounts we verified",
+      "cpm": "Actual cost per 1,000",
+      "dates": "{from} to {to}"
+    },
+    "brief": {
+      "nav": "Brief",
+      "title": "It starts with a brief you approve",
+      "lead": "The rate, the minimum, the cap per clip, what is required and what is not allowed, on one page. Nobody posts before you approve it."
+    },
+    "clips": {
+      "nav": "Clips",
+      "title": "Every clip and its decision",
+      "lead": "Play any of them. Every count carries its source and the time it was read, and what is not accepted costs you nothing.",
+      "all": "All",
+      "filter": "Show clips by their decision",
+      "count": "{shown} of the campaign’s {total} clips",
+      "views": "views",
+      "waiting": "Posted {on}, waiting for the reviewer",
+      "showRest": "{count, plural, one {Show one more clip} other {Show {count} more clips}}"
+    },
+    "decisions": {
+      "nav": "Review",
+      "title": "A person decides, and says why",
+      "lead": "Try the three decisions yourself, and see what the clipper is told and what your budget pays in each."
+    },
+    "views": {
+      "nav": "Views",
+      "title": "Views, day by day",
+      "lead": "Approved views only, split by platform. Point at a day to see its figures, or open them as a table.",
+      "daily": "Approved views each day",
+      "unit": "approved views",
+      "caption": "Approved views of the Duha Podcast campaign on each day of December, by platform.",
+      "byPlatform": "By platform",
+      "source": "The sum of approved readings"
+    },
+    "money": {
+      "nav": "Budget",
+      "title": "Where the budget went",
+      "lead": "Three figures that add up to your budget: what was paid out, what is held for clips under review, and what is still yours.",
+      "budget": "Rewards budget",
+      "spent": "Paid out",
+      "spentNote": "Rewards for accepted clips, on their approved views.",
+      "held": "Held for review",
+      "heldNote": "The most that clips still waiting could earn.",
+      "left": "Left",
+      "leftNote": "Whatever is not paid out is settled back to you when the campaign closes.",
+      "sumTitle": "Where does the paid-out figure come from?"
+    },
+    "report": {
+      "nav": "Report",
+      "title": "And at the close, a final report",
+      "lead": "The Duha campaign is still running, so this is the report of an earlier campaign by the same client, settled, and also made up."
+    }
   }
 }
