@@ -240,7 +240,7 @@ export function SubmitLink({ className = '' }: { className?: string }) {
 /** On phones the main action floats above the tab bar, where the thumb is. */
 export function SubmitFloat() {
   const { t, href } = useApp();
-  return <a href={href('clipper', 'submit')} className={buttonClass('primary', 'md', 'fixed end-4 bottom-[calc(72px+env(safe-area-inset-bottom))] z-40 h-12 shadow-float md:hidden')}><Icon name="plus" size={19} />{t('سلّم مقطعاً', 'Submit a clip')}</a>;
+  return <><div aria-hidden="true" className="h-15 md:hidden" /><a href={href('clipper', 'submit')} className={buttonClass('primary', 'md', 'fixed end-4 bottom-[calc(72px+env(safe-area-inset-bottom))] z-40 h-12 shadow-float md:hidden')}><Icon name="plus" size={19} />{t('سلّم مقطعاً', 'Submit a clip')}</a></>;
 }
 export function MoreLink({ to, children, onClick }: { to: string; children: ReactNode; onClick?: () => void }) {
   return <a href={to} onClick={onClick} className="inline-flex min-h-9 items-center gap-1 rounded-chip px-1 text-small font-semibold text-blue-700 hover:underline">{children}<Icon name="chevron" size={15} /></a>;

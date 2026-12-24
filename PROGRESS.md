@@ -9,6 +9,14 @@
 - **كل المبالغ محاكاة، والنظام غير منشور، ولا ربط حقيقياً بأي منصة أو مزود دفع.**
 - **قرارات مؤقتة تنتظر مراجعتك:** القسم ٦. **أسئلة مفتوحة:** القسم ٨، وأقربها أثراً: هل يجوز أن يكون الشخص نفسه عضواً في فريق عميل وكليبراً؟
 
+## Redesign (separate branch, waits for the owner's visual approval)
+
+- **Branch:** `claude/project-thread-dpvw8h`, from the stable `5bcbf66`. The stable branch, `platform/app/`, the database and the old website are untouched. Every commit message on it starts with `[CF-Pages-Skip]`, because Cloudflare Pages otherwise publishes a public copy of any pushed branch.
+- **Done:** phase 1 (audit) and phase 2 (interactive preview): homepage, advertiser, clipper, admin and campaign page, Arabic and English, desktop and phone. Code: `platform/redesign/` (its own README). Notes: `docs/redesign/AUDIT-AND-APPROACH.md`.
+- **Not started, on purpose:** phases 3 and 4 (moving the design into `platform/app/`). They need the owner's approval of the preview first.
+- **Waits for the owner:** approval or changes to the preview; the motion exception to `DESIGN-SYSTEM.md` §5; the final name (لقطة or Clip Mode); real approved clips; `docs/redesign/BACKEND-PROPOSAL.md` (nothing in it is built).
+- **Next step once approved:** move the shared parts first (type scale, buttons, tables, charts, player) into `platform/components/`, then one area at a time in this order: homepage, clipper, advertiser, admin, campaign page. Each keeps its existing commands and permissions and passes `npm run verify`.
+
 ## 1. Where the project stands
 
 | Module | State | Report |

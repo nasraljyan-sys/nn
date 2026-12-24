@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useApp } from '@/app/state';
 import { PLATFORM, type Platform } from '@/data/demo';
 import { Icon, PlatformIcon } from '@/ui/icons';
@@ -29,10 +29,19 @@ export function parseClipUrl(input: string): ExternalClip | null {
 export function EmbedPlayer({ source, className = '' }: { source: ExternalClip; className?: string }) {
   const { t, p } = useApp();
   const [open, setOpen] = useState(false);
+  const [blocked, setBlocked] = useState(false); // this page's own rules refuse outside players
+  useEffect(() => {
+    if (!open) return;
+    const refused = (e: SecurityPolicyViolationEvent) => { if (/^(frame|child|default)-src/.test(e.effectiveDirective || e.violatedDirective)) setBlocked(true); };
+    document.addEventListener('securitypolicyviolation', refused);
+    return () => document.removeEventListener('securitypolicyviolation', refused);
+  }, [open]);
   const name = p(PLATFORM[source.platform]);
   return (
     <div className={cx('on-dark relative grid aspect-[9/16] overflow-hidden rounded-card bg-ink text-surface', className)}>
-      {open ? (
+      {blocked ? (
+        <p role="status" className="grid place-content-center justify-items-center gap-3 p-5 pb-16 text-center text-small"><PlatformIcon name={source.platform} size={34} />{t(`هذه المعاينة الخاصة لا تسمح بمشغّلات خارجية. يفتح المقطع في ${name}.`, `This private preview does not allow outside players. The clip opens on ${name}.`)}</p>
+      ) : open ? (
         <iframe src={source.embed} title={t(`مشغّل ${name}`, `${name} player`)} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" loading="lazy" referrerPolicy="strict-origin-when-cross-origin" className="absolute inset-0 size-full" />
       ) : (
         <button type="button" onClick={() => setOpen(true)} className="grid place-content-center justify-items-center gap-3 p-4 -outline-offset-4"><PlatformIcon name={source.platform} size={34} /><span className="text-small font-semibold">{t(`شغّل من ${name}`, `Play from ${name}`)}</span></button>

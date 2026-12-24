@@ -117,11 +117,12 @@ export function Age({ hours, target, className = '', bar = true }: { hours: numb
 /* ── Figures in one line, separated by hairlines ─────────────────────────── */
 export interface KpiItem { key: string; label: string; value: ReactNode; note?: ReactNode; alert?: boolean; /** Left out on phones, where three figures fit. */ wideOnly?: boolean }
 export function Kpi({ items, label, className = '' }: { items: KpiItem[]; label: string; className?: string }) {
+  const { t } = useApp();
   return (
     <dl aria-label={label} className={cx('flex border-y border-line', className)}>
       {items.map((x) => (
         <div key={x.key} className={cx('min-w-0 flex-1 flex-col-reverse justify-end border-s border-line px-3 py-2.5 first:border-s-0 first:ps-0 last:pe-0 md:px-3 xl:px-5', x.wideOnly ? 'hidden md:flex' : 'flex')}>
-          <dt className="mt-1 truncate text-micro text-muted">{x.label}{x.note && <span className="ms-1.5 max-xl:hidden">{x.note}</span>}</dt>
+          <dt className="mt-1 truncate text-micro text-muted">{x.label}{x.note && <span className="max-xl:hidden">{t('، ', ', ')}{x.note}</span>}</dt>
           <dd className={cx('text-[22px] leading-none md:text-[25px]', x.alert && 'text-no-fg')}>{x.value}</dd>
         </div>
       ))}

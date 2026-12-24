@@ -42,9 +42,18 @@ The team changes the homepage's clips, wording, featured campaigns and questions
 
 ## Smaller items the preview shows that also need approval
 
-These appear in the preview with demo data. Each needs a small server addition before phase 3 can build it for real.
+These appear in the preview with demo data. Everything else on the redrawn screens uses figures and actions the server already has.
 
-@@ITEMS@@
+| What the preview shows | What the server has today | What it would need |
+|---|---|---|
+| Clips that play inside the review, client and clipper screens | The address of each post, not a video file | The platforms' official players inside the dashboards (the same three addresses as part 6), or an optional file upload with each clip. Until then a poster and «open on TikTok» do the job |
+| Views day by day, split by platform | Dated readings for each clip, and totals by platform | One read-only function that adds the readings up by day and platform. No new data is collected |
+| One work list for the admin, with each item's waiting time | Counts and the oldest date for each queue | One read-only function that lists the items of the existing queues, limited by role exactly as the queues are |
+| «Past its target» marks | Nothing. The target hours in the preview are examples | Your target times, as settings |
+| Handing a clip or a reading to a teammate | Only support tickets can be handed over | An «assigned to» field on clips and readings, with one command |
+| Where in the episode each clip was cut from | Not recorded | Two optional fields when a clip is submitted: start and end second |
+| Open campaigns listed for visitors on the homepage | Visible to approved clippers only | One public read with the title, category, rate, platforms and the percentage left. Never the budget in riyals (BR-8.3) |
+| Clips and approved views on the homepage | Not public | Covered by parts 1 to 4, and only with the approval to show each clip |
 
 ## Size and order
 
