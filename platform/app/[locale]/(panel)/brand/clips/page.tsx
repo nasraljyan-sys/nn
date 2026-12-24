@@ -57,10 +57,10 @@ export default async function BrandClipsPage(props: PageProps) {
     <PanelShell context={context} panel="brand" current="clips">
       <PageHeader eyebrow={<LocalText ar={brand.name_ar} en={brand.name_en} locale={locale} />} title={t('title')} lead={t('lead')} />
       <Stage compact titleAs="h2" title={t(`stage.${stage}`, { count: figure, shown: formatCount(figure) })}>
-        <p className="text-body max-w-[60ch] text-blue-on">{t(`stage.${stage}Lead`, { count: total, shown: formatCount(total) })}</p>
+        <p className="text-body max-w-[60ch] text-muted">{t(`stage.${stage}Lead`, { count: total, shown: formatCount(total) })}</p>
         {asks && show !== 'awaiting' ? (
           <div>
-            <Link href={`/brand/clips?show=awaiting${campaignId ? `&campaign=${campaignId}` : ''}`} className={buttonClass('on-stage')}>
+            <Link href={`/brand/clips?show=awaiting${campaignId ? `&campaign=${campaignId}` : ''}`} className={buttonClass()}>
               {t('stage.awaitingAction')}
             </Link>
           </div>

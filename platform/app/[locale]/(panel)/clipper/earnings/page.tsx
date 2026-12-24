@@ -37,7 +37,7 @@ export default async function EarningsPage(props: PageProps) {
     const applicant = await myClipperApplication(context.user_id);
     return (
       <PanelShell context={context} panel="clipper" current="earnings">
-        <PageHeader eyebrow={tp('clipper.eyebrow')} title={t('title')} />
+        <PageHeader title={t('title')} />
         <StandingNotice kind={standingKindOf(standing, applicant?.application?.status ?? null)} />
       </PanelShell>
     );
@@ -58,14 +58,14 @@ export default async function EarningsPage(props: PageProps) {
 
   return (
     <PanelShell context={context} panel="clipper" current="earnings">
-      <PageHeader eyebrow={tp('clipper.eyebrow')} title={t('title')} lead={t('lead')} />
+      <PageHeader title={t('title')} lead={t('lead')} />
       <Stage compact titleAs="h2" title={t('available')}>
         <p>
           <Amount halalas={overview.available} simulated={simulated} size="stage" locale={locale} />
         </p>
-        {simulated ? <p className="text-body max-w-[60ch] text-blue-on">{t('stageNote')}</p> : null}
+        {simulated ? <p className="text-body max-w-[60ch] text-muted">{t('stageNote')}</p> : null}
         <div>
-          <Link href="/clipper/withdrawals" className={buttonClass('on-stage')}>
+          <Link href="/clipper/withdrawals" className={buttonClass()}>
             {t('withdraw')}
           </Link>
         </div>

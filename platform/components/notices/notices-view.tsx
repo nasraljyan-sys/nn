@@ -27,7 +27,7 @@ export async function NoticesView({ panel, unread, page, locale }: { panel: Pane
   return (
     <>
       <Stage compact titleAs="h2" title={t('stage', { count: waiting, shown: formatCount(waiting) })}>
-        <p className="text-body max-w-[60ch] text-blue-on">{t(waiting > 0 ? 'stageLead' : 'stageClear')}</p>
+        <p className="text-body max-w-[60ch] text-muted">{t(waiting > 0 ? 'stageLead' : 'stageClear')}</p>
       </Stage>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <FilterLinks

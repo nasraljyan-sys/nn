@@ -82,9 +82,9 @@ export default async function SettingsPage(props: PageProps) {
 
   return (
     <PanelShell context={context} panel="admin" current="settings">
-      <PageHeader eyebrow={tp('admin.eyebrow')} title={t('title')} lead={t('lead')} />
+      <PageHeader title={t('title')} lead={t('lead')} />
       <Stage compact titleAs="h2" title={t('stage.title', { count: Object.keys(settingKinds).length })}>
-        <p className="text-body max-w-[65ch] text-blue-on">{t('stage.body')}</p>
+        <p className="text-body max-w-[65ch] text-muted">{t('stage.body')}</p>
       </Stage>
       <p className="text-small text-muted">
         {t('reauth')}{' '}

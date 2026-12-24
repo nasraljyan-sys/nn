@@ -25,7 +25,7 @@ export default async function ClipperApplicationPage(props: PageProps) {
   if (context.clipper?.status !== 'applied') {
     return (
       <PanelShell context={context} panel="clipper" current="application">
-        <PageHeader eyebrow={tp('clipper.eyebrow')} title={t('title')} />
+        <PageHeader title={t('title')} />
         <EmptyState
           icon="check"
           title={context.clipper?.status === 'approved' ? t('approvedTitle') : tp(`clipper.status.${context.clipper?.status ?? 'suspended'}`)}
@@ -48,18 +48,18 @@ export default async function ClipperApplicationPage(props: PageProps) {
 
   return (
     <PanelShell context={context} panel="clipper" current="application">
-      <PageHeader eyebrow={tp('clipper.eyebrow')} title={t('title')} lead={t('lead')} />
+      <PageHeader title={t('title')} lead={t('lead')} />
       <Stage compact>
         <div className="flex flex-wrap items-center gap-3">
           <StatusChip tone={pending ? 'wait' : rejected ? 'no' : 'info'}>
             {pending ? ts('pending') : rejected ? ts('rejected') : ts('draft')}
           </StatusChip>
-          {application ? <span className="text-small text-blue-on">{t('sentOn', { date: formatDate(application.created_at, locale) })}</span> : null}
+          {application ? <span className="text-small text-muted">{t('sentOn', { date: formatDate(application.created_at, locale) })}</span> : null}
         </div>
         <p className="text-body max-w-[60ch]">{pending ? t('stagePending') : rejected ? t('stageRejected') : t('stageNew')}</p>
         {rejected && application?.decision_note ? (
-          <p className="text-small max-w-[60ch] text-blue-on">
-            <span className="font-bold text-surface">{t('decisionNote')}: </span>
+          <p className="text-small max-w-[60ch] text-muted">
+            <span className="font-bold text-ink">{t('decisionNote')}: </span>
             {application.decision_note}
           </p>
         ) : null}

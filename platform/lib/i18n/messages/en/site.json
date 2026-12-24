@@ -14,7 +14,7 @@
   },
   "footer": {
     "label": "Footer links",
-    "rights": "© {year} Clip Mode",
+    "rights": "© {year} Laqta",
     "cr": "Commercial registration {number}",
     "crMissing": "The commercial registration number is added before launch",
     "terms": "Terms",
@@ -22,11 +22,11 @@
     "contact": "Contact us"
   },
   "home": {
-    "metaTitle": "Clip Mode — pay for verified views",
+    "metaTitle": "Laqta — pay for verified views",
     "chip": "A Saudi clipping agency run by one team",
     "title1": "Pay for verified views.",
     "title2": "Not for promises.",
-    "lead": "Clip Mode runs short-clip campaigns from brief to settlement: approved clippers, a human review of every clip, and a report that shows where every riyal went.",
+    "lead": "Laqta runs short-clip campaigns from brief to settlement: approved clippers, a human review of every clip, and a report that shows where every riyal went.",
     "stage": {
       "title": "Each column is a clip. Its height is its approved views.",
       "unit": "The campaign’s top 12 clips, in thousands of views.",
@@ -40,7 +40,7 @@
       "spent": "Rewards paid out"
     },
     "take": {
-      "title": "What do you get from Clip Mode?",
+      "title": "What do you get from Laqta?",
       "toggle": "Choose what describes you",
       "brand": "I advertise",
       "clipper": "I’m a clipper",
@@ -106,7 +106,7 @@
     "closing": "Start with one campaign, and a budget you can follow."
   },
   "how": {
-    "metaTitle": "How it works — Clip Mode",
+    "metaTitle": "How it works — Laqta",
     "title": "How it works",
     "lead": "Four stages, from the campaign brief to its settlement. At each one you know what you do, what we do, and what you see.",
     "stageTitle": "From brief to settlement",
@@ -161,7 +161,7 @@
     }
   },
   "advertisers": {
-    "metaTitle": "For advertisers — Clip Mode",
+    "metaTitle": "For advertisers — Laqta",
     "title": "A clip campaign run for you, and accounted for by the number.",
     "lead": "You hand us the long content and the goal. We run the clippers, the review and the counting, and you see all of it in your dashboard.",
     "stageTitle": "Your rewards budget, in front of you at every moment",
@@ -202,7 +202,7 @@
     "closing": "Tell us what you want to reach people, and we come back with a brief and an offer."
   },
   "clippers": {
-    "metaTitle": "For clippers — Clip Mode",
+    "metaTitle": "For clippers — Laqta",
     "title": "Clip, publish, and know what each clip earns you.",
     "lead": "You join campaigns with written terms, submit your clip’s link, and follow its decision, its views and its reward in one dashboard.",
     "stageTitle": "Your clips this week",
@@ -241,7 +241,7 @@
     "closing": "One application, reviewed by a person, then campaigns open to you."
   },
   "faq": {
-    "metaTitle": "FAQ — Clip Mode",
+    "metaTitle": "FAQ — Laqta",
     "title": "Frequently asked questions",
     "lead": "Short answers about campaigns, clips and rewards.",
     "stageTitle": "Didn’t find your answer?",
@@ -262,7 +262,7 @@
       },
       "b3": {
         "q": "Who reviews the clips?",
-        "a": "The Clip Mode team. The client can be given permission to accept and reject as well."
+        "a": "The Laqta team. The client can be given permission to accept and reject as well."
       },
       "b4": {
         "q": "Can I accept or reject clips myself?",
@@ -301,8 +301,8 @@
         "a": "A reward becomes available to withdraw after a written waiting period. The payout method and its minimum are announced before the first campaign opens."
       },
       "g1": {
-        "q": "Is Clip Mode an open marketplace?",
-        "a": "No. Clip Mode is an agency run by one team: we approve the clippers, write the campaign with the advertiser, and review every clip."
+        "q": "Is Laqta an open marketplace?",
+        "a": "No. Laqta is an agency run by one team: we approve the clippers, write the campaign with the advertiser, and review every clip."
       },
       "g2": {
         "q": "Which platforms do you work on?",
@@ -324,7 +324,7 @@
     "trap": "Leave this field empty"
   },
   "contact": {
-    "metaTitle": "Contact us — Clip Mode",
+    "metaTitle": "Contact us — Laqta",
     "title": "Contact us",
     "lead": "Write to us and your message reaches the agency team. We reply by email.",
     "stageTitle": "We read every message.",
@@ -340,7 +340,7 @@
     "directMissing": "Direct contact details are added before launch."
   },
   "joinBrand": {
-    "metaTitle": "Request a campaign — Clip Mode",
+    "metaTitle": "Request a campaign — Laqta",
     "title": "Request a campaign",
     "lead": "Tell us what you want to reach people, and we come back with a brief and an offer.",
     "stageTitle": "Your campaign starts with a conversation.",
@@ -372,7 +372,7 @@
     "signIn": "Open your dashboard"
   },
   "joinClipper": {
-    "metaTitle": "Join as a clipper — Clip Mode",
+    "metaTitle": "Join as a clipper — Laqta",
     "title": "Join as a clipper",
     "lead": "You join by an application the team reviews. Have your accounts and samples of your work ready.",
     "stageTitle": "One application, reviewed by a person.",
@@ -399,11 +399,11 @@
     "stageLead": "A short, plain text. If a question remains, write to us.",
     "contents": "Contents",
     "terms": {
-      "metaTitle": "Terms — Clip Mode",
+      "metaTitle": "Terms — Laqta",
       "title": "Terms of use",
       "s1": {
         "t": "Who we are and what these terms are",
-        "b": "Clip Mode is a Saudi agency that runs short-clip campaigns between advertisers and a network of clippers. These terms govern use of the site and the dashboards. Each campaign’s commercial terms are written in its offer and prevail over these terms where they differ."
+        "b": "Laqta is a Saudi agency that runs short-clip campaigns between advertisers and a network of clippers. These terms govern use of the site and the dashboards. Each campaign’s commercial terms are written in its offer and prevail over these terms where they differ."
       },
       "s2": {
         "t": "Accounts",
@@ -435,7 +435,7 @@
       }
     },
     "privacy": {
-      "metaTitle": "Privacy — Clip Mode",
+      "metaTitle": "Privacy — Laqta",
       "title": "Privacy policy",
       "s1": {
         "t": "What we collect",

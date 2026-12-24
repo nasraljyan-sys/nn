@@ -1,9 +1,9 @@
-/* Clip Mode design tokens — docs/specs/DESIGN-SYSTEM.md §2.
+/* Design tokens — docs/specs/DESIGN-SYSTEM.md §2, sizes and corners of the approved redesign.
    Components use these tokens only; no colour or radius value is written inside a component. */
 @import 'tailwindcss';
 
 @theme {
-  /* The default Tailwind palette is removed on purpose: only Clip Mode colours exist. */
+  /* The default Tailwind palette is removed on purpose: only these colours exist. */
   --color-*: initial;
 
   --color-blue-600: #1f4bff; /* the stage, the primary button, chart columns */
@@ -34,27 +34,39 @@
   --font-display: 'Zain', 'Noto Sans Arabic', system-ui, sans-serif;
   --font-sans: 'Noto Sans Arabic', system-ui, sans-serif;
 
-  --radius-chip: 10px;
-  --radius-control: 14px;
-  --radius-card: 20px;
-  --radius-stage: 32px;
+  --radius-chip: 6px;
+  --radius-control: 10px;
+  --radius-card: 14px;
+  --radius-stage: 20px;
 
-  --shadow-card: 0 1px 2px rgb(12 20 48 / 0.04), 0 8px 24px rgb(12 20 48 / 0.05);
+  /* Surfaces are drawn with a hairline (`ring-1 ring-line`), not a shadow. Shadows are for
+     what floats above the page: a chosen toggle, a dialog, a message, a clip. */
+  --shadow-card: 0 1px 2px rgb(12 20 48 / 0.05);
+  --shadow-float: 0 2px 6px rgb(12 20 48 / 0.08), 0 18px 48px rgb(12 20 48 / 0.16);
+  --shadow-clip: 0 14px 40px rgb(12 20 48 / 0.28);
 
+  --text-micro: 12px;
+  --text-micro--line-height: 1.45;
   --text-label: 13px;
-  --text-label--line-height: 1.4;
+  --text-label--line-height: 1.5;
   --text-small: 14px;
   --text-small--line-height: 1.6;
-  --text-body: 16px;
-  --text-body--line-height: 1.75;
+  --text-body: 15px;
+  --text-body--line-height: 1.7;
 
-  /* Layout steps (design system §3): one column, two columns, sidebar + content. */
+  /* Layout steps (design system §3): one column, two columns, the dashboards' sidebar, and
+     two columns beside that sidebar. */
+  --breakpoint-sm: 36rem; /* 576px */
   --breakpoint-md: 48rem; /* 768px */
+  --breakpoint-lg: 64rem; /* 1024px */
   --breakpoint-desk: 75rem; /* 1200px */
 
   /* Motion (design system §5). Everything stops under prefers-reduced-motion (below). */
   --animate-rise: rise 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-enter: enter 180ms ease-out both;
+  --animate-fade: fade 220ms ease-out both;
+  --animate-sheet: sheet 280ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
 
   @keyframes rise {
     from {
@@ -74,6 +86,24 @@
       transform: translateY(0);
     }
   }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes sheet {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
 }
 
 @layer base {
@@ -84,6 +114,19 @@
     font-size: 16px;
     line-height: 1.75;
     -webkit-text-size-adjust: 100%;
+    overflow-x: clip;
+  }
+  /* The page behind an open dialog stays still. */
+  html:has(dialog[open]:modal) {
+    overflow: hidden;
+  }
+  button,
+  summary {
+    cursor: pointer;
+  }
+  ::selection {
+    background: var(--color-blue-300);
+    color: var(--color-ink);
   }
 
   :focus-visible {
@@ -103,52 +146,71 @@
   }
 }
 
-/* Numbers and amounts: Latin digits, fixed width, always left-to-right — even inside
-   Arabic text (design system §2.2). `isolate` keeps them from reordering their neighbours. */
 /* Type scale (design system §2.2). Headings and figures use Zain; text uses Noto Sans Arabic. */
 @utility t-display {
   font-family: var(--font-display);
-  font-size: clamp(36px, 6vw, 64px);
-  line-height: 1.12;
+  font-size: clamp(34px, 5.2vw, 64px);
+  line-height: 1.1;
   font-weight: 900;
+  text-wrap: balance;
 }
 @utility t-h1 {
   font-family: var(--font-display);
-  font-size: clamp(28px, 4vw, 44px);
-  line-height: 1.2;
-  font-weight: 800;
+  font-size: clamp(28px, 3.4vw, 44px);
+  line-height: 1.16;
+  font-weight: 900;
+  text-wrap: balance;
 }
+/* The title of a dashboard page, and of a part of a public one. */
 @utility t-h2 {
   font-family: var(--font-display);
-  font-size: clamp(24px, 3vw, 32px);
-  line-height: 1.25;
+  font-size: clamp(24px, 2.2vw, 30px);
+  line-height: 1.22;
   font-weight: 800;
+  text-wrap: balance;
 }
 @utility t-h3 {
   font-family: var(--font-display);
-  font-size: 22px;
+  font-size: 20px;
   line-height: 1.3;
   font-weight: 800;
 }
+/* The title of a card or a list. */
+@utility t-h4 {
+  font-family: var(--font-display);
+  font-size: 17px;
+  line-height: 1.35;
+  font-weight: 800;
+}
 @utility t-stat-xl {
-  font-size: clamp(40px, 7vw, 64px);
+  font-size: clamp(36px, 3.6vw, 48px);
   line-height: 1;
   font-weight: 900;
 }
 @utility t-stat {
-  font-size: 28px;
+  font-size: 24px;
   line-height: 1.1;
   font-weight: 800;
 }
 
-/* The page gutter used by every screen. */
+/* The page gutter used by every public screen. */
 @utility gutter {
   padding-inline: clamp(16px, 4vw, 48px);
 }
 
+/* Numbers and amounts: Latin digits, fixed width, always left-to-right — even inside
+   Arabic text (design system §2.2). `isolate` keeps them from reordering their neighbours. */
 @utility num {
   font-family: var(--font-display);
   font-variant-numeric: tabular-nums;
   direction: ltr;
   unicode-bidi: isolate;
+}
+
+/* A row that scrolls sideways inside its own box, without a bar. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }

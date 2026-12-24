@@ -39,9 +39,9 @@ export default async function FlagsPage(props: PageProps) {
 
   return (
     <PanelShell context={context} panel="admin" current="flags">
-      <PageHeader eyebrow={tp('admin.eyebrow')} title={t('title')} lead={t('lead')} />
+      <PageHeader title={t('title')} lead={t('lead')} />
       <Stage compact titleAs="h2" title={t('stage.open', { count: counts.open, shown: formatCount(counts.open) })}>
-        <p className="text-body max-w-[60ch] text-blue-on">{counts.high > 0 ? t('stage.high', { count: counts.high, shown: formatCount(counts.high) }) : t('stage.lead')}</p>
+        <p className="text-body max-w-[60ch] text-muted">{counts.high > 0 ? t('stage.high', { count: counts.high, shown: formatCount(counts.high) }) : t('stage.lead')}</p>
       </Stage>
       <FilterLinks
         label={t('filter')}

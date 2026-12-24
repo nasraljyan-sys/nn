@@ -24,7 +24,7 @@ export default async function BrandNewCampaignPage(props: PageProps) {
         action={<BackLink href="/brand/campaigns" label={t('back')} />}
       />
       <Stage compact titleAs="h2" title={t('stageTitle')}>
-        <ol className="text-body flex max-w-[65ch] list-decimal flex-col gap-1 ps-5 text-blue-on">
+        <ol className="text-body flex max-w-[65ch] list-decimal flex-col gap-1 ps-5 text-muted">
           <li>{t('steps.draft')}</li>
           <li>{t('steps.content')}</li>
           <li>{t('steps.send')}</li>

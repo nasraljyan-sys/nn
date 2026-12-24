@@ -116,9 +116,9 @@ export default async function ViewsPage(props: PageProps) {
 
   return (
     <PanelShell context={context} panel="admin" current="views">
-      <PageHeader eyebrow={tp('admin.eyebrow')} title={t('title')} lead={t('lead')} />
+      <PageHeader title={t('title')} lead={t('lead')} />
       <Stage compact titleAs="h2" title={t('stage.waiting', { count: waiting, shown: formatCount(waiting) })}>
-        <p className="text-body max-w-[60ch] text-blue-on">{t('stage.due', { count: counts?.due ?? 0, shown: formatCount(counts?.due ?? 0) })}</p>
+        <p className="text-body max-w-[60ch] text-muted">{t('stage.due', { count: counts?.due ?? 0, shown: formatCount(counts?.due ?? 0) })}</p>
       </Stage>
       <section aria-label={t('sync.title')} className="text-small flex min-w-0 flex-col gap-1">
         {connected.length === 0 ? <p className="text-muted">{t('sync.none')}</p> : null}

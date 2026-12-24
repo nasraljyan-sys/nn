@@ -41,9 +41,9 @@ export default async function AdminClientsPage(props: PageProps) {
 
   return (
     <PanelShell context={context} panel="admin" current="clients">
-      <PageHeader eyebrow={tp('admin.eyebrow')} title={t('title')} lead={t('lead')} action={add('primary')} />
+      <PageHeader title={t('title')} lead={t('lead')} action={add('primary')} />
       <Stage compact titleAs="h2" title={t('stageTitle', { count: active })}>
-        {suspended > 0 ? <p className="text-body max-w-[60ch] text-blue-on">{t('stageSuspended', { count: suspended })}</p> : null}
+        {suspended > 0 ? <p className="text-body max-w-[60ch] text-muted">{t('stageSuspended', { count: suspended })}</p> : null}
       </Stage>
       <Card>
         <FilterLinks

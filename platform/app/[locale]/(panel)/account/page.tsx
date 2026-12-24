@@ -27,7 +27,7 @@ export default async function AccountPage(props: PageProps) {
   return (
     <PanelShell context={context} panel="account" current="account">
       <Stage eyebrow={t('eyebrow')} title={context.full_name ?? ''}>
-        <p className="text-body break-all text-blue-on">
+        <p className="text-body break-all text-muted">
           <bdi dir="ltr">{context.email}</bdi>
         </p>
       </Stage>

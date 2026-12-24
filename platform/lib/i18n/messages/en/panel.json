@@ -9,10 +9,10 @@
     "eyebrow": "Admin dashboard",
     "sections": {
       "home": {
-        "nav": "Operations room"
+        "nav": "Work now"
       },
       "requests": {
-        "nav": "Incoming requests"
+        "nav": "Requests"
       },
       "clients": {
         "nav": "Clients"
@@ -24,13 +24,13 @@
         "nav": "Clippers"
       },
       "review": {
-        "nav": "Review queue"
+        "nav": "Clip review"
       },
       "accounts": {
         "nav": "Account checks"
       },
       "views": {
-        "nav": "Views"
+        "nav": "View readings"
       },
       "flags": {
         "nav": "Flags"
@@ -73,7 +73,7 @@
       }
     },
     "home": {
-      "title": "Operations room"
+      "title": "Work now"
     }
   },
   "brand": {
@@ -102,7 +102,7 @@
         "nav": "Notifications"
       },
       "team": {
-        "nav": "Account and team"
+        "nav": "Team"
       }
     },
     "home": {
@@ -138,13 +138,13 @@
         "nav": "Application"
       },
       "campaigns": {
-        "nav": "Open campaigns"
+        "nav": "Campaigns"
       },
       "clips": {
         "nav": "My clips"
       },
       "earnings": {
-        "nav": "Earnings"
+        "nav": "Wallet"
       },
       "withdrawals": {
         "nav": "Withdrawals"
@@ -153,7 +153,7 @@
         "nav": "My accounts"
       },
       "learn": {
-        "nav": "Training centre"
+        "nav": "Learning"
       },
       "support": {
         "nav": "Support"
@@ -175,8 +175,7 @@
       "browseCampaigns": "Browse campaigns"
     }
   },
-  "menuOpen": "Menu",
-  "menuClose": "Close menu",
+  "menuOpen": "More",
   "planned": {
     "chip": "Not built yet"
   },
@@ -184,5 +183,17 @@
     "title": "This page could not be shown",
     "retry": "Try again"
   },
-  "unread": "{count, plural, one {# unread notification} other {# unread notifications}}"
+  "unread": "{count, plural, one {# unread notification} other {# unread notifications}}",
+  "menuTitle": "All sections",
+  "quickNav": "Quick navigation",
+  "groups": {
+    "operations": "Operations",
+    "people": "Campaigns and clients",
+    "money": "Money",
+    "content": "Content and support",
+    "system": "System",
+    "account": "Account"
+  },
+  "waiting": "{count, plural, one {# waiting} other {# waiting}}",
+  "person": "{account}: {name}, {role}"
 }

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { notFound } from 'next/navigation';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { isProduction } from '@/lib/env';
 import { directionOf, routing } from '@/lib/i18n/routing';
 import { EnvBanner } from '@/components/ui/env-banner';
 import { ToastProvider } from '@/components/ui/toast';
@@ -42,10 +43,10 @@ export default async function LocaleLayout({
 
   return (
     <html lang={locale} dir={directionOf(locale)}>
-      <body className="min-h-dvh antialiased">
+      <body className={`min-h-dvh antialiased ${isProduction ? '[--bar:0px]' : '[--bar:28px]'}`}>
         <a
           href="#main"
-          className="text-small sr-only rounded-control bg-surface px-4 py-2 font-semibold focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-50"
+          className="text-small sr-only rounded-control bg-surface px-4 py-2 font-semibold focus:not-sr-only focus:fixed focus:start-4 focus:top-10 focus:z-60 focus:shadow-float"
         >
           {t('skipToContent')}
         </a>

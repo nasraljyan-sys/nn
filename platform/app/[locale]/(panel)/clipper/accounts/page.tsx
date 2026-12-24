@@ -33,10 +33,10 @@ export default async function ClipperAccountsPage(props: PageProps) {
 
   return (
     <PanelShell context={context} panel="clipper" current="accounts">
-      <PageHeader eyebrow={tp('clipper.eyebrow')} title={t('title')} lead={standing === 'approved' ? t('lead') : undefined} />
+      <PageHeader title={t('title')} lead={standing === 'approved' ? t('lead') : undefined} />
       {standing === 'approved' ? (
         <Stage compact titleAs="h2" title={t(`stage.${stage}`, { count: verified, shown: formatCount(verified) })}>
-          <p className="text-body max-w-[60ch] text-blue-on">{t(`stage.${stage}Lead`)}</p>
+          <p className="text-body max-w-[60ch] text-muted">{t(`stage.${stage}Lead`)}</p>
         </Stage>
       ) : (
         <StandingNotice kind={standingKindOf(standing, applicant?.application?.status ?? null)} reason={profile?.suspension_reason} />

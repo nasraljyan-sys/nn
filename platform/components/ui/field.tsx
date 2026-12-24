@@ -1,7 +1,9 @@
 import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react';
+import { Icon } from './icon';
 
+// 16px on phones: below that, iOS zooms the page when a field takes the focus.
 export const inputClass =
-  'text-body min-h-11 w-full rounded-control border border-line bg-surface px-4 py-2 text-ink placeholder:text-muted hover:border-blue-300 aria-invalid:border-no-fg disabled:cursor-not-allowed disabled:bg-line-soft disabled:text-muted';
+  'min-h-11 w-full rounded-control bg-surface px-3.5 py-2 text-[16px] leading-normal text-ink ring-1 ring-line ring-inset placeholder:text-muted hover:ring-muted/45 aria-invalid:ring-no-fg disabled:cursor-not-allowed disabled:bg-line-soft disabled:text-muted md:text-[15px]';
 
 interface Common {
   label: string;
@@ -39,7 +41,7 @@ function Frame({
       </label>
       {children}
       {error ? (
-        <p id={`${id}-error`} className="text-small font-semibold text-no-fg">
+        <p id={`${id}-error`} className="text-label font-semibold text-no-fg">
           {error}
         </p>
       ) : null}
@@ -134,21 +136,24 @@ export function SelectField({
   const id = select.id ?? `field-${name}`;
   return (
     <Frame id={id} label={label} hint={hint} error={error} optionalLabel={optionalLabel} className={className}>
-      <select
-        {...select}
-        id={id}
-        name={name}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy(id, error, hint)}
-        className={inputClass}
-      >
-        {placeholder ? <option value="">{placeholder}</option> : null}
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
+      <span className="relative block">
+        <select
+          {...select}
+          id={id}
+          name={name}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy(id, error, hint)}
+          className={`${inputClass} appearance-none pe-10`}
+        >
+          {placeholder ? <option value="">{placeholder}</option> : null}
+          {options.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+        <Icon name="chevron" className="pointer-events-none absolute inset-y-0 end-3 my-auto size-[18px] text-muted" />
+      </span>
     </Frame>
   );
 }
@@ -202,7 +207,7 @@ export function FileField({
         name={name}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(id, error, hint)}
-        className="text-small min-h-11 w-full cursor-pointer rounded-control border border-dashed border-blue-300 bg-surface p-3 text-muted file:me-3 file:min-h-9 file:cursor-pointer file:rounded-chip file:border-0 file:bg-blue-100 file:px-3 file:font-semibold file:text-blue-700 hover:border-blue-600 aria-invalid:border-no-fg disabled:cursor-not-allowed disabled:bg-line-soft"
+        className="text-small min-h-11 w-full cursor-pointer rounded-control border border-dashed border-blue-300 bg-surface p-2.5 text-muted file:me-3 file:min-h-9 file:cursor-pointer file:rounded-chip file:border-0 file:bg-blue-100 file:px-3 file:font-semibold file:text-blue-700 hover:border-blue-600 aria-invalid:border-no-fg disabled:cursor-not-allowed disabled:bg-line-soft"
       />
     </Frame>
   );
@@ -260,7 +265,7 @@ export function ChoiceGroup({
       <legend className="text-small font-semibold">{legend}</legend>
       <div className="flex flex-wrap gap-x-6">{children}</div>
       {error ? (
-        <p id={`${id}-error`} className="text-small font-semibold text-no-fg">
+        <p id={`${id}-error`} className="text-label font-semibold text-no-fg">
           {error}
         </p>
       ) : null}

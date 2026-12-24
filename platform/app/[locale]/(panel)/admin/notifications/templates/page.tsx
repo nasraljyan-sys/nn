@@ -29,7 +29,7 @@ export default async function NotificationTextsPage(props: PageProps) {
     <PanelShell context={context} panel="admin" current="notifications">
       <PageHeader eyebrow={t('eyebrow')} title={t('title')} lead={t('lead')} action={<BackLink href="/admin/notifications" label={t('back')} />} />
       <Stage compact titleAs="h2" title={t('stage', { count: own, shown: formatCount(own) })}>
-        <p className="text-body max-w-[60ch] text-blue-on">{t('stageLead')}</p>
+        <p className="text-body max-w-[60ch] text-muted">{t('stageLead')}</p>
       </Stage>
       <FilterLinks
         label={t('for')}

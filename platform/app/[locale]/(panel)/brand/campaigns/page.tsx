@@ -44,7 +44,7 @@ export default async function BrandCampaignsPage(props: PageProps) {
     <PanelShell context={context} panel="brand" current="campaigns">
       <PageHeader eyebrow={<LocalText ar={brand.name_ar} en={brand.name_en} locale={locale} />} title={t('title')} lead={t('lead')} action={create} />
       <Stage compact titleAs="h2" title={total === 0 ? t('stage.first') : drafts > 0 ? t('stage.drafts', { count: drafts }) : t('stage.running', { count: running })}>
-        <p className="text-body max-w-[60ch] text-blue-on">{total === 0 ? t('stage.firstLead') : drafts > 0 ? t('stage.runningToo', { count: running }) : t('stage.noDrafts')}</p>
+        <p className="text-body max-w-[60ch] text-muted">{total === 0 ? t('stage.firstLead') : drafts > 0 ? t('stage.runningToo', { count: running }) : t('stage.noDrafts')}</p>
       </Stage>
       {total === 0 ? (
         <EmptyState icon="megaphone" title={t('empty.title')} body={t(canRequest ? 'empty.body' : 'empty.noPermission')} action={create} />

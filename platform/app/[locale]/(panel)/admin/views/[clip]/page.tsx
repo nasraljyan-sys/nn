@@ -62,7 +62,7 @@ export default async function ClipViewsPage(props: PageProps<{ clip: string }>) 
         action={<BackLink href="/admin/views" label={t('clip.back')} />}
       />
       <Stage compact titleAs="h2" title={counted ? t('clip.approved', { count: detail.approved_views, shown: formatCount(detail.approved_views) }) : tr('views.none')}>
-        <p className="text-body max-w-[60ch] text-blue-on">
+        <p className="text-body max-w-[60ch] text-muted">
           {counted ? t('clip.approvedFrom', { source: tr(`source.${counted.source}`), when: formatDateTime(counted.captured_at, locale) }) : t('clip.noneBody')}
         </p>
       </Stage>

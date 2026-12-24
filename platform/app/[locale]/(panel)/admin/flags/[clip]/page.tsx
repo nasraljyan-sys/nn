@@ -58,15 +58,15 @@ export default async function ClipFlagsPage(props: PageProps<{ clip: string }>) 
         action={<BackLink href="/admin/flags" label={t('clip.back')} />}
       />
       <Stage compact titleAs="h2" title={t(`clip.state.${state}`)}>
-        <p className="text-body max-w-[60ch] text-blue-on">{t(`clip.stateBody.${state}`)}</p>
+        <p className="text-body max-w-[60ch] text-muted">{t(`clip.stateBody.${state}`)}</p>
         {offers.suspend ? (
           <div>
-            <ReasonDialog {...dialog} triggerVariant="on-stage" trigger={t('freeze.suspend')} title={t('freeze.suspendTitle')} body={t('freeze.suspendBody')} reasonHint={t('freeze.hint')} confirm={t('freeze.suspend')} action={suspendClipAction} />
+            <ReasonDialog {...dialog} trigger={t('freeze.suspend')} title={t('freeze.suspendTitle')} body={t('freeze.suspendBody')} reasonHint={t('freeze.hint')} confirm={t('freeze.suspend')} action={suspendClipAction} />
           </div>
         ) : null}
         {offers.reinstate ? (
           <div>
-            <ReasonDialog {...dialog} triggerVariant="on-stage" trigger={t('freeze.reinstate')} title={t('freeze.reinstateTitle')} body={t('freeze.reinstateBody')} reasonHint={t('freeze.hint')} confirm={t('freeze.reinstate')} action={reinstateClipAction} />
+            <ReasonDialog {...dialog} trigger={t('freeze.reinstate')} title={t('freeze.reinstateTitle')} body={t('freeze.reinstateBody')} reasonHint={t('freeze.hint')} confirm={t('freeze.reinstate')} action={reinstateClipAction} />
           </div>
         ) : null}
       </Stage>

@@ -27,7 +27,7 @@ export default async function SubmitClipPage(props: PageProps) {
   const standing = context.clipper?.status ?? 'applied';
   const t = await getTranslations('clipperClips.submit');
   const tp = await getTranslations('panel');
-  const header = <PageHeader eyebrow={tp('clipper.eyebrow')} title={t('title')} lead={standing === 'approved' ? t('lead') : undefined} action={<BackLink href="/clipper/clips" label={t('back')} />} />;
+  const header = <PageHeader title={t('title')} lead={standing === 'approved' ? t('lead') : undefined} action={<BackLink href="/clipper/clips" label={t('back')} />} />;
   if (standing !== 'approved') {
     const [applicant, profile] = await Promise.all([standing === 'applied' ? myClipperApplication(context.user_id) : null, standing === 'suspended' ? myClipperProfile() : null]);
     return (
@@ -48,7 +48,7 @@ export default async function SubmitClipPage(props: PageProps) {
     <PanelShell context={context} panel="clipper" current="clips">
       {header}
       <Stage compact titleAs="h2" title={t('stage.open', { count: open.length, shown: formatCount(open.length) })}>
-        <p className="text-body max-w-[60ch] text-blue-on">{t(open.length > 0 ? 'stage.lead' : 'stage.none')}</p>
+        <p className="text-body max-w-[60ch] text-muted">{t(open.length > 0 ? 'stage.lead' : 'stage.none')}</p>
       </Stage>
       {missing ? (
         <EmptyState

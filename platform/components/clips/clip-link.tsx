@@ -16,14 +16,14 @@ export async function ClipLink({ url, platform }: { url: string; platform: Platf
   const tl = await getTranslations('clipParts.link');
   const tp = await getTranslations('platforms');
   const address = (
-    <span className="text-label font-normal text-muted [overflow-wrap:anywhere]">
+    <span className="text-micro font-normal text-muted [overflow-wrap:anywhere]">
       <bdi dir="ltr">{url}</bdi>
     </span>
   );
   if (!httpUrl.safeParse(url).success) return address;
   return (
     <a href={url} {...outside} className="group inline-flex min-h-11 max-w-full min-w-0 items-start gap-2 self-start py-1.5 text-blue-700">
-      <Icon name="external" className="mt-0.5 size-5 shrink-0" />
+      <Icon name="external" className="mt-1 size-4 shrink-0" />
       <span className="flex min-w-0 flex-col">
         <span className="text-small font-semibold underline-offset-4 group-hover:underline">{t('openOn', { platform: tp(platform) })}</span>
         {address}

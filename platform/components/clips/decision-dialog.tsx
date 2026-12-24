@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import type { FormState } from '@/lib/errors';
 import { Alert } from '@/components/ui/alert';
 import { buttonClass, type ButtonVariant } from '@/components/ui/button';
+import { dialogActionsClass, dialogBodyClass, dialogClass } from '@/components/ui/dialog';
 import { SelectField, TextAreaField } from '@/components/ui/field';
 import { SubmitButton } from '@/components/ui/submit-button';
 import { useAnswer, useFirstError } from '@/components/campaigns/use-answer';
@@ -86,9 +87,9 @@ export function DecisionDialog({
         onClose={() => {
           if (!sending) setPutAway(state);
         }}
-        className="m-auto w-[min(92vw,480px)] rounded-card bg-surface p-0 text-start text-ink shadow-card backdrop:bg-scrim open:animate-enter"
+        className={dialogClass}
       >
-        <form ref={form} action={formAction} noValidate className="flex flex-col gap-4 p-6">
+        <form ref={form} action={formAction} noValidate className={dialogBodyClass}>
           <h2 id={`${id}-title`} className="t-h3">
             {title}
           </h2>
@@ -122,7 +123,7 @@ export function DecisionDialog({
             defaultValue={kept('review_note')}
             error={fieldError('review_note')}
           />
-          <div className="flex flex-wrap justify-end gap-2 pt-2">
+          <div className={dialogActionsClass}>
             <button type="button" aria-disabled={sending} className={buttonClass('secondary')} onClick={() => (sending ? undefined : dialog.current?.close())}>
               {cancel}
             </button>

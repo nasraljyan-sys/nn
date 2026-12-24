@@ -17,7 +17,7 @@ export default async function ClipperSupportPage(props: PageProps) {
   const tickets = await myTickets(null);
   return (
     <PanelShell context={context} panel="clipper" current="support">
-      <PageHeader eyebrow={tp('clipper.eyebrow')} title={t('title')} lead={t('lead')} />
+      <PageHeader title={t('title')} lead={t('lead')} />
       <MyTickets tickets={tickets} orgId={null} base="/clipper/support" locale={locale} />
     </PanelShell>
   );

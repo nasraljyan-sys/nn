@@ -43,9 +43,9 @@ export default async function AdminWithdrawalsPage(props: PageProps) {
 
   return (
     <PanelShell context={context} panel="admin" current="withdrawals">
-      <PageHeader eyebrow={tp('admin.eyebrow')} title={t('title')} lead={t('lead')} />
+      <PageHeader title={t('title')} lead={t('lead')} />
       <Stage compact titleAs="h2" title={t('stage', { count: counts.open, shown: formatCount(counts.open) })}>
-        <p className="text-body max-w-[65ch] text-blue-on">{t('stageLead')}</p>
+        <p className="text-body max-w-[65ch] text-muted">{t('stageLead')}</p>
       </Stage>
       <ReauthNote next={`/admin/withdrawals${shown ? `?show=${shown}` : ''}`} />
       <FilterLinks label={t('filter')} pathname="/admin/withdrawals" param="show" current={shown} options={withdrawalShows.map((value) => ({ value: value === 'open' ? undefined : value, label: label(value) }))} />

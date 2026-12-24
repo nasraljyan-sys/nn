@@ -49,9 +49,9 @@ export default async function ReviewQueuePage(props: PageProps) {
 
   return (
     <PanelShell context={context} panel="admin" current="review">
-      <PageHeader eyebrow={tp('admin.eyebrow')} title={t('title')} lead={t('lead')} />
+      <PageHeader title={t('title')} lead={t('lead')} />
       <Stage compact titleAs="h2" title={t('stage.waiting', { count: waiting, shown: formatCount(waiting) })}>
-        <p className="text-body max-w-[60ch] text-blue-on">{oldest ? t.rich('stage.oldest', { since: () => <WaitedSince since={oldest.waiting_since} locale={locale} /> }) : t(waiting > 0 ? 'stage.lead' : 'stage.none')}</p>
+        <p className="text-body max-w-[60ch] text-muted">{oldest ? t.rich('stage.oldest', { since: () => <WaitedSince since={oldest.waiting_since} locale={locale} /> }) : t(waiting > 0 ? 'stage.lead' : 'stage.none')}</p>
       </Stage>
       <div className="flex min-w-0 flex-col gap-4">
         <FilterLinks

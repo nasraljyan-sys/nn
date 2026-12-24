@@ -42,10 +42,10 @@ export default async function RewardsPage(props: PageProps) {
 
   return (
     <PanelShell context={context} panel="admin" current="rewards">
-      <PageHeader eyebrow={tp('admin.eyebrow')} title={t('title')} lead={t('lead')} />
+      <PageHeader title={t('title')} lead={t('lead')} />
       <Stage compact titleAs="h2" title={t('stage.held')}>
         <Amount halalas={totals?.held ?? 0} size="stage" simulated={totals?.is_simulated ?? true} locale={locale} />
-        <p className="text-body max-w-[60ch] text-blue-on">{t('stage.lead')}</p>
+        <p className="text-body max-w-[60ch] text-muted">{t('stage.lead')}</p>
       </Stage>
       <div className="grid min-w-0 gap-4 sm:grid-cols-2 desk:grid-cols-4">
         {cards.map((name) => (

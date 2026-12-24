@@ -4,6 +4,7 @@ import { dataOf, known } from '@/lib/campaigns/read';
 import { reasonCodeOf } from '@/lib/clips/narrow';
 import type { ReasonCode } from '@/lib/clips/types';
 import { createClient } from '@/lib/supabase/server';
+import { queues } from './vocabulary';
 import { auditEntryOf, clipperFileOf, operationsOf, settingOf, type AuditEntry, type ClipperFile, type Operations, type Setting } from './narrow';
 
 /**
@@ -11,9 +12,26 @@ import { auditEntryOf, clipperFileOf, operationsOf, settingOf, type AuditEntry, 
  * the readers of 0024, which answer nothing to somebody they are not for.
  */
 
-export async function operations(): Promise<Operations | null> {
+export const operations = cache(async (): Promise<Operations | null> => {
   const supabase = await createClient();
   return operationsOf(dataOf('operations', await supabase.rpc('operations_overview')));
+});
+
+/**
+ * How many wait in each section of the agency's menu, by the section's key. Every agency page
+ * shows it, so a failure is a missing figure, not a failed page.
+ */
+export async function waitingBySection(): Promise<Record<string, number>> {
+  const counts: Record<string, number> = {};
+  try {
+    for (const { queue, count } of (await operations())?.queues ?? []) {
+      const section = queues[queue].href.replace(/^\/admin\/|\?.*$/g, '');
+      counts[section] = (counts[section] ?? 0) + count;
+    }
+  } catch (error) {
+    console.error('waiting work not counted', error instanceof Error ? error.message : error);
+  }
+  return counts;
 }
 
 /** One clipper's file, for those who look after clippers. Null for everybody else. */

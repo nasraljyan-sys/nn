@@ -62,7 +62,7 @@ export function ClipColumns({
         {columns.map((column, index) => (
           <div key={index} className="flex h-full max-w-[72px] min-w-0 flex-1 flex-col items-center justify-end gap-1">
             <span className={`num text-label leading-none font-bold ${onStage ? 'text-surface' : 'text-ink'}`}>{column.display}</span>
-            <svg width="100%" height={height(column.value)} className={`block origin-bottom animate-rise rounded-t-[6px] ${fill(column)}`} />
+            <svg width="100%" height={height(column.value)} className={`block origin-bottom animate-rise rounded-t-[4px] ${fill(column)}`} />
             {showLabels ? <span className={`num text-label leading-none ${onStage ? 'text-blue-on' : 'text-muted'}`}>{column.label}</span> : null}
           </div>
         ))}

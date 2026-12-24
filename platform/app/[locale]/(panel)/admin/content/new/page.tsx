@@ -19,7 +19,7 @@ export default async function NewArticlePage(props: PageProps) {
     <PanelShell context={context} panel="admin" current="content">
       <PageHeader eyebrow={t('title')} title={t('newTitle')} action={<BackLink href="/admin/content" label={t('back')} />} />
       <Stage compact titleAs="h2" title={t('newStage')}>
-        <p className="text-body max-w-[60ch] text-blue-on">{t('newStageLead')}</p>
+        <p className="text-body max-w-[60ch] text-muted">{t('newStageLead')}</p>
       </Stage>
       <Card>
         <ArticleForm nextSort={Math.min(9999, last + 10)} />

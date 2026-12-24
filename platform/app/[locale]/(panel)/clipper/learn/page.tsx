@@ -23,9 +23,9 @@ export default async function LearnPage(props: PageProps) {
   const articles = await articlesFor('clipper');
   return (
     <PanelShell context={context} panel="clipper" current="learn">
-      <PageHeader eyebrow={tp('clipper.eyebrow')} title={t('title')} lead={t('lead')} />
+      <PageHeader title={t('title')} lead={t('lead')} />
       <Stage compact titleAs="h2" title={t('stage', { count: articles.length, shown: formatCount(articles.length) })}>
-        <p className="text-body max-w-[60ch] text-blue-on">{t('stageLead')}</p>
+        <p className="text-body max-w-[60ch] text-muted">{t('stageLead')}</p>
       </Stage>
       {articles.length > 0 ? (
         <Card>

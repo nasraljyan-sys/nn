@@ -4,7 +4,8 @@ import { addressOf } from './address';
 /**
  * The filters of a list, as links in the address: a filtered list can be reloaded, linked to
  * and gone back from. Choosing one starts again at the first page, so `page` is dropped even
- * when it is among the values to `keep`. On phones the row scrolls inside its own box; browsers that can, start it at the chosen filter.
+ * when it is among the values to `keep`. The name of the group is read out, not shown: the
+ * first choice says what is filtered ("All platforms"). On phones the row scrolls inside its own box; browsers that can, start it at the chosen filter.
  */
 export function FilterLinks({
   label,
@@ -23,12 +24,12 @@ export function FilterLinks({
 }) {
   const labelId = `filter-${param}`;
   return (
-    <nav aria-labelledby={labelId} className="flex min-w-0 flex-col gap-1.5">
-      <span id={labelId} className="text-label font-semibold text-muted">
+    <nav aria-labelledby={labelId} className="min-w-0">
+      <span id={labelId} className="sr-only">
         {label}
       </span>
       {/* The padding leaves room for the focus ring, which the scrolling box would cut. */}
-      <ul className="-mx-1.5 flex gap-2 overflow-x-auto p-1.5">
+      <ul className="-mx-1.5 flex no-scrollbar gap-2 overflow-x-auto p-1.5">
         {options.map((option) => {
           const chosen = option.value === current;
           return (
@@ -36,7 +37,7 @@ export function FilterLinks({
               <Link
                 href={addressOf(pathname, { ...keep, page: undefined, [param]: option.value })}
                 aria-current={chosen ? 'true' : undefined}
-                className={`text-small inline-flex min-h-11 items-center rounded-control border px-4 font-semibold whitespace-nowrap ${chosen ? 'border-blue-600 bg-blue-100 text-blue-700' : 'border-line bg-surface text-ink hover:border-blue-300'}`}
+                className={`text-small inline-flex min-h-11 items-center rounded-control px-3.5 font-semibold whitespace-nowrap transition-colors duration-150 ${chosen ? 'bg-ink text-surface' : 'bg-surface text-muted ring-1 ring-line ring-inset hover:text-ink'}`}
               >
                 {option.label}
               </Link>

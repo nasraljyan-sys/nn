@@ -52,7 +52,7 @@ export default async function ClipperCampaignPage(props: PageProps<{ id: string 
 
   const frame = (children: ReactNode) => (
     <PanelShell context={context} panel="clipper" current="campaigns">
-      <PageHeader eyebrow={tp('clipper.eyebrow')} title={t('title')} action={<BackLink href="/clipper/campaigns" label={t('back')} />} />
+      <PageHeader title={t('title')} action={<BackLink href="/clipper/campaigns" label={t('back')} />} />
       {children}
     </PanelShell>
   );
@@ -65,9 +65,9 @@ export default async function ClipperCampaignPage(props: PageProps<{ id: string 
   if (found.kind === 'gone') {
     return frame(
       <Stage compact titleAs="h2" title={t('gone.title')}>
-        <p className="text-body max-w-[60ch] text-blue-on">{t('gone.body')}</p>
+        <p className="text-body max-w-[60ch] text-muted">{t('gone.body')}</p>
         <div>
-          <Link href="/clipper/campaigns" className={buttonClass('on-stage')}>
+          <Link href="/clipper/campaigns" className={buttonClass()}>
             {t('gone.action')}
           </Link>
         </div>
@@ -111,7 +111,7 @@ export default async function ClipperCampaignPage(props: PageProps<{ id: string 
         <dl className="flex flex-wrap gap-x-12 gap-y-4">
           {rewardsOf(campaign).map((reward) => (
             <div key={reward.kind} className="flex flex-col gap-1">
-              <dt className="text-small font-semibold text-blue-on">{tt(reward.kind)}</dt>
+              <dt className="text-small font-semibold text-muted">{tt(reward.kind)}</dt>
               <dd>
                 <Amount halalas={reward.halalas} locale={locale} size="stage" />
               </dd>
@@ -121,7 +121,7 @@ export default async function ClipperCampaignPage(props: PageProps<{ id: string 
         {showsBudget(campaign) ? (
           <div className="max-w-md">
             <PercentBar
-              tone="on-stage"
+             
               label={tc('budget')}
               percent={campaign.budget_remaining_pct}
               valueText={formatPercent(campaign.budget_remaining_pct ?? 0, locale)}
@@ -131,7 +131,7 @@ export default async function ClipperCampaignPage(props: PageProps<{ id: string 
         ) : null}
         {joinOffer ? (
           <div className="pt-1">
-            <a href="#join" className={buttonClass('on-stage')}>
+            <a href="#join" className={buttonClass()}>
               {t(joinOffer === 'join' ? 'toJoin' : 'toAccept')}
             </a>
           </div>

@@ -99,7 +99,7 @@ export default async function BrandCampaignPage(props: PageProps<{ id: string }>
         next={next}
         action={
           shows('send') ? (
-            <a href="#send" className={buttonClass('on-stage')}>
+            <a href="#send" className={buttonClass()}>
               {t('stage.toSend')}
             </a>
           ) : null

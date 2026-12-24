@@ -33,9 +33,9 @@ export default async function AdminContentPage(props: PageProps) {
   );
   return (
     <PanelShell context={context} panel="admin" current="content">
-      <PageHeader eyebrow={tp('admin.eyebrow')} title={t('title')} lead={t('lead')} action={articles.length > 0 ? add : undefined} />
+      <PageHeader title={t('title')} lead={t('lead')} action={articles.length > 0 ? add : undefined} />
       <Stage compact titleAs="h2" title={t('stage', { count: published, shown: formatCount(published) })}>
-        <p className="text-body max-w-[60ch] text-blue-on">{t('stageLead')}</p>
+        <p className="text-body max-w-[60ch] text-muted">{t('stageLead')}</p>
       </Stage>
       {articles.length === 0 ? <EmptyState icon="book" title={t('emptyTitle')} body={t('emptyBody')} action={add} /> : null}
       {audiences.map((audience) => {

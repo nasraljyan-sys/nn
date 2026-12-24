@@ -54,13 +54,13 @@ export default async function ClipperCampaignsPage(props: PageProps) {
 
   return (
     <PanelShell context={context} panel="clipper" current="campaigns">
-      <PageHeader eyebrow={tp('clipper.eyebrow')} title={t('title')} lead={standing === 'approved' ? t('lead') : undefined} />
+      <PageHeader title={t('title')} lead={standing === 'approved' ? t('lead') : undefined} />
       {standing === 'approved' ? (
         <Stage compact titleAs="h2" title={t('stageTitle', { count: open })}>
-          <p className="text-body max-w-[60ch] text-blue-on">{t(open > 0 ? 'stageLead' : 'stageNone')}</p>
+          <p className="text-body max-w-[60ch] text-muted">{t(open > 0 ? 'stageLead' : 'stageNone')}</p>
           {changed > 0 ? <p className="text-body max-w-[60ch] font-semibold">{t('stageChanged', { count: changed })}</p> : null}
-          {platform ? <p className="text-small text-blue-on">{t('stagePlatform', { platform: tn(platform) })}</p> : null}
-          {paged ? <p className="text-small text-blue-on">{t('stagePaged')}</p> : null}
+          {platform ? <p className="text-small text-muted">{t('stagePlatform', { platform: tn(platform) })}</p> : null}
+          {paged ? <p className="text-small text-muted">{t('stagePaged')}</p> : null}
         </Stage>
       ) : (
         <StandingNotice kind={standingKindOf(standing, applicant?.application?.status ?? null)} reason={profile?.suspension_reason} kept={rows.length > 0} />

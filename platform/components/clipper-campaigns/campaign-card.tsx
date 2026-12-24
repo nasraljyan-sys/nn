@@ -26,7 +26,7 @@ export async function CampaignCard({ campaign, standing, now, locale }: { campai
   const day = (chunks: ReactNode) => <span className="whitespace-nowrap">{chunks}</span>;
   return (
     // The whole card is the title's link: the link is stretched over it, so it is read out as the title alone.
-    <li className="relative flex min-w-0 flex-col gap-4 rounded-card bg-surface p-[clamp(16px,3vw,24px)] shadow-card">
+    <li className="relative flex min-w-0 flex-col gap-4 rounded-card bg-surface p-4 ring-1 ring-line md:p-5">
       <div className="flex min-w-0 flex-col gap-1">
         <p className="text-small font-semibold text-muted [overflow-wrap:anywhere]">
           <LocalText ar={campaign.brand_name_ar} en={campaign.brand_name_en} locale={locale} />

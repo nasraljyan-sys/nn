@@ -39,7 +39,7 @@ export default async function ArticlePage(props: PageProps<{ id: string }>) {
       />
       {item.published ? null : <DoneAlert done={query('done')} messages={{ created: t('created') }} />}
       <Stage compact titleAs="h2" title={t(`state.${state}`)}>
-        <p className="text-body max-w-[60ch] text-blue-on">{t(`state.${state}Lead`)}</p>
+        <p className="text-body max-w-[60ch] text-muted">{t(`state.${state}Lead`)}</p>
       </Stage>
       <Card title={t('visibility')}>
         <CommandButton

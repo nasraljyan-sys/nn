@@ -38,9 +38,9 @@ export default async function DeletionsPage(props: PageProps) {
 
   return (
     <PanelShell context={context} panel="admin" current="deletions">
-      <PageHeader eyebrow={tp('admin.eyebrow')} title={t('title')} lead={t('lead')} />
+      <PageHeader title={t('title')} lead={t('lead')} />
       <Stage compact titleAs="h2" title={t('stage', { count: waiting.length })}>
-        <p className="text-body max-w-[60ch] text-blue-on">{t('stageLead')}</p>
+        <p className="text-body max-w-[60ch] text-muted">{t('stageLead')}</p>
       </Stage>
       <p className="text-small text-muted">
         {t('reauth')}{' '}

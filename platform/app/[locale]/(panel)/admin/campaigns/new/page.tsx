@@ -25,9 +25,9 @@ export default async function AdminNewCampaignPage(props: PageProps) {
 
   return (
     <PanelShell context={context} panel="admin" current="campaigns">
-      <PageHeader eyebrow={tp('admin.eyebrow')} title={t('title')} action={<BackLink href="/admin/campaigns" label={t('back')} />} />
+      <PageHeader title={t('title')} action={<BackLink href="/admin/campaigns" label={t('back')} />} />
       <Stage compact titleAs="h2" title={t('stageTitle')}>
-        <p className="text-body max-w-[65ch] text-blue-on">{t('stageLead')}</p>
+        <p className="text-body max-w-[65ch] text-muted">{t('stageLead')}</p>
       </Stage>
       {clients.length > 0 ? (
         <Card title={t('cardTitle')}>

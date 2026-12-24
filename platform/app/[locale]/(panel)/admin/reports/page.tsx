@@ -39,9 +39,9 @@ export default async function AdminReportsPage(props: PageProps) {
   const tp = await getTranslations('panel');
   return (
     <PanelShell context={context} panel="admin" current="reports">
-      <PageHeader eyebrow={tp('admin.eyebrow')} title={t('title')} lead={t('adminLead')} />
+      <PageHeader title={t('title')} lead={t('adminLead')} />
       <Stage compact titleAs="h2" title={t('stage', { count: reports.length, shown: formatCount(reports.length) })}>
-        <p className="text-body max-w-[65ch] text-blue-on">{t('stageLead')}</p>
+        <p className="text-body max-w-[65ch] text-muted">{t('stageLead')}</p>
       </Stage>
       {summary ? (
         <Card title={t('summary.title')} lead={t('summary.lead', { from: formatDate(from, locale), to: formatDate(to, locale) })}>

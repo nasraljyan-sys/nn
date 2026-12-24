@@ -71,7 +71,7 @@ export default async function ClipperFilePage(props: PageProps<{ id: string }>) 
         <p>
           <Amount halalas={money.available} simulated={money.is_simulated} size="stage" locale={locale} />
         </p>
-        <p className="text-body flex flex-wrap gap-x-6 gap-y-1 text-blue-on">
+        <p className="text-body flex flex-wrap gap-x-6 gap-y-1 text-muted">
           <span>
             {t('stage.pending')} <Amount halalas={money.pending} locale={locale} />
           </span>

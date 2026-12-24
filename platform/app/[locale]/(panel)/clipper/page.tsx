@@ -38,14 +38,14 @@ export default async function ClipperHomePage(props: PageProps) {
     const rejected = application?.status === 'rejected';
     return (
       <PanelShell context={context} panel="clipper" current="">
-        <PageHeader eyebrow={t('clipper.eyebrow')} title={t('clipper.home.title')} />
+        <PageHeader title={t('clipper.home.title')} />
         <Stage titleAs="h2" title={t('greeting', { name: context.full_name ?? '' })}>
           <div>
             <StatusChip tone={rejected ? 'no' : 'wait'}>{rejected ? t('clipper.home.rejectedTitle') : sent ? t('clipper.status.applied') : t('clipper.sections.application.nav')}</StatusChip>
           </div>
-          <p className="text-body max-w-[60ch] text-blue-on">{rejected ? t('clipper.home.rejectedBody') : sent ? t('clipper.statusLead.applied') : t('clipper.home.needApplication')}</p>
+          <p className="text-body max-w-[60ch] text-muted">{rejected ? t('clipper.home.rejectedBody') : sent ? t('clipper.statusLead.applied') : t('clipper.home.needApplication')}</p>
           <div>
-            <Link href="/clipper/application" className={buttonClass('on-stage')}>
+            <Link href="/clipper/application" className={buttonClass()}>
               {rejected ? t('clipper.home.viewApplication') : sent ? t('clipper.home.editApplication') : t('clipper.home.completeApplication')}
             </Link>
           </div>
@@ -74,7 +74,7 @@ export default async function ClipperHomePage(props: PageProps) {
   return (
     <PanelShell context={context} panel="clipper" current="">
       <PageHeader
-        eyebrow={t('clipper.eyebrow')}
+       
         title={t('greeting', { name: context.full_name ?? '' })}
         lead={approved ? th('lead', { count: fixes, shown: formatCount(fixes) }) : t(`clipper.statusLead.${status}`)}
         chip={approved ? undefined : <StatusChip tone="no">{t(`clipper.status.${status}`)}</StatusChip>}
@@ -86,23 +86,23 @@ export default async function ClipperHomePage(props: PageProps) {
           ) : undefined
         }
       />
-      <Stage aside={overview.recent.some((clip) => clip.figure !== null) ? <ViewsChart title={th('chart')} tone="on-stage" clips={overview.recent.map((clip) => ({ ...clip, name: locale === 'en' && clip.campaign_title_en ? clip.campaign_title_en : clip.campaign_title_ar }))} locale={locale} /> : undefined}>
-        <h2 className="text-small font-semibold text-blue-on">{th('available')}</h2>
+      <Stage aside={overview.recent.some((clip) => clip.figure !== null) ? <ViewsChart title={th('chart')} clips={overview.recent.map((clip) => ({ ...clip, name: locale === 'en' && clip.campaign_title_en ? clip.campaign_title_en : clip.campaign_title_ar }))} locale={locale} /> : undefined}>
+        <h2 className="text-small font-semibold text-muted">{th('available')}</h2>
         <p>
           <Amount halalas={overview.available} simulated={simulated} size="stage" locale={locale} />
         </p>
         <div className="flex flex-wrap gap-2">
-          <Link href="/clipper/withdrawals" className={buttonClass('on-stage')}>
+          <Link href="/clipper/withdrawals" className={buttonClass()}>
             {th('withdraw')}
           </Link>
           <Link href="/clipper/earnings" className="text-body inline-flex min-h-11 items-center px-2 font-semibold underline underline-offset-4">
             {th('toEarnings')}
           </Link>
         </div>
-        <dl className="text-small flex flex-wrap gap-x-8 gap-y-2 border-t border-blue-300 pt-4">
+        <dl className="text-small flex flex-wrap gap-x-8 gap-y-2 border-t border-line-soft pt-4">
           {(['pending', 'reserved', 'paid_month'] as const).map((name) => (
             <div key={name} className="flex flex-wrap items-baseline gap-x-2">
-              <dt className="text-blue-on">{th(name)}</dt>
+              <dt className="text-muted">{th(name)}</dt>
               <dd>
                 <Amount halalas={overview[name]} locale={locale} />
               </dd>

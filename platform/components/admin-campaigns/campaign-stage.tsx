@@ -14,7 +14,7 @@ export async function CampaignStage({ campaign, next, locale }: { campaign: Camp
   // `status_reason` belongs to the last change of state only: on a draft it is the note it was returned with.
   const reasonLabel = reason?.trim() ? (status === 'draft' ? 'returned' : status === 'paused' || status === 'cancelled' ? status : null) : null;
   return (
-    <Stage compact titleAs="h2" eyebrow={t('stage.eyebrow')} title={tc(`status.${status}`)}>
+    <Stage tone="ink" titleAs="h2" eyebrow={t('stage.eyebrow')} title={tc(`status.${status}`)}>
       {completion !== null && (status === 'completed' || status === 'settled') ? <p className="text-body font-semibold">{tc(`completion.${completion}`)}</p> : null}
       {campaign.starts_at !== null && campaign.ends_at !== null ? (
         <p className="text-body font-semibold">

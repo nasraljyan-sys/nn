@@ -38,9 +38,9 @@ export default async function AdminClippersPage(props: PageProps) {
 
   return (
     <PanelShell context={context} panel="admin" current="clippers">
-      <PageHeader eyebrow={tp('admin.eyebrow')} title={t('stage.title')} lead={t('stage.lead')} />
+      <PageHeader title={t('stage.title')} lead={t('stage.lead')} />
       <Stage compact titleAs="h2" title={cut ? t('stage.many', { count: MOST_APPLICATIONS }) : t('stage.waiting', { count: applications.length })}>
-        <p className="text-body max-w-[60ch] text-blue-on">{t(applications.length > 0 ? 'stage.next' : 'stage.none')}</p>
+        <p className="text-body max-w-[60ch] text-muted">{t(applications.length > 0 ? 'stage.next' : 'stage.none')}</p>
       </Stage>
       <section id="applications" className="scroll-mt-24">
         <Card title={t('applications.title')} lead={applications.length > 0 ? t('applications.lead') : undefined}>

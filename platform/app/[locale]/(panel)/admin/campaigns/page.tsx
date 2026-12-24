@@ -44,9 +44,9 @@ export default async function AdminCampaignsPage(props: PageProps) {
 
   return (
     <PanelShell context={context} panel="admin" current="campaigns">
-      <PageHeader eyebrow={tp('admin.eyebrow')} title={t('title')} lead={t('lead')} action={create} />
+      <PageHeader title={t('title')} lead={t('lead')} action={create} />
       <Stage compact titleAs="h2" title={t('stageTitle', { count: inReview })}>
-        <p className="text-body max-w-[60ch] text-blue-on">{t('stageApproved', { count: approved })}</p>
+        <p className="text-body max-w-[60ch] text-muted">{t('stageApproved', { count: approved })}</p>
       </Stage>
       <Card>
         <FilterLinks

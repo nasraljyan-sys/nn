@@ -22,7 +22,7 @@ export async function AccountCard({ account, standing, locale }: { account: MyAc
   const { state, verification_code: code } = account;
   const name = { handle: account.handle, platform: tn(account.platform) };
   return (
-    <li className="flex min-w-0 flex-col gap-4 rounded-card bg-surface p-[clamp(16px,3vw,24px)] shadow-card">
+    <li className="flex min-w-0 flex-col gap-4 rounded-card bg-surface p-4 ring-1 ring-line md:p-5">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex min-w-0 flex-col gap-1">
           <span className="text-label font-semibold text-muted">{name.platform}</span>

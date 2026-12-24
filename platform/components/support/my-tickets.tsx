@@ -20,7 +20,7 @@ export async function MyTickets({ tickets, orgId, base, locale }: { tickets: MyT
   return (
     <>
       <Stage compact titleAs="h2" title={t(`stage.${stage}`, { count, shown: formatCount(count) })}>
-        <p className="text-body max-w-[60ch] text-blue-on">{t(`stage.${stage}Lead`)}</p>
+        <p className="text-body max-w-[60ch] text-muted">{t(`stage.${stage}Lead`)}</p>
       </Stage>
       {tickets.length > 0 ? (
         <Card title={t('list')}>

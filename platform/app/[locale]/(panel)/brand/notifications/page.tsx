@@ -16,7 +16,6 @@ export default async function BrandNotificationsPage(props: PageProps) {
   return (
     <PanelShell context={context} panel="brand" current="notifications">
       <PageHeader
-        eyebrow={tp('brand.eyebrow')}
         title={t('title')}
         lead={t('lead.brand')}
       />

@@ -65,9 +65,9 @@ export default async function LedgerPage(props: PageProps) {
 
   return (
     <PanelShell context={context} panel="admin" current="ledger">
-      <PageHeader eyebrow={tp('admin.eyebrow')} title={t('title')} lead={t('lead')} chip={simulated ? <SimulatedChip /> : undefined} />
+      <PageHeader title={t('title')} lead={t('lead')} chip={simulated ? <SimulatedChip /> : undefined} />
       <Stage compact titleAs="h2" title={t(run === null ? 'check.never' : run.ok ? 'check.ok' : 'check.wrong', { count: run?.problems.length ?? 0, shown: formatCount(run?.problems.length ?? 0) })}>
-        <p className="text-body max-w-[65ch] text-blue-on">{run === null ? t('check.what') : t('check.at', { when: formatDateTime(run.at, locale) })}</p>
+        <p className="text-body max-w-[65ch] text-muted">{run === null ? t('check.what') : t('check.at', { when: formatDateTime(run.at, locale) })}</p>
       </Stage>
       <Card title={t('check.title')} lead={t('check.what')}>
         {run && run.problems.length > 0 ? (

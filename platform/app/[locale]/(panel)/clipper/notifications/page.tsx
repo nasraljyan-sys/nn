@@ -16,7 +16,7 @@ export default async function ClipperNotificationsPage(props: PageProps) {
   return (
     <PanelShell context={context} panel="clipper" current="notifications">
       <PageHeader
-        eyebrow={tp('clipper.eyebrow')}
+       
         title={t('title')}
         lead={t('lead.clipper')}
       />

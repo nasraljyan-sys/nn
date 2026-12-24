@@ -125,19 +125,20 @@ export default async function AdminModelPage(props: PageProps) {
 
   return (
     <PanelFrame
+      panel="admin"
+      items={allSections('admin')}
+      current=""
+      waiting={{ review: 23, clippers: 7, flags: 2, withdrawals: 5 }}
       homeHref="/dev/admin-model"
-      nav={
-        <>
-          <PanelNavList panel="admin" items={allSections('admin')} current="" />
-          <p className="text-label border-t border-line pt-4 text-muted">{t('navNote')}</p>
-          <div className="flex flex-wrap gap-2">
-            <LanguageSwitch />
-            <Link href="/dev/components" className={buttonClass('secondary')}>
-              {tg('title')}
-            </Link>
-          </div>
-        </>
-      }
+      person={{ name: t('person'), role: t('personRole'), href: '/dev/components' }}
+      after={(dark) => (
+        <div className={`flex flex-col gap-2 border-t px-3 pt-3 ${dark ? 'border-surface/12' : 'border-line-soft'}`}>
+          <p className={`text-micro ${dark ? 'text-blue-300' : 'text-muted'}`}>{t('navNote')}</p>
+          <Link href="/dev/components" className={buttonClass('secondary')}>
+            {tg('title')}
+          </Link>
+        </div>
+      )}
     >
       <PageHeader eyebrow={t('eyebrow')} title={t('title')} lead={t('lead')} chip={<DemoChip />} />
 
@@ -147,7 +148,7 @@ export default async function AdminModelPage(props: PageProps) {
         title={t('stageTitle')}
         aside={
           <ClipColumns
-            tone="on-stage"
+           
             title={t('daily')}
             unit={t('dailyUnit')}
             tableHeaders={{ item: tc('chart.item'), value: tc('chart.value') }}
@@ -161,9 +162,9 @@ export default async function AdminModelPage(props: PageProps) {
       >
         <p className="flex flex-wrap items-baseline gap-x-3">
           <span className="num t-stat-xl">23</span>
-          <span className="text-body text-blue-on">{t('stageUnit')}</span>
+          <span className="text-body text-muted">{t('stageUnit')}</span>
         </p>
-        <p className="text-small text-blue-on">{t('stageOldest')}</p>
+        <p className="text-small text-muted">{t('stageOldest')}</p>
       </Stage>
 
       <div className="grid grid-cols-2 gap-4 desk:grid-cols-4">

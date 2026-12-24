@@ -30,7 +30,7 @@ export default async function NotificationTextPage(props: PageProps<{ event: str
     <PanelShell context={context} panel="admin" current="notifications">
       <PageHeader eyebrow={t(`panels.${event.panel}`)} title={t(`events.${eventKeyOf(kind)}`)} action={<BackLink href="/admin/notifications/templates" label={t('backToList')} />} />
       <Stage compact titleAs="h2" title={t(`now.${state}`)}>
-        <p className="text-body max-w-[60ch] text-blue-on">{t(`now.${state}Lead`)}</p>
+        <p className="text-body max-w-[60ch] text-muted">{t(`now.${state}Lead`)}</p>
       </Stage>
       <Card title={t('inAppTitle')} lead={t('inAppLead')}>
         <TemplateForm kind={kind} channel="in_app" hasCode={event.has_code} own={event.texts.in_app ?? null} />

@@ -34,9 +34,9 @@ export default async function AdminSupportPage(props: PageProps) {
   const whose = mine ? 'yes' : undefined;
   return (
     <PanelShell context={context} panel="admin" current="support">
-      <PageHeader eyebrow={tp('admin.eyebrow')} title={t('title')} lead={t('lead')} />
+      <PageHeader title={t('title')} lead={t('lead')} />
       <Stage compact titleAs="h2" title={t('stage', { count: waiting, shown: formatCount(waiting) })}>
-        <p className="text-body max-w-[60ch] text-blue-on">{t('stageLead')}</p>
+        <p className="text-body max-w-[60ch] text-muted">{t('stageLead')}</p>
       </Stage>
       <div className="flex min-w-0 flex-wrap gap-x-8 gap-y-3">
         <FilterLinks

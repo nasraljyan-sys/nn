@@ -73,7 +73,7 @@ export default async function AdminTicketPage(props: PageProps<{ id: string }>) 
         action={<BackLink href="/admin/support" label={t('back')} />}
       />
       <Stage compact titleAs="h2" title={t(`agencyStage.${ticket.status}`)}>
-        <p className="text-body max-w-[60ch] text-blue-on">{agency.assigned_name ? t('heldBy', { name: agency.assigned_name }) : t('heldByNobody')}</p>
+        <p className="text-body max-w-[60ch] text-muted">{agency.assigned_name ? t('heldBy', { name: agency.assigned_name }) : t('heldByNobody')}</p>
       </Stage>
       <div className="grid min-w-0 gap-6 desk:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] desk:items-start">
         <div className="flex min-w-0 flex-col gap-6">

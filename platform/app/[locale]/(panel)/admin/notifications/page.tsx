@@ -18,7 +18,7 @@ export default async function AdminNotificationsPage(props: PageProps) {
   return (
     <PanelShell context={context} panel="admin" current="notifications">
       <PageHeader
-        eyebrow={tp('admin.eyebrow')}
+       
         title={t('title')}
         lead={t('lead.admin')}
         action={

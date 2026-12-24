@@ -37,9 +37,9 @@ export async function ReportView({ report, locale }: { report: Report; locale: L
       <Stage compact titleAs="h2" title={t(final ? 'final' : 'running')}>
         <p className="flex flex-wrap items-baseline gap-x-3">
           <span className="num t-stat-xl">{formatCount(report.views.views)}</span>
-          <span className="text-body text-blue-on">{t('views')}</span>
+          <span className="text-body text-muted">{t('views')}</span>
         </p>
-        <p className="text-body max-w-[65ch] text-blue-on">
+        <p className="text-body max-w-[65ch] text-muted">
           {final ? t('settledOn', { date: formatDate(report.settled_at ?? '', locale) }) : t('runningNote')} {t('madeAt', { when: formatDateTime(report.made_at, locale) })}
         </p>
       </Stage>

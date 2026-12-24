@@ -48,9 +48,9 @@ export default async function BillingPage(props: PageProps) {
         <p>
           <Amount halalas={billing.refundable} simulated={simulated} size="stage" locale={locale} />
         </p>
-        <p className="text-body max-w-[65ch] text-blue-on">{t('refundableNote')}</p>
-        <dl className="text-small flex flex-wrap items-baseline gap-x-2 border-t border-blue-300 pt-4">
-          <dt className="text-blue-on">{t('balance')}</dt>
+        <p className="text-body max-w-[65ch] text-muted">{t('refundableNote')}</p>
+        <dl className="text-small flex flex-wrap items-baseline gap-x-2 border-t border-line-soft pt-4">
+          <dt className="text-muted">{t('balance')}</dt>
           <dd>
             <Amount halalas={billing.balance} locale={locale} />
           </dd>

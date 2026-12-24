@@ -22,7 +22,7 @@ export default async function BrandTeamPage(props: PageProps) {
   return (
     <PanelShell context={context} panel="brand" current="team">
       <Stage eyebrow={t('brandEyebrow', { org: name })} title={t('brandTitle')}>
-        <p className="text-body max-w-[60ch] text-blue-on">{owner ? t('brandLeadOwner') : t('brandLead')}</p>
+        <p className="text-body max-w-[60ch] text-muted">{owner ? t('brandLeadOwner') : t('brandLead')}</p>
       </Stage>
       {details ? (
         <Card title={tr('title')} lead={tr('lead')}>

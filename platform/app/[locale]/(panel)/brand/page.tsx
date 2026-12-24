@@ -65,14 +65,14 @@ export default async function BrandHomePage(props: PageProps) {
             </div>
           }
         >
-          <p className="text-small font-semibold text-blue-on">{tp('spentLabel')}</p>
+          <p className="text-small font-semibold text-muted">{tp('spentLabel')}</p>
           <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <Amount halalas={ran.spent} simulated={ran.is_simulated} size="stage" locale={locale} />
             <span className="text-body font-semibold">
               {tp('of')} <Amount halalas={ran.budget} locale={locale} />
             </span>
           </p>
-          <PerformanceBudget performance={ran} tone="on-stage" />
+          <PerformanceBudget performance={ran} />
         </Stage>
       ) : (
         <Stage titleAs="h2" title={t('greeting', { name: context.full_name ?? '' })}>
@@ -83,7 +83,7 @@ export default async function BrandHomePage(props: PageProps) {
               </li>
             ))}
           </ul>
-          <p className="text-body max-w-[60ch] text-blue-on">{total > 0 ? tb('stageLead', { count: total }) : t('brand.home.stageLead')}</p>
+          <p className="text-body max-w-[60ch] text-muted">{total > 0 ? tb('stageLead', { count: total }) : t('brand.home.stageLead')}</p>
         </Stage>
       )}
       {awaiting > 0 ? (

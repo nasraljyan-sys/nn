@@ -10,12 +10,13 @@ const tones: Record<ChipTone, string> = {
   mute: 'bg-mute-bg text-mute-fg',
 };
 
-/** A status is always carried by text, never by colour alone (design system §6). */
-export function StatusChip({ tone, children }: { tone: ChipTone; children: ReactNode }) {
+/** A status is always carried by text, never by colour alone (design system §6): the dot only repeats it. */
+export function StatusChip({ tone, dot = true, children }: { tone: ChipTone; /** Off for a label that is not a state, such as a platform's name. */ dot?: boolean; children: ReactNode }) {
   return (
     <span
-      className={`text-label inline-flex items-center rounded-chip px-2.5 py-1 font-semibold whitespace-nowrap ${tones[tone]}`}
+      className={`text-micro inline-flex min-h-6 items-center gap-1.5 rounded-chip px-2 py-0.5 font-semibold whitespace-nowrap ${tones[tone]}`}
     >
+      {dot ? <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-current" /> : null}
       {children}
     </span>
   );

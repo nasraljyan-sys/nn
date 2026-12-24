@@ -65,7 +65,7 @@ export default async function AdminClientPage(props: PageProps<{ id: string }>) 
       <DoneAlert done={active ? query('done') : null} messages={{ created: t('done.created') }} />
       <Stage compact titleAs="h2" eyebrow={t('page.stageEyebrow')} title={ts(client.status)}>
         <p className="text-body font-semibold">{t('page.stageCampaigns', { count: total })}</p>
-        {active ? <div>{newCampaign('on-stage')}</div> : <p className="text-body max-w-[65ch] text-blue-on">{t('page.stageSuspended')}</p>}
+        {active ? <div>{newCampaign('primary')}</div> : <p className="text-body max-w-[65ch] text-muted">{t('page.stageSuspended')}</p>}
       </Stage>
       <section id="details" className="scroll-mt-24">
         <Card title={t('page.details')} lead={t('page.detailsLead')}>

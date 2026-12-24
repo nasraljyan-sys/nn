@@ -16,7 +16,7 @@ export async function MyTicket({ ticket, done, locale }: { ticket: Ticket; done:
     <>
       {ticket.messages.length === 1 ? <DoneAlert done={done} messages={{ sent: t('sent') }} /> : null}
       <Stage compact titleAs="h2" title={t(`stage.${ticket.status}`)}>
-        <p className="text-body max-w-[60ch] text-blue-on">{t(`stage.${ticket.status}Lead`)}</p>
+        <p className="text-body max-w-[60ch] text-muted">{t(`stage.${ticket.status}Lead`)}</p>
       </Stage>
       <Card title={t('conversation')}>
         <Conversation messages={ticket.messages} locale={locale} />

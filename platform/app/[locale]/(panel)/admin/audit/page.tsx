@@ -54,9 +54,9 @@ export default async function AuditPage(props: PageProps) {
 
   return (
     <PanelShell context={context} panel="admin" current="audit">
-      <PageHeader eyebrow={tp('admin.eyebrow')} title={t('title')} lead={t('lead')} />
+      <PageHeader title={t('title')} lead={t('lead')} />
       <Stage compact titleAs="h2" title={t('stage.title')}>
-        <p className="text-body max-w-[65ch] text-blue-on">{t('stage.body')}</p>
+        <p className="text-body max-w-[65ch] text-muted">{t('stage.body')}</p>
       </Stage>
       <Card title={t('filter.title')}>
         {/* A plain GET form: a filtered log keeps its address. */}

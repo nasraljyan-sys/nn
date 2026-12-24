@@ -29,7 +29,7 @@ export async function CampaignStage({
   const { status, completion_reason: completion } = campaign;
   const over = status === 'completed' || status === 'settled' || status === 'cancelled';
   return (
-    <Stage compact titleAs="h2" eyebrow={t('stage.eyebrow')} title={tc(`status.${status}`)}>
+    <Stage tone="ink" titleAs="h2" eyebrow={t('stage.eyebrow')} title={tc(`status.${status}`)}>
       {completion !== null && (status === 'completed' || status === 'settled') ? <p className="text-body font-semibold">{tc(`completion.${completion}`)}</p> : null}
       {campaign.starts_at !== null && campaign.ends_at !== null ? (
         <p className="text-body font-semibold">

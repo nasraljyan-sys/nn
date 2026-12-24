@@ -12,10 +12,10 @@ interface Toast {
 
 const ToastContext = createContext<((tone: ToastTone, message: string) => void) | null>(null);
 
-const tones: Record<ToastTone, { box: string; icon: IconName }> = {
-  ok: { box: 'bg-ok-bg text-ok-fg', icon: 'check' },
-  no: { box: 'bg-no-bg text-no-fg', icon: 'alert' },
-  info: { box: 'bg-info-bg text-info-fg', icon: 'info' },
+const tones: Record<ToastTone, { box: string; mark: string; icon: IconName }> = {
+  ok: { box: 'bg-ink text-surface', mark: 'text-blue-300', icon: 'check' },
+  no: { box: 'bg-no-bg text-no-fg', mark: '', icon: 'alert' },
+  info: { box: 'bg-ink text-surface', mark: 'text-blue-300', icon: 'info' },
 };
 
 /**
@@ -43,9 +43,9 @@ export function ToastProvider({ closeLabel, children }: { closeLabel: string; ch
   const render = (toast: Toast) => (
     <div
       key={toast.id}
-      className={`text-small pointer-events-auto flex animate-enter items-start gap-3 rounded-control px-4 py-3 font-semibold shadow-card ${tones[toast.tone].box}`}
+      className={`text-small pointer-events-auto flex animate-enter items-start gap-3 rounded-control px-4 py-3 font-semibold shadow-float ${tones[toast.tone].box}`}
     >
-      <Icon name={tones[toast.tone].icon} className="mt-0.5 size-5" />
+      <Icon name={tones[toast.tone].icon} className={`mt-0.5 size-5 ${tones[toast.tone].mark}`} />
       <span className="min-w-0 flex-1">{toast.message}</span>
       <button
         type="button"
@@ -61,7 +61,7 @@ export function ToastProvider({ closeLabel, children }: { closeLabel: string; ch
   return (
     <ToastContext.Provider value={show}>
       {children}
-      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex flex-col items-center gap-2 p-4">
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-60 flex flex-col items-center gap-2 p-4 pb-[calc(76px+env(safe-area-inset-bottom))] lg:pb-6">
         <div role="status" aria-live="polite" className="flex w-full max-w-[440px] flex-col gap-2">
           {polite.map(render)}
         </div>

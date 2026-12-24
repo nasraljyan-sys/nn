@@ -27,9 +27,9 @@ export default async function AccountChecksPage(props: PageProps) {
   const tp = await getTranslations('panel');
   return (
     <PanelShell context={context} panel="admin" current="accounts">
-      <PageHeader eyebrow={tp('admin.eyebrow')} title={t('title')} lead={t('lead')} />
+      <PageHeader title={t('title')} lead={t('lead')} />
       <Stage compact titleAs="h2" title={cut ? t('stage.many', { shown: formatCount(MOST_ACCOUNTS) }) : t('stage.waiting', { count: accounts.length, shown: formatCount(accounts.length) })}>
-        <p className="text-body max-w-[60ch] text-blue-on">{t(accounts.length > 0 ? 'stage.lead' : 'stage.none')}</p>
+        <p className="text-body max-w-[60ch] text-muted">{t(accounts.length > 0 ? 'stage.lead' : 'stage.none')}</p>
       </Stage>
       {accounts.length > 0 ? (
         <>

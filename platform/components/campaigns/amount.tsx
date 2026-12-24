@@ -4,9 +4,9 @@ import { formatAmount, type Halalas } from '@/lib/money';
 import { SimulatedChip } from '@/components/ui/chips';
 
 const sizes = {
-  inherit: { figure: 'font-bold', currency: '' },
-  stat: { figure: 't-stat', currency: 'text-small' },
-  stage: { figure: 't-stat-xl', currency: 'text-body' },
+  inherit: { figure: 'text-[1.12em] leading-tight font-extrabold', currency: 'text-[0.85em]' },
+  stat: { figure: 't-stat', currency: 'text-label font-medium' },
+  stage: { figure: 't-stat-xl', currency: 'text-body font-medium' },
 } as const;
 
 /**

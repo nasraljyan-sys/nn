@@ -22,7 +22,7 @@ export default async function AdminTeamPage(props: PageProps) {
   return (
     <PanelShell context={context} panel="admin" current="team">
       <Stage eyebrow={t('agencyEyebrow')} title={t('agencyTitle')}>
-        <p className="text-body max-w-[60ch] text-blue-on">{owner ? t('agencyLeadOwner') : t('agencyLead')}</p>
+        <p className="text-body max-w-[60ch] text-muted">{owner ? t('agencyLeadOwner') : t('agencyLead')}</p>
       </Stage>
       {agency ? (
         <TeamSection

@@ -55,9 +55,9 @@
       "max_frequency": "1s",
       "otp_expiry": 3600,
       "template": {
-        "confirmation": { "subject": "Clip Mode — تأكيد البريد · Confirm your email", "content_path": "./supabase/templates/confirmation.html" },
-        "recovery": { "subject": "Clip Mode — استعادة كلمة المرور · Reset your password", "content_path": "./supabase/templates/recovery.html" },
-        "email_change": { "subject": "Clip Mode — تأكيد البريد الجديد · Confirm your new email", "content_path": "./supabase/templates/email_change.html" }
+        "confirmation": { "subject": "لقطة — تأكيد البريد · Laqta — Confirm your email", "content_path": "./supabase/templates/confirmation.html" },
+        "recovery": { "subject": "لقطة — استعادة كلمة المرور · Laqta — Reset your password", "content_path": "./supabase/templates/recovery.html" },
+        "email_change": { "subject": "لقطة — تأكيد البريد الجديد · Laqta — Confirm your new email", "content_path": "./supabase/templates/email_change.html" }
       }
     },
     "sms": { "enable_signup": false },

@@ -20,7 +20,7 @@ export default async function BrandReportsPage(props: PageProps) {
     <PanelShell context={context} panel="brand" current="reports">
       <PageHeader eyebrow={<LocalText ar={brand.name_ar} en={brand.name_en} locale={locale} />} title={t('title')} lead={t('brandLead')} />
       <Stage compact titleAs="h2" title={t('stage', { count: reports.length, shown: formatCount(reports.length) })}>
-        <p className="text-body max-w-[65ch] text-blue-on">{t('stageLead')}</p>
+        <p className="text-body max-w-[65ch] text-muted">{t('stageLead')}</p>
       </Stage>
       <ReportList reports={reports} base="/brand/reports" locale={locale} />
     </PanelShell>

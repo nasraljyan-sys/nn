@@ -21,7 +21,7 @@ test.describe('sign-up', () => {
     await expect(page).toHaveURL(/\/login\?next=%2Fbrand$/);
 
     const mail = await latestEmail(email, started);
-    expect(mail.subject).toContain('Clip Mode');
+    expect(mail.subject).toContain('Laqta');
     await followEmailLink(page, email, started);
 
     await expect(page).toHaveURL(/\/brand$/);

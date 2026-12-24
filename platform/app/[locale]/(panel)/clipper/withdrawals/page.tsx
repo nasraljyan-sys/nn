@@ -40,7 +40,7 @@ export default async function WithdrawalsPage(props: PageProps) {
     const applicant = await myClipperApplication(context.user_id);
     return (
       <PanelShell context={context} panel="clipper" current="withdrawals">
-        <PageHeader eyebrow={tp('clipper.eyebrow')} title={t('title')} />
+        <PageHeader title={t('title')} />
         <StandingNotice kind={standingKindOf(standing, applicant?.application?.status ?? null)} />
       </PanelShell>
     );
@@ -85,12 +85,12 @@ export default async function WithdrawalsPage(props: PageProps) {
 
   return (
     <PanelShell context={context} panel="clipper" current="withdrawals">
-      <PageHeader eyebrow={tp('clipper.eyebrow')} title={t('title')} lead={t('lead')} />
+      <PageHeader title={t('title')} lead={t('lead')} />
       <Stage compact titleAs="h2" title={t('stage')}>
         <p>
           <Amount halalas={mine.available} simulated={simulated} size="stage" locale={locale} />
         </p>
-        {simulated ? <p className="text-body max-w-[60ch] text-blue-on">{t('simulated')}</p> : null}
+        {simulated ? <p className="text-body max-w-[60ch] text-muted">{t('simulated')}</p> : null}
       </Stage>
       {open ? (
         <Card title={t('open.title')} lead={t(`open.${open.status === 'approved' ? 'approved' : 'requested'}`)} action={<StatusChip tone={withdrawalTone[open.status]}>{t(`status.${open.status}`)}</StatusChip>}>

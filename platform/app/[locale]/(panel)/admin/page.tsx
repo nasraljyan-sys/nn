@@ -41,7 +41,7 @@ export default async function AdminHomePage(props: PageProps) {
 
   return (
     <PanelShell context={context} panel="admin" current="">
-      <PageHeader eyebrow={t('admin.eyebrow')} title={t('admin.home.title')} />
+      <PageHeader title={t('admin.home.title')} />
       <Stage
         compact
         titleAs="h2"
@@ -49,7 +49,7 @@ export default async function AdminHomePage(props: PageProps) {
         aside={
           daily && daily.some((day) => day.clips > 0) ? (
             <ClipColumns
-              tone="on-stage"
+             
               title={to('daily.title')}
               unit={to('daily.unit')}
               columns={daily.map((day) => ({ label: formatDate(day.day, locale), value: day.clips, display: formatCount(day.clips) }))}
@@ -69,12 +69,12 @@ export default async function AdminHomePage(props: PageProps) {
           <>
             <p className="flex flex-wrap items-baseline gap-x-3">
               <span className="num t-stat-xl">{formatCount(waiting)}</span>
-              <span className="text-body text-blue-on">{to('waiting', { count: waiting })}</span>
+              <span className="text-body text-muted">{to('waiting', { count: waiting })}</span>
             </p>
-            {oldest ? <p className="text-body text-blue-on">{to('oldest', { when: formatDateTime(oldest, locale) })}</p> : null}
+            {oldest ? <p className="text-body text-muted">{to('oldest', { when: formatDateTime(oldest, locale) })}</p> : null}
           </>
         ) : (
-          <p className="text-body max-w-[60ch] text-blue-on">{to('nothing')}</p>
+          <p className="text-body max-w-[60ch] text-muted">{to('nothing')}</p>
         )}
       </Stage>
       {mine.length > 0 ? (

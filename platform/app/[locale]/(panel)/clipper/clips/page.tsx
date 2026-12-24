@@ -43,7 +43,7 @@ export default async function ClipperClipsPage(props: PageProps) {
     const applicant = await myClipperApplication(context.user_id);
     return (
       <PanelShell context={context} panel="clipper" current="clips">
-        <PageHeader eyebrow={tp('clipper.eyebrow')} title={t('title')} />
+        <PageHeader title={t('title')} />
         <StandingNotice kind={standingKindOf(standing, applicant?.application?.status ?? null)} />
       </PanelShell>
     );
@@ -75,7 +75,7 @@ export default async function ClipperClipsPage(props: PageProps) {
   return (
     <PanelShell context={context} panel="clipper" current="clips">
       <PageHeader
-        eyebrow={tp('clipper.eyebrow')}
+       
         title={t('title')}
         lead={approved ? t('lead') : undefined}
         action={
@@ -89,7 +89,7 @@ export default async function ClipperClipsPage(props: PageProps) {
       />
       {approved ? (
         <Stage compact titleAs="h2" title={t(`stage.${stage}`, { count: figure, shown: formatCount(figure) })}>
-          <p className="text-body max-w-[60ch] text-blue-on">{t(`stage.${stage}Lead`)}</p>
+          <p className="text-body max-w-[60ch] text-muted">{t(`stage.${stage}Lead`)}</p>
         </Stage>
       ) : (
         <StandingNotice kind={standingKindOf(standing, null)} reason={profile?.suspension_reason} />

@@ -50,9 +50,9 @@ export default async function AdminRequestsPage(props: PageProps) {
 
   return (
     <PanelShell context={context} panel="admin" current="requests">
-      <PageHeader eyebrow={tp('admin.eyebrow')} title={t('title')} lead={t('lead')} />
+      <PageHeader title={t('title')} lead={t('lead')} />
       <Stage compact titleAs="h2" title={t('stageTitle', { count: waiting })}>
-        <p className="text-body max-w-[60ch] text-blue-on">{t('stageLead')}</p>
+        <p className="text-body max-w-[60ch] text-muted">{t('stageLead')}</p>
       </Stage>
       <Card>
         <DataTable

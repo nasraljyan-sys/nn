@@ -43,7 +43,7 @@ export default async function LearnArticlePage(props: PageProps<{ slug: string }
       </Card>
       <Stage compact titleAs="h2" title={t(next ? 'next' : 'last')}>
         <p className="text-body">
-          <Link href={next ? `/clipper/learn/${next.slug}` : '/clipper/campaigns'} className="inline-flex min-h-11 items-center font-semibold text-surface underline underline-offset-4">
+          <Link href={next ? `/clipper/learn/${next.slug}` : '/clipper/campaigns'} className="inline-flex min-h-11 items-center font-semibold text-blue-700 underline underline-offset-4">
             {next ? <LocalText ar={next.title_ar} en={next.title_en} locale={locale} /> : t('toCampaigns')}
           </Link>
         </p>

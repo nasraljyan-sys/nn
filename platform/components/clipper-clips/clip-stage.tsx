@@ -15,9 +15,9 @@ export async function ClipStage({ detail, view, canAppeal = false, locale }: { d
   const last = rounds.at(-1);
   return (
     <Stage compact titleAs="h2" title={t(`${view}.title`)}>
-      <p className="text-body max-w-[60ch] text-blue-on">{t(`${view}.body`)}</p>
+      <p className="text-body max-w-[60ch] text-muted">{t(`${view}.body`)}</p>
       {view === 'waiting' ? (
-        <p className="text-small text-blue-on">
+        <p className="text-small text-muted">
           <WaitedSince since={clip.resubmitted_at ?? clip.submitted_at} locale={locale} />
         </p>
       ) : null}
@@ -32,7 +32,7 @@ export async function ClipStage({ detail, view, canAppeal = false, locale }: { d
             <TimeLeft until={clip.fix_deadline} locale={locale} />
           </p>
           <div>
-            <a href="#fix" className={buttonClass('on-stage')}>
+            <a href="#fix" className={buttonClass()}>
               {t('fix.action')}
             </a>
           </div>
@@ -40,7 +40,7 @@ export async function ClipStage({ detail, view, canAppeal = false, locale }: { d
       ) : null}
       {canAppeal ? (
         <div>
-          <a href="#appeal" className={buttonClass('on-stage')}>
+          <a href="#appeal" className={buttonClass()}>
             {ta('toAppeal')}
           </a>
         </div>
