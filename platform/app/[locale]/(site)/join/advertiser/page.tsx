@@ -5,7 +5,7 @@ import { siteMetadata } from '@/lib/site-metadata';
 import { Stage } from '@/components/ui/stage';
 import { textLinkClass } from '@/components/auth/auth-shell';
 import { InquiryForm } from '@/components/site/inquiry-form';
-import { PageIntro } from '@/components/site/site-shell';
+import { PageBody, PageIntro } from '@/components/site/site-shell';
 
 export const generateMetadata = siteMetadata('joinBrand');
 
@@ -13,7 +13,7 @@ export default async function RequestCampaignPage(props: PageProps) {
   await pageStart(props);
   const t = await getTranslations('site.joinBrand');
   return (
-    <>
+    <PageBody>
       <PageIntro title={t('title')} lead={t('lead')} />
       <div className="grid items-start gap-6 desk:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <Stage title={t('stageTitle')} titleAs="h2">
@@ -40,6 +40,6 @@ export default async function RequestCampaignPage(props: PageProps) {
           </p>
         </div>
       </div>
-    </>
+    </PageBody>
   );
 }

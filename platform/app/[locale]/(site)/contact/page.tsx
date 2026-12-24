@@ -5,7 +5,7 @@ import { siteFacts } from '@/lib/site';
 import { siteMetadata } from '@/lib/site-metadata';
 import { Stage } from '@/components/ui/stage';
 import { InquiryForm } from '@/components/site/inquiry-form';
-import { PageIntro } from '@/components/site/site-shell';
+import { PageBody, PageIntro } from '@/components/site/site-shell';
 
 export const generateMetadata = siteMetadata('contact');
 
@@ -15,7 +15,7 @@ export default async function ContactPage(props: PageProps) {
   const facts = siteFacts();
   const hasDirect = Boolean(facts.contactEmail || facts.contactPhone);
   return (
-    <>
+    <PageBody>
       <PageIntro title={t('title')} lead={t('lead')} />
       <div className="grid items-start gap-6 desk:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <Stage title={t('stageTitle')} titleAs="h2">
@@ -56,6 +56,6 @@ export default async function ContactPage(props: PageProps) {
           <InquiryForm kind="contact" />
         </div>
       </div>
-    </>
+    </PageBody>
   );
 }

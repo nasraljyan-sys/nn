@@ -9,7 +9,7 @@ import { buttonClass } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Stage } from '@/components/ui/stage';
 import { textLinkClass } from '@/components/auth/auth-shell';
-import { PageIntro } from '@/components/site/site-shell';
+import { PageBody, PageIntro } from '@/components/site/site-shell';
 
 export const generateMetadata = siteMetadata('joinClipper');
 
@@ -32,7 +32,7 @@ export default async function JoinClipperPage(props: PageProps) {
   else next = open ? { href: '/signup/clipper', label: t('start') } : null;
 
   return (
-    <>
+    <PageBody>
       <PageIntro title={t('title')} lead={t('lead')} />
       <div className="grid items-start gap-6 desk:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <Stage title={t('stageTitle')} titleAs="h2">
@@ -83,6 +83,6 @@ export default async function JoinClipperPage(props: PageProps) {
           ) : null}
         </div>
       </div>
-    </>
+    </PageBody>
   );
 }

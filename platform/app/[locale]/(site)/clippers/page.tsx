@@ -6,7 +6,7 @@ import { DemoChip } from '@/components/ui/chips';
 import { ClipColumns } from '@/components/ui/clip-columns';
 import { Icon } from '@/components/ui/icon';
 import { Stage } from '@/components/ui/stage';
-import { CardGrid, ClosingCta, InfoCard, PageIntro, Section } from '@/components/site/site-shell';
+import { CardGrid, ClosingCta, InfoCard, PageBody, PageIntro, Section } from '@/components/site/site-shell';
 
 export const generateMetadata = siteMetadata('clippers');
 
@@ -17,7 +17,7 @@ export default async function ClippersPage(props: PageProps) {
   const tc = await getTranslations('common');
 
   return (
-    <>
+    <PageBody>
       <div className="flex flex-col gap-8">
         <PageIntro title={t('title')} lead={t('lead')} />
         <Stage eyebrow={<DemoChip />}>
@@ -75,6 +75,6 @@ export default async function ClippersPage(props: PageProps) {
       </div>
 
       <ClosingCta title={t('closing')} primary="clipper" />
-    </>
+    </PageBody>
   );
 }

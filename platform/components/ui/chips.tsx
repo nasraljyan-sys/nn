@@ -3,7 +3,7 @@ import { getTranslations } from 'next-intl/server';
 
 /** A quiet outlined mark beside a figure or a title. It takes the colour around it. */
 export function Tag({ children }: { children: ReactNode }) {
-  return <span className="inline-flex items-center rounded-chip px-1.5 py-1 font-sans text-[11px] leading-none font-semibold whitespace-nowrap ring-1 ring-current/30 ring-inset">{children}</span>;
+  return <span className="inline-flex items-center rounded-chip px-1.5 py-0.5 font-sans text-micro leading-none font-semibold whitespace-nowrap ring-1 ring-current/30 ring-inset">{children}</span>;
 }
 
 /** Marks invented figures, wherever they are shown (CLAUDE.md rule 10). */

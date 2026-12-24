@@ -9,6 +9,8 @@ const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 // the bare page that the phone frame loads.
 export default defineConfig({
   base: './',
+  // The clips and pictures are the platform's own.
+  publicDir: here('../public'),
   plugins: [react(), tailwindcss()],
   resolve: { alias: { '@platform': here('..'), '@': here('./src') } },
   server: { fs: { allow: [here('..')] }, hmr: { overlay: false } },

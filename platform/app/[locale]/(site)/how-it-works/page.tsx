@@ -3,7 +3,7 @@ import { pageStart, type PageProps } from '@/lib/auth/page';
 import { siteMetadata } from '@/lib/site-metadata';
 import { Stage } from '@/components/ui/stage';
 import { StatusChip } from '@/components/ui/status-chip';
-import { CardGrid, ClosingCta, InfoCard, PageIntro, Section } from '@/components/site/site-shell';
+import { CardGrid, ClosingCta, InfoCard, PageBody, PageIntro, Section } from '@/components/site/site-shell';
 
 export const generateMetadata = siteMetadata('how');
 
@@ -14,7 +14,7 @@ export default async function HowItWorksPage(props: PageProps) {
   const steps = [1, 2, 3, 4] as const;
 
   return (
-    <>
+    <PageBody>
       <div className="flex flex-col gap-8">
         <PageIntro title={t('title')} lead={t('lead')} />
         <Stage title={t('stageTitle')} titleAs="h2">
@@ -74,6 +74,6 @@ export default async function HowItWorksPage(props: PageProps) {
       </Section>
 
       <ClosingCta title={tHome('closing')} />
-    </>
+    </PageBody>
   );
 }

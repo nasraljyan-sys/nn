@@ -5,98 +5,39 @@ import { getSessionContext, homePathOf } from '@/lib/auth/context';
 import { isProduction } from '@/lib/env';
 import { siteFacts } from '@/lib/site';
 import { buttonClass } from '@/components/ui/button';
-import { Disclosure } from '@/components/ui/disclosure';
-import { Logo } from '@/components/ui/logo';
-import { LanguageSwitch } from '@/components/ui/language-switch';
-import { SiteNavLink } from './site-nav-link';
-
-const sections = [
-  { key: 'advertisers', href: '/advertisers' },
-  { key: 'clippers', href: '/clippers' },
-  { key: 'how', href: '/how-it-works' },
-  { key: 'faq', href: '/faq' },
-] as const;
+import { SiteFooter } from './site-footer';
+import { SiteHeader } from './site-header';
 
 /**
- * The frame of every public page: the navigation pill, the page, and the footer.
- * A signed-in visitor is offered their dashboard instead of "sign in".
+ * The frame of every public page: the header, the page, and the footer, on a white ground.
+ * A signed-in visitor is offered their dashboard instead of "sign in". The page lays itself
+ * out: the homepage runs from edge to edge, the others stand in a `PageBody`.
  */
 export async function SiteShell({ children }: { children: ReactNode }) {
   const t = await getTranslations('site');
-  const tc = await getTranslations('common');
   const context = await getSessionContext();
-  const facts = siteFacts();
+  const { commercialRegistration } = siteFacts();
+  const dashboard = context ? homePathOf(context) : null;
+  const legal = commercialRegistration ? (
+    <span>{t.rich('footer.cr', { number: () => <bdi className="num">{commercialRegistration}</bdi> })}</span>
+  ) : isProduction ? null : (
+    <span>{t('footer.crMissing')}</span>
+  );
 
   return (
-    <div className="gutter mx-auto flex w-full max-w-[1280px] flex-col gap-[clamp(32px,6vw,72px)] py-4">
-      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-card bg-surface px-4 py-2.5 shadow-card">
-        <Link href="/" className="rounded-control">
-          <Logo label={tc('brand')} />
-        </Link>
-        <Disclosure
-          openLabel={t('nav.menuOpen')}
-          closeLabel={t('nav.menuClose')}
-          showFrom="desk"
-          panelClassName="flex basis-full flex-col gap-3"
-        >
-          <nav aria-label={t('nav.label')} className="flex flex-col gap-1 desk:flex-row desk:items-center">
-            {sections.map((section) => (
-              <SiteNavLink key={section.key} href={section.href}>
-                {t(`nav.${section.key}`)}
-              </SiteNavLink>
-            ))}
-          </nav>
-          <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3 desk:border-0 desk:pt-0">
-            <LanguageSwitch />
-            {context ? (
-              <Link href={homePathOf(context)} className={buttonClass('secondary')}>
-                {t('nav.dashboard')}
-              </Link>
-            ) : (
-              <Link href="/login" className={buttonClass('secondary')}>
-                {t('nav.login')}
-              </Link>
-            )}
-            <Link href="/join/advertiser" className={buttonClass('primary')}>
-              {t('nav.requestCampaign')}
-            </Link>
-          </div>
-        </Disclosure>
-      </header>
-
-      <main id="main" className="flex flex-col gap-[clamp(40px,7vw,88px)]">
+    <div className="flex min-h-dvh flex-col bg-surface">
+      <SiteHeader dashboard={dashboard} />
+      <main id="main" className="flex-1">
         {children}
       </main>
-
-      <footer className="text-small flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-line py-6 text-muted">
-        <p className="flex flex-wrap items-center gap-x-2">
-          <span>{t('footer.rights', { year: new Date().getFullYear() })}</span>
-          {facts.commercialRegistration ? (
-            <>
-              <span aria-hidden="true">·</span>
-              <span>{t.rich('footer.cr', { number: () => <bdi className="num">{facts.commercialRegistration}</bdi> })}</span>
-            </>
-          ) : isProduction ? null : (
-            <>
-              <span aria-hidden="true">·</span>
-              <span>{t('footer.crMissing')}</span>
-            </>
-          )}
-        </p>
-        <nav aria-label={t('footer.label')} className="flex flex-wrap gap-x-1">
-          {(['terms', 'privacy', 'contact'] as const).map((key) => (
-            <Link
-              key={key}
-              href={`/${key}`}
-              className="inline-flex min-h-11 items-center rounded-control px-2 font-semibold text-muted underline-offset-4 hover:text-ink hover:underline"
-            >
-              {t(`footer.${key}`)}
-            </Link>
-          ))}
-        </nav>
-      </footer>
+      <SiteFooter year={new Date().getFullYear()} legal={legal} dashboard={dashboard} />
     </div>
   );
+}
+
+/** The column of a public page that is not the homepage, clear of the header that floats over its top. */
+export function PageBody({ children }: { children: ReactNode }) {
+  return <div className="shell flex flex-col gap-[clamp(40px,7vw,88px)] pt-[104px] pb-16 md:pt-[132px] md:pb-24">{children}</div>;
 }
 
 /** The opening of a public page: its one `h1` and a lead paragraph. */

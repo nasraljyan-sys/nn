@@ -4,7 +4,7 @@ import { pageStart, type PageProps } from '@/lib/auth/page';
 import { siteMetadata } from '@/lib/site-metadata';
 import { buttonClass } from '@/components/ui/button';
 import { Stage } from '@/components/ui/stage';
-import { FaqList, PageIntro, Section } from '@/components/site/site-shell';
+import { FaqList, PageBody, PageIntro, Section } from '@/components/site/site-shell';
 
 export const generateMetadata = siteMetadata('faq');
 
@@ -20,7 +20,7 @@ export default async function FaqPage(props: PageProps) {
   const tn = await getTranslations('site.footer');
 
   return (
-    <>
+    <PageBody>
       <PageIntro title={t('title')} lead={t('lead')} />
       {(Object.keys(groups) as Array<keyof typeof groups>).map((group) => (
         <Section key={group} title={t(`groups.${group}`)}>
@@ -35,6 +35,6 @@ export default async function FaqPage(props: PageProps) {
           </Link>
         </div>
       </Stage>
-    </>
+    </PageBody>
   );
 }

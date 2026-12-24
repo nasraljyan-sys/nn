@@ -7,7 +7,7 @@ import { BudgetBar } from '@/components/ui/budget-bar';
 import { DemoChip } from '@/components/ui/chips';
 import { Icon } from '@/components/ui/icon';
 import { Stage } from '@/components/ui/stage';
-import { CardGrid, ClosingCta, InfoCard, PageIntro, Section } from '@/components/site/site-shell';
+import { CardGrid, ClosingCta, InfoCard, PageBody, PageIntro, Section } from '@/components/site/site-shell';
 
 export const generateMetadata = siteMetadata('advertisers');
 
@@ -19,7 +19,7 @@ export default async function AdvertisersPage(props: PageProps) {
   const d = demoCampaign;
 
   return (
-    <>
+    <PageBody>
       <div className="flex flex-col gap-8">
         <PageIntro title={t('title')} lead={t('lead')} />
         <Stage title={t('stageTitle')} titleAs="h2" eyebrow={<DemoChip />}>
@@ -81,6 +81,6 @@ export default async function AdvertisersPage(props: PageProps) {
       </div>
 
       <ClosingCta title={t('closing')} />
-    </>
+    </PageBody>
   );
 }

@@ -7,7 +7,7 @@
     "faq": "FAQ",
     "login": "Sign in",
     "dashboard": "My dashboard",
-    "requestCampaign": "Request a campaign",
+    "requestCampaign": "Start a campaign",
     "joinClipper": "Join as a clipper",
     "menuOpen": "Menu",
     "menuClose": "Close"
@@ -19,7 +19,31 @@
     "crMissing": "The commercial registration number is added before launch",
     "terms": "Terms",
     "privacy": "Privacy",
-    "contact": "Contact us"
+    "contact": "Contact us",
+    "about": "A Saudi agency that posts your long content as short clips, and counts only approved views.",
+    "explore": "Explore the site",
+    "services": "Services",
+    "management": "Full campaign management",
+    "clipping": "Clipping and posting",
+    "protection": "Brand protection",
+    "reports": "View reports",
+    "pricing": "Pricing",
+    "campaigns": "Campaigns",
+    "samples": "Sample campaigns",
+    "example": "One full example",
+    "podcasts": "Podcasts and shows",
+    "restaurants": "Restaurants and cafés",
+    "sport": "Sport and events",
+    "travel": "Travel and trips",
+    "pages": "Pages",
+    "company": "Company",
+    "aboutUs": "About",
+    "bookCall": "Book a call",
+    "help": "Help",
+    "compare": "Compare the options",
+    "signIn": "Sign in to your account",
+    "nameHere": "Laqta",
+    "nameThere": "لقطة"
   },
   "home": {
     "metaTitle": "Laqta — pay for verified views",
@@ -470,5 +494,20 @@
         "b": "For any request about your data, use the “Contact us” page."
       }
     }
+  },
+  "header": {
+    "management": "Full campaign management",
+    "managementNote": "From the brief to the settlement",
+    "clipping": "Clipping on three platforms",
+    "clippingNote": "TikTok, Reels and Shorts",
+    "protection": "Brand protection",
+    "protectionNote": "A person reviews every clip",
+    "reports": "View reports",
+    "reportsNote": "Every number with its source and time",
+    "campaigns": "Campaigns",
+    "pricing": "Pricing",
+    "about": "About",
+    "questions": "Questions",
+    "services": "Services"
   }
 }

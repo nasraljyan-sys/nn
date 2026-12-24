@@ -292,21 +292,21 @@ const shapes = {
     <>
       <path d="M14 4.5H5.5v15H14" />
       <path d="M10 12h10.5" />
-      <path d="m17 8.500 3.500 3.500-3.500 3.500" />
+      <path d="m17 8.5 3.5 3.5-3.5 3.5" />
     </>
   ),
   scissors: (
     <>
-      <circle cx="7" cy="6.800" r="2.700" />
-      <circle cx="7" cy="17.200" r="2.700" />
-      <path d="M9.200 8.500 20 18" />
-      <path d="M9.200 15.500 20 6" />
+      <circle cx="7" cy="6.8" r="2.7" />
+      <circle cx="7" cy="17.2" r="2.7" />
+      <path d="M9.2 8.5 20 18" />
+      <path d="M9.2 15.5 20 6" />
     </>
   ),
   shield: (
     <>
-      <path d="m12 3.500 7.500 3v5c0 4.500-3 7.500-7.500 9-4.500-1.500-7.500-4.500-7.500-9v-5Z" />
-      <path d="m8.500 12 2.500 2.500 4.500-5" />
+      <path d="m12 3.5 7.5 3v5c0 4.5-3 7.5-7.5 9-4.5-1.5-7.5-4.5-7.5-9v-5Z" />
+      <path d="m8.5 12 2.5 2.5 4.5-5" />
     </>
   ),
   lock: (
@@ -316,21 +316,66 @@ const shapes = {
       <path d="M12 14.5v2" />
     </>
   ),
+  /** Points onward: the next item, the next page. Mirrored in right-to-left layouts with `flip`. */
+  next: <path d="M9.5 5.5 16 12l-6.5 6.5" />,
+  minus: <path d="M5 12h14" />,
+  sound: (
+    <>
+      <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z" />
+      <path d="M15.5 9a4 4 0 0 1 0 6" />
+      <path d="M18 6.5a7.5 7.5 0 0 1 0 11" />
+    </>
+  ),
+  mute: (
+    <>
+      <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z" />
+      <path d="m16 9.5 5 5" />
+      <path d="m21 9.5-5 5" />
+    </>
+  ),
+  drag: (
+    <>
+      <path d="M9 6v.01" />
+      <path d="M15 6v.01" />
+      <path d="M9 12v.01" />
+      <path d="M15 12v.01" />
+      <path d="M9 18v.01" />
+      <path d="M15 18v.01" />
+    </>
+  ),
+  phone: (
+    <>
+      <rect x="7.5" y="3" width="9" height="18" rx="2" />
+      <path d="M11 18h2" />
+    </>
+  ),
+  desktop: (
+    <>
+      <rect x="3.5" y="5" width="17" height="11" rx="2" />
+      <path d="M12 16v4" />
+      <path d="M9 20h6" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof shapes;
 export const iconNames = Object.keys(shapes) as IconName[];
 
-/** `flip` mirrors a directional icon (an arrow) in right-to-left layouts. */
-export function Icon({ name, className = 'size-5', flip = false }: { name: IconName; className?: string; flip?: boolean }) {
+/**
+ * `flip` mirrors a directional icon (an arrow) in right-to-left layouts. Its size comes from a
+ * class, or from `size` in pixels. A bolder `stroke` is for marks drawn small on colour.
+ */
+export function Icon({ name, size, className = size ? '' : 'size-5', flip = false, stroke = 1.75 }: { name: IconName; size?: number; className?: string; flip?: boolean; stroke?: number }) {
   return (
     <svg
       aria-hidden="true"
       focusable="false"
+      width={size}
+      height={size}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.75"
+      strokeWidth={stroke}
       strokeLinecap="round"
       strokeLinejoin="round"
       className={`shrink-0 ${flip ? 'rtl:-scale-x-100' : ''} ${className}`}
