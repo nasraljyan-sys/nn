@@ -1,0 +1,19 @@
+{
+  "p01": { "src": "a2", "start": 0, "captions": [ { "at": 0, "to": 2.3, "html": "أول كوب بعته" }, { "at": 2.3, "to": 5, "html": "كان <b>بخسارة</b>" } ] },
+  "p02": { "src": "b2", "start": 0, "captions": [ { "at": 0, "to": 2.2, "html": "لا تفتح محل" }, { "at": 2.2, "to": 5, "html": "قبل ما تحسب <b>الإيجار</b>" } ] },
+  "p03": { "src": "split:b1:a1", "start": 6, "y": 326, "captions": [ { "at": 0, "to": 2.0, "html": "مين يقرر <b>السعر؟</b>" }, { "at": 2.0, "to": 3.3, "html": "أنت" }, { "at": 3.3, "to": 5, "html": "ولا الزبون؟" } ] },
+  "p04": { "src": "a1", "start": 0, "captions": [ { "at": 0, "to": 2.4, "html": "غلطة وحدة" }, { "at": 2.4, "to": 5, "html": "كلّفتنا <b>سنة كاملة</b>" } ] },
+  "p05": { "src": "b1", "start": 0, "captions": [ { "at": 0, "to": 2.4, "html": "الزبون يرجع" }, { "at": 2.4, "to": 5, "html": "عشان <b>التجربة</b>" } ] },
+  "p06": { "src": "letterbox", "start": 0, "y": 548, "title": "القهوة سهلة؟", "captions": [ { "at": 0, "to": 2.4, "html": "القهوة سهلة" }, { "at": 2.4, "to": 5, "html": "الإدارة <b>أصعب</b>" } ] },
+  "p07": { "src": "a2", "start": 30, "zoom": 1.28, "flip": true, "grade": "eq=saturation=0.86:contrast=1.06", "captions": [ { "at": 0, "to": 2.2, "html": "اسأل نفسك" }, { "at": 2.2, "to": 5, "html": "ليش <b>يختارونك؟</b>" } ] },
+  "p08": { "src": "b2", "start": 28, "zoom": 1.3, "grade": "eq=saturation=1.1:brightness=0.02", "captions": [ { "at": 0, "to": 2.3, "html": "وش أول شيء" }, { "at": 2.3, "to": 5, "html": "<b>تغيّره</b> اليوم؟" } ] },
+  "p09": { "src": "a1", "start": 26, "zoom": 1.22, "flip": true, "captions": [ { "at": 0, "to": 2.4, "html": "موظف واحد ممتاز" }, { "at": 2.4, "to": 5, "html": "<b>يغيّر</b> المحل" } ] },
+  "p10": { "src": "b1", "start": 30, "zoom": 1.25, "flip": true, "grade": "eq=saturation=0.9:contrast=1.05", "captions": [ { "at": 0, "to": 2.4, "html": "جرّبنا <b>11</b> وصفة" }, { "at": 2.4, "to": 5, "html": "واخترنا وحدة" } ] },
+  "p11": { "src": "split:a2:b2", "start": 18, "y": 326, "captions": [ { "at": 0, "to": 2.4, "html": "فرع ثاني" }, { "at": 2.4, "to": 5, "html": "ولا <b>جودة أعلى؟</b>" } ] },
+  "p12": { "src": "pan", "start": 24, "captions": [ { "at": 0, "to": 2.4, "html": "نصيحة أخيرة" }, { "at": 2.4, "to": 5, "html": "<b>قبل</b> ما تبدأ" } ] },
+  "coffee": { "src": "coffee", "start": 0, "y": 590, "captions": [ { "at": 0, "to": 2.3, "html": "قهوة باردة" }, { "at": 2.3, "to": 5, "html": "<b>صبّة وحدة</b> تكفي" } ] },
+  "football": { "src": "football", "start": 0, "y": 96, "captions": [ { "at": 0, "to": 1.9, "html": "الدقيقة <b>90</b>" }, { "at": 1.9, "to": 5, "html": "هدف!" } ] },
+  "burger": { "src": "burger", "start": 0, "y": 104, "captions": [ { "at": 0, "to": 2.9, "html": "طبقة… طبقة" }, { "at": 2.9, "to": 5, "html": "<b>جاهز</b>" } ] },
+  "desert": { "src": "desert", "start": 0, "y": 118, "captions": [ { "at": 0, "to": 2.5, "html": "طريق" }, { "at": 2.5, "to": 5, "html": "ما له <b>نهاية</b>" } ] },
+  "phone": { "src": "phone", "start": 0, "y": 606, "captions": [ { "at": 0, "to": 2.2, "html": "أول نظرة" }, { "at": 2.2, "to": 5, "html": "على <b>الجهاز</b>" } ] }
+}
