@@ -11,7 +11,8 @@ const player = /^https:\/\/www\.(youtube-nocookie\.com\/embed|tiktok\.com\/playe
 const text = ar.home.posted;
 const clips = postedClips('ar');
 
-type Answer = 'plays' | 'fails' | 'refuses' | 'silent';
+/** `hushes`: it plays, and stops when it is given sound, as some phones do. */
+type Answer = 'plays' | 'hushes' | 'fails' | 'refuses' | 'silent';
 /** Players that answer in their platform's language and note what they are told, in `heard`. */
 async function standIns(page: Page, answer: Answer = 'plays'): Promise<string[]> {
   const asked: string[] = [];
@@ -19,11 +20,15 @@ async function standIns(page: Page, answer: Answer = 'plays'): Promise<string[]>
     const url = route.request().url();
     asked.push(url);
     const youtube = url.includes('youtube');
+    const plays = answer === 'plays' || answer === 'hushes';
     const news = youtube
-      ? `JSON.stringify(${answer === 'plays' ? '{event:"infoDelivery",info:{playerState:1}}' : '{event:"onError",info:150}'})`
-      : answer === 'plays' ? `{type:"onStateChange",value:1,'x-tiktok-player':true}` : `{type:"onPlayerError",value:{errorCode:${answer === 'refuses' ? 2005 : 1001}},'x-tiktok-player':true}`;
-    const speak = answer === 'silent' || url.includes('instagram') ? '' : youtube ? `if (String(e.data).includes('listening')) parent.postMessage(${news}, '*')` : '';
-    const script = `window.heard = []; addEventListener('message', (e) => { let m = e.data; try { m = JSON.parse(m) } catch {} heard.push(m.func ?? m.type ?? m.event); ${speak} }); ${speak === '' && answer !== 'silent' && !url.includes('instagram') ? `parent.postMessage(${news}, '*')` : ''}`;
+      ? `JSON.stringify(${plays ? '{event:"infoDelivery",info:{playerState:1}}' : '{event:"onError",info:150}'})`
+      : plays ? `{type:"onStateChange",value:1,'x-tiktok-player':true}` : `{type:"onPlayerError",value:{errorCode:${answer === 'refuses' ? 2005 : 1001}},'x-tiktok-player':true}`;
+    const tells = answer !== 'silent' && !url.includes('instagram');
+    const first = tells && !youtube ? `parent.postMessage(${news}, '*');` : '';
+    const reply = tells && youtube ? `if (String(e.data).includes('listening')) parent.postMessage(${news}, '*');`
+      : answer === 'hushes' ? `if (m.type === 'unMute') parent.postMessage({type:"onStateChange",value:2,'x-tiktok-player':true}, '*');` : '';
+    const script = `window.heard = []; addEventListener('message', (e) => { let m = e.data; try { m = JSON.parse(m) } catch {} heard.push(m.func ?? m.type ?? m.event); ${reply} }); ${first}`;
     return route.fulfill({ contentType: 'text/html', body: `<!doctype html><title>stand-in</title><body>player<script>${script}</script>` });
   });
   return asked;
@@ -95,9 +100,20 @@ test('cards of the moving band play without sound, and a press opens the clip wi
   await expect.poll(async () => (await heard(moving.first())).at(-1)).toMatch(/^pause/); // the band waits behind the window
   await dialog.getByRole('button', { name: text.next }).click();
   await expect(dialog.locator('iframe')).toHaveCount(1);
+  // TikTok's player starts silent after a press too, so the page asks it for the sound.
+  await expect(dialog.locator('iframe')).toHaveAttribute('src', /tiktok\.com/);
+  await expect.poll(() => heard(dialog.locator('iframe'))).toContain('unMute');
   await dialog.getByRole('button', { name: ar.home.parts.close }).click();
   await expect(dialog.locator('iframe')).toHaveCount(0);
   expect(problems).toEqual([]);
+});
+
+test('a clip that its browser stops for its sound goes on without it', async ({ page }) => {
+  await calm(page);
+  await standIns(page, 'hushes');
+  const { middle } = await middleOfRow(page, 'tiktok');
+  await press(middle.getByRole('button'));
+  await expect.poll(async () => (await heard(middle.locator('iframe'))).join(' ')).toMatch(/unMute.* mute play$/);
 });
 
 test('the band moves under the hand, and a drag is not a press', async ({ page }) => {

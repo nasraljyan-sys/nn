@@ -218,11 +218,11 @@ export const homepageClips: readonly [HomepageClip, ...HomepageClip[]] = [
     thumbnail: 'official',
   },
   {
-    order: 220, category: 'sports', creator: 'نادي البلد', handle: 'albaladfc',
-    platform: 'instagram', videoId: 'DhVmC_7ILUG',
-    url: 'https://www.instagram.com/reel/DhVmC_7ILUG/',
-    title: 'حارس البلد يتحدى وهو معلّق في الشبكة',
-    titleEn: 'Al Balad’s keeper takes on shots hanging from the net',
+    order: 220, category: 'gaming', creator: 'نيرو قيمر', handle: 'nerogamer55',
+    platform: 'instagram', videoId: 'DKxeEeRt7Vq',
+    url: 'https://www.instagram.com/reel/DKxeEeRt7Vq/',
+    title: 'نيرو قيمر أمام عنكبوت لعبة رعب',
+    titleEn: 'Nero Gamer meets the giant spider of a horror game',
     thumbnail: 'official',
   },
   {

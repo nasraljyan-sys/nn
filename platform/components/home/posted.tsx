@@ -3,7 +3,7 @@
 import { getImageProps } from 'next/image';
 import { createContext, startTransition, useCallback, useContext, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { ClipCategory, ClipPlatform } from '@/content/homepage-clips';
-import { playerAddress, playerOrder, readPlayerNews, startsByItself, type PlayerOrder, type PostedClip } from '@/lib/site/clip-player';
+import { playerAddress, playerOrder, readPlayerNews, startsByItself, startsSilent, type PlayerOrder, type PostedClip } from '@/lib/site/clip-player';
 import { useApp, type HomeKey } from './app';
 import { FORMAT, PLATFORM } from './data';
 import { Icon, PlatformIcon } from './icons';
@@ -148,8 +148,9 @@ const withOrigin = (clip: PostedClip, address: string) => (clip.platform === 'yo
 /** Speaks with one official player: what it says, and what it is asked. */
 function connect(clip: PostedClip, frame: HTMLIFrameElement, onNews: (news: NonNullable<ReturnType<typeof readPlayerNews>>) => void) {
   const { origin } = new URL(frame.src);
-  const send = (order: PlayerOrder) => { const message = playerOrder(clip.platform, order); if (message !== null) frame.contentWindow?.postMessage(message, origin); };
-  let alive = false;
+  const post = (order: PlayerOrder) => { const message = playerOrder(clip.platform, order); if (message !== null) frame.contentWindow?.postMessage(message, origin); };
+  let alive = false, raised = -Infinity;
+  const send = (order: PlayerOrder) => { if (order === 'unMute') raised = performance.now(); post(order); };
   // YouTube's player speaks only once it has been spoken to.
   const calling = setInterval(() => send('listen'), 400);
   const onMessage = (event: MessageEvent) => {
@@ -157,6 +158,8 @@ function connect(clip: PostedClip, frame: HTMLIFrameElement, onNews: (news: NonN
     const news = readPlayerNews(clip.platform, event.data);
     if (!news) return;
     if (!alive) { alive = true; clearInterval(calling); }
+    // Some browsers stop a clip rather than let a page give it sound. It goes on without; its own sound button works.
+    if (news === 'paused' && performance.now() - raised < 1500) { raised = -Infinity; post('mute'); post('play'); return; }
     onNews(news);
   };
   addEventListener('message', onMessage);
@@ -229,13 +232,14 @@ function Running({ clip, own, onEnd, onFail }: { clip: PostedClip; /** The press
   useEffect(() => {
     const el = frame.current;
     if (!el) return;
-    let alive = false;
+    let alive = false, sound = false;
     const { send, close } = connect(clip, el, (news) => {
       if (!alive) {
         alive = true;
         setQuiet(false);
         send('play'); // a phone may have refused to start by itself
       }
+      if (news === 'playing' && !sound) { sound = true; if (startsSilent(clip)) send('unMute'); }
       if (news === 'failed' || news === 'refused') say.current.onFail();
       if (news === 'ended') say.current.onEnd();
     });

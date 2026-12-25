@@ -108,6 +108,7 @@ describe('what a player says', () => {
   it('understands TikTok, and tells one bad clip from a platform that has had enough', () => {
     expect(readPlayerNews('tiktok', { type: 'onPlayerReady', 'x-tiktok-player': true })).toBe('alive');
     expect(readPlayerNews('tiktok', { type: 'onStateChange', value: 1 })).toBe('playing');
+    expect(readPlayerNews('tiktok', { type: 'onStateChange', value: 2 })).toBe('paused');
     expect(readPlayerNews('tiktok', { type: 'onStateChange', value: 0 })).toBe('ended');
     expect(readPlayerNews('tiktok', { type: 'onPlayerError', value: { errorCode: 1001, errorType: 'INVALID_VIDEO' } })).toBe('failed');
     expect(readPlayerNews('tiktok', { type: 'onPlayerError', value: { errorCode: 2005, errorType: 'TOO_MANY_REQUESTS' } })).toBe('refused');

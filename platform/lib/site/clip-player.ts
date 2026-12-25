@@ -37,6 +37,8 @@ const PLAYERS: Record<ClipPlatform, (id: string, start: PlayerStart) => string> 
 };
 export const playerAddress = (clip: Pick<PostedClip, 'platform' | 'id'>, start: PlayerStart): string => PLAYERS[clip.platform](clip.id, start);
 
+/** TikTok's player always starts without sound, also after a press, so it is asked for the sound once it plays. */
+export const startsSilent = (clip: Pick<PostedClip, 'platform'>): boolean => clip.platform === 'tiktok';
 /** The players that can start by themselves without sound, and be told to pause. */
 export const startsByItself = (clip: PostedClip): boolean => clip.embeds && clip.platform !== 'instagram';
 /**
@@ -47,7 +49,7 @@ export const runsAsPicture = (clip: PostedClip): boolean => clip.embeds && clip.
 
 /* ── What a running player tells the page ──────────────────────────────── */
 /** `refused`: the platform plays nothing more on this site for now, whichever clip is asked for. */
-export type PlayerNews = 'alive' | 'playing' | 'ended' | 'failed' | 'refused';
+export type PlayerNews = 'alive' | 'playing' | 'paused' | 'ended' | 'failed' | 'refused';
 
 /** Reads one message of an official player. Null for anything that is not one. */
 export function readPlayerNews(platform: ClipPlatform, data: unknown): PlayerNews | null {
@@ -59,7 +61,7 @@ export function readPlayerNews(platform: ClipPlatform, data: unknown): PlayerNew
     try { message = JSON.parse(data); } catch { return null; }
   }
   if (typeof message !== 'object' || message === null) return null;
-  const stateNews = (state: unknown): PlayerNews => (state === 0 ? 'ended' : state === 1 ? 'playing' : 'alive');
+  const stateNews = (state: unknown): PlayerNews => (state === 0 ? 'ended' : state === 1 ? 'playing' : state === 2 ? 'paused' : 'alive');
   if (platform === 'youtube') {
     const { event, info } = message as { event?: unknown; info?: unknown };
     if (typeof event !== 'string') return null;
