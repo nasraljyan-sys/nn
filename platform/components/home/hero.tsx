@@ -114,7 +114,7 @@ export function Reel() {
 
       {/* On phones one line, so that the clips stay in sight. */}
       <button type="button" aria-haspopup="dialog" onClick={() => startTransition(() => setHow(true))} className="group absolute end-4 bottom-[calc(var(--strip)+14px)] flex min-h-12 items-center gap-2.5 overflow-hidden rounded-card bg-ink py-1.5 ps-1.5 pe-4 text-start shadow-float ring-1 ring-surface/20 md:end-[clamp(20px,3.4vw,40px)] md:bottom-[calc(var(--strip)+24px)] md:grid md:w-[260px] md:gap-0 md:p-0">
-        <span className="relative h-[104px] overflow-hidden max-md:hidden"><img src="/media/wide-s.jpg" alt="" loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-105" /></span>
+        <span className="relative h-[104px] overflow-hidden max-md:hidden"><img src="/media/w-football-s.jpg" alt="" loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-105" /></span>
         <span className="grid size-9 shrink-0 place-items-center rounded-full bg-blue-600 transition-transform duration-200 group-hover:scale-110 md:absolute md:start-1/2 md:top-[104px] md:size-12 md:-translate-x-1/2 md:-translate-y-1/2 rtl:md:translate-x-1/2"><Icon name="play" size={20} /></span>
         <span className="grid gap-0.5 md:px-4 md:pt-7 md:pb-3"><span className="text-small font-semibold md:text-[15px] md:leading-6">{t('hero.howDoesLaqtaWork')}</span><span className="text-micro text-blue-300 max-md:sr-only">{t('hero.sixStepsUnderMinute')}</span></span>
       </button>
@@ -142,7 +142,7 @@ const ReelCard = memo(function ReelCard({ clip, name, spare, live, hold, eager, 
   const runs = live && moving;
   return (
     <button
-      type="button" aria-haspopup="dialog" tabIndex={spare ? -1 : undefined} data-live={name} onClick={() => open(clip.id)} aria-label={t('posted.play', { title: clip.title, account: clip.creator })}
+      type="button" aria-haspopup="dialog" tabIndex={spare ? -1 : undefined} data-live={name} onClick={() => open(clip.id)}
       onPointerEnter={(e) => { if (name && e.pointerType === 'mouse') want(name); }} onPointerLeave={() => want(null)} draggable={false}
       className="group relative block aspect-[9/16] h-[336px] overflow-hidden rounded-stage bg-ink text-start ring-1 ring-surface/20 -outline-offset-4 transition-shadow duration-300 hover:ring-3 hover:ring-blue-300 md:h-[clamp(330px,28.5vw,430px)]"
     >
@@ -153,10 +153,11 @@ const ReelCard = memo(function ReelCard({ clip, name, spare, live, hold, eager, 
       <span className={cx('absolute start-3 top-8 inline-flex items-center gap-1.5 rounded-chip bg-surface px-2 py-0.5 text-micro leading-5 font-semibold text-ink transition-transform duration-300 md:top-3 md:px-2.5 md:py-1 md:text-[13px]', runs && 'md:translate-y-9')}>{runs && <Icon name="mute" size={14} />}{t(FIELD[clip.category])}</span>
       {/* On phones the band's buttons lie over the foot of the cards, so the name stands above them. */}
       <span className={cx('absolute inset-x-0 bottom-0 grid bg-linear-to-t from-ink to-transparent max-md:via-ink/90 max-md:via-60% px-3.5 pt-12 pb-10 transition-opacity duration-300 md:pb-3.5', runs && 'opacity-0')}>
-        <span className="grid grid-rows-[0fr] transition-[grid-template-rows] duration-300 group-hover:grid-rows-[1fr] group-focus-visible:grid-rows-[1fr] max-md:hidden"><span dir="auto" className="overflow-hidden text-small leading-snug"><span className="line-clamp-3 pb-2">{clip.title}</span></span></span>
+        <span className="grid grid-rows-[0fr] transition-[grid-template-rows] duration-300 group-hover:grid-rows-[1fr] group-focus-visible:grid-rows-[1fr]"><span dir="auto" className="overflow-hidden text-small leading-snug"><span className="line-clamp-3 pb-2">{clip.title}</span></span></span>
         <span className="flex items-center gap-2 text-small font-semibold"><PlatformIcon name={clip.platform} size={16} className="shrink-0" /><bdi className="line-clamp-2 min-w-0 leading-snug">{clip.creator}</bdi></span>
       </span>
       <span className={cx('absolute inset-0 grid place-items-center transition-opacity duration-300', BELOW_CAPTIONS, runs && 'opacity-0')}><PlayMark className="size-12" /></span>
+      <span className="sr-only">{t('posted.press')}</span>
     </button>
   );
 });

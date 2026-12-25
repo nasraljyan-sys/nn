@@ -7,7 +7,6 @@ import { PLATFORM } from './data';
 import { useWidth } from './charts';
 import { Icon, PlatformIcon } from './icons';
 import { cx, Tag } from './kit';
-import { poster } from './player';
 import { Preview, usePosted } from './posted';
 
 const N = 16; // places in the ring; a shorter list of clips goes round again
@@ -180,7 +179,7 @@ export function Ring() {
         <div className="absolute top-1/2 start-1/2 size-0 [transform-style:preserve-3d]" ref={css({ transform: `translate3d(0, ${cy}px, ${-r}px) rotateX(${-TILT}deg)` })}>
           <div ref={refs(floor, css({ width: r * 2.3, height: r * 2.3, left: -r * 1.15, top: -r * 1.15 }))} className="pointer-events-none absolute"><Floor /></div>
           <div className="pointer-events-none absolute overflow-hidden rounded-card bg-surface p-1.5 shadow-float" ref={css({ width: s.sw, height: s.sh, left: -s.sw / 2, top: -s.sh / 2, transform: `translateY(${s.sy}px) rotateX(${TILT}deg)` })}>
-            <img src={poster('wide')} alt="" width={854} height={480} loading="lazy" draggable={false} className="size-full rounded-control object-cover" />
+            <img src="/media/w-football-s.jpg" alt="" width={520} height={292} loading="lazy" draggable={false} className="size-full rounded-control object-cover" />
             <span className="absolute start-3.5 bottom-3.5 rounded-chip bg-surface px-2.5 py-1 text-[17px] leading-6 font-semibold text-ink">{t('features.episode')}</span>
           </div>
           {ring.map((c, i) => (
