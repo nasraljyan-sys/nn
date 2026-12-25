@@ -82,7 +82,7 @@ export function Credit({ clip, children, className = '' }: { clip: PostedClip; /
   const { t } = useApp();
   return (
     <div className={cx('flex min-h-15 items-center justify-between gap-1.5', className)}>
-      <p className="grid min-w-0 gap-0.5"><span className="text-micro font-semibold text-blue-700">{t(FIELD[clip.category])}</span><bdi className="truncate font-display text-[17px] leading-tight font-bold md:text-[18px]">{clip.creator}</bdi></p>
+      <p className="grid min-w-0 gap-0.5"><span className="text-micro font-semibold text-blue-700">{t(FIELD[clip.category])}</span><span className="truncate font-display text-[17px] leading-tight font-bold md:text-[18px]"><bdi>{clip.creator}</bdi></span></p>
       <span className="flex shrink-0 items-center gap-1">
         {children}
         <a href={clip.url} target="_blank" rel="noopener noreferrer" draggable={false} className="relative inline-flex min-h-11 shrink-0 items-center gap-1.5 text-micro text-muted transition-colors hover:text-blue-700 md:text-[13px]"><PlatformIcon name={clip.platform} size={14} />{t(PLATFORM[clip.platform])}<Icon name="external" size={13} /><span className="sr-only">{t('posted.newTab', { title: clip.title })}</span></a>
