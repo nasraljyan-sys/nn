@@ -1,49 +1,106 @@
-// Is every clip on the homepage still there, and may it be embedded?
+// Is every clip on the homepage still there, may it be embedded, and do the settings describe it rightly?
 //
-//   npm run check:clips
+//   npm run check:clips                  every clip of content/homepage-clips.ts, then how they divide
+//   npm run check:clips -- <address>     one post you may want to add: prints the entry to paste
 //
-// Reads content/homepage-clips.ts and asks each platform's public oEmbed address about each post:
-// the same question any page asks before embedding one. It changes nothing and needs no key.
-// It cannot hear a clip or read its captions: watch each new one yourself.
+// Asks each platform's public oEmbed address about each post, the same question any page asks before
+// embedding one, and reads TikTok's own page of a clip for the names and the cover that its answer
+// leaves out. It changes nothing and needs no key. It cannot hear a clip or judge it: watch each new one.
 
-import { homepageClips, homepageEpisode } from '../content/homepage-clips.ts';
+import { clipCategories, homepageClips, homepageOriginal } from '../content/homepage-clips.ts';
 import { readClipLink } from '../lib/clips/link.ts';
 
-const ASK = {
-  youtube: (url) => `https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(url)}`,
-  tiktok: (url) => `https://www.tiktok.com/oembed?url=${encodeURIComponent(url)}`,
+const get = (url, options) => fetch(url, { signal: AbortSignal.timeout(20000), ...options });
+const REFUSED = { 400: 'not found', 401: 'its owner does not allow embedding: set embed: false', 403: 'its owner does not allow embedding: set embed: false', 404: 'not found, or private' };
+const json = async (url) => {
+  const answer = await get(url).catch((error) => ({ ok: false, status: error.cause?.code ?? error.name }));
+  return answer.ok ? { post: await answer.json() } : { status: answer.status };
 };
-const get = (url, options) => fetch(url, { signal: AbortSignal.timeout(15000), ...options });
 
-/** What is wrong with one entry, and what its platform says about it. */
+/** YouTube's pictures of an upright clip and of a lying video, as lib/site/posted-clips.ts names them. */
+const FRAMES = { official: ['oardefault', 'maxresdefault'], start: ['oar1', 'maxres1'], middle: ['oar2', 'maxres2'], end: ['oar3', 'maxres3'] };
+/** Asks for the picture itself: some of TikTok's picture servers refuse to only be asked about one. */
+async function isPicture(url) {
+  const answer = await get(url).catch(() => null);
+  const found = Boolean(answer?.ok && answer.headers.get('content-type')?.startsWith('image/'));
+  await answer?.body?.cancel();
+  return found;
+}
+
+/** What a platform says about a clip: { creator?, handle, says, picture, upright? }, or { wrong }. */
+const ASK = {
+  async youtube(link, wide, thumbnail) {
+    const { post, status } = await json(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(link.url)}`);
+    if (!post) return { status };
+    return { creator: post.author_name, handle: decodeURIComponent(post.author_url.split('@')[1] ?? ''), says: post.title, upright: post.height > post.width, picture: `https://i.ytimg.com/vi/${link.videoId}/${FRAMES[thumbnail][wide ? 1 : 0]}.jpg` };
+  },
+  async tiktok(link) {
+    const { post, status } = await json(`https://www.tiktok.com/oembed?url=${encodeURIComponent(link.url)}`);
+    if (!post) return { status };
+    const page = await (await get(link.url)).text();
+    const data = /<script id="__UNIVERSAL_DATA_FOR_REHYDRATION__"[^>]*>(.*?)<\/script>/s.exec(page)?.[1];
+    const clip = data && JSON.parse(data).__DEFAULT_SCOPE__?.['webapp.video-detail']?.itemInfo?.itemStruct;
+    if (!clip) return { status: 404 };
+    return { creator: clip.author.nickname.trim(), handle: clip.author.uniqueId, says: clip.desc, upright: clip.video.height > clip.video.width, picture: clip.video.cover };
+  },
+  async instagram(link) {
+    const { post, status } = await json(`https://www.instagram.com/api/v1/oembed/?url=${encodeURIComponent(link.url)}`);
+    if (!post) return { status };
+    return { handle: post.author_name, says: post.title, upright: post.thumbnail_height > post.thumbnail_width, picture: post.thumbnail_url };
+  },
+};
+
 async function check(entry, wide = false) {
-  const link = readClipLink(entry.url);
-  if (!link.ok) return { wrong: ['the address is not one clip'] };
-  const ask = ASK[link.platform];
-  if (!ask) return { wrong: [], says: `${link.platform}: opens on its platform; look at it by hand` };
-  const answer = await get(ask(entry.url)).catch((error) => ({ ok: false, status: error.cause?.code ?? error.name }));
-  if (!answer.ok) {
-    if (entry.embed === false && (answer.status === 401 || answer.status === 403)) return { wrong: [], says: 'embedding refused, as the settings say' };
-    return { wrong: [{ 400: 'not found', 401: 'its owner does not allow embedding: set embed: false', 403: 'its owner does not allow embedding: set embed: false', 404: 'not found, or private' }[answer.status] ?? `no answer (${answer.status})`] };
+  const read = readClipLink(entry.url);
+  if (!read.ok || !ASK[read.platform]) return { wrong: ['the address is not one clip on TikTok, Instagram or YouTube'] };
+  const said = await ASK[read.platform]({ url: entry.url, videoId: read.videoId }, wide, entry.thumbnail ?? 'official').catch((error) => ({ status: error.name }));
+  const facts = { platform: read.platform, videoId: read.videoId, ...said };
+  if (!said.handle) {
+    if (entry.embed === false && (said.status === 401 || said.status === 403)) return { wrong: [], says: 'embedding refused, as the settings say', facts };
+    return { wrong: [REFUSED[said.status] ?? `no answer (${said.status})`], facts };
   }
-  const post = await answer.json();
   const wrong = [];
-  if (link.platform === 'youtube') {
-    const upright = post.height > post.width;
-    if (upright === wide) wrong.push(wide ? 'not a lying video' : 'not an upright video');
-    const picture = `https://i.ytimg.com/vi/${link.videoId}/${wide ? 'maxresdefault' : entry.cover ? `oar${entry.cover}` : 'oardefault'}.jpg`;
-    const { ok } = await get(picture, { method: 'HEAD' }).catch(() => ({ ok: false }));
-    if (!ok) wrong.push('no such preview picture; another frame is used');
-    if (post.author_name !== entry.account) wrong.push(`the account is called "${post.author_name}" on YouTube`);
-  } else if (!post.thumbnail_url) wrong.push('the platform gives no preview picture: the card shows its mark instead');
-  return { wrong, says: [post.author_name, post.title].filter(Boolean).join(': ') };
+  const same = (name, mine, theirs) => { if (theirs !== undefined && mine !== theirs) wrong.push(`${name} should be '${theirs}'`); };
+  same('platform', entry.platform, read.platform);
+  same('videoId', entry.videoId, read.videoId);
+  same('handle', entry.handle.toLowerCase(), said.handle.toLowerCase());
+  // Instagram's answer has the handle only.
+  if (said.creator && !said.creator.includes(entry.creator)) wrong.push(`the account is called "${said.creator}" there`);
+  if (said.upright === wide) wrong.push(wide ? 'not a lying video' : 'not an upright video');
+  if (!said.picture || !(await isPicture(said.picture))) wrong.push(read.platform === 'youtube' ? `no '${entry.thumbnail ?? 'official'}' picture: choose another of ${Object.keys(FRAMES).join(', ')}` : 'no preview picture: the card shows the platform’s mark instead');
+  return { wrong, says: `${said.creator ?? ''} (@${said.handle}): ${(said.says ?? '').replace(/\s+/g, ' ').slice(0, 110)}`, facts };
 }
 
-let bad = 0;
-for (const [entry, wide] of [...homepageClips.map((clip) => [clip, false]), ...(homepageEpisode ? [[homepageEpisode, true]] : [])]) {
-  const { wrong, says } = await check(entry, wide);
-  if (wrong.length) bad += 1;
-  console.log(`${wrong.length ? '✗' : '✓'} ${entry.account}: ${entry.title}\n  ${entry.url}${says ? `\n  ${says}` : ''}${wrong.map((x) => `\n  ! ${x}`).join('')}`);
+const [address] = process.argv.slice(2);
+if (address) {
+  const url = address.split('?')[0].replace(/^http:/, 'https:');
+  const { facts, says, wrong } = await check({ url, handle: '', creator: '' });
+  if (!facts?.handle) { console.error(`✗ ${address}\n  ${wrong.join('\n  ')}`); process.exit(1); }
+  const text = (value) => `'${value.replaceAll('\\', '\\\\').replaceAll("'", "\\'")}'`;
+  console.log(`✓ ${says}\n\nPaste this into content/homepage-clips.ts, then choose the order and the category and write both titles.\nCategories: ${clipCategories.join(', ')}\n
+  {
+    order: 15, category: 'entertainment', creator: ${text(facts.creator ?? facts.handle)}, handle: ${text(facts.handle)},
+    platform: '${facts.platform}', videoId: '${facts.videoId}',
+    url: ${text(url)},
+    title: '',
+    titleEn: '',
+    thumbnail: '${wrong.some((x) => x.startsWith("no 'official'")) ? 'middle' : 'official'}',
+  },`);
+  process.exit(0);
 }
+
+const entries = [...[...homepageClips].sort((a, b) => a.order - b.order).map((clip) => [clip, false]), ...(homepageOriginal ? [[homepageOriginal, true]] : [])];
+const results = [];
+// A few at a time: a platform may stop answering somebody who asks for everything at once.
+for (let i = 0; i < entries.length; i += 4) results.push(...(await Promise.all(entries.slice(i, i + 4).map(([entry, wide]) => check(entry, wide)))));
+let bad = 0;
+entries.forEach(([entry], i) => {
+  const { wrong, says } = results[i];
+  if (wrong.length) bad += 1;
+  console.log(`${wrong.length ? '✗' : '✓'} ${entry.order} [${entry.category}, ${entry.platform}] ${entry.creator}: ${entry.title}\n  ${entry.url}${says ? `\n  ${says}` : ''}${wrong.map((x) => `\n  ! ${x}`).join('')}`);
+});
+
+const count = (key) => Object.entries(Object.groupBy(homepageClips, (clip) => clip[key])).map(([name, all]) => `${name} ${all.length} (${Math.round((all.length / homepageClips.length) * 100)}%)`).join(', ');
+console.log(`\n${homepageClips.length} clips\nBy platform: ${count('platform')}\nBy category: ${count('category')}`);
 console.log(bad ? `\n${bad} to look at.` : '\nAll there.');
 process.exitCode = bad ? 1 : 0;

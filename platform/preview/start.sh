@@ -39,5 +39,7 @@ trap 'kill 0' EXIT
 # By name, not 127.0.0.1: with a number `next start` takes its own rewrites for another server's.
 NODE_OPTIONS="--import file://$PWD/preview/reroute.mjs" npx next start -H localhost -p 3001 &
 for _ in $(seq 60); do curl -fs -o /dev/null http://localhost:3001/login && break; sleep 1; done
+# The first visit asks TikTok and Instagram for the clips' covers; asked here, they are ready before anyone looks.
+curl -fs -m 20 -o /dev/null http://localhost:3001/ || true
 node preview/gateway.mjs &
 wait

@@ -175,7 +175,9 @@
     "nextClip": "Next clip",
     "clip": "Clip {value} of {length}: {title}, by {account}",
     "examplesNotOurs": "Published clips that belong to their creators, shown from their platforms as examples of a short clip. They are not Laqta’s work. In your campaign, each clip comes with the link to its post.",
-    "oneMomentFromLongTalk": "One moment from a long talk. It opens on a line that makes people stop, and its words can be read on screen even without sound."
+    "oneFromEveryField": "One clip from every field: a stream, a game, a challenge, a dish, a car. Each opens on something that makes people stop, and holds a moment worth sharing.",
+    "soundOn": "Turn the sound on",
+    "soundOff": "Turn the sound off"
   },
   "compare": {
     "agencyRuns": "An agency runs it for you",
@@ -284,8 +286,7 @@
     "a": "A ",
     "clipCampaign": "clip campaign",
     "takesOneLongPieceContent": " takes one long piece of content, an episode, a stream or an interview, and turns it into many short clips that independent clippers post from their own accounts on TikTok, Reels and Shorts. At Laqta we write the terms with you, hand the material to clippers we have approved, review every clip, and count approved views only.",
-    "seeFourSteps": "See the four steps",
-    "clipsOfOneEpisode": "Clips from one episode"
+    "seeFourSteps": "See the four steps"
   },
   "faq": {
     "whatClipCampaign": "What is a clip campaign?",
@@ -420,20 +421,12 @@
     "laqtaSaudiAgencyCutsEpisodes": "Laqta is a Saudi agency that cuts your episodes and streams into short clips, posted by approved clippers on TikTok, Reels and Shorts. We run the campaign from start to finish, and you pay only for the views we approve.",
     "startCampaign": "Start a campaign",
     "seeFullCampaign": "See a full campaign",
-    "podcasts": "Podcasts",
-    "liveStreams": "Live streams",
-    "interviews": "Interviews",
-    "matches": "Matches",
-    "recipes": "Recipes",
-    "trips": "Trips",
-    "deviceReviews": "Device reviews",
     "brands": "Brands",
     "publicFigures": "Public figures",
     "sports": "Sports",
     "clip": "We clip from",
     "whatVideoShows": "What the video shows",
     "clips": "The clips",
-    "originalEpisode": "The original episode",
     "pauseVideo": "Pause the video",
     "howDoesLaqtaWork": "How does Laqta work?",
     "sixStepsUnderMinute": "Six steps, under a minute",
@@ -441,7 +434,9 @@
     "campaigns": "Campaigns for",
     "stopMoving": "Stop the movement",
     "keepMoving": "Resume the movement",
-    "watchEpisode": "Watch the full episode: {title}"
+    "creators": "Creators",
+    "originalVideo": "The original video",
+    "watchOriginal": "Watch the full video: {title}"
   },
   "pricing": {
     "briefWrittenTermsApproveBefore": "A brief and written terms you approve before launch",
@@ -798,6 +793,23 @@
     "notOurs": "These clips belong to their creators. We show them from their platforms as examples of a short clip. They are not Laqta’s work, nor part of the demo campaigns on this page.",
     "previous": "Previous clip",
     "next": "Next clip",
-    "fullEpisode": "Full episode"
+    "original": "The full original video",
+    "source": "Watch the original content",
+    "tapInside": "Instagram starts the clip with a second tap, inside its own player."
+  },
+  "fields": {
+    "streaming": "Live streams",
+    "gaming": "Gaming",
+    "entertainment": "Entertainment",
+    "challenges": "Challenges and comedy",
+    "food": "Food",
+    "sports": "Sports",
+    "cars": "Cars",
+    "tech": "Tech",
+    "travel": "Travel and vlogs",
+    "fashion": "Fashion and beauty",
+    "business": "Business",
+    "podcast": "Podcasts",
+    "brands": "Brands"
   }
 }

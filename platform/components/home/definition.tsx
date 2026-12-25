@@ -7,32 +7,13 @@ import { formatCount } from './rules';
 import { Icon, PlatformIcon } from './icons';
 import { cx, DemoTag, Tag } from './kit';
 import { poster } from './player';
-import { css } from './css';
-import { Preview, usePosted } from './posted';
 import { Branch, card, Head, phoneWide, Section, TileLink } from './base';
 
 const CUTS: MediaKey[] = ['p01', 'p04', 'p03', 'p08', 'p11'];
 
-/** The real episode of the settings file and the clips cut from it, once there are enough to show the idea. */
-function useOneEpisode() {
-  const { clips, episode } = usePosted();
-  const cuts = clips.filter((clip) => clip.ofEpisode).slice(0, 5);
-  return episode && cuts.length > 2 ? { episode, cuts } : { episode: null, cuts: [] };
-}
-
-/** One episode, several different clips: the real ones, or a drawing of the idea. */
+/** The idea, drawn: one episode, several different clips. */
 function OneSource() {
   const { t } = useApp();
-  const { episode, cuts } = useOneEpisode();
-  if (episode) {
-    return (
-      <div className="mx-auto w-full max-w-[520px]">
-        <div className="relative mx-auto aspect-video w-[56%] overflow-hidden rounded-card ring-1 ring-line"><Preview clip={episode} sizes="290px" className="size-full" /><span className="absolute start-2 bottom-2 rounded-chip bg-surface px-2 py-1 text-micro leading-none font-semibold text-ink">{t('posted.fullEpisode')}</span></div>
-        <Branch n={cuts.length} height={40} className="my-1" />
-        <div className="grid gap-2" ref={css({ gridTemplateColumns: `repeat(${cuts.length}, minmax(0, 1fr))` })}>{cuts.map((clip) => <Preview key={clip.id} clip={clip} sizes="130px" className="aspect-[9/16] w-full rounded-control ring-1 ring-line" />)}</div>
-      </div>
-    );
-  }
   return (
     <div className="mx-auto w-full max-w-[520px]">
       <div className="relative mx-auto w-[56%] overflow-hidden rounded-card ring-1 ring-line"><img src={poster('wide')} alt="" width={1280} height={720} loading="lazy" className="aspect-video w-full object-cover" /><span className="absolute start-2 bottom-2 rounded-chip bg-surface px-2 py-1 text-micro leading-none font-semibold text-ink">{t('definition.episode')}</span></div>
@@ -79,9 +60,8 @@ function Reviewed() {
 
 export function Definition() {
   const { t, section } = useApp();
-  const real = useOneEpisode().episode;
   const parts: { label: string; title: string; text: string; visual: ReactNode; note: string; tag: ReactNode }[] = [
-    { label: t('definition.oneSource'), title: t('definition.manyClips'), text: t('definition.eachClipperPicksDifferentMoment'), visual: <OneSource />, note: real ? t('definition.clipsOfOneEpisode') : t('definition.fiveClipsOneEpisode'), tag: real ? <bdi>{real.account}</bdi> : <Tag>{t('definition.placeholderClips')}</Tag> },
+    { label: t('definition.oneSource'), title: t('definition.manyClips'), text: t('definition.eachClipperPicksDifferentMoment'), visual: <OneSource />, note: t('definition.fiveClipsOneEpisode'), tag: <Tag>{t('definition.placeholderClips')}</Tag> },
     { label: t('definition.manyAccounts'), title: t('definition.newWayReachPeople'), text: t('definition.eachClipperPostsAccountHave'), visual: <ManyAccounts />, note: t('definition.threeAccountsTheirApprovedViews'), tag: <DemoTag /> },
     { label: t('definition.reviewedFirst'), title: t('definition.approvedViewsOnly'), text: t('definition.reviewerChecksEachClipAgainst'), visual: <Reviewed />, note: t('definition.visibleDecisionEveryClip'), tag: <DemoTag /> },
   ];

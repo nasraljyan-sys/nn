@@ -1,25 +1,27 @@
 'use client';
 
-import { useCallback, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { useApp } from './app';
 import { Icon } from './icons';
 import { cx } from './kit';
-import { Credit, PostedPlayer, Preview, usePosted } from './posted';
+import { Credit, PostedPlayer, Preview, usePosted, useSelfPlay } from './posted';
 import { Head, Section } from './base';
 
-const MOST = 11;
+/** How long a clip rests in the middle before it starts by itself. */
+const REST = 650;
 const SIZES = '(width < 48rem) 74vw, 300px';
 /* aria-disabled, not disabled: the button keeps its focus at either end of the row. */
 const step = 'grid size-11 place-items-center rounded-control bg-surface text-ink ring-1 ring-line transition-colors hover:bg-blue-100 hover:text-blue-700 aria-disabled:cursor-default aria-disabled:opacity-40 aria-disabled:hover:bg-surface aria-disabled:hover:text-ink';
 
 /**
  * Framed clips in a row that runs past both edges of the screen. Native scroll with snap for touch and
- * trackpad, dragging for a mouse, arrow keys and buttons for everyone. Only the clip in the middle can be played.
+ * trackpad, dragging for a mouse, arrow keys and buttons for everyone. One clip from every field. Only the clip
+ * in the middle can be played; where its platform allows, it starts by itself without sound.
  */
 export function ClipRow() {
   const { t, dir, motion } = useApp();
   const { clips } = usePosted();
-  const list = clips.slice(0, MOST);
+  const list = useMemo(() => clips.filter((clip, i) => clips.findIndex((one) => one.category === clip.category) === i), [clips]);
   const count = list.length, first = Math.floor(count / 2); // the row opens on its middle clip, with neighbours on both sides
   const rail = useRef<HTMLUListElement>(null);
   const [at, setAt] = useState(first);
@@ -48,6 +50,25 @@ export function ClipRow() {
     if (rail.current) ro.observe(rail.current);
     return () => ro.disconnect();
   }, [dir, to, first]);
+
+  // The middle clip plays by itself once the row stands still in the screen.
+  const may = useSelfPlay();
+  const stage = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const watch = new IntersectionObserver(([entry]) => setNear((entry?.intersectionRatio ?? 0) > 0.4), { threshold: [0, 0.4, 0.5] });
+    if (stage.current) watch.observe(stage.current);
+    return () => watch.disconnect();
+  }, []);
+  const [rested, setRested] = useState(-1);
+  const ready = may && near;
+  useEffect(() => {
+    if (!ready) return;
+    const timer = setTimeout(() => setRested(at), REST);
+    return () => clearTimeout(timer);
+  }, [at, ready]);
+  const [quiet, setQuiet] = useState(false); // it runs now, without sound unless asked for
+  const [loud, setLoud] = useState(-1);
 
   const frame = useRef(0);
   const onScroll = () => {
@@ -99,19 +120,21 @@ export function ClipRow() {
     <Section id="clips" className="overflow-hidden">
       {(h) => (
         <>
-          <div className="shell"><Head id={h} badge={t('posted.examples')} title={t('clips.clipsWayAudienceSeesThem')} sub={t('clips.oneMomentFromLongTalk')} /></div>
-          <div data-reveal className="mt-8 md:mt-11">
+          <div className="shell"><Head id={h} badge={t('posted.examples')} title={t('clips.clipsWayAudienceSeesThem')} sub={t('clips.oneFromEveryField')} /></div>
+          <div data-reveal ref={stage} className="mt-8 md:mt-11">
             <ul ref={rail} onScroll={onScroll} onKeyDown={onKeyDown} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} tabIndex={0} aria-label={t('clips.clipsUseArrowKeys')}
               onClickCapture={(e) => { if (dragged.current) { dragged.current = false; e.preventDefault(); e.stopPropagation(); } }}
               className="no-scrollbar flex cursor-grab snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain -my-8 py-10 -outline-offset-4 select-none [--w:min(74vw,300px)] md:gap-5">
               {list.map((c, i) => {
                 const on = i === at;
                 return (
-                  <li key={c.id} aria-current={on || undefined} onClick={on ? undefined : () => to(i)} className={cx('w-(--w) shrink-0 snap-center rounded-stage bg-surface p-2 ring-1 transition-shadow duration-300 first:ms-[calc(50%-var(--w)/2)] last:me-[calc(50%-var(--w)/2)]', on ? 'ring-blue-300 md:shadow-float' : 'ring-line')}>
+                  <li key={c.id} aria-current={on || undefined} onClick={on ? undefined : () => to(i)} className={cx('w-(--w) shrink-0 snap-center rounded-stage bg-surface p-2 ring-1 transition-shadow duration-300 first:ms-[calc(50%-var(--w)/2)] last:me-[calc(50%-var(--w)/2)]', on ? 'ring-blue-300 md:shadow-float' : 'group ring-line hover:ring-blue-300')}>
                     {on
-                      ? <PostedPlayer clip={c} sizes={SIZES} className="aspect-[9/16] w-full" rounded="rounded-[13px]" />
-                      : <span className="relative block aspect-[9/16] w-full overflow-hidden rounded-[13px] bg-ink"><Preview clip={c} sizes={SIZES} className="absolute inset-0 size-full" /></span>}
-                    <Credit clip={c} className="px-1 pt-1.5" />
+                      ? <PostedPlayer clip={c} self={may && rested === i} loud={loud === i} onSelf={setQuiet} sizes={SIZES} className="aspect-[9/16] w-full" rounded="rounded-[13px]" />
+                      : <span className="relative block aspect-[9/16] w-full overflow-hidden rounded-[13px] bg-ink"><Preview clip={c} sizes={SIZES} className="absolute inset-0 size-full transition-transform duration-700 ease-out-soft group-hover:scale-[1.035]" /></span>}
+                    <Credit clip={c} className="px-1 pt-1.5">
+                      {on && quiet && <button type="button" aria-pressed={loud === i} aria-label={t(loud === i ? 'clips.soundOff' : 'clips.soundOn')} title={t(loud === i ? 'clips.soundOff' : 'clips.soundOn')} onClick={() => setLoud(loud === i ? -1 : i)} className="grid size-11 place-items-center rounded-control text-blue-700 transition-colors hover:bg-blue-100"><Icon name={loud === i ? 'sound' : 'mute'} size={20} /></button>}
+                    </Credit>
                   </li>
                 );
               })}
@@ -123,7 +146,7 @@ export function ClipRow() {
               <span aria-hidden="true" className="flex items-center gap-1.5">{list.map((c, i) => <span key={c.id} className={cx('h-2 rounded-full transition-[width,background-color] duration-300', i === at ? 'w-6 bg-blue-600' : 'w-2 bg-line')} />)}</span>
               <button type="button" aria-label={t('clips.nextClip')} aria-disabled={at === count - 1} onClick={() => to(at + 1)} className={step}><Icon name="next" size={20} /></button>
             </div>
-            <p role="status" className="sr-only">{t('clips.clip', { value: at + 1, length: count, title: list[at]!.title, account: list[at]!.account })}</p>
+            <p role="status" className="sr-only">{t('clips.clip', { value: at + 1, length: count, title: list[at]!.title, account: list[at]!.creator })}</p>
             <p className="max-w-[64ch] text-center text-[13px] leading-[1.8] text-muted text-pretty">{t('clips.examplesNotOurs')}</p>
           </div>
         </>

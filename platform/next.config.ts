@@ -19,13 +19,15 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   // The preview pictures of the clips on the homepage (content/homepage-clips.ts) are fetched, made
-  // small and served by this server, so a visitor's browser asks a platform for nothing before play.
+  // small and served by this server, so a visitor's browser never fetches a picture from a platform.
   images: {
     remotePatterns: [
       { protocol: 'https', hostname: 'i.ytimg.com', pathname: '/vi/**' },
       { protocol: 'https', hostname: '**.tiktokcdn.com' },
       { protocol: 'https', hostname: '**.tiktokcdn-us.com' },
       { protocol: 'https', hostname: '**.tiktokcdn-eu.com' },
+      { protocol: 'https', hostname: '**.cdninstagram.com' },
+      { protocol: 'https', hostname: '**.fbcdn.net' },
     ],
   },
   async headers() {

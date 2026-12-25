@@ -3,7 +3,7 @@
 import { css } from './css';
 import { A } from '@/components/ui/tile';
 import { EXAMPLE, useApp, type HomeKey } from './app';
-import type { ClipTopic } from '@/content/homepage-clips';
+import type { ClipCategory } from '@/content/homepage-clips';
 import { campaign, campaigns, CATEGORY, FORMAT, type Campaign } from './data';
 import { formatCount } from './rules';
 import { Icon } from './icons';
@@ -12,18 +12,18 @@ import { usePosted } from './posted';
 import { Head, phoneWide, Rail, Rolling, Section, TileLink } from './base';
 
 /* `like` picks the real clips that a demo campaign's button opens: the same kind of talk, never the campaign's own. */
-const SHOWN: { id: string; img: string; alt: HomeKey; at?: string; like?: ClipTopic }[] = [
+const SHOWN: { id: string; img: string; alt: HomeKey; at?: string; like?: ClipCategory }[] = [
   { id: 'duha', img: 'wide', alt: 'results.altPodcast', at: '50% 40%' },
   { id: 'league', img: 'w-football', alt: 'results.altFootball', like: 'sports' },
   { id: 'corner', img: 'w-burger', alt: 'results.altBurger', like: 'food' },
   { id: 'dunes', img: 'w-desert', alt: 'results.altDesert', like: 'travel' },
 ];
 
-function Case({ x, img, alt, at, like }: { x: Campaign; img: string; alt: string; at?: string; like?: ClipTopic }) {
+function Case({ x, img, alt, at, like }: { x: Campaign; img: string; alt: string; at?: string; like?: ClipCategory }) {
   const { t, lang } = useApp();
   const { clips, open } = usePosted();
   const full = !like; // one campaign has a full page of its own; the others open real clips of the same kind
-  const similar = clips.filter((c) => c.topic === like), shown = similar.length ? similar : clips;
+  const similar = clips.filter((c) => c.category === like), shown = similar.length ? similar : clips;
   const on = new Intl.ListFormat(lang, { type: 'conjunction' }).format(x.platforms.map((k) => t(FORMAT[k])));
   const go = 'after:absolute after:inset-0 after:z-10 after:rounded-stage text-start';
   const name = <>{t(x.name)} <span aria-hidden="true" className="text-muted max-[1379px]:hidden">·</span> <span className="whitespace-nowrap max-[1379px]:block"><span className="fig font-bold!">{formatCount(x.views)}</span> {t('results.approvedViews')}</span></>;

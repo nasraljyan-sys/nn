@@ -33,7 +33,7 @@ import { PostedProvider } from './posted';
  * clips (posted.tsx); no invented figure ever stands on one of them. The texts are in `messages/<language>/home.json`. The movement and the smooth
  * scrolling live here only, and only for visitors who have not asked for less motion.
  */
-export function HomePage({ clips, episode }: { clips: readonly PostedClip[]; episode: PostedClip | null }) {
+export function HomePage({ clips, original }: { clips: readonly PostedClip[]; original: PostedClip | null }) {
   const { motion } = useApp();
   const root = useRef<HTMLDivElement>(null);
   useSmoothScroll(motion);
@@ -63,7 +63,7 @@ export function HomePage({ clips, episode }: { clips: readonly PostedClip[]; epi
   }, [motion]);
 
   return (
-    <PostedProvider clips={clips} episode={episode}>
+    <PostedProvider clips={clips} original={original}>
       <div ref={root} data-motion={motion}>
         <Hero />
         <Reel />

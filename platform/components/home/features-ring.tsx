@@ -171,7 +171,7 @@ export function Ring() {
     <div ref={refs(box, css({ height: s.h }))} className="@container relative overflow-hidden rounded-stage bg-linear-to-t from-blue-100 to-blue-100/40 ring-1 ring-line ring-inset">
       <div
         ref={refs(stage, css({ perspective: depth }))} role="slider" tabIndex={0} aria-label={t('features.ringClipsAroundEpisode')} aria-valuemin={1} aria-valuemax={N} aria-valuenow={front + 1}
-        aria-valuetext={`${x.title}${t('features.text2')}${x.account}${t('features.text2')}${t(PLATFORM[x.platform])}`}
+        aria-valuetext={`${x.title}${t('features.text2')}${x.creator}${t('features.text2')}${t(PLATFORM[x.platform])}`}
         onKeyDown={key} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={(e) => up(e, true)} onLostPointerCapture={(e) => up(e, true)}
         onPointerEnter={(e) => { if (e.pointerType === 'mouse') hold(true); }} onPointerLeave={(e) => { if (e.pointerType === 'mouse') hold(false); }}
         onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) hold(true); }} onBlur={() => hold(false)}
@@ -201,8 +201,8 @@ export function Ring() {
       </div>
 
       <div className="absolute inset-x-3 bottom-3 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 rounded-card bg-surface/96 px-4 py-3 shadow-card ring-1 ring-line @lg:grid-cols-[auto_minmax(0,1fr)_auto]">
-        <p className="flex items-center gap-1.5 text-micro text-muted"><PlatformIcon name={x.platform} size={14} /><bdi className="truncate font-semibold text-ink">{x.account}</bdi></p>
-        <p lang="ar" className="line-clamp-1 text-small @max-lg:row-start-2">{x.title}</p>
+        <p className="flex items-center gap-1.5 text-micro text-muted"><PlatformIcon name={x.platform} size={14} /><bdi className="truncate font-semibold text-ink">{x.creator}</bdi></p>
+        <p dir="auto" className="line-clamp-1 text-small @max-lg:row-start-2">{x.title}</p>
         <button type="button" aria-haspopup="dialog" onClick={() => open(x.id)} className="inline-flex min-h-11 items-center gap-1.5 justify-self-end text-small font-semibold text-blue-700 @max-lg:row-span-2"><Icon name="play" size={14} />{t('features.watch')}<span className="sr-only">: {x.title}</span></button>
       </div>
     </div>
