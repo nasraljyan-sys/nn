@@ -7,7 +7,7 @@ import { campaign, clip, episode, timecode, FORMAT } from './data';
 import { formatAmount, formatCount, rewardFor } from './rules';
 import { Icon, PlatformIcon } from './icons';
 import { cx, DemoTag, Tag } from './kit';
-import { ClipPlayer, poster } from './player';
+import { poster } from './player';
 import { gsap, useGSAP } from './motion';
 
 type Box = { x: number; y: number; w: number; h: number };
@@ -157,7 +157,7 @@ export function Story() {
             <div dir="ltr" ref={css({ width: BW * scale, height: BH * scale })}>
               <div ref={refs(board, css({ width: BW, height: BH, transform: `scale(${scale})` }))} className="relative origin-top-left">
                 <div data-ep className="absolute" ref={css({ left: EP.x, top: EP.y, width: EP.w, height: EP.h })}>
-                  <ClipPlayer media="wide" label={t(episode.title)} active={step <= 1} controls={false} className="size-full" />
+                  <img src={poster('wide')} alt="" loading="lazy" className="size-full rounded-card object-cover" />
                   <div data-dim className="pointer-events-none absolute inset-0 rounded-card bg-ink opacity-0" />
                 </div>
                 {CROP.map((c, i) => (

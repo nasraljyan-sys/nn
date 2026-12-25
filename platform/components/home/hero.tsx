@@ -2,10 +2,12 @@
 
 import { A } from '@/components/ui/tile';
 import { startTransition, useState, type ReactNode } from 'react';
-import { EXAMPLE, useApp, useMedia } from './app';
-import { Icon } from './icons';
+import type { PostedClip } from '@/lib/site/clip-player';
+import { EXAMPLE, useApp } from './app';
+import { css } from './css';
+import { Icon, PlatformIcon } from './icons';
 import { cx, Dialog } from './kit';
-import { poster, SoundButton, useClipVideo } from './player';
+import { BELOW_CAPTIONS, PlayMark, Preview, usePosted } from './posted';
 import { phoneWide, TileLink } from './base';
 import { gsap, useGSAP } from './motion';
 import { Story } from './story';
@@ -50,27 +52,40 @@ export function Hero() {
 }
 
 /* ── The band under the hero ─────────────────────────────────────────────── */
-/** The cuts lean at the angle of our mark: ten across for every fourteen up (`--cut`). */
-const PHONE = '(max-width: 47.99rem)';
-
+/**
+ * Real clips drifting past. Each card is the platform's own preview picture; pressing it plays the clip
+ * in its platform's player. The strips lean at the angle of our mark: ten across for every fourteen up (`--cut`).
+ */
 export function Reel() {
-  const { t, section } = useApp();
-  const phone = useMedia(PHONE);
-  const [view, setView] = useState<'reel' | 'wide'>('reel');
+  const { t, section, motion } = useApp();
+  const { clips, episode, open } = usePosted();
+  const [view, setView] = useState<'clips' | 'episode'>('clips');
+  const [held, setHeld] = useState(false);
   const [how, setHow] = useState(false);
-  const media = view === 'wide' ? 'wide' : phone ? 'reel-phone' : 'reel';
-  const v = useClipVideo({ media, active: true, share: 0.12 });
+  const whole = view === 'episode' ? episode : null;
   const kinds = [t('hero.podcasts'), t('hero.liveStreams'), t('hero.interviews'), t('hero.matches'), t('hero.recipes'), t('hero.trips'), t('hero.deviceReviews')];
   const who = [[t('hero.podcasts'), 'audience'], [t('hero.brands'), 'audience'], [t('hero.publicFigures'), 'audience'], [t('hero.sports'), 'audience']] as const;
-  const round = 'grid size-12 place-items-center rounded-full bg-ink/60 text-surface transition-colors hover:bg-ink/85';
+  const round = 'grid size-12 place-items-center rounded-full bg-ink/70 text-surface ring-1 ring-surface/30 transition-colors hover:bg-blue-600';
   return (
-    <section id="reel" aria-label={t('hero.showreel')} className="relative isolate h-[560px] overflow-hidden bg-ink text-surface [--cut:calc(var(--strip)*0.714)] [--strip:76px] md:h-[clamp(520px,46vw,680px)] md:[--strip:104px]">
-      {/* The browser picks the still by itself, before any script runs. */}
-      <picture>
-        {view === 'reel' && <source media={PHONE} srcSet={poster('reel-phone')} />}
-        <img src={poster(view === 'wide' ? 'wide' : 'reel')} alt="" className="absolute inset-0 size-full object-cover" />
-      </picture>
-      <video key={media} {...v.props} poster={undefined} aria-label={t('hero.shortClipsComingOutOne')} className="absolute inset-0 size-full object-cover" />
+    <section id="reel" aria-label={t('posted.examples')} className="relative isolate h-[560px] overflow-hidden bg-ink bg-[radial-gradient(70%_120%_at_50%_50%,var(--color-blue-700),transparent)] text-surface [--cut:calc(var(--strip)*0.714)] [--strip:76px] md:h-[clamp(520px,46vw,680px)] md:[--strip:104px]">
+      {whole ? (
+        <button type="button" aria-haspopup="dialog" onClick={() => open(whole.id, [whole])} aria-label={t('hero.watchEpisode', { title: whole.title })} className="group absolute inset-0 grid place-items-center -outline-offset-4">
+          <Preview clip={whole} sizes="100vw" eager className="absolute inset-0 size-full" />
+          <span className="absolute inset-0 bg-ink/25" />
+          <PlayMark className="relative size-18" />
+        </button>
+      ) : (
+        <div className="no-scrollbar absolute inset-0 grid items-center overflow-x-auto [[data-motion=full]_&]:overflow-hidden">
+          <div data-held={held || undefined} className="drift flex w-max data-held:[animation-play-state:paused]! [--drift:-50%] rtl:[--drift:50%]" ref={css({ '--drift-time': `${clips.length * 7}s` })}>
+            {/* The second round is only there so that the row never runs out. */}
+            {(motion === 'full' ? [0, 1] : [0]).map((round) => (
+              <ul key={round} inert={round === 1} aria-hidden={round === 1 || undefined} className="flex shrink-0 gap-3 pe-3 md:gap-5 md:pe-5">
+                {clips.map((clip, i) => <li key={clip.id}><ReelCard clip={clip} eager={round === 0 && i < 5} onOpen={() => open(clip.id)} /></li>)}
+              </ul>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* What we cut. Real client or press logos can stand here once there are any. */}
       <div className="absolute start-0 top-0 h-(--strip) w-[82%] bg-surface text-ink [clip-path:polygon(0_0,100%_0,calc(100%-var(--cut))_100%,0_100%)] md:w-[58%] rtl:[clip-path:polygon(0_0,100%_0,100%_100%,var(--cut)_100%)]">
@@ -84,23 +99,24 @@ export function Reel() {
         </div>
       </div>
 
-      <div role="group" aria-label={t('hero.whatVideoShows')} className="absolute end-4 top-[calc(var(--strip)+14px)] flex rounded-[13px] bg-ink/70 p-1 md:end-[clamp(20px,3.4vw,40px)] md:top-7">
-        {([['reel', t('hero.clips')], ['wide', t('hero.originalEpisode')]] as const).map(([k, label]) => <button key={k} type="button" aria-pressed={view === k} onClick={() => setView(k)} className={cx('min-h-9 rounded-[9px] px-3.5 text-small font-semibold transition-colors', view === k ? 'bg-surface text-ink' : 'text-blue-on hover:text-surface')}>{label}</button>)}
+      {episode && <div role="group" aria-label={t('hero.whatVideoShows')} className="absolute end-4 top-[calc(var(--strip)+14px)] flex rounded-[13px] bg-ink/70 p-1 ring-1 ring-surface/20 md:end-[clamp(20px,3.4vw,40px)] md:top-7">
+        {([['clips', t('hero.clips')], ['episode', t('hero.originalEpisode')]] as const).map(([k, label]) => <button key={k} type="button" aria-pressed={view === k} onClick={() => setView(k)} className={cx('min-h-9 rounded-[9px] px-3.5 text-small font-semibold transition-colors', view === k ? 'bg-surface text-ink' : 'text-blue-on hover:text-surface')}>{label}</button>)}
+      </div>}
+
+      <div className="absolute start-4 bottom-[calc(var(--strip)+14px)] flex items-center gap-3 md:start-[clamp(20px,3.4vw,40px)] md:bottom-7">
+        {motion === 'full' && !whole && <button type="button" onClick={() => setHeld((v) => !v)} aria-label={held ? t('hero.keepMoving') : t('hero.stopMoving')} className={round}><Icon name={held ? 'play' : 'pause'} size={20} /></button>}
       </div>
 
-      <div className="absolute start-4 bottom-[calc(var(--strip)+14px)] flex gap-2 md:start-[clamp(20px,3.4vw,40px)] md:bottom-7">
-        <button type="button" onClick={v.toggle} aria-label={v.playing ? t('hero.pauseVideo') : t('hero.playVideo')} className={round}><Icon name={v.playing ? 'pause' : 'play'} size={20} /></button>
-        {view === 'wide' && <SoundButton className="size-12! bg-ink/60!" />}
-      </div>
-
-      {/* On phones one line, so that the captions of the reel stay in sight. */}
+      {/* On phones one line, so that the clips stay in sight. */}
       <button type="button" aria-haspopup="dialog" onClick={() => startTransition(() => setHow(true))} className="group absolute end-4 bottom-[calc(var(--strip)+14px)] flex min-h-12 items-center gap-2.5 overflow-hidden rounded-card bg-ink py-1.5 ps-1.5 pe-4 text-start shadow-float ring-1 ring-surface/20 md:end-[clamp(20px,3.4vw,40px)] md:bottom-[calc(var(--strip)+24px)] md:grid md:w-[260px] md:gap-0 md:p-0">
         <span className="relative h-[104px] overflow-hidden max-md:hidden"><img src="/media/wide-s.jpg" alt="" loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-105" /></span>
         <span className="grid size-9 shrink-0 place-items-center rounded-full bg-blue-600 transition-transform duration-200 group-hover:scale-110 md:absolute md:start-1/2 md:top-[104px] md:size-12 md:-translate-x-1/2 md:-translate-y-1/2 rtl:md:translate-x-1/2"><Icon name="play" size={20} /></span>
         <span className="grid gap-0.5 md:px-4 md:pt-7 md:pb-3"><span className="text-small font-semibold md:text-[15px] md:leading-6">{t('hero.howDoesLaqtaWork')}</span><span className="text-micro text-blue-300 max-md:sr-only">{t('hero.sixStepsUnderMinute')}</span></span>
       </button>
 
-      <nav aria-label={t('hero.whoRunCampaigns')} className="absolute end-0 bottom-0 h-(--strip) w-full bg-surface text-ink [clip-path:polygon(var(--cut)_0,100%_0,100%_100%,0_100%)] md:w-[74%] rtl:[clip-path:polygon(0_0,calc(100%-var(--cut))_0,100%_100%,0_100%)]">
+      <nav aria-label={t('hero.whoRunCampaigns')} className="absolute end-0 bottom-0 isolate h-(--strip) w-full text-ink md:w-[74%]">
+        {/* The slant is on the ground alone: cut on the whole strip, a browser may draw it square, because the list in it scrolls. */}
+        <span aria-hidden="true" className="absolute inset-0 -z-10 bg-surface [clip-path:polygon(var(--cut)_0,100%_0,100%_100%,0_100%)] rtl:[clip-path:polygon(0_0,calc(100%-var(--cut))_0,100%_100%,0_100%)]" />
         <ul className="no-scrollbar flex h-full items-center gap-x-1 overflow-x-auto ps-[calc(var(--cut)+14px)] pe-4 md:justify-center">
           <li className="pe-3 text-micro font-semibold whitespace-nowrap text-blue-700 md:pe-5 md:text-small">{t('hero.campaigns')}</li>
           {who.map(([label, sub], i) => <li key={label} className={cx('flex items-center', i > 0 && 'border-s border-line')}><A href={section(sub)} className="inline-flex min-h-11 items-center gap-1.5 px-3 font-display text-[18px] font-bold whitespace-nowrap transition-colors hover:text-blue-700 md:px-5 md:text-[21px]">{label}<Icon name="arrow" size={14} className="-rotate-45 text-muted rtl:rotate-45" /></A></li>)}
@@ -108,5 +124,17 @@ export function Reel() {
       </nav>
       <Dialog open={how} onClose={() => setHow(false)} title={t('hero.howDoesLaqtaWork')} wide><div className="-m-5"><Story /></div></Dialog>
     </section>
+  );
+}
+
+function ReelCard({ clip, eager, onOpen }: { clip: PostedClip; eager: boolean; onOpen: () => void }) {
+  const { t } = useApp();
+  return (
+    <button type="button" aria-haspopup="dialog" onClick={onOpen} aria-label={t('posted.play', { title: clip.title, account: clip.account })} className="group relative block aspect-[9/16] h-[336px] overflow-hidden rounded-stage bg-ink text-start ring-1 ring-surface/20 -outline-offset-4 md:h-[clamp(330px,28.5vw,430px)]">
+      <Preview clip={clip} sizes="(width < 48rem) 190px, 264px" eager={eager} className="absolute inset-0 size-full" />
+      <span className={cx('absolute inset-0 grid place-items-center', BELOW_CAPTIONS)}><PlayMark className="size-12" /></span>
+      {/* On phones the band's buttons lie over the foot of the cards, so the name stands above them. */}
+      <span className="absolute inset-x-0 bottom-0 flex items-center gap-2 bg-linear-to-t from-ink to-transparent px-3.5 pt-12 pb-10 text-small font-semibold md:pb-3.5"><PlatformIcon name={clip.platform} size={16} className="shrink-0" /><bdi className="line-clamp-2 min-w-0 leading-snug">{clip.account}</bdi></span>
+    </button>
   );
 }

@@ -2,27 +2,28 @@
 
 import { useCallback, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { useApp } from './app';
-import { campaign, clip, PLATFORM } from './data';
-import { formatCount } from './rules';
 import { Icon } from './icons';
-import { cx, DemoTag } from './kit';
-import { ClipPlayer, PlaceholderTag, poster } from './player';
+import { cx } from './kit';
+import { Credit, PostedPlayer, Preview, usePosted } from './posted';
 import { Head, Section } from './base';
 
-const LIST = 'c24 c06 c17 c02 c19 c01 c22 c03 c21 c05 c04'.split(' ').map(clip);
-const FIRST = 5; // the row opens on its middle clip, with neighbours on both sides
+const MOST = 11;
+const SIZES = '(width < 48rem) 74vw, 300px';
 /* aria-disabled, not disabled: the button keeps its focus at either end of the row. */
 const step = 'grid size-11 place-items-center rounded-control bg-surface text-ink ring-1 ring-line transition-colors hover:bg-blue-100 hover:text-blue-700 aria-disabled:cursor-default aria-disabled:opacity-40 aria-disabled:hover:bg-surface aria-disabled:hover:text-ink';
 
 /**
  * Framed clips in a row that runs past both edges of the screen. Native scroll with snap for touch and
- * trackpad, dragging for a mouse, arrow keys and buttons for everyone. Only the clip in the middle is a player.
+ * trackpad, dragging for a mouse, arrow keys and buttons for everyone. Only the clip in the middle can be played.
  */
 export function ClipRow() {
   const { t, dir, motion } = useApp();
+  const { clips } = usePosted();
+  const list = clips.slice(0, MOST);
+  const count = list.length, first = Math.floor(count / 2); // the row opens on its middle clip, with neighbours on both sides
   const rail = useRef<HTMLUListElement>(null);
-  const [at, setAt] = useState(FIRST);
-  const now = useRef(FIRST);
+  const [at, setAt] = useState(first);
+  const now = useRef(first);
   const drag = useRef<{ x: number; from: number; last: number; time: number; speed: number; on: boolean } | null>(null);
   const dragged = useRef(false);
   const rtl = dir === 'rtl';
@@ -36,17 +37,17 @@ export function ClipRow() {
   }, []);
   const nearest = useCallback((shift = 0) => { let best = 0; const all = offsets(); all.forEach((x, i) => { if (Math.abs(x + shift) < Math.abs(all[best]! + shift)) best = i; }); return best; }, [offsets]);
   const to = useCallback((i: number, smooth = true) => {
-    const x = offsets()[Math.max(0, Math.min(LIST.length - 1, i))];
+    const x = offsets()[Math.max(0, Math.min(count - 1, i))];
     // A scroll by nothing makes a snapping row jump one clip back.
     if (x !== undefined && Math.abs(x) > 1) rail.current?.scrollBy({ left: x, behavior: smooth && motion === 'full' ? 'smooth' : 'auto' });
-  }, [offsets, motion]);
+  }, [offsets, motion, count]);
   useLayoutEffect(() => {
-    now.current = FIRST;
+    now.current = first;
     // Fires once on start, then keeps the same clip in the middle when the screen turns or resizes.
     const ro = new ResizeObserver(() => to(now.current, false));
     if (rail.current) ro.observe(rail.current);
     return () => ro.disconnect();
-  }, [dir, to]);
+  }, [dir, to, first]);
 
   const frame = useRef(0);
   const onScroll = () => {
@@ -58,7 +59,7 @@ export function ClipRow() {
     const d = e.key === 'ArrowLeft' ? (rtl ? 1 : -1) : e.key === 'ArrowRight' ? (rtl ? -1 : 1) : 0;
     if (d) { e.preventDefault(); to(at + d); }
     if (e.key === 'Home') { e.preventDefault(); to(0); }
-    if (e.key === 'End') { e.preventDefault(); to(LIST.length - 1); }
+    if (e.key === 'End') { e.preventDefault(); to(count - 1); }
   };
 
   const down = (e: PointerEvent<HTMLUListElement>) => {
@@ -98,19 +99,19 @@ export function ClipRow() {
     <Section id="clips" className="overflow-hidden">
       {(h) => (
         <>
-          <div className="shell"><Head id={h} badge={t('clips.clipperWork')} title={t('clips.clipsWayAudienceSeesThem')} sub={t('clips.clipperPicksMomentMakesPeople')} /></div>
+          <div className="shell"><Head id={h} badge={t('posted.examples')} title={t('clips.clipsWayAudienceSeesThem')} sub={t('clips.oneMomentFromLongTalk')} /></div>
           <div data-reveal className="mt-8 md:mt-11">
             <ul ref={rail} onScroll={onScroll} onKeyDown={onKeyDown} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} tabIndex={0} aria-label={t('clips.clipsUseArrowKeys')}
               onClickCapture={(e) => { if (dragged.current) { dragged.current = false; e.preventDefault(); e.stopPropagation(); } }}
               className="no-scrollbar flex cursor-grab snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain -my-8 py-10 -outline-offset-4 select-none [--w:min(74vw,300px)] md:gap-5">
-              {LIST.map((c, i) => {
+              {list.map((c, i) => {
                 const on = i === at;
                 return (
                   <li key={c.id} aria-current={on || undefined} onClick={on ? undefined : () => to(i)} className={cx('w-(--w) shrink-0 snap-center rounded-stage bg-surface p-2 ring-1 transition-shadow duration-300 first:ms-[calc(50%-var(--w)/2)] last:me-[calc(50%-var(--w)/2)]', on ? 'ring-blue-300 md:shadow-float' : 'ring-line')}>
                     {on
-                      ? <ClipPlayer media={c.media} label={t(c.title)} active className="aspect-[9/16] w-full" rounded="rounded-[13px]" soundClassName="end-2.5 bottom-3.5"><PlaceholderTag className="absolute start-2.5 top-2.5" /></ClipPlayer>
-                      : <span className="relative block aspect-[9/16] w-full overflow-hidden rounded-[13px] bg-ink"><img src={poster(c.media)} alt="" draggable={false} loading="lazy" decoding="async" width={432} height={768} className="size-full object-cover" /><PlaceholderTag className="absolute start-2.5 top-2.5" /></span>}
-                    <p className="flex min-h-13 items-center justify-between gap-1.5 px-1 pt-1.5"><span className="truncate font-display text-[17px] md:text-[18px] leading-tight font-bold">{t(campaign(c.campaign).client)}</span><span className="shrink-0 text-micro text-muted md:text-[13px]"><span className="fig font-bold text-ink">{formatCount(c.views)}</span> {t('clips.views')} · {t(PLATFORM[c.platform])}</span></p>
+                      ? <PostedPlayer clip={c} sizes={SIZES} className="aspect-[9/16] w-full" rounded="rounded-[13px]" />
+                      : <span className="relative block aspect-[9/16] w-full overflow-hidden rounded-[13px] bg-ink"><Preview clip={c} sizes={SIZES} className="absolute inset-0 size-full" /></span>}
+                    <Credit clip={c} className="px-1 pt-1.5" />
                   </li>
                 );
               })}
@@ -119,11 +120,11 @@ export function ClipRow() {
           <div className="shell mt-6 grid justify-items-center gap-5">
             <div className="flex items-center gap-4">
               <button type="button" aria-label={t('clips.previousClip')} aria-disabled={at === 0} onClick={() => to(at - 1)} className={step}><Icon name="next" size={20} className="rotate-180" /></button>
-              <span aria-hidden="true" className="flex items-center gap-1.5">{LIST.map((c, i) => <span key={c.id} className={cx('h-2 rounded-full transition-[width,background-color] duration-300', i === at ? 'w-6 bg-blue-600' : 'w-2 bg-line')} />)}</span>
-              <button type="button" aria-label={t('clips.nextClip')} aria-disabled={at === LIST.length - 1} onClick={() => to(at + 1)} className={step}><Icon name="next" size={20} /></button>
+              <span aria-hidden="true" className="flex items-center gap-1.5">{list.map((c, i) => <span key={c.id} className={cx('h-2 rounded-full transition-[width,background-color] duration-300', i === at ? 'w-6 bg-blue-600' : 'w-2 bg-line')} />)}</span>
+              <button type="button" aria-label={t('clips.nextClip')} aria-disabled={at === count - 1} onClick={() => to(at + 1)} className={step}><Icon name="next" size={20} /></button>
             </div>
-            <p role="status" className="sr-only">{t('clips.clip', { value: at + 1, length: LIST.length, title: t(LIST[at]!.title) })}</p>
-            <p className="max-w-[64ch] text-center text-[13px] leading-[1.8] text-muted text-pretty">{t('clips.clipsMadePreviewNotPast')} <DemoTag /></p>
+            <p role="status" className="sr-only">{t('clips.clip', { value: at + 1, length: count, title: list[at]!.title, account: list[at]!.account })}</p>
+            <p className="max-w-[64ch] text-center text-[13px] leading-[1.8] text-muted text-pretty">{t('clips.examplesNotOurs')}</p>
           </div>
         </>
       )}

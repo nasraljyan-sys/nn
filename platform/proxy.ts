@@ -2,6 +2,7 @@ import createIntlMiddleware from 'next-intl/middleware';
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 import { routing } from '@/lib/i18n/routing';
+import { playerOrigins } from '@/lib/site/posted-clips';
 import { sessionCookieOptions } from '@/lib/supabase/cookies';
 
 /**
@@ -26,7 +27,7 @@ function storageOrigin(): string {
   return protocol === 'https:' || protocol === 'http:' ? ` ${origin}` : '';
 }
 
-function contentSecurityPolicy(nonce: string): string {
+function contentSecurityPolicy(nonce: string, isPrivate: boolean): string {
   const dev = process.env.NODE_ENV === 'development';
   const https = (process.env.APP_ORIGIN ?? '').startsWith('https://');
   return [
@@ -41,6 +42,10 @@ function contentSecurityPolicy(nonce: string): string {
     // file. So exactly that origin is added, and only here: nothing stored is ever shown in
     // a page, and img-src and media-src stay closed to it.
     `connect-src 'self'${storageOrigin()}${dev ? ' ws:' : ''}`,
+    // The official players of the clips on the homepage, and nothing else. On every public page,
+    // because a visitor can reach the homepage from any of them without a new document; never
+    // inside the dashboards.
+    `frame-src ${!isPrivate && playerOrigins.length ? playerOrigins.join(' ') : "'none'"}`,
     `object-src 'none'`,
     `base-uri 'self'`,
     `form-action 'self'`,
@@ -51,7 +56,8 @@ function contentSecurityPolicy(nonce: string): string {
 
 export default async function proxy(request: NextRequest): Promise<NextResponse> {
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
-  const csp = contentSecurityPolicy(nonce);
+  const isPrivate = PRIVATE.test(request.nextUrl.pathname);
+  const csp = contentSecurityPolicy(nonce, isPrivate);
   // Next.js reads the nonce from the request's own CSP header and applies it to its scripts.
   request.headers.set('x-nonce', nonce);
   request.headers.set('Content-Security-Policy', csp);
@@ -80,7 +86,7 @@ export default async function proxy(request: NextRequest): Promise<NextResponse>
 
   let response: NextResponse;
   const { pathname, search } = request.nextUrl;
-  if (!signedIn && PRIVATE.test(pathname)) {
+  if (!signedIn && isPrivate) {
     const prefix = pathname.startsWith('/en/') || pathname === '/en' ? '/en' : '';
     const login = new URL(`${prefix}/login`, request.url);
     login.searchParams.set('next', `${pathname}${search}`);

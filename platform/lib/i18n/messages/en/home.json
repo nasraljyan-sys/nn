@@ -168,15 +168,14 @@
     "oneFullExample": "One campaign is shown in full detail: Duha Podcast."
   },
   "clips": {
-    "clipperWork": "Clipper work",
     "clipsWayAudienceSeesThem": "Clips the way your audience sees them",
-    "clipperPicksMomentMakesPeople": "A clipper picks the moment that makes people stop, puts the words on screen, and posts it from an account people already follow.",
     "clipsUseArrowKeys": "Clips, use the arrow keys",
     "views": "views",
     "previousClip": "Previous clip",
     "nextClip": "Next clip",
-    "clip": "Clip {value} of {length}: {title}",
-    "clipsMadePreviewNotPast": "Clips we made as an example, not past work, with figures that are not real. In your campaign, each clip comes with the link to its post."
+    "clip": "Clip {value} of {length}: {title}, by {account}",
+    "examplesNotOurs": "Published clips that belong to their creators, shown from their platforms as examples of a short clip. They are not Laqta’s work. In your campaign, each clip comes with the link to its post.",
+    "oneMomentFromLongTalk": "One moment from a long talk. It opens on a line that makes people stop, and its words can be read on screen even without sound."
   },
   "compare": {
     "agencyRuns": "An agency runs it for you",
@@ -285,7 +284,8 @@
     "a": "A ",
     "clipCampaign": "clip campaign",
     "takesOneLongPieceContent": " takes one long piece of content, an episode, a stream or an interview, and turns it into many short clips that independent clippers post from their own accounts on TikTok, Reels and Shorts. At Laqta we write the terms with you, hand the material to clippers we have approved, review every clip, and count approved views only.",
-    "seeFourSteps": "See the four steps"
+    "seeFourSteps": "See the four steps",
+    "clipsOfOneEpisode": "Clips from one episode"
   },
   "faq": {
     "whatClipCampaign": "What is a clip campaign?",
@@ -369,13 +369,11 @@
     "rewardsBudget": "Rewards budget",
     "coversApprovedViewsSarPer": "It covers {COVERED} approved views at {rate} SAR per thousand. What is not spent is settled back to you at closing. ",
     "openCampaign": "Open the campaign",
-    "accepted4": "accepted",
     "underReview": "under review",
     "needsEdit": "needs an edit",
     "rejected": "rejected",
     "ringClipsAroundEpisode": "The ring of clips around your episode",
     "text2": ", ",
-    "approvedViews3": ", {views} approved views",
     "episode": "Your episode",
     "dragSpin": "Drag to spin",
     "placeholderClips": "Placeholder clips",
@@ -384,7 +382,8 @@
     "stopTurning": "Stop turning",
     "previousClip": "Previous clip",
     "nextClip": "Next clip",
-    "rejectedClipsCostNothing": "Rejected clips cost you nothing"
+    "rejectedClipsCostNothing": "Rejected clips cost you nothing",
+    "watch": "Watch"
   },
   "guides": {
     "howWork": "How we work",
@@ -431,18 +430,18 @@
     "brands": "Brands",
     "publicFigures": "Public figures",
     "sports": "Sports",
-    "showreel": "Showreel",
-    "shortClipsComingOutOne": "Short clips coming out of one episode, without words",
     "clip": "We clip from",
     "whatVideoShows": "What the video shows",
     "clips": "The clips",
     "originalEpisode": "The original episode",
     "pauseVideo": "Pause the video",
-    "playVideo": "Play the video",
     "howDoesLaqtaWork": "How does Laqta work?",
     "sixStepsUnderMinute": "Six steps, under a minute",
     "whoRunCampaigns": "Who we run campaigns for",
-    "campaigns": "Campaigns for"
+    "campaigns": "Campaigns for",
+    "stopMoving": "Stop the movement",
+    "keepMoving": "Resume the movement",
+    "watchEpisode": "Watch the full episode: {title}"
   },
   "pricing": {
     "briefWrittenTermsApproveBefore": "A brief and written terms you approve before launch",
@@ -587,7 +586,6 @@
   "results": {
     "approvedViews": "approved views",
     "openCampaign": "Open the campaign",
-    "watchOneClips": "Watch one of its clips",
     "submittedClipsWereAcceptedPosted": "{accepted} of {submitted} submitted clips were accepted, posted on {on}.",
     "approvedViewsAcrossSixDemo": "approved views across six demo campaigns",
     "clipsAcceptedAfterReviewOut": "clips accepted after review, out of {submitted} submitted",
@@ -600,7 +598,9 @@
     "altPodcast": "A host and a guest talking at a podcast table",
     "altFootball": "A ball in the air in front of a goal at night",
     "altBurger": "A layered burger beside a box of fries",
-    "altDesert": "An off-road car on dunes at sunset"
+    "altDesert": "An off-road car on dunes at sunset",
+    "watchSimilar": "Watch a similar clip",
+    "watchExamples": "Watch example clips"
   },
   "safety": {
     "codeBio": "The code is in the bio",
@@ -785,5 +785,19 @@
     "instagram": "Instagram",
     "youtube": "YouTube",
     "duhaPodcast": "Duha Podcast"
+  },
+  "posted": {
+    "examples": "Examples of short clips",
+    "watchThere": "Watch the clip on the platform",
+    "newTab": "{title}, opens in a new page",
+    "play": "Play the clip: {title}, by {account}",
+    "player": "The platform’s player: {title}, by {account}",
+    "loading": "The player is on its way",
+    "failed": "This clip does not play here.",
+    "postedBy": "Posted by <account></account> on {platform}",
+    "notOurs": "These clips belong to their creators. We show them from their platforms as examples of a short clip. They are not Laqta’s work, nor part of the demo campaigns on this page.",
+    "previous": "Previous clip",
+    "next": "Next clip",
+    "fullEpisode": "Full episode"
   }
 }

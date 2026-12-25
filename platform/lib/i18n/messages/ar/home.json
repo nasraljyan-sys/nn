@@ -168,15 +168,14 @@
     "oneFullExample": "نعرض حملة واحدة بكل تفاصيلها: بودكاست الضحى."
   },
   "clips": {
-    "clipperWork": "عمل الكليبرز",
     "clipsWayAudienceSeesThem": "مقاطع كما يراها جمهورك",
-    "clipperPicksMomentMakesPeople": "يختار الكليبر اللحظة التي تستوقف المشاهد، ويكتبها على الشاشة، ثم ينشرها من حسابه لمن يتابعه أصلاً.",
     "clipsUseArrowKeys": "المقاطع، استخدم الأسهم للتنقل",
     "views": "مشاهدة",
     "previousClip": "المقطع السابق",
     "nextClip": "المقطع التالي",
-    "clip": "المقطع {value} من {length}: {title}",
-    "clipsMadePreviewNotPast": "مقاطع أعددناها مثالاً، وليست أعمالاً سابقة، وأرقامها غير حقيقية. في حملتك يأتي مع كل مقطع رابط منشوره."
+    "clip": "المقطع {value} من {length}: {title}، من {account}",
+    "examplesNotOurs": "مقاطع منشورة لأصحابها، نعرضها من منصاتها مثالاً على المقطع القصير، وليست من عمل لقطة. في حملتك يأتي مع كل مقطع رابط منشوره.",
+    "oneMomentFromLongTalk": "لحظة واحدة من حديث طويل، تبدأ بجملة تستوقف المشاهد، ويُقرأ كلامها على الشاشة حتى دون صوت."
   },
   "compare": {
     "agencyRuns": "وكالة تدير الحملة عنك",
@@ -285,7 +284,8 @@
     "a": "",
     "clipCampaign": "حملة المقاطع",
     "takesOneLongPieceContent": " تأخذ محتوى طويلاً واحداً، حلقة أو بثاً أو لقاءً، وتحوّله إلى مقاطع قصيرة كثيرة ينشرها كليبرز مستقلون من حساباتهم على تيك توك وريلز وشورتس. في لقطة نكتب شروط الحملة معك، ونسلّم المادة لكليبرز اعتمدناهم، ونراجع كل مقطع، ثم نحتسب المشاهدات المعتمدة وحدها.",
-    "seeFourSteps": "شاهد الخطوات الأربع"
+    "seeFourSteps": "شاهد الخطوات الأربع",
+    "clipsOfOneEpisode": "مقاطع من حلقة واحدة"
   },
   "faq": {
     "whatClipCampaign": "ما حملة المقاطع؟",
@@ -369,13 +369,11 @@
     "rewardsBudget": "ميزانية المكافآت",
     "coversApprovedViewsSarPer": "تغطي {COVERED} مشاهدة معتمدة بسعر {rate} ر.س للألف، وما لم يُصرف يُسوّى لك عند الإغلاق. ",
     "openCampaign": "افتح الحملة",
-    "accepted4": "مقبول",
     "underReview": "قيد المراجعة",
     "needsEdit": "بحاجة لتعديل",
     "rejected": "مرفوض",
     "ringClipsAroundEpisode": "حلقة المقاطع حول حلقتك",
     "text2": "، ",
-    "approvedViews3": "، {views} مشاهدة معتمدة",
     "episode": "حلقتك",
     "dragSpin": "اسحب لتدور",
     "placeholderClips": "مقاطع تجريبية",
@@ -384,7 +382,8 @@
     "stopTurning": "أوقف الدوران",
     "previousClip": "المقطع السابق",
     "nextClip": "المقطع التالي",
-    "rejectedClipsCostNothing": "المرفوض لا يُحسب عليك"
+    "rejectedClipsCostNothing": "المرفوض لا يُحسب عليك",
+    "watch": "شاهد"
   },
   "guides": {
     "howWork": "كيف نعمل",
@@ -431,18 +430,18 @@
     "brands": "علامات تجارية",
     "publicFigures": "مشاهير",
     "sports": "رياضة",
-    "showreel": "عرض المقاطع",
-    "shortClipsComingOutOne": "مقاطع قصيرة تخرج من حلقة واحدة، بلا كلام",
     "clip": "نقصّ لك من",
     "whatVideoShows": "ماذا يعرض الفيديو",
     "clips": "المقاطع",
     "originalEpisode": "الحلقة الأصلية",
     "pauseVideo": "أوقف العرض",
-    "playVideo": "شغّل العرض",
     "howDoesLaqtaWork": "كيف تعمل لقطة؟",
     "sixStepsUnderMinute": "ست خطوات، أقل من دقيقة",
     "whoRunCampaigns": "لمن ندير الحملات",
-    "campaigns": "حملات لـ"
+    "campaigns": "حملات لـ",
+    "stopMoving": "أوقف الحركة",
+    "keepMoving": "تابع الحركة",
+    "watchEpisode": "شاهد الحلقة كاملة: {title}"
   },
   "pricing": {
     "briefWrittenTermsApproveBefore": "موجز وشروط مكتوبة تعتمدها قبل الإطلاق",
@@ -587,7 +586,6 @@
   "results": {
     "approvedViews": "مشاهدة معتمدة",
     "openCampaign": "افتح الحملة",
-    "watchOneClips": "شاهد مقطعاً منها",
     "submittedClipsWereAcceptedPosted": "قُبل {clips} من أصل {submitted}، ونشرها الكليبرز على {on}.",
     "approvedViewsAcrossSixDemo": "مشاهدة معتمدة في ست حملات تجريبية",
     "clipsAcceptedAfterReviewOut": "من أصل {clips} سلّمها الكليبرز، قُبلت بعد المراجعة",
@@ -600,7 +598,9 @@
     "altPodcast": "مضيف وضيف يتحدثان على طاولة بودكاست",
     "altFootball": "كرة في الهواء أمام المرمى في ملعب ليلي",
     "altBurger": "برجر بطبقاته وبجانبه علبة بطاطس",
-    "altDesert": "سيارة دفع رباعي على كثبان ساعة الغروب"
+    "altDesert": "سيارة دفع رباعي على كثبان ساعة الغروب",
+    "watchSimilar": "شاهد مقطعاً مشابهاً",
+    "watchExamples": "شاهد أمثلة على المقاطع"
   },
   "safety": {
     "codeBio": "الرمز ظاهر في نبذة الحساب",
@@ -785,5 +785,19 @@
     "instagram": "إنستغرام",
     "youtube": "يوتيوب",
     "duhaPodcast": "بودكاست الضحى"
+  },
+  "posted": {
+    "examples": "أمثلة على المقاطع القصيرة",
+    "watchThere": "شاهد المقطع على المنصة",
+    "newTab": "{title}، يفتح في صفحة جديدة",
+    "play": "شغّل المقطع: {title}، من {account}",
+    "player": "مشغّل المنصة: {title}، من {account}",
+    "loading": "المشغّل في الطريق",
+    "failed": "لا يعمل هذا المقطع هنا.",
+    "postedBy": "نشره <account></account> على {platform}",
+    "notOurs": "المقاطع لأصحابها، ونعرضها من منصاتها مثالاً على المقطع القصير. ليست من عمل لقطة ولا من الحملات التجريبية في هذه الصفحة.",
+    "previous": "المقطع السابق",
+    "next": "المقطع التالي",
+    "fullEpisode": "حلقة كاملة"
   }
 }

@@ -7,7 +7,7 @@ import { Icon } from './icons';
 import { cx } from './kit';
 
 /** Files live in public/media: <key>.mp4 (muted by default, sound on request) and <key>.jpg. */
-export type FileKey = MediaKey | 'wide' | 'wideraw' | 'reel' | 'reel-phone';
+export type FileKey = MediaKey | 'wide' | 'wideraw';
 export const poster = (k: FileKey) => `/media/${k}.jpg`;
 export const file = (k: FileKey) => `/media/${k}.mp4`;
 

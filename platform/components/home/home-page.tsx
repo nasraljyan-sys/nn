@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import type { PostedClip } from '@/lib/site/clip-player';
 import { useApp } from './app';
 import { About } from './about';
 import { Audience } from './audience';
@@ -24,14 +25,15 @@ import { Problem } from './problem';
 import { Process } from './process';
 import { Results } from './results';
 import { Safety } from './safety';
-import { ViewerProvider } from './viewer';
+import { PostedProvider } from './posted';
 
 /**
- * The homepage. Every campaign, clip and figure on it is invented and marked «demo data»
- * (data.ts); the texts are in `messages/<language>/home.json`. The movement and the smooth
+ * The homepage. Every campaign and figure on it is invented and marked «demo data» (data.ts). The
+ * clips a visitor can play are real, published by their creators, and shown as examples of short
+ * clips (posted.tsx); no invented figure ever stands on one of them. The texts are in `messages/<language>/home.json`. The movement and the smooth
  * scrolling live here only, and only for visitors who have not asked for less motion.
  */
-export function HomePage() {
+export function HomePage({ clips, episode }: { clips: readonly PostedClip[]; episode: PostedClip | null }) {
   const { motion } = useApp();
   const root = useRef<HTMLDivElement>(null);
   useSmoothScroll(motion);
@@ -61,7 +63,7 @@ export function HomePage() {
   }, [motion]);
 
   return (
-    <ViewerProvider>
+    <PostedProvider clips={clips} episode={episode}>
       <div ref={root} data-motion={motion}>
         <Hero />
         <Reel />
@@ -84,7 +86,7 @@ export function HomePage() {
         <Guides />
       </div>
       <ToTop />
-    </ViewerProvider>
+    </PostedProvider>
   );
 }
 

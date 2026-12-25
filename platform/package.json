@@ -13,6 +13,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "check:conventions": "node scripts/check-conventions.mjs",
+    "check:clips": "node scripts/check-homepage-clips.mjs",
     "i18n:index": "node scripts/i18n-index.mjs",
     "test": "vitest run --project unit",
     "test:db": "vitest run --project db",

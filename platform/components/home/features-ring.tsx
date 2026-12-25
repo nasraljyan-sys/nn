@@ -1,22 +1,16 @@
 'use client';
 
 import { css, refs } from './css';
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { useApp } from './app';
-import { campaign, clip, PLATFORM, type ClipStatus } from './data';
-import { formatCount, viewsCovered } from './rules';
+import { PLATFORM } from './data';
 import { useWidth } from './charts';
 import { Icon, PlatformIcon } from './icons';
-import { ClipStatusBadge, cx, DemoTag, Tag } from './kit';
+import { cx, Tag } from './kit';
 import { poster } from './player';
-import { useViewer } from './viewer';
+import { Preview, usePosted } from './posted';
 
-const DUHA = campaign('duha');
-const COVERED = viewsCovered(DUHA.budget, DUHA.rate);
-/* All sixteen clips the demo holds for this campaign, spread so that no two alike stand side by side. */
-const ORDER = ['c01', 'c14', 'c03', 'c07', 'c15', 'c04', 'c10', 'c06', 'c09', 'c12', 'c13', 'c02', 'c11', 'c08', 'c16', 'c05'];
-const RING = ORDER.map(clip);
-const N = RING.length;
+const N = 16; // places in the ring; a shorter list of clips goes round again
 const STEP = 360 / N;
 const TILT = 12;
 const SIN = Math.sin((TILT * Math.PI) / 180), COS = Math.cos((TILT * Math.PI) / 180);
@@ -46,7 +40,8 @@ function shape(w: number) {
  */
 export function Ring() {
   const { t, dir, motion } = useApp();
-  const { open } = useViewer();
+  const { clips, open } = usePosted();
+  const ring = useMemo(() => Array.from({ length: N }, (_, i) => clips[i % clips.length]!), [clips]);
   const [box, w] = useWidth<HTMLDivElement>();
   const s = shape(w || 590);
   const stage = useRef<HTMLDivElement>(null);
@@ -155,7 +150,7 @@ export function Ring() {
     if (d.far > 5) { if (!k.vel) k.target = Math.round(k.spin / STEP) * STEP; }
     else if (!cancelled) {
       const hit = (e.target as HTMLElement).closest<HTMLElement>('[data-i]')?.dataset.i;
-      if (hit !== undefined) { if (Number(hit) === front) open(RING[front]!.id, ORDER); else turnTo(Number(hit)); }
+      if (hit !== undefined) { if (Number(hit) === front) open(ring[front]!.id); else turnTo(Number(hit)); }
     }
     wake.current();
   };
@@ -164,20 +159,19 @@ export function Ring() {
     if (d) turn(d);
     else if (e.key === 'Home') turnTo(0);
     else if (e.key === 'End') turnTo(N - 1);
-    else if (e.key === 'Enter') open(RING[front]!.id, ORDER);
+    else if (e.key === 'Enter') open(ring[front]!.id);
     else return;
     e.preventDefault();
   };
 
-  const status: Record<ClipStatus, string> = { approved: t('features.accepted4'), review: t('features.underReview'), changes: t('features.needsEdit'), rejected: t('features.rejected') };
-  const x = RING[front]!;
+  const x = ring[front]!;
   const button = 'grid size-11 place-items-center rounded-control bg-surface text-ink shadow-card ring-1 ring-line transition-colors hover:text-blue-700 hover:ring-blue-300';
 
   return (
     <div ref={refs(box, css({ height: s.h }))} className="@container relative overflow-hidden rounded-stage bg-linear-to-t from-blue-100 to-blue-100/40 ring-1 ring-line ring-inset">
       <div
         ref={refs(stage, css({ perspective: depth }))} role="slider" tabIndex={0} aria-label={t('features.ringClipsAroundEpisode')} aria-valuemin={1} aria-valuemax={N} aria-valuenow={front + 1}
-        aria-valuetext={`${t(x.title)}${t('features.text2')}${t(PLATFORM[x.platform])}${t('features.text2')}${status[x.status]}${x.views ? t('features.approvedViews3', { views: formatCount(x.views) }) : ''}`}
+        aria-valuetext={`${x.title}${t('features.text2')}${x.account}${t('features.text2')}${t(PLATFORM[x.platform])}`}
         onKeyDown={key} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={(e) => up(e, true)} onLostPointerCapture={(e) => up(e, true)}
         onPointerEnter={(e) => { if (e.pointerType === 'mouse') hold(true); }} onPointerLeave={(e) => { if (e.pointerType === 'mouse') hold(false); }}
         onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) hold(true); }} onBlur={() => hold(false)}
@@ -189,27 +183,27 @@ export function Ring() {
             <img src={poster('wide')} alt="" width={854} height={480} loading="lazy" draggable={false} className="size-full rounded-control object-cover" />
             <span className="absolute start-3.5 bottom-3.5 rounded-chip bg-surface px-2.5 py-1 text-[17px] leading-6 font-semibold text-ink">{t('features.episode')}</span>
           </div>
-          {RING.map((c, i) => (
-            <div key={c.id} ref={refs((el: HTMLDivElement | null) => { cards.current[i] = el; }, css({ width: s.cw, height: s.ch, left: -s.cw / 2, top: -s.ch / 2 }))} data-i={i} className={cx('group/clip absolute overflow-hidden rounded-control bg-ink shadow-float ring-2 will-change-transform', i === front ? 'ring-blue-600' : 'ring-surface')}>
-              <img src={poster(c.media)} alt="" width={432} height={768} loading="lazy" draggable={false} className="size-full object-cover" />
+          {ring.map((c, i) => (
+            <div key={i} ref={refs((el: HTMLDivElement | null) => { cards.current[i] = el; }, css({ width: s.cw, height: s.ch, left: -s.cw / 2, top: -s.ch / 2 }))} data-i={i} className={cx('group/clip absolute overflow-hidden rounded-control bg-ink shadow-float ring-2 will-change-transform', i === front ? 'ring-blue-600' : 'ring-surface')}>
+              <Preview clip={c} sizes="(width < 40rem) 96px, 128px" className="size-full" />
               <span className="absolute start-1.5 top-1.5 grid size-6 place-items-center rounded-chip bg-ink/75 text-surface transition-opacity duration-200 group-data-[back=true]/clip:opacity-0"><PlatformIcon name={c.platform} size={13} /></span>
-              <span className="absolute inset-x-0 bottom-2 flex justify-center transition-opacity duration-200 group-data-[back=true]/clip:opacity-0"><ClipStatusBadge s={c.status} className={s.cw < 112 ? 'px-1.5! [&>span]:hidden' : ''} /></span>
+              <span className="absolute inset-x-1.5 bottom-2 flex justify-center transition-opacity duration-200 group-data-[back=true]/clip:opacity-0"><span className="grid size-8 place-items-center rounded-full bg-surface text-blue-700"><Icon name="play" size={14} /></span></span>
             </div>
           ))}
         </div>
       </div>
 
-      <div className={cx('pointer-events-none absolute start-4 grid h-11 content-center justify-items-start gap-1 text-micro text-muted', s.phone ? 'top-3' : 'top-4')}><p className="flex items-center gap-1.5"><Icon name="drag" size={16} className="rotate-90" />{t('features.dragSpin')}</p><Tag>{t('features.placeholderClips')}</Tag></div>
+      <div className={cx('pointer-events-none absolute start-4 grid h-11 content-center justify-items-start gap-1 text-micro text-muted', s.phone ? 'top-3' : 'top-4')}><p className="flex items-center gap-1.5"><Icon name="drag" size={16} className="rotate-90" />{t('features.dragSpin')}</p><Tag>{t('posted.examples')}</Tag></div>
       <div className={cx('absolute end-3 flex gap-1.5', s.phone ? 'top-3' : 'top-4')}>
         {motion === 'full' && <button type="button" aria-pressed={paused} aria-label={t('features.stopTurningItself')} title={paused ? t('features.keepTurning') : t('features.stopTurning')} onClick={() => setPaused((v) => !v)} className={button}><Icon name={paused ? 'play' : 'pause'} size={16} /></button>}
         <Turn label={t('features.previousClip')} onClick={() => turn(-1)} className={button} turned />
         <Turn label={t('features.nextClip')} onClick={() => turn(1)} className={button} />
       </div>
 
-      <div className="absolute inset-x-3 bottom-3 grid items-center gap-x-4 gap-y-2.5 rounded-card bg-surface/96 px-4 py-3 shadow-card ring-1 ring-line @lg:grid-cols-[auto_minmax(0,1fr)_auto]">
-        <p className="grid gap-0.5"><span className="text-micro text-muted">{t('features.approvedViews2')}</span><span className="flex items-baseline gap-1.5"><span className="fig text-[19px]">{formatCount(DUHA.views)}</span><span className="text-small text-muted">{t('features.of')} <span className="fig font-bold">{formatCount(COVERED)}</span></span></span></p>
-        <span aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-blue-300/60"><span className="block h-full rounded-full bg-blue-600" ref={css({ width: `${(DUHA.views / COVERED) * 100}%` })} /></span>
-        <p className="flex items-center justify-between gap-3 text-small font-semibold text-blue-700">{t('features.rejectedClipsCostNothing')}{s.phone && <DemoTag className="font-semibold text-muted" />}</p>
+      <div className="absolute inset-x-3 bottom-3 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 rounded-card bg-surface/96 px-4 py-3 shadow-card ring-1 ring-line @lg:grid-cols-[auto_minmax(0,1fr)_auto]">
+        <p className="flex items-center gap-1.5 text-micro text-muted"><PlatformIcon name={x.platform} size={14} /><bdi className="truncate font-semibold text-ink">{x.account}</bdi></p>
+        <p lang="ar" className="line-clamp-1 text-small @max-lg:row-start-2">{x.title}</p>
+        <button type="button" aria-haspopup="dialog" onClick={() => open(x.id)} className="inline-flex min-h-11 items-center gap-1.5 justify-self-end text-small font-semibold text-blue-700 @max-lg:row-span-2"><Icon name="play" size={14} />{t('features.watch')}<span className="sr-only">: {x.title}</span></button>
       </div>
     </div>
   );
