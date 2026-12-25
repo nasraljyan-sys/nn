@@ -5,20 +5,21 @@
 ## الخلاصة بالعربية
 
 - **أين نحن:** نهاية المرحلة ٤ (التنفيذ). الوحدات ١ إلى ٣ معتمدة. **الوحدات ٤ إلى ١٢ مبنية ومختبرة ولم تعتمدها أنت بعد.** التالي عندك: قائمة القبول `docs/ACCEPTANCE-LIST.md`.
+- **إعادة التصميم مبنية في فرع منفصل** وتنتظر مراجعتك: `docs/redesign/BEFORE-AND-AFTER.md`. لم تُدمج ولم تُنشر.
 - **الملاحظات الأمنية الثلاث أُصلحت**، ولكل منها اختبار فشل قبل الإصلاح ونجح بعده.
 - **كل المبالغ محاكاة، والنظام غير منشور، ولا ربط حقيقياً بأي منصة أو مزود دفع.**
 - **قرارات مؤقتة تنتظر مراجعتك:** القسم ٦. **أسئلة مفتوحة:** القسم ٨، وأقربها أثراً: هل يجوز أن يكون الشخص نفسه عضواً في فريق عميل وكليبراً؟
 
-## Redesign (separate branch; phases 3 and 4 in progress)
+## Redesign (separate branch; built, waits for the owner's review)
 
 - **Approval:** on 25 December 2026 (Riyadh) the owner approved the preview, except its homepage: that one is to follow the homepage of clippingculture.com. Reading chosen and told to the owner: the same layout, order and flow, with our own colours, fonts, words and clips. The approval covers building; it does not cover merging into the stable branch or publishing.
 - **Branch:** `claude/project-thread-dpvw8h`, from the stable `5bcbf66`. The stable branch, the database and the old website are untouched. Every commit message on it starts with `[CF-Pages-Skip]`, because Cloudflare Pages otherwise publishes a public copy of any pushed branch.
-- **Done in `platform/`:** shared parts; the new homepage (`components/home/`); header and footer; the public pages, with a new `/example-campaign`; sign-in and sign-up; public and sign-in pages send the browser only their own texts (`lib/i18n/client-sections.ts`).
-- **In progress:** the clipper, advertiser and admin dashboards (page by page, same commands, permissions and figures; each checked by a second reader).
-- **Then:** the same trimming of texts for the dashboards; new pictures of the dashboards on the homepage, taken from the real screens; the full test gates; speed measurements; the before-and-after report in `docs/redesign/`.
-- **Provisional:** the name لقطة / Laqta is used in the platform, since the brief uses it; one text key changes it back. Booking a call is stored as a contact message (no calendar behind it), with working hours chosen for now: Sunday to Thursday, not the same day, up to three months ahead.
-- **Waits for the owner:** `docs/redesign/BACKEND-PROPOSAL.md` (nothing in it is built), real approved clips, the final name.
-- **Preview package:** `platform/redesign/` (its own README) holds the approved preview and is not part of the application.
+- **Done:** every screen of `platform/` in the approved design, Arabic and English. What changed, the measurements and what was fixed on the way: `docs/redesign/BEFORE-AND-AFTER.md`.
+- **Gates, 25 December 2026:** 1,248 database, 2,051 stack and 861 unit tests, types, lint, conventions and build pass. End-to-end on the production build: 89 of 89 across the runs, the last ones after fixing what they found; 39 of them (every screen, the public site, a settled report) run again after the last two speed fixes. The three speed runs on the large data set pass. After the stack run only screens, texts and one read (`lib/results/data.ts`) changed.
+- **Provisional:** the name لقطة / Laqta (one text key changes it back); booking a call is stored as a contact message (no calendar behind it), Sunday to Thursday, not the same day, up to three months ahead; in the work list a wait turns amber after one day and red after three.
+- **Waits for the owner:** the review itself; the final name; real approved clips; the two database changes in `docs/redesign/BACKEND-PROPOSAL.md` (a false alarm in the ledger check, a read for the chart of large campaigns) and its homepage-content part; merging and publishing.
+- **Next step:** the owner's remarks on the before-and-after page. After a yes to merging: merge this branch into `claude/sharp-newton-sby8nt`, run the full gates once there.
+- **Preview package:** `platform/redesign/` (its own README) holds the approved preview and is not part of the application. It can be deleted at any time.
 
 ## 1. Where the project stands
 
