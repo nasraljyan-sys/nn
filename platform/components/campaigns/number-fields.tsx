@@ -10,5 +10,5 @@ export function PercentField(props: Props) {
 
 /** A whole number: days, views. Text rather than `type="number"`, which refuses Arabic digits. */
 export function WholeNumberField({ className = '', ...props }: Props) {
-  return <Field inputMode="numeric" autoComplete="off" {...props} dir="ltr" className={`[&_input]:num rtl:[&_input]:text-end ${className}`} />;
+  return <Field inputMode="numeric" autoComplete="off" {...props} dir="ltr" className={`[&_input]:num ${className}`} />;
 }

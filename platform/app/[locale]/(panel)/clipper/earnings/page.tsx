@@ -13,7 +13,6 @@ import { rewardShows } from '@/lib/results/vocabulary';
 import { choiceParam, pageParam } from '@/lib/validation/campaigns';
 import { exampleTermsOf, sumOf } from '@/components/clipper-campaigns/reward-example';
 import { StandingNotice } from '@/components/clipper-campaigns/standing-notice';
-import { TitleChip } from '@/components/clipper-campaigns/title-chip';
 import { standingKindOf } from '@/components/clipper-campaigns/view';
 import { Amount } from '@/components/campaigns/amount';
 import { FilterLinks } from '@/components/campaigns/filter-links';
@@ -86,7 +85,7 @@ export default async function EarningsPage(props: PageProps) {
   return (
     <PanelShell context={context} panel="clipper" current="earnings">
       <PageHeader title={t('title')} />
-      <div className="grid min-w-0 gap-4 md:gap-5 desk:grid-cols-[minmax(0,1fr)_340px] desk:grid-rows-[auto_1fr]">
+      <div className="grid min-w-0 gap-4 md:gap-5 desk:grid-cols-[minmax(0,1fr)_340px] min-[85rem]:grid-rows-[auto_1fr]">
         <section className={`${surfaceClass} flex flex-col justify-between gap-5 p-4 md:p-6`}>
           <div className="flex flex-col gap-1.5">
             <h2 className="t-h4">{th('total')}</h2>
@@ -137,20 +136,21 @@ export default async function EarningsPage(props: PageProps) {
           </div>
         </section>
 
-        {/* Beside both cards where the log keeps its columns on one line; below that the log takes the whole width. */}
-        <div className="flex min-w-0 flex-col gap-4 md:gap-5 min-[85rem]:row-span-2">
-          <Card title={tw(open ? 'open.title' : 'request.title')} action={simulated && !open ? <TitleChip><SimulatedChip /></TitleChip> : undefined}>
+        {/* One column beside both cards where the log keeps its columns on one line. Narrower than that the
+            log takes the whole width, and the earlier requests stand under the total. */}
+        <div className="flex min-w-0 flex-col gap-4 md:gap-5 desk:max-[85rem]:contents min-[85rem]:row-span-2">
+          <Card className="desk:max-[85rem]:col-start-2 desk:max-[85rem]:row-span-3 desk:max-[85rem]:row-start-1 desk:max-[85rem]:self-start" title={tw(open ? 'open.title' : 'request.title')} action={simulated && !open ? <SimulatedChip /> : undefined}>
             <WithdrawPanel mine={wallet} withMethod locale={locale} />
             <p className="text-label text-muted">
               {tw('rule')} {simulated ? tw('simulated') : null}
             </p>
           </Card>
           {past.length > 0 ? (
-            <Card title={tw('past')} action={wallet.is_simulated ? <TitleChip><SimulatedChip /></TitleChip> : undefined}>
+            <Card className="desk:max-[85rem]:col-start-1" title={tw('past')} action={wallet.is_simulated ? <SimulatedChip /> : undefined}>
               <RequestLog items={past} label={tw('past')} brief locale={locale} />
             </Card>
           ) : null}
-          <Link href="/clipper/withdrawals" className="text-small inline-flex min-h-11 items-center gap-1 self-start rounded-control px-2 font-semibold text-blue-700 hover:bg-blue-100">
+          <Link href="/clipper/withdrawals" className="text-small inline-flex min-h-11 items-center gap-1 self-start rounded-control px-2 font-semibold text-blue-700 hover:bg-blue-100 desk:max-[85rem]:col-start-1 desk:max-[85rem]:justify-self-start">
             {t('toWithdrawals')}
             <Icon name="arrow" flip className="size-4" />
           </Link>

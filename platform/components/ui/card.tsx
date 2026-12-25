@@ -32,8 +32,8 @@ export function Card({
             <Heading className={level === 2 ? 't-h4' : 'text-body font-bold'}>{title}</Heading>
             {lead ? <p className="text-label max-w-[75ch] text-muted">{lead}</p> : null}
           </div>
-          {/* A button is taller than the title's line: it keeps its height without pushing the title down. */}
-          {action ? <div className="-my-1.5 flex flex-wrap items-center gap-2">{action}</div> : null}
+          {/* A button is taller than the title's line, and a mark is shorter: both stand on the middle of that line. */}
+          {action ? <div className="-my-1.5 flex min-h-9 flex-wrap items-center gap-2">{action}</div> : null}
         </div>
       ) : null}
       {children}

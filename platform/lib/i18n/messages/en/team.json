@@ -14,7 +14,7 @@
   "inviteSubmit": "Create the invitation",
   "inviteReady": "The invitation for <address>{email}</address> is ready.",
   "inviteLinkLabel": "Invitation link — shown only now",
-  "inviteLinkHint": "Copy it and send it to the invited person yourself. Automatic emailing arrives with the notifications module.",
+  "inviteLinkHint": "Copy it and send it to the invited person yourself.",
   "roleLegend": "Role",
   "permissionLegend": "Permissions",
   "pendingTitle": "Invitations not yet accepted",

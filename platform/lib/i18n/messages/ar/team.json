@@ -14,7 +14,7 @@
   "inviteSubmit": "أنشئ الدعوة",
   "inviteReady": "الدعوة جاهزة لـ <address>{email}</address>.",
   "inviteLinkLabel": "رابط الدعوة — يظهر الآن فقط",
-  "inviteLinkHint": "انسخه وأرسله للمدعو بنفسك. الإرسال الآلي بالبريد يُضاف مع وحدة الإشعارات.",
+  "inviteLinkHint": "انسخه وأرسله للمدعو بنفسك.",
   "roleLegend": "الدور",
   "permissionLegend": "الصلاحيات",
   "pendingTitle": "دعوات لم تُقبل بعد",

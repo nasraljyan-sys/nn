@@ -38,6 +38,7 @@ describe('columns of clips', () => {
   it('are written whole while small, and in thousands, rounded down, when not', () => {
     expect(of(9_999, 0)).toMatchObject({ thousands: false, columns: [{ display: '9,999' }, { display: '0' }] });
     expect(of(212_499, 1_499, 12_000, 99, 9_990, 1_250_000).columns.map((column) => column.display)).toEqual(['212', '1.4', '12', '0', '9.9', '1,250']);
+    expect(of(58_990, 42_600, 31_000).columns.map((column) => column.display)).toEqual(['58.9', '42.6', '31']);
     expect(of()).toEqual({ thousands: false, columns: [] });
   });
   it('keep the exact count for their height, and highlight the tallest once', () => {

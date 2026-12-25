@@ -10,7 +10,6 @@ import { Fold } from '@/components/campaigns/fold';
 import { FreeText } from '@/components/campaigns/long-text';
 import { AsRows } from '@/components/clipper-campaigns/as-rows';
 import { StandingNotice } from '@/components/clipper-campaigns/standing-notice';
-import { TitleChip } from '@/components/clipper-campaigns/title-chip';
 import { standingKindOf } from '@/components/clipper-campaigns/view';
 import { MethodForm } from '@/components/finance/method-form';
 import { ReauthNote } from '@/components/finance/reauth-note';
@@ -84,9 +83,7 @@ export default async function WithdrawalsPage(props: PageProps) {
             title={t('method.title')}
             action={
               method ? (
-                <TitleChip>
-                  <StatusChip tone={method.verified ? 'ok' : 'wait'}>{t(method.verified ? 'method.verified' : 'method.unverified')}</StatusChip>
-                </TitleChip>
+                <StatusChip tone={method.verified ? 'ok' : 'wait'}>{t(method.verified ? 'method.verified' : 'method.unverified')}</StatusChip>
               ) : undefined
             }
           >

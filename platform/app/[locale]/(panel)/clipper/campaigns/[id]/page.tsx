@@ -21,7 +21,6 @@ import { RewardCalculator } from '@/components/clipper-campaigns/reward-calculat
 import { exampleTermsOf } from '@/components/clipper-campaigns/reward-example';
 import { StandingNotice } from '@/components/clipper-campaigns/standing-notice';
 import { StateNotice } from '@/components/clipper-campaigns/state-notice';
-import { TitleChip } from '@/components/clipper-campaigns/title-chip';
 import { showsBudget, standingKindOf } from '@/components/clipper-campaigns/view';
 import { BackLink } from '@/components/campaigns/back-link';
 import { ClipperContentList } from '@/components/campaigns/content-list';
@@ -132,7 +131,7 @@ export default async function ClipperCampaignPage(props: PageProps<{ id: string 
     </Card>
   ) : null;
   const calculator = example ? (
-    <Card key="example" title={t('example.title')} action={<TitleChip><Tag>{t('example.label')}</Tag></TitleChip>}>
+    <Card key="example" title={t('example.title')} action={<Tag>{t('example.label')}</Tag>}>
       <RewardCalculator terms={example} />
     </Card>
   ) : null;

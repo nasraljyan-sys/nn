@@ -69,8 +69,9 @@ export function Field({
   ...input
 }: Omit<InputHTMLAttributes<HTMLInputElement>, 'name'> & Common) {
   const id = input.id ?? `field-${name}`;
-  // Addresses, links, numbers and dates read left to right in both languages.
-  const ltr = ['email', 'password', 'url', 'number', 'tel', 'date'].includes(input.type ?? 'text');
+  // Addresses, links, numbers and dates read left to right in both languages, and stand under
+  // their label in Arabic. A text written in English keeps its own side.
+  const ltr = ['email', 'password', 'url', 'number', 'tel', 'date'].includes(input.type ?? 'text') || (input.dir === 'ltr' && input.lang !== 'en');
   return (
     <Frame id={id} label={label} hint={hint} error={error} optionalLabel={optionalLabel} className={className}>
       <input

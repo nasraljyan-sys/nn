@@ -39,7 +39,6 @@ export function AddAccountForm() {
           key={`handle:${handle}`}
           type="text"
           dir="ltr"
-          className="rtl:[&_input]:text-end"
           autoComplete="off"
           autoCapitalize="none"
           spellCheck={false}

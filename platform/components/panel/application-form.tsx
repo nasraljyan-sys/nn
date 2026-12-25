@@ -91,7 +91,6 @@ export function ApplicationForm({ defaults, minAge, editing }: { defaults: Appli
                   optionalLabel={n > 1 ? tc('optional') : undefined}
                   hint={n === 1 ? t('handleHint') : undefined}
                   dir="ltr"
-                  className="rtl:[&_input]:text-end"
                   autoCapitalize="none"
                   spellCheck={false}
                   maxLength={61}

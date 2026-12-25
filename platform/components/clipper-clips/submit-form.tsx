@@ -128,7 +128,7 @@ export function SubmitForm({
             maxLength={500}
             name="url"
             required
-            className="min-w-0 flex-1 rtl:[&_input]:text-end"
+            className="min-w-0 flex-1"
             label={t('url')}
             value={url}
             onChange={(event) => setUrl(event.target.value)}
