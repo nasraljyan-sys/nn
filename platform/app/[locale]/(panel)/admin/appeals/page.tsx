@@ -2,16 +2,15 @@ import { getTranslations } from 'next-intl/server';
 import { requireAgency } from '@/lib/auth/guards';
 import { pageStart, type PageProps } from '@/lib/auth/page';
 import { agencyHas } from '@/lib/auth/permissions';
-import { formatCount } from '@/lib/money';
 import { panelMetadata } from '@/lib/panel/metadata';
 import { appealsQueue, openAppealCount } from '@/lib/results/data';
 import { appealShows } from '@/lib/results/vocabulary';
 import { choiceParam, pageParam } from '@/lib/validation/campaigns';
+import { Filters } from '@/components/admin-ops/filters';
 import { AppealItem } from '@/components/appeals/appeal-item';
-import { FilterLinks } from '@/components/campaigns/filter-links';
 import { Pager } from '@/components/campaigns/pager';
 import { EmptyState } from '@/components/ui/empty-state';
-import { PageHeader, PanelShell, Stage } from '@/components/panel/panel-shell';
+import { PageHeader, PanelShell } from '@/components/panel/panel-shell';
 
 export const generateMetadata = panelMetadata({ panel: 'admin', section: 'appeals' }, ({ t }) => t('appeals.admin.title'));
 
@@ -25,20 +24,23 @@ export default async function AppealsPage(props: PageProps) {
   const [appeals, open] = await Promise.all([appealsQueue({ show, page }), openAppealCount()]);
   const canOpenClip = agencyHas(context, ['campaign_manager', 'reviewer']);
   const t = await getTranslations('appeals.admin');
-  const tp = await getTranslations('panel');
 
   return (
     <PanelShell context={context} panel="admin" current="appeals">
-      <PageHeader title={t('title')} lead={t('lead')} />
-      <Stage compact titleAs="h2" title={t('stage', { count: open, shown: formatCount(open) })}>
-        <p className="text-body max-w-[60ch] text-muted">{t('stageLead')}</p>
-      </Stage>
-      <FilterLinks
+      <PageHeader
+        title={t('title')}
+        lead={
+          <>
+            {t('lead')} {t('settlement')}
+          </>
+        }
+      />
+      <Filters
         label={t('filter')}
         pathname="/admin/appeals"
         param="show"
         current={shown}
-        options={appealShows.map((value) => ({ value: value === 'open' ? undefined : value, label: t(`show.${value}`) }))}
+        options={appealShows.map((value) => ({ value: value === 'open' ? undefined : value, label: t(`show.${value}`), count: value === 'open' ? open : undefined }))}
       />
       {appeals.rows.length > 0 ? (
         <ul aria-label={t(`show.${show}`)} className="flex min-w-0 flex-col gap-4">

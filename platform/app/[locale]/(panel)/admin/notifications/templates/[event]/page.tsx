@@ -7,8 +7,9 @@ import { eventKeyOf, eventKinds } from '@/lib/notices/vocabulary';
 import { panelMetadata } from '@/lib/panel/metadata';
 import { BackLink } from '@/components/campaigns/back-link';
 import { TemplateForm } from '@/components/notices/template-form';
-import { PageHeader, PanelShell, Stage } from '@/components/panel/panel-shell';
+import { PageHeader, PanelShell } from '@/components/panel/panel-shell';
 import { Card } from '@/components/ui/card';
+import { StatusChip } from '@/components/ui/status-chip';
 
 const kindIn = (key: string) => eventKinds.find((kind) => eventKeyOf(kind) === key);
 
@@ -28,10 +29,12 @@ export default async function NotificationTextPage(props: PageProps<{ event: str
   const state = event.texts.in_app?.active ? 'own' : 'builtIn';
   return (
     <PanelShell context={context} panel="admin" current="notifications">
-      <PageHeader eyebrow={t(`panels.${event.panel}`)} title={t(`events.${eventKeyOf(kind)}`)} action={<BackLink href="/admin/notifications/templates" label={t('backToList')} />} />
-      <Stage compact titleAs="h2" title={t(`now.${state}`)}>
-        <p className="text-body max-w-[60ch] text-muted">{t(`now.${state}Lead`)}</p>
-      </Stage>
+      <PageHeader
+        title={t(`events.${eventKeyOf(kind)}`)}
+        chip={<StatusChip tone={state === 'own' ? 'info' : 'mute'}>{t(`now.${state}`)}</StatusChip>}
+        lead={`${t('for')}: ${t(`panels.${event.panel}`)}. ${t(`now.${state}Lead`)}`}
+        action={<BackLink href="/admin/notifications/templates" label={t('backToList')} />}
+      />
       <Card title={t('inAppTitle')} lead={t('inAppLead')}>
         <TemplateForm kind={kind} channel="in_app" hasCode={event.has_code} own={event.texts.in_app ?? null} />
       </Card>

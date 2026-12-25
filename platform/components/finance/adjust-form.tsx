@@ -21,7 +21,7 @@ export function AdjustForm({ accounts, transactions, freshKey }: { accounts: { v
       <FormAnswer at={answer} error={formError} done={state?.ok ? t('done') : null} />
       <input type="hidden" name="idempotency_key" value={key} />
       <SelectField key={keyOf('account')} {...field('account')} label={t('account')} placeholder={t('choose')} options={accounts} required />
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 md:max-desk:grid-cols-2">
         <SelectField
           key={keyOf('direction')}
           {...field('direction')}

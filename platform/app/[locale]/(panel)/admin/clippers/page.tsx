@@ -6,14 +6,14 @@ import { agencyHas } from '@/lib/auth/permissions';
 import { listClippers, pendingApplications } from '@/lib/campaigns/people-data';
 import { panelMetadata } from '@/lib/panel/metadata';
 import { choiceParam, pageParam } from '@/lib/validation/campaigns';
+import { Filters } from '@/components/admin-ops/filters';
 import { ApplicationItem } from '@/components/admin-people/application-item';
 import { ClipperTable } from '@/components/admin-people/clipper-table';
-import { FilterLinks } from '@/components/campaigns/filter-links';
 import { Pager } from '@/components/campaigns/pager';
 import { buttonClass } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
+import { surfaceClass } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
-import { PageHeader, PanelShell, Stage } from '@/components/panel/panel-shell';
+import { PageHeader, PanelShell } from '@/components/panel/panel-shell';
 
 /** The filters, in the order the agency looks for people. */
 const statuses = ['approved', 'suspended', 'applied', 'banned'] as const;
@@ -31,64 +31,71 @@ export default async function AdminClippersPage(props: PageProps) {
   const page = pageParam(query('page') ?? undefined);
   const [applications, clippers] = await Promise.all([pendingApplications(), listClippers({ status, page })]);
   const t = await getTranslations('adminClippers');
-  const tp = await getTranslations('panel');
   const ts = await getTranslations('campaigns.clipperStatus');
   const cut = applications.length >= MOST_APPLICATIONS;
   const filtered = status !== undefined || page > 1;
 
   return (
     <PanelShell context={context} panel="admin" current="clippers">
-      <PageHeader title={t('stage.title')} lead={t('stage.lead')} />
-      <Stage compact titleAs="h2" title={cut ? t('stage.many', { count: MOST_APPLICATIONS }) : t('stage.waiting', { count: applications.length })}>
-        <p className="text-body max-w-[60ch] text-muted">{t(applications.length > 0 ? 'stage.next' : 'stage.none')}</p>
-      </Stage>
-      <section id="applications" className="scroll-mt-24">
-        <Card title={t('applications.title')} lead={applications.length > 0 ? t('applications.lead') : undefined}>
-          {cut ? <p className="text-small text-muted">{t('applications.cut', { count: MOST_APPLICATIONS })}</p> : null}
-          {applications.length > 0 ? (
-            <ul className="flex flex-col gap-4">
-              {applications.map((application) => (
-                <ApplicationItem key={application.id} application={application} locale={locale} />
-              ))}
-            </ul>
-          ) : (
-            <EmptyState icon="inbox" level={3} title={t('empty.applicationsTitle')} body={t('empty.applicationsBody')} />
-          )}
-        </Card>
-      </section>
-      <section id="clippers" className="scroll-mt-24">
-        <Card title={t('clippers.title')} lead={t('clippers.lead')}>
-          <FilterLinks
-            label={t('clippers.filter')}
-            pathname="/admin/clippers"
-            param="status"
-            current={status}
-            options={[{ value: undefined, label: t('clippers.all') }, ...statuses.map((value) => ({ value, label: ts(value) }))]}
-          />
-          <ClipperTable
-            rows={clippers.rows}
-            canSuspend={agencyHas(context, ['campaign_manager'])}
-            locale={locale}
-            empty={
-              filtered ? (
-                <EmptyState
-                  icon="users"
-                  level={3}
-                  title={t('empty.noneTitle')}
-                  body={t('empty.noneBody')}
-                  action={
-                    <Link href="/admin/clippers" className={buttonClass('secondary')}>
-                      {t('empty.showAll')}
-                    </Link>
-                  }
-                />
-              ) : (
-                <EmptyState icon="users" level={3} title={t('empty.clippersTitle')} body={t('empty.clippersBody')} />
-              )
+      <PageHeader
+        title={t('stage.title')}
+        lead={
+          applications.length === 0
+            ? `${t('empty.applicationsTitle')}. ${t('empty.applicationsBody')}`
+            : `${cut ? t('stage.many', { count: MOST_APPLICATIONS }) : t('stage.waiting', { count: applications.length })}. ${t('stage.next')}`
+        }
+      />
+      {applications.length > 0 ? (
+        <section id="applications" aria-labelledby="applications-title" className="flex min-w-0 scroll-mt-24 flex-col gap-2">
+          <div className="flex flex-col">
+            <h2 id="applications-title" className="t-h4">
+              {t('applications.title')}
+            </h2>
+            <p className="text-label text-muted">
+              {t('applications.lead')} {cut ? t('applications.cut', { count: MOST_APPLICATIONS }) : null}
+            </p>
+          </div>
+          <ul className={`flex flex-col divide-y divide-line-soft ${surfaceClass}`}>
+            {applications.map((application) => (
+              <ApplicationItem key={application.id} application={application} locale={locale} />
+            ))}
+          </ul>
+        </section>
+      ) : null}
+      <section id="clippers" aria-labelledby="clippers-title" className="flex min-w-0 scroll-mt-24 flex-col gap-2">
+        <div className="flex flex-col">
+          <h2 id="clippers-title" className="t-h4">
+            {t('clippers.title')}
+          </h2>
+          <p className="text-label text-muted">{t('clippers.lead')}</p>
+        </div>
+        <Filters
+          label={t('clippers.filter')}
+          pathname="/admin/clippers"
+          param="status"
+          current={status}
+          options={[{ value: undefined, label: t('clippers.all') }, ...statuses.map((value) => ({ value, label: ts(value) }))]}
+        />
+        {clippers.rows.length > 0 ? (
+          <div className={`px-4 py-3.5 md:px-5 md:py-1 ${surfaceClass}`}>
+            <ClipperTable rows={clippers.rows} canSuspend={agencyHas(context, ['campaign_manager'])} locale={locale} />
+          </div>
+        ) : filtered ? (
+          <EmptyState
+            icon="users"
+            level={3}
+            title={t('empty.noneTitle')}
+            body={t('empty.noneBody')}
+            action={
+              <Link href="/admin/clippers" className={buttonClass('secondary')}>
+                {t('empty.showAll')}
+              </Link>
             }
           />
-          <Pager pathname="/admin/clippers" query={{ status }} page={clippers.page} hasPrevious={clippers.hasPrevious} hasNext={clippers.hasNext} anchor="clippers" />
-        </Card>
+        ) : (
+          <EmptyState icon="users" level={3} title={t('empty.clippersTitle')} body={t('empty.clippersBody')} />
+        )}
+        <Pager pathname="/admin/clippers" query={{ status }} page={clippers.page} hasPrevious={clippers.hasPrevious} hasNext={clippers.hasNext} anchor="clippers" />
       </section>
     </PanelShell>
   );

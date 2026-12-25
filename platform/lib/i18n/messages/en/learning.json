@@ -33,7 +33,6 @@
   },
   "admin": {
     "title": "Content",
-    "lead": "Guides for clippers and answers for clients.",
     "stage": "{count, plural, =0 {Nothing is published yet} one {One published item} other {{shown} published items}}",
     "stageLead": "Only the team sees a draft until it is published.",
     "add": "A new item",
@@ -62,7 +61,6 @@
       "draft": "A draft, not published",
       "draftLead": "Only the team sees it."
     },
-    "visibility": "Publishing",
     "publish": "Publish",
     "publishAsk": "Everyone it is for sees it at once. Publish it?",
     "publishYes": "Yes, publish",
@@ -72,6 +70,14 @@
     "no": "No",
     "saving": "Saving…",
     "preview": "As its readers see it",
-    "words": "The words"
+    "words": "The words",
+    "columns": {
+      "order": "Order",
+      "title": "Title",
+      "languages": "Languages",
+      "updated": "Last updated",
+      "state": "Publishing"
+    },
+    "bothLanguages": "Arabic and English"
   }
 }

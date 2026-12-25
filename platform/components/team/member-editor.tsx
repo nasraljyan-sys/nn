@@ -44,41 +44,43 @@ export function MemberEditor({
   }
 
   return (
-    <div className="flex w-full flex-col gap-4 rounded-control border border-line p-4">
+    <div className="order-last flex w-full flex-col gap-4 rounded-control bg-paper p-4">
       <form action={action} className="flex flex-col gap-3">
         {formError ? <Alert tone="no">{formError}</Alert> : null}
         {state?.ok ? <Alert tone="ok">{t('saved')}</Alert> : null}
         <input type="hidden" name="membership_id" value={membershipId} />
-        <fieldset className="flex flex-col">
-          <legend className="text-small font-semibold">{t('roleLegend')}</legend>
-          {fieldError('roles') ? <p className="text-small font-semibold text-no-fg">{fieldError('roles')}</p> : null}
-          {roles.map((role) => (
-            <Check
-              key={role.value}
-              type={multipleRoles ? 'checkbox' : 'radio'}
-              name="roles"
-              value={role.value}
-              label={role.label}
-              hint={role.hint}
-              defaultChecked={currentRoles.includes(role.value)}
-            />
-          ))}
-        </fieldset>
-        {permissions.length > 0 ? (
+        <div className="grid min-w-0 gap-x-8 gap-y-4 md:grid-cols-[repeat(auto-fit,minmax(220px,1fr))]">
           <fieldset className="flex flex-col">
-            <legend className="text-small font-semibold">{t('permissionLegend')}</legend>
-            {permissions.map((permission) => (
+            <legend className="text-small font-semibold">{t('roleLegend')}</legend>
+            {fieldError('roles') ? <p className="text-small font-semibold text-no-fg">{fieldError('roles')}</p> : null}
+            {roles.map((role) => (
               <Check
-                key={permission.value}
-                name="permissions"
-                value={permission.value}
-                label={permission.label}
-                hint={permission.hint}
-                defaultChecked={currentPermissions.includes(permission.value)}
+                key={role.value}
+                type={multipleRoles ? 'checkbox' : 'radio'}
+                name="roles"
+                value={role.value}
+                label={role.label}
+                hint={role.hint}
+                defaultChecked={currentRoles.includes(role.value)}
               />
             ))}
           </fieldset>
-        ) : null}
+          {permissions.length > 0 ? (
+            <fieldset className="flex flex-col">
+              <legend className="text-small font-semibold">{t('permissionLegend')}</legend>
+              {permissions.map((permission) => (
+                <Check
+                  key={permission.value}
+                  name="permissions"
+                  value={permission.value}
+                  label={permission.label}
+                  hint={permission.hint}
+                  defaultChecked={currentPermissions.includes(permission.value)}
+                />
+              ))}
+            </fieldset>
+          ) : null}
+        </div>
         <div className="flex flex-wrap gap-2">
           <SubmitButton pendingLabel={tc('pending')}>{t('save')}</SubmitButton>
           <Button variant="text" onClick={() => setOpen(false)}>
@@ -86,7 +88,7 @@ export function MemberEditor({
           </Button>
         </div>
       </form>
-      <div className="border-t border-line-soft pt-4">
+      <div className="border-t border-line pt-4">
         <ActionButton
           action={removeMemberAction}
           hidden={{ membership_id: membershipId }}

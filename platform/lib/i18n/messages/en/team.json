@@ -1,9 +1,7 @@
 {
-  "agencyEyebrow": "Admin dashboard",
   "agencyTitle": "Agency team",
   "agencyLeadOwner": "You invite members and set their roles. Every change is recorded.",
   "agencyLead": "Team members and their roles. Changes are made by the agency owner.",
-  "brandEyebrow": "Advertiser dashboard · {org}",
   "brandTitle": "Your team",
   "brandLeadOwner": "Invite colleagues and decide what each one sees and does.",
   "brandLead": "Team members and their permissions.",

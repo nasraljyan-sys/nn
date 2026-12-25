@@ -4,8 +4,7 @@ import { Link } from '@/lib/i18n/navigation';
 import type { Locale } from '@/lib/i18n/routing';
 import { formatCount } from '@/lib/money';
 import type { MyTicket } from '@/lib/support/narrow';
-import { Card } from '@/components/ui/card';
-import { Stage } from '@/components/ui/stage';
+import { Card, surfaceClass } from '@/components/ui/card';
 import { TicketForm } from './ticket-form';
 import { TicketStatusChip } from './ticket-status-chip';
 
@@ -15,20 +14,24 @@ export async function MyTickets({ tickets, orgId, base, locale }: { tickets: MyT
   const tc = await getTranslations('support.categories');
   const answered = tickets.filter((ticket) => ticket.status === 'pending').length;
   const open = tickets.filter((ticket) => ticket.status === 'open').length;
-  const stage = answered > 0 ? 'answered' : open > 0 ? 'open' : 'none';
+  const stage = answered > 0 ? 'answered' : open > 0 ? 'open' : null;
   const count = stage === 'answered' ? answered : open;
   return (
-    <>
-      <Stage compact titleAs="h2" title={t(`stage.${stage}`, { count, shown: formatCount(count) })}>
-        <p className="text-body max-w-[60ch] text-muted">{t(`stage.${stage}Lead`)}</p>
-      </Stage>
+    <div className="grid min-w-0 gap-4 md:gap-5 desk:grid-cols-[minmax(0,1fr)_400px] desk:items-start">
       {tickets.length > 0 ? (
-        <Card title={t('list')}>
+        <section aria-labelledby="my-tickets" className={surfaceClass}>
+          <div className="border-b border-line-soft px-4 py-3.5 md:px-5">
+            <h2 id="my-tickets" className="t-h4">
+              {stage ? t(`stage.${stage}`, { count, shown: formatCount(count) }) : t('list')}
+            </h2>
+            {stage ? <p className="text-label text-muted">{t(`stage.${stage}Lead`)}</p> : null}
+          </div>
           <ul className="flex min-w-0 flex-col divide-y divide-line-soft">
             {tickets.map((ticket) => (
-              <li key={ticket.ticket_id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2">
-                <span className="flex min-w-0 flex-col items-start">
-                  <Link href={`${base}/${ticket.ticket_id}`} className="inline-flex min-h-11 items-center font-semibold [overflow-wrap:anywhere] text-blue-700 underline-offset-4 hover:underline">
+              <li key={ticket.ticket_id} className="relative flex min-w-0 items-start justify-between gap-3 px-4 py-3 transition-colors duration-100 last:rounded-b-card hover:bg-paper md:px-5">
+                <span className="flex min-w-0 flex-col">
+                  {/* The whole row leads to the conversation; its name is the subject. */}
+                  <Link href={`${base}/${ticket.ticket_id}`} className="text-body min-h-6 leading-snug font-semibold [overflow-wrap:anywhere] after:absolute after:inset-0 after:content-['']">
                     <bdi>{ticket.subject}</bdi>
                   </Link>
                   <span className="text-label text-muted">
@@ -36,15 +39,17 @@ export async function MyTickets({ tickets, orgId, base, locale }: { tickets: MyT
                     {t(ticket.last_from_agency ? 'lastAgency' : 'lastYou', { when: formatDateTime(ticket.last_at, locale) })}
                   </span>
                 </span>
-                <TicketStatusChip status={ticket.status} side="writer" />
+                <span className="shrink-0">
+                  <TicketStatusChip status={ticket.status} side="writer" />
+                </span>
               </li>
             ))}
           </ul>
-        </Card>
+        </section>
       ) : null}
-      <Card title={t('write')} lead={t('writeLead')}>
-        <TicketForm orgId={orgId} />
+      <Card title={t('write')} lead={t('writeLead')} className={tickets.length > 0 ? '' : 'desk:max-w-[760px]'}>
+        <TicketForm orgId={orgId} compact={tickets.length > 0} />
       </Card>
-    </>
+    </div>
   );
 }

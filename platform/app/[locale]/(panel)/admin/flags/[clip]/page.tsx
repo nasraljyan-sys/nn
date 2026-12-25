@@ -20,8 +20,8 @@ import { ClipStatusChip } from '@/components/clips/status-chips';
 import { ClipCaseCard } from '@/components/rewards/clip-case-card';
 import { RewardCard } from '@/components/rewards/reward-card';
 import { buttonClass } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { PageHeader, PanelShell, Stage } from '@/components/panel/panel-shell';
+import { Card, surfaceClass } from '@/components/ui/card';
+import { PageHeader, PanelShell } from '@/components/panel/panel-shell';
 
 export const generateMetadata = panelMetadata<{ clip: string }>({ panel: 'admin', section: 'flags' }, async ({ locale, params }) =>
   namedIn(locale, isUuid(params.clip) ? await clipRewardTitle(params.clip) : null),
@@ -57,49 +57,56 @@ export default async function ClipFlagsPage(props: PageProps<{ clip: string }>) 
         chip={<ClipStatusChip status={clip.status} />}
         action={<BackLink href="/admin/flags" label={t('clip.back')} />}
       />
-      <Stage compact titleAs="h2" title={t(`clip.state.${state}`)}>
-        <p className="text-body max-w-[60ch] text-muted">{t(`clip.stateBody.${state}`)}</p>
+      <section aria-labelledby="clip-state" className={`${surfaceClass} flex flex-wrap items-center justify-between gap-x-6 gap-y-3 p-4 md:px-5`}>
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <h2 id="clip-state" className="t-h4">
+            {t(`clip.state.${state}`)}
+          </h2>
+          <p className="text-small max-w-[70ch] text-muted">{t(`clip.stateBody.${state}`)}</p>
+        </div>
         {offers.suspend ? (
-          <div>
-            <ReasonDialog {...dialog} trigger={t('freeze.suspend')} title={t('freeze.suspendTitle')} body={t('freeze.suspendBody')} reasonHint={t('freeze.hint')} confirm={t('freeze.suspend')} action={suspendClipAction} />
-          </div>
+          <ReasonDialog {...dialog} tone="danger" trigger={t('freeze.suspend')} title={t('freeze.suspendTitle')} body={t('freeze.suspendBody')} reasonHint={t('freeze.hint')} confirm={t('freeze.suspend')} action={suspendClipAction} />
         ) : null}
         {offers.reinstate ? (
-          <div>
-            <ReasonDialog {...dialog} trigger={t('freeze.reinstate')} title={t('freeze.reinstateTitle')} body={t('freeze.reinstateBody')} reasonHint={t('freeze.hint')} confirm={t('freeze.reinstate')} action={reinstateClipAction} />
-          </div>
+          <ReasonDialog {...dialog} trigger={t('freeze.reinstate')} title={t('freeze.reinstateTitle')} body={t('freeze.reinstateBody')} reasonHint={t('freeze.hint')} confirm={t('freeze.reinstate')} action={reinstateClipAction} />
         ) : null}
-      </Stage>
-      <Card title={t('clip.flags')}>
-        {flags.length > 0 ? (
-          <ul className="flex min-w-0 flex-col gap-5">
-            {flags.map((flag) => (
-              <FlagCase key={flag.flag_id} flag={flag} detail={detail} reasons={codes.filter(({ kind }) => kind === 'fraud')} locale={locale} />
-            ))}
-          </ul>
-        ) : (
-          <p className="text-body text-muted">{t('clip.none')}</p>
-        )}
-      </Card>
-      <ClipCaseCard detail={detail} locale={locale} />
-      <RewardCard detail={detail} locale={locale} />
-      <Card
-        title={t('clip.views')}
-        action={
-          agencyHas(context, ['reviewer']) ? (
-            <Link href={`/admin/views/${id}`} className={buttonClass('text')}>
-              {t('clip.toViews')}
-            </Link>
-          ) : undefined
-        }
-      >
-        <p className="text-body">{t('clip.viewsNow', { count: detail.approved_views, shown: formatCount(detail.approved_views) })}</p>
-      </Card>
-      {offers.raise ? (
-        <Card title={t('raise.title')} lead={t('raise.lead')}>
-          <RaiseForm clipId={id} />
-        </Card>
-      ) : null}
+      </section>
+      <div className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start desk:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="flex min-w-0 flex-col gap-5">
+          <Card title={t('clip.flags')}>
+            {flags.length > 0 ? (
+              <ul className="flex min-w-0 flex-col gap-5">
+                {flags.map((flag) => (
+                  <FlagCase key={flag.flag_id} flag={flag} detail={detail} reasons={codes.filter(({ kind }) => kind === 'fraud')} locale={locale} />
+                ))}
+              </ul>
+            ) : (
+              <p className="text-body text-muted">{t('clip.none')}</p>
+            )}
+          </Card>
+          {offers.raise ? (
+            <Card title={t('raise.title')} lead={t('raise.lead')}>
+              <RaiseForm clipId={id} />
+            </Card>
+          ) : null}
+        </div>
+        <div className="flex min-w-0 flex-col gap-5">
+          <Card
+            title={t('clip.views')}
+            action={
+              agencyHas(context, ['reviewer']) ? (
+                <Link href={`/admin/views/${id}`} className={buttonClass('text', 'text-small -me-4')}>
+                  {t('clip.toViews')}
+                </Link>
+              ) : undefined
+            }
+          >
+            <p className="text-body">{t('clip.viewsNow', { count: detail.approved_views, shown: formatCount(detail.approved_views) })}</p>
+          </Card>
+          <RewardCard detail={detail} locale={locale} />
+          <ClipCaseCard detail={detail} locale={locale} />
+        </div>
+      </div>
     </PanelShell>
   );
 }

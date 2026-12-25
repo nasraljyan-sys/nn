@@ -9,7 +9,7 @@ import { Head, phoneWide, Rail, Section, TileLink } from './base';
 export function Guides() {
   const { t, lang, href } = useApp();
   const demo = useDemoAction();
-  const shot = (k: string) => `./media/${k}-${lang}.jpg`;
+  const shot = (k: string) => `./media/${k}-${lang}.webp`;
   const guides: { title: string; text: string; art: ReactNode }[] = [
     { title: t('كيف نعمل', 'How we work'), text: t('أربع مراحل، وفي كل منها ما عليك وما علينا وما تراه.', 'Four stages, and at each one what you do, what we do and what you see.'), art: <Board src={shot('s-campaign')} /> },
     { title: t('للمعلنين', 'For advertisers'), text: t('ما تأخذه من الحملة، وكيف نسعّرها، وما تراه في لوحتك.', 'What a campaign gives you, how we price it and what your dashboard shows.'), art: <Phones src={shot('m-overview')} clip="p01" /> },

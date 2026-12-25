@@ -7,11 +7,12 @@ import { formatDate } from '@/lib/format';
 import { myClipperApplication } from '@/lib/panel/data';
 import { panelMetadata } from '@/lib/panel/metadata';
 import { buttonClass } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
+import { FreeText } from '@/components/campaigns/long-text';
+import { surfaceClass } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { StatusChip } from '@/components/ui/status-chip';
 import { ApplicationForm } from '@/components/panel/application-form';
-import { PageHeader, PanelShell, Stage } from '@/components/panel/panel-shell';
+import { PageHeader, PanelShell } from '@/components/panel/panel-shell';
 
 export const generateMetadata = panelMetadata({ panel: 'clipper', section: '' }, ({ t }) => t('application.title'));
 
@@ -48,23 +49,22 @@ export default async function ClipperApplicationPage(props: PageProps) {
 
   return (
     <PanelShell context={context} panel="clipper" current="application">
-      <PageHeader title={t('title')} lead={t('lead')} />
-      <Stage compact>
-        <div className="flex flex-wrap items-center gap-3">
-          <StatusChip tone={pending ? 'wait' : rejected ? 'no' : 'info'}>
-            {pending ? ts('pending') : rejected ? ts('rejected') : ts('draft')}
-          </StatusChip>
-          {application ? <span className="text-small text-muted">{t('sentOn', { date: formatDate(application.created_at, locale) })}</span> : null}
-        </div>
-        <p className="text-body max-w-[60ch]">{pending ? t('stagePending') : rejected ? t('stageRejected') : t('stageNew')}</p>
-        {rejected && application?.decision_note ? (
-          <p className="text-small max-w-[60ch] text-muted">
-            <span className="font-bold text-ink">{t('decisionNote')}: </span>
-            {application.decision_note}
-          </p>
-        ) : null}
-      </Stage>
-      <Card>
+      <PageHeader title={t('title')} />
+      <div className="grid min-w-0 gap-4 md:gap-5 desk:grid-cols-[minmax(0,1fr)_320px] desk:items-start">
+        <section className={`${surfaceClass} flex flex-col gap-3 p-4 md:p-5 desk:sticky desk:top-6 desk:order-last`}>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <StatusChip tone={pending ? 'wait' : rejected ? 'no' : 'info'}>{pending ? ts('pending') : rejected ? ts('rejected') : ts('draft')}</StatusChip>
+            {application ? <span className="text-label text-muted">{t('sentOn', { date: formatDate(application.created_at, locale) })}</span> : null}
+          </div>
+          <p className="text-body font-semibold">{pending ? t('stagePending') : rejected ? t('stageRejected') : t('stageNew')}</p>
+          {rejected && application?.decision_note ? (
+            <div className="text-small border-s-2 border-line ps-3">
+              <p className="font-semibold text-muted">{t('decisionNote')}</p>
+              <FreeText text={application.decision_note} />
+            </div>
+          ) : null}
+          <p className="text-small text-muted">{t('lead')}</p>
+        </section>
         <ApplicationForm
           editing={pending}
           minAge={minAge}
@@ -77,7 +77,7 @@ export default async function ClipperApplicationPage(props: PageProps) {
             sample_links: previous?.sample_links ?? [],
           }}
         />
-      </Card>
+      </div>
     </PanelShell>
   );
 }

@@ -12,14 +12,9 @@ export default async function ClipperNotificationsPage(props: PageProps) {
   const { locale, query } = await pageStart(props);
   const context = await requireClipper('/clipper/notifications');
   const t = await getTranslations('notices');
-  const tp = await getTranslations('panel');
   return (
     <PanelShell context={context} panel="clipper" current="notifications">
-      <PageHeader
-       
-        title={t('title')}
-        lead={t('lead.clipper')}
-      />
+      <PageHeader title={t('title')} lead={t('lead.clipper')} />
       <NoticesView panel="clipper" unread={query('show') === 'unread'} page={pageParam(query('page') ?? undefined)} locale={locale} />
     </PanelShell>
   );

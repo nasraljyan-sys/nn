@@ -28,13 +28,15 @@ export default async function ReportPage(props: PageProps<{ id: string }>) {
   return (
     <PanelShell context={context} panel="admin" current="reports">
       <PageHeader
-        eyebrow={<LocalText ar={report.client_ar} en={report.client_en} locale={locale} />}
         title={<LocalText ar={report.title_ar} en={report.title_en} locale={locale} />}
         chip={<CampaignStatusChip status={report.status} />}
         lead={
-          <span dir="ltr" className="num">
-            {report.code}
-          </span>
+          <>
+            <LocalText ar={report.client_ar} en={report.client_en} locale={locale} /> ·{' '}
+            <bdi dir="ltr" className="num">
+              {report.code}
+            </bdi>
+          </>
         }
         action={
           <div className="flex flex-wrap gap-2 print:hidden">

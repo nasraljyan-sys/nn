@@ -13,6 +13,11 @@
       "days": "{count, plural, one {Waiting for 1 day} other {Waiting for {shown} days}}",
       "hours": "{count, plural, one {Waiting for 1 hour} other {Waiting for {shown} hours}}",
       "minutes": "{count, plural, one {Waiting for 1 minute} other {Waiting for {shown} minutes}}"
+    },
+    "span": {
+      "days": "{count, plural, one {1 day} other {{shown} days}}",
+      "hours": "{count, plural, one {1 hour} other {{shown} hours}}",
+      "minutes": "{count, plural, one {1 minute} other {{shown} minutes}}"
     }
   },
   "facts": {

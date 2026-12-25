@@ -81,7 +81,7 @@ test.describe('quality of every screen', () => {
       }
       await page.setViewportSize({ width: 360, height: 800 });
       await page.goto(locale === 'en' ? '/en' : '/');
-      await page.locator('header button[aria-expanded]').click();
+      await page.locator('header button[aria-haspopup="dialog"]:visible').click();
       expect(await violations(page), `${locale} site menu open`).toEqual([]);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     });

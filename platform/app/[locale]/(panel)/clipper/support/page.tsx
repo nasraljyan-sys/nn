@@ -13,7 +13,6 @@ export default async function ClipperSupportPage(props: PageProps) {
   const { locale } = await pageStart(props);
   const context = await requireClipper('/clipper/support');
   const t = await getTranslations('support.clipper');
-  const tp = await getTranslations('panel');
   const tickets = await myTickets(null);
   return (
     <PanelShell context={context} panel="clipper" current="support">

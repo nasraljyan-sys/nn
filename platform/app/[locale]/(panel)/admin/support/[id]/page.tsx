@@ -13,12 +13,12 @@ import { BackLink } from '@/components/campaigns/back-link';
 import { CommandButton } from '@/components/campaigns/command-button';
 import { DefinitionList, type Definition } from '@/components/campaigns/definition-list';
 import { LocalText } from '@/components/campaigns/long-text';
-import { PageHeader, PanelShell, Stage } from '@/components/panel/panel-shell';
+import { PageHeader, PanelShell } from '@/components/panel/panel-shell';
 import { AssignForm } from '@/components/support/assign-form';
 import { Conversation } from '@/components/support/conversation';
 import { ReplyForm } from '@/components/support/reply-form';
 import { TicketStatusChip } from '@/components/support/ticket-status-chip';
-import { Card } from '@/components/ui/card';
+import { Card, surfaceClass } from '@/components/ui/card';
 
 export const generateMetadata = panelMetadata<{ id: string }>({ panel: 'admin', section: 'support' }, async ({ params }) => {
   const ticket = await ticketDetail(params.id);
@@ -62,46 +62,51 @@ export default async function AdminTicketPage(props: PageProps<{ id: string }>) 
       ),
     });
   }
-  if (ticket.campaign) about.push({ label: t('campaign'), value: <LocalText ar={ticket.campaign.title_ar} en={ticket.campaign.title_en} locale={locale} /> });
+  if (ticket.campaign) about.push({ label: t('campaign'), value: <LocalText ar={ticket.campaign.title_ar} en={ticket.campaign.title_en} locale={locale} />, note: <bdi dir="ltr">{ticket.campaign.code}</bdi> });
   about.push({ label: t('since'), value: formatDateTime(ticket.created_at, locale) });
   return (
     <PanelShell context={context} panel="admin" current="support">
       <PageHeader
-        eyebrow={ticket.category ? tc(ticket.category) : t('eyebrow')}
         title={<bdi>{ticket.subject}</bdi>}
         chip={<TicketStatusChip status={ticket.status} side="agency" />}
+        lead={
+          <>
+            {ticket.category ? `${tc(ticket.category)} · ` : ''}
+            {agency.assigned_name ? t('heldBy', { name: agency.assigned_name }) : t('heldByNobody')}
+          </>
+        }
         action={<BackLink href="/admin/support" label={t('back')} />}
       />
-      <Stage compact titleAs="h2" title={t(`agencyStage.${ticket.status}`)}>
-        <p className="text-body max-w-[60ch] text-muted">{agency.assigned_name ? t('heldBy', { name: agency.assigned_name }) : t('heldByNobody')}</p>
-      </Stage>
-      <div className="grid min-w-0 gap-6 desk:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] desk:items-start">
-        <div className="flex min-w-0 flex-col gap-6">
-          <Card title={t('conversation')}>
-            <Conversation messages={ticket.messages} locale={locale} />
-          </Card>
-          <Card title={t(closed ? 'noteTitle' : 'replyTitle')}>
-            <ReplyForm key={String(closed)} ticketId={ticket.id} side="agency" noteOnly={closed} />
-          </Card>
-        </div>
-        <div className="flex min-w-0 flex-col gap-6">
-          <Card title={t('about')}>
-            <DefinitionList items={about} />
-          </Card>
+      <div className="grid min-w-0 gap-4 md:gap-5 desk:grid-cols-[minmax(0,1fr)_340px] desk:items-start">
+        <section aria-labelledby="conversation" className={`${surfaceClass} flex flex-col`}>
+          <h2 id="conversation" className="t-h4 border-b border-line-soft px-4 py-3 md:px-5">
+            {t('conversation')}
+          </h2>
+          <div className="p-4 md:p-5">
+            <Conversation messages={ticket.messages} side="agency" locale={locale} />
+          </div>
+          <ReplyForm key={String(closed)} ticketId={ticket.id} side="agency" noteOnly={closed} />
+        </section>
+        <div className="flex min-w-0 flex-col gap-4 md:gap-5">
           {closed ? null : (
             <Card title={t('handling')}>
               <AssignForm ticketId={ticket.id} current={agency.assigned_to} staff={staff.filter((member) => member.user_id !== agency.writer_id)} />
-              {ticket.status === 'resolved' ? null : <CommandButton action={ticketStatusAction} hidden={{ ...hidden, status: 'resolved' }} label={t('markSolved')} pending={t('saving')} variant="secondary" />}
-              <CommandButton
-                action={ticketStatusAction}
-                hidden={{ ...hidden, status: 'closed' }}
-                label={t('close')}
-                pending={t('saving')}
-                variant="text"
-                confirm={{ question: t('closeAsk'), yes: t('closeYes'), no: t('closeNo') }}
-              />
+              <div className="flex flex-wrap items-start gap-2">
+                {ticket.status === 'resolved' ? null : <CommandButton action={ticketStatusAction} hidden={{ ...hidden, status: 'resolved' }} label={t('markSolved')} pending={t('saving')} variant="secondary" />}
+                <CommandButton
+                  action={ticketStatusAction}
+                  hidden={{ ...hidden, status: 'closed' }}
+                  label={t('close')}
+                  pending={t('saving')}
+                  variant="text"
+                  confirm={{ question: t('closeAsk'), yes: t('closeYes'), no: t('closeNo') }}
+                />
+              </div>
             </Card>
           )}
+          <Card title={t('about')}>
+            <DefinitionList items={about} />
+          </Card>
         </div>
       </div>
     </PanelShell>

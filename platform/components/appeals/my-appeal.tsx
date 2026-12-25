@@ -21,9 +21,9 @@ export async function MyAppeal({ clipId, results, locale }: { clipId: string; re
     <section id="appeal" className="scroll-mt-24">
       <Card title={t('mine.title')} lead={canAppeal ? t('mine.lead') : undefined}>
         {appeals.length > 0 ? (
-          <ul className="flex min-w-0 flex-col">
+          <ul className="flex min-w-0 flex-col divide-y divide-line-soft">
             {appeals.map((appeal) => (
-              <li key={appeal.appeal_id} className="flex min-w-0 flex-col items-start gap-3 border-b border-line-soft py-4 first:pt-0 last:border-0 last:pb-0">
+              <li key={appeal.appeal_id} className="flex min-w-0 flex-col items-start gap-3 py-4 first:pt-0 last:pb-0">
                 <p className="text-label flex flex-wrap items-center gap-x-2 gap-y-1 text-muted">
                   <StatusChip tone={appealTone[appeal.status]}>{t(`status.${appeal.status}`)}</StatusChip>
                   <time dateTime={appeal.created_at}>{t('mine.sentOn', { when: formatDateTime(appeal.created_at, locale) })}</time>
@@ -54,7 +54,7 @@ export async function MyAppeal({ clipId, results, locale }: { clipId: string; re
         ) : null}
         {canAppeal && until !== null ? (
           <>
-            <p className="text-small font-semibold">
+            <p className="text-small font-semibold text-wait-fg">
               {t('mine.until')}: <TimeLeft until={until} locale={locale} />
             </p>
             <AppealForm clipId={clipId} />

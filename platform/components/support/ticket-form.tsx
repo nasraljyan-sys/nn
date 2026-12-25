@@ -10,7 +10,7 @@ import { Field, SelectField, TextAreaField } from '@/components/ui/field';
 import { SubmitButton } from '@/components/ui/submit-button';
 
 /** Writing to the agency: a clipper for themselves, or a client's team member for the client. */
-export function TicketForm({ orgId }: { orgId: string | null }) {
+export function TicketForm({ orgId, compact = false }: { orgId: string | null; /** Stands in a side column on wide screens: one field a line there. */ compact?: boolean }) {
   const t = useTranslations('support.form');
   const tc = useTranslations('support.categories');
   const locale = useLocale();
@@ -24,7 +24,7 @@ export function TicketForm({ orgId }: { orgId: string | null }) {
       {formError ? <Alert tone="no">{formError}</Alert> : null}
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="org_id" value={orgId ?? ''} />
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className={`grid gap-4 ${compact ? 'md:max-desk:grid-cols-2' : 'md:grid-cols-2'}`}>
         <SelectField
           key={`c${category}`}
           name="category"

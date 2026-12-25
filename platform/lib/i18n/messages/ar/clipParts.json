@@ -13,6 +13,11 @@
       "days": "{count, plural, one {ينتظر منذ يوم} two {ينتظر منذ يومين} few {ينتظر منذ {shown} أيام} many {ينتظر منذ {shown} يوماً} other {ينتظر منذ {shown} يوم}}",
       "hours": "{count, plural, one {ينتظر منذ ساعة} two {ينتظر منذ ساعتين} few {ينتظر منذ {shown} ساعات} many {ينتظر منذ {shown} ساعة} other {ينتظر منذ {shown} ساعة}}",
       "minutes": "{count, plural, one {ينتظر منذ دقيقة} two {ينتظر منذ دقيقتين} few {ينتظر منذ {shown} دقائق} many {ينتظر منذ {shown} دقيقة} other {ينتظر منذ {shown} دقيقة}}"
+    },
+    "span": {
+      "days": "{count, plural, one {يوم واحد} two {يومان} few {{shown} أيام} many {{shown} يوماً} other {{shown} يوم}}",
+      "hours": "{count, plural, one {ساعة} two {ساعتان} few {{shown} ساعات} many {{shown} ساعة} other {{shown} ساعة}}",
+      "minutes": "{count, plural, one {دقيقة} two {دقيقتان} few {{shown} دقائق} many {{shown} دقيقة} other {{shown} دقيقة}}"
     }
   },
   "facts": {

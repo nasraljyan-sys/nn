@@ -53,7 +53,7 @@ export default async function AdvertisersPage(props: PageProps) {
                   <DemoChip />
                 </span>
               </div>
-              <PhoneShot screen="overview" alt={t('shotAlt')} className="mx-auto mt-2 w-full max-w-[300px]" />
+              <PhoneShot first screen="overview" alt={t('shotAlt')} className="mx-auto mt-2 w-full max-w-[300px]" />
             </BluePanel>
           }
         >

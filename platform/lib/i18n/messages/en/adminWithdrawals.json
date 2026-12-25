@@ -1,10 +1,7 @@
 {
   "title": "Withdrawals",
-  "lead": "What leaves the agency: clippers’ withdrawals and what goes back to clients. Every amount is simulated: no real transfer.",
-  "stage": "{count, plural, =0 {No withdrawal is waiting} one {1 withdrawal is waiting} other {{shown} withdrawals are waiting}}",
-  "stageLead": "One person approves a request, and another pays it.",
+  "lead": "One person approves a request, another pays it. Every amount is simulated: no real transfer.",
   "filter": "Show",
-  "counted": "{name} ({count})",
   "show": {
     "open": "Waiting",
     "paid": "Paid",
@@ -18,7 +15,6 @@
     "body": "A request appears here when a clipper sends one from their available balance."
   },
   "item": {
-    "by": "{name} · {when}",
     "amount": "Amount",
     "asked": "Requested",
     "to": "In the name of",
@@ -34,7 +30,7 @@
     },
     "conflict": "You accepted one of the clips this balance came from, so another person handles the request.",
     "second": "You approved this request, so another person pays it.",
-    "approve": "Approve the request",
+    "approve": "Approve",
     "approving": "Approving…",
     "approveQuestion": "Once approved, the clipper can no longer cancel it, and another person pays it.",
     "reference": "Payment reference",
@@ -42,12 +38,14 @@
     "referenceHint": "As it shows on the statement. The clipper sees it.",
     "pay": "Record the payment",
     "paying": "Recording…",
-    "refuse": "Refuse the request",
+    "refuse": "Refuse",
     "refuseTitle": "Refuse the withdrawal",
     "refuseBody": "The whole amount goes back to the clipper’s available balance.",
     "refusing": "Refusing…",
     "reason": "Reason",
-    "reasonHint": "The clipper reads it. Do not mention a flag or an internal note."
+    "reasonHint": "The clipper reads it. Do not mention a flag or an internal note.",
+    "notApproved": "Not approved yet",
+    "notPaid": "Not paid yet"
   },
   "methods": {
     "replaces": "Replaces an earlier one",
@@ -57,14 +55,21 @@
     "added": "Added",
     "same": "Same as the account holder’s name",
     "different": "Not the account holder’s name",
-    "verify": "Approve the method",
+    "verify": "Approve",
     "saving": "Saving…",
-    "refuse": "Refuse the method",
+    "refuse": "Refuse",
     "refuseTitle": "Refuse the payout method",
     "reason": "Reason",
     "reasonHint": "The clipper reads it.",
     "empty": "No payout method is waiting",
-    "emptyBody": "A method appears here when a clipper adds one. It cannot be used until it is approved."
+    "emptyBody": "A method appears here when a clipper adds one. It cannot be used until it is approved.",
+    "columns": {
+      "clipper": "Clipper and account holder",
+      "holder": "Recipient",
+      "kind": "Kind",
+      "added": "Added",
+      "next": "Decision"
+    }
   },
   "refunds": {
     "clients": "Refundable balances",
@@ -83,7 +88,6 @@
     "prepare": "Prepare",
     "preparing": "Preparing…",
     "log": "Refunds",
-    "by": "{name} · {when}",
     "prepared": "Prepared by",
     "completed": "Completed by",
     "cancelledWhy": "Why it was cancelled",
@@ -104,6 +108,23 @@
     "cancelReason": "Reason",
     "cancelling": "Cancelling…",
     "empty": "Nothing to refund",
-    "emptyBody": "A client appears here when money is left for them after a campaign is settled or cancelled."
+    "emptyBody": "A client appears here when money is left for them after a campaign is settled or cancelled.",
+    "notCompleted": "Not completed yet",
+    "logEmpty": "Nothing has gone back yet. Each refund appears here with who prepared and who completed it."
+  },
+  "stages": {
+    "requested": "To approve",
+    "approved": "To pay"
+  },
+  "columns": {
+    "clipper": "Clipper",
+    "amount": "Amount",
+    "method": "Payout method",
+    "asked": "Requested",
+    "steps": "Approval, then payment",
+    "state": "State",
+    "next": "Decision",
+    "reference": "Reference",
+    "reason": "Reason"
   }
 }

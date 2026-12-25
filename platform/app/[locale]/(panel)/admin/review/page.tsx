@@ -11,15 +11,15 @@ import { formatCount } from '@/lib/money';
 import { panelMetadata } from '@/lib/panel/metadata';
 import { isUuid, pageParam, platformParam } from '@/lib/validation/campaigns';
 import { clipShowParam } from '@/lib/validation/clips';
+import { FilterBar, Filters } from '@/components/admin-ops/filters';
+import { Waited } from '@/components/admin-ops/waited';
 import { QueueRow } from '@/components/admin-review/queue-row';
 import { CampaignLine } from '@/components/clips/campaign-line';
-import { WaitedSince } from '@/components/clips/time-left';
-import { FilterLinks } from '@/components/campaigns/filter-links';
 import { Pager } from '@/components/campaigns/pager';
 import { buttonClass } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
+import { surfaceClass } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
-import { PageHeader, PanelShell, Stage } from '@/components/panel/panel-shell';
+import { PageHeader, PanelShell } from '@/components/panel/panel-shell';
 
 export const generateMetadata = panelMetadata({ panel: 'admin', section: 'review' }, ({ t }) => t('adminReview.queue.title'));
 
@@ -43,26 +43,36 @@ export default async function ReviewQueuePage(props: PageProps) {
   const oldest = show === 'waiting' && page === 1 && platform === undefined ? clips.rows[0] : undefined;
   const narrowed = shown !== undefined || platform !== undefined || campaignId !== undefined || page > 1;
   const t = await getTranslations('adminReview.queue');
-  const tp = await getTranslations('panel');
   const ts = await getTranslations('clips.show');
   const tn = await getTranslations('platforms');
 
   return (
     <PanelShell context={context} panel="admin" current="review">
-      <PageHeader title={t('title')} lead={t('lead')} />
-      <Stage compact titleAs="h2" title={t('stage.waiting', { count: waiting, shown: formatCount(waiting) })}>
-        <p className="text-body max-w-[60ch] text-muted">{oldest ? t.rich('stage.oldest', { since: () => <WaitedSince since={oldest.waiting_since} locale={locale} /> }) : t(waiting > 0 ? 'stage.lead' : 'stage.none')}</p>
-      </Stage>
-      <div className="flex min-w-0 flex-col gap-4">
-        <FilterLinks
+      <PageHeader
+        title={t('title')}
+        lead={
+          waiting > 0 ? (
+            <>
+              {t('waiting', { count: waiting, shown: formatCount(waiting) })}
+              {oldest ? <> {t.rich('oldest', { since: () => <Waited since={oldest.waiting_since} locale={locale} /> })}</> : null}
+            </>
+          ) : undefined
+        }
+      />
+      <FilterBar>
+        <Filters
           label={t('filter.show')}
           pathname="/admin/review"
           param="show"
           current={shown}
           keep={{ platform, campaign: campaignId }}
-          options={[...clipShows.filter((value) => value !== 'all'), 'all' as const].map((value) => ({ value: value === 'waiting' ? undefined : value, label: ts(value) }))}
+          options={[...clipShows.filter((value) => value !== 'all'), 'all' as const].map((value) => ({
+            value: value === 'waiting' ? undefined : value,
+            label: ts(value),
+            count: counts ? counts[value === 'all' ? 'total' : value] : undefined,
+          }))}
         />
-        <FilterLinks
+        <Filters
           label={t('filter.platform')}
           pathname="/admin/review"
           param="platform"
@@ -70,16 +80,14 @@ export default async function ReviewQueuePage(props: PageProps) {
           keep={{ show: shown, campaign: campaignId }}
           options={[{ value: undefined, label: t('filter.allPlatforms') }, ...platforms.map((value) => ({ value, label: tn(value) }))]}
         />
-      </div>
+      </FilterBar>
       {campaign ? <CampaignLine name={campaign} allHref={shown ? `/admin/review?show=${shown}` : '/admin/review'} locale={locale} /> : null}
       {clips.rows.length > 0 ? (
-        <Card>
-          <ul aria-label={t('title')} className="flex min-w-0 flex-col">
-            {clips.rows.map((clip) => (
-              <QueueRow key={clip.clip_id} clip={clip} locale={locale} />
-            ))}
-          </ul>
-        </Card>
+        <ul aria-label={t('title')} className={`${surfaceClass} flex flex-col divide-y divide-line-soft overflow-hidden`}>
+          {clips.rows.map((clip) => (
+            <QueueRow key={clip.clip_id} clip={clip} locale={locale} />
+          ))}
+        </ul>
       ) : (
         <EmptyState
           icon="review"

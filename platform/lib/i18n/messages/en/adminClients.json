@@ -1,7 +1,6 @@
 {
   "list": {
     "title": "Clients",
-    "lead": "The organisations that advertise through the agency: their details, team and campaigns.",
     "new": "New client",
     "stageTitle": "{count, plural, =0 {No active clients} one {# active client} other {# active clients}}",
     "stageSuspended": "{count, plural, one {And # suspended.} other {And # suspended.}}",
@@ -10,15 +9,14 @@
     "caption": "Clients, newest first",
     "client": "Client",
     "status": "State",
-    "commercialReg": "Commercial registration",
-    "billingEmail": "Billing email",
     "created": "Added on",
     "notGiven": "Not recorded",
     "emptyTitle": "No clients yet",
-    "emptyBody": "Add the first client with the form below, then invite the owner of its account from its page.",
+    "emptyBody": "Add the first client with the “New client” form, then invite the owner of its account from its page.",
     "noneTitle": "No clients here",
     "noneBody": "Choose another state, or show all clients.",
-    "showAll": "Show all clients"
+    "showAll": "Show all clients",
+    "billing": "Billing"
   },
   "form": {
     "title": "New client",
@@ -35,15 +33,15 @@
   },
   "page": {
     "back": "All clients",
-    "stageEyebrow": "Client state",
     "stageCampaigns": "{count, plural, =0 {No campaigns yet} one {# campaign} other {# campaigns}}",
     "stageSuspended": "Its members cannot open their dashboard, and no new campaign can be created for it until it is reactivated.",
     "details": "Client details",
-    "detailsLead": "The client sees its name in its dashboard, and the agency sees it on every campaign."
+    "detailsLead": "The client sees its name in its dashboard, and the agency sees it on every campaign.",
+    "added": "Client since"
   },
   "team": {
     "title": "Client team",
-    "lead": "Invite the owner of the client's account first, then the rest of its team. An invitation link appears once: copy it and send it yourself until notifications are built.",
+    "lead": "Invite the owner of the client's account first, then the rest of its team. An invitation link appears once: copy it and send it yourself.",
     "closed": "Invitations and team changes are closed while the client is suspended.",
     "empty": "No members yet. Invite the owner of the client's account with the next card.",
     "emptyClosed": "This team has no members."
@@ -51,13 +49,9 @@
   "campaigns": {
     "title": "Client campaigns",
     "caption": "The client's campaigns, newest first",
-    "campaign": "Campaign",
-    "status": "State",
-    "days": "Dates",
     "noDays": "Not set yet",
     "new": "New campaign for this client",
     "noneTitle": "No campaigns on this page",
-    "emptyTitle": "No campaigns for this client yet",
     "emptyBody": "Every campaign the client requests, or the agency creates on its behalf, appears here.",
     "emptyClosed": "No campaign can be created for a suspended client."
   },

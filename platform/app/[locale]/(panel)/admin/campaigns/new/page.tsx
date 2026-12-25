@@ -9,7 +9,7 @@ import { DraftForm } from '@/components/campaigns/draft-form';
 import { buttonClass } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
-import { PageHeader, PanelShell, Stage } from '@/components/panel/panel-shell';
+import { PageHeader, PanelShell } from '@/components/panel/panel-shell';
 
 export const generateMetadata = panelMetadata({ panel: 'admin', section: 'campaigns' }, ({ t }) => t('adminCampaigns.new.title'));
 
@@ -19,18 +19,14 @@ export default async function AdminNewCampaignPage(props: PageProps) {
   const context = await requireAgency('/admin/campaigns/new', ['campaign_manager']);
   const clients = await activeClients();
   const t = await getTranslations('adminCampaigns.new');
-  const tp = await getTranslations('panel');
   // Only a client that is on the list can be chosen beforehand; anything else in the address says nothing.
   const selected = clients.find((client) => client.id === query('client'))?.id;
 
   return (
     <PanelShell context={context} panel="admin" current="campaigns">
-      <PageHeader title={t('title')} action={<BackLink href="/admin/campaigns" label={t('back')} />} />
-      <Stage compact titleAs="h2" title={t('stageTitle')}>
-        <p className="text-body max-w-[65ch] text-muted">{t('stageLead')}</p>
-      </Stage>
+      <PageHeader title={t('title')} lead={t('lead')} action={<BackLink href="/admin/campaigns" label={t('back')} />} />
       {clients.length > 0 ? (
-        <Card title={t('cardTitle')}>
+        <Card title={t('cardTitle')} className="max-w-[860px]">
           <DraftForm
             mode="create"
             panel="admin"

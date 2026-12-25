@@ -11,17 +11,19 @@ import { panelMetadata } from '@/lib/panel/metadata';
 import { clipFigures } from '@/lib/results/data';
 import { isUuid, pageParam } from '@/lib/validation/campaigns';
 import { clipShowParam } from '@/lib/validation/clips';
-import { BrandClipRow } from '@/components/brand-clips/clip-row';
+import { AwaitingClip, BrandClipRow } from '@/components/brand-clips/clip-row';
 import { CampaignLine } from '@/components/clips/campaign-line';
 import { FilterLinks } from '@/components/campaigns/filter-links';
-import { LocalText } from '@/components/campaigns/long-text';
 import { Pager } from '@/components/campaigns/pager';
 import { buttonClass } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
+import { surfaceClass } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
-import { PageHeader, PanelShell, Stage } from '@/components/panel/panel-shell';
+import { PageHeader, PanelShell } from '@/components/panel/panel-shell';
 
 export const generateMetadata = panelMetadata({ panel: 'brand', section: 'clips' }, ({ t }) => t('brandClips.list.title'));
+
+/** How many clips that wait for an opinion the whole list opens with. */
+const FIRST = 6;
 
 /**
  * The clips of the client's campaigns: where each was published and what the agency decided.
@@ -39,57 +41,74 @@ export default async function BrandClipsPage(props: PageProps) {
   const found = wanted && isUuid(wanted) ? await brandCampaign(brand.org_id, wanted) : null;
   const campaignId = found?.campaign.id;
   const page = pageParam(query('page') ?? undefined);
-  const [clips, counts, codes] = await Promise.all([
+  // The clips that wait for an opinion come first, each with its two answers; the list under them holds the rest.
+  const [clips, waiting, counts, codes] = await Promise.all([
     brandClips(brand.org_id, { show: show ?? 'all', campaignId, page }),
+    mayReview && show === undefined && page === 1 ? brandClips(brand.org_id, { show: 'awaiting', campaignId, page: 1 }) : null,
     clipCounts({ side: 'brand', orgId: brand.org_id, campaignId }),
     reasonCodes(),
   ]);
-  const figures = await clipFigures('brand', clips.rows);
-  const { total = 0, approved = 0, awaiting_opinion: awaiting = 0 } = counts ?? {};
-  const asks = mayReview && awaiting > 0;
-  const stage = asks ? 'awaiting' : total > 0 ? 'accepted' : 'none';
-  const figure = asks ? awaiting : approved;
+  const first = show === 'awaiting' ? clips.rows : (waiting?.rows.slice(0, FIRST) ?? []);
+  const rows = show === 'awaiting' ? [] : clips.rows.filter(({ clip_id }) => !first.some((clip) => clip.clip_id === clip_id));
+  const figures = await clipFigures('brand', rows);
+  const total = counts?.total ?? 0;
+  const awaiting = counts?.awaiting_opinion ?? 0;
   const t = await getTranslations('brandClips.list');
   const ts = await getTranslations('clips.show');
   const shows = brandShows.filter((value) => value !== 'awaiting' || mayReview);
+  const countOf = (value: (typeof brandShows)[number]) => (counts === null ? undefined : value === 'all' ? counts.total : value === 'awaiting' ? counts.awaiting_opinion : counts[value]);
 
   return (
     <PanelShell context={context} panel="brand" current="clips">
-      <PageHeader eyebrow={<LocalText ar={brand.name_ar} en={brand.name_en} locale={locale} />} title={t('title')} lead={t('lead')} />
-      <Stage compact titleAs="h2" title={t(`stage.${stage}`, { count: figure, shown: formatCount(figure) })}>
-        <p className="text-body max-w-[60ch] text-muted">{t(`stage.${stage}Lead`, { count: total, shown: formatCount(total) })}</p>
-        {asks && show !== 'awaiting' ? (
-          <div>
-            <Link href={`/brand/clips?show=awaiting${campaignId ? `&campaign=${campaignId}` : ''}`} className={buttonClass()}>
-              {t('stage.awaitingAction')}
-            </Link>
-          </div>
-        ) : null}
-      </Stage>
+      <PageHeader title={t('title')} lead={t('lead')} />
       {total === 0 && !found ? (
         <EmptyState icon="clip" title={t('empty.title')} body={t('empty.body')} />
       ) : (
         <>
-          <FilterLinks
-            label={t('filter')}
-            pathname="/brand/clips"
-            param="show"
-            current={show}
-            keep={{ campaign: campaignId }}
-            options={shows.map((value) => ({ value: value === 'all' ? undefined : value, label: ts(value) }))}
-          />
-          {found ? <CampaignLine name={{ ar: found.campaign.title_ar, en: found.campaign.title_en }} allHref={show ? `/brand/clips?show=${show}` : '/brand/clips'} locale={locale} /> : null}
-          {clips.rows.length > 0 ? (
-            <Card>
-              {clips.rows.some((clip) => !clip.client_can_review) ? <p className="text-small text-muted">{t('agencyAlone')}</p> : null}
-              {!mayReview && clips.rows.some((clip) => clip.client_can_review) ? <p className="text-small text-muted">{t('noPermission')}</p> : null}
-              <ul aria-label={t('title')} className="flex min-w-0 flex-col">
-                {clips.rows.map((clip) => (
-                  <BrandClipRow key={clip.clip_id} clip={clip} result={figures.get(clip.clip_id)} brand={brand} codes={codes} locale={locale} />
+          <div className="flex min-w-0 flex-col gap-1">
+            <FilterLinks
+              label={t('filter')}
+              pathname="/brand/clips"
+              param="show"
+              current={show}
+              keep={{ campaign: campaignId }}
+              options={shows.map((value) => ({ value: value === 'all' ? undefined : value, label: ts(value), count: countOf(value) }))}
+            />
+            {found ? <CampaignLine name={{ ar: found.campaign.title_ar, en: found.campaign.title_en }} allHref={show ? `/brand/clips?show=${show}` : '/brand/clips'} locale={locale} /> : null}
+          </div>
+          {first.length > 0 ? (
+            <section aria-labelledby="awaiting" className={`${surfaceClass} flex flex-col gap-4 p-4 md:p-5`}>
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
+                <h2 id="awaiting" className="t-h4">
+                  {t('awaiting', { count: awaiting, shown: formatCount(awaiting) })}
+                </h2>
+                <p className="text-small text-muted">{t('awaitingLead')}</p>
+              </div>
+              <ul aria-labelledby="awaiting" className={`grid min-w-0 gap-x-8 gap-y-6 ${first.length > 1 ? 'md:grid-cols-2' : ''} ${first.length > 2 ? 'desk:grid-cols-3' : ''}`}>
+                {first.map((clip) => (
+                  <AwaitingClip key={clip.clip_id} clip={clip} named={!found} brand={brand} codes={codes} locale={locale} />
                 ))}
               </ul>
-            </Card>
-          ) : (
+              {show === undefined && awaiting > first.length ? (
+                <div>
+                  <Link href={`/brand/clips?show=awaiting${campaignId ? `&campaign=${campaignId}` : ''}`} className={buttonClass('secondary')}>
+                    {t('awaitingAll')}
+                  </Link>
+                </div>
+              ) : null}
+            </section>
+          ) : null}
+          {rows.length > 0 ? (
+            <section aria-label={t('title')} className={`${surfaceClass} px-4 md:px-5`}>
+              {rows.some((clip) => !clip.client_can_review) ? <p className="text-small border-b border-line-soft py-3 text-muted">{t('agencyAlone')}</p> : null}
+              {!mayReview && rows.some((clip) => clip.client_can_review) ? <p className="text-small border-b border-line-soft py-3 text-muted">{t('noPermission')}</p> : null}
+              <ul aria-label={t('title')} className="flex min-w-0 flex-col">
+                {rows.map((clip) => (
+                  <BrandClipRow key={clip.clip_id} clip={clip} result={figures.get(clip.clip_id)} named={!found} brand={brand} codes={codes} locale={locale} />
+                ))}
+              </ul>
+            </section>
+          ) : first.length > 0 ? null : (
             <EmptyState
               icon="clip"
               title={t(show === 'awaiting' ? 'empty.awaitingTitle' : 'empty.noneTitle')}

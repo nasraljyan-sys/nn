@@ -15,7 +15,7 @@
   "footer": {
     "label": "Footer links",
     "rights": "© {year} Laqta",
-    "cr": "Commercial registration {number}",
+    "cr": "Commercial registration <number></number>",
     "crMissing": "The commercial registration number is added before launch",
     "terms": "Terms",
     "privacy": "Privacy",

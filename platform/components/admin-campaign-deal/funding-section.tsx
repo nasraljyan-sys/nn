@@ -2,10 +2,11 @@ import { randomUUID } from 'node:crypto';
 import type { ReactNode } from 'react';
 import { getTranslations } from 'next-intl/server';
 import { Amount } from '@/components/campaigns/amount';
-import { DefinitionList, type Definition } from '@/components/campaigns/definition-list';
+import { DefinitionList } from '@/components/campaigns/definition-list';
 import { FundingStateChip } from '@/components/campaigns/status-chips';
 import { Card } from '@/components/ui/card';
 import { DataTable } from '@/components/ui/data-table';
+import { Facts, type Fact } from '@/components/ui/facts';
 import { StatusChip, type ChipTone } from '@/components/ui/status-chip';
 import { fundingStateOf } from '@/lib/campaigns/offers';
 import type { CampaignRow, Funding, FundingRecord, RecordStatus } from '@/lib/campaigns/types';
@@ -23,7 +24,7 @@ const recordTone: Record<RecordStatus, ChipTone> = { pending: 'wait', confirmed:
 
 function Part({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="flex min-w-0 flex-col gap-4 border-t border-line-soft pt-5">
+    <div className="flex min-w-0 flex-col gap-3 border-t border-line-soft pt-4">
       <h3 className="text-body font-bold">{title}</h3>
       {children}
     </div>
@@ -76,13 +77,13 @@ export async function FundingSection({
   const over = campaign.status === 'completed' || campaign.status === 'settled' || cancelled;
   const settled = campaign.settled_at !== null;
 
-  const dueLines: Definition[] = due
+  const dueLines: Fact[] = due
     ? [
         { label: tc('terms.rewards_budget'), value: money(due.rewards) },
         { label: tc('terms.fee_amount'), value: money(due.fee) },
         // No basis, no figure: a zero would read as "no VAT is due".
         due.vat_base === 'undecided'
-          ? { label: t('vat'), value: <span className="text-muted">{tc('vatBase.undecided')}</span> }
+          ? { label: t('vat'), value: <span className="text-small font-medium text-muted">{tc('vatBase.undecided')}</span> }
           : { label: t('vat'), value: money(due.vat), note: `${formatPercent(due.vat_rate, locale)} · ${tc(`vatBase.${due.vat_base}`)}` },
         { label: t('total'), value: money(due.total) },
       ]
@@ -98,14 +99,13 @@ export async function FundingSection({
       >
         {due ? (
           <Part title={t(cancelled ? 'wasDue' : 'due')}>
-            <DefinitionList columns={2} items={dueLines} />
+            <Facts items={dueLines} />
           </Part>
         ) : null}
 
         <Part title={t('receivedTitle')}>
           {cancelled ? null : (
-            <DefinitionList
-              columns={2}
+            <Facts
               items={[
                 { label: t('received'), value: money(funding.received) },
                 { label: t('clientBalance'), value: money(funding.client_balance), note: funding.funded ? ts('refundableNote') : t('clientBalanceNote') },

@@ -5,6 +5,7 @@ import { formatDateTime } from '@/lib/format';
 import type { Locale } from '@/lib/i18n/routing';
 import { ActionButton } from '@/components/ui/action-button';
 import { Card } from '@/components/ui/card';
+import { Icon } from '@/components/ui/icon';
 
 /** Asking to be erased (BR §10): what goes, what stays, and what must be finished first. */
 export async function EraseCard({ erasure, locale }: { erasure: MyErasure; locale: Locale }) {
@@ -14,9 +15,12 @@ export async function EraseCard({ erasure, locale }: { erasure: MyErasure; local
       <Card title={t('erase.title')}>
         <p className="text-small max-w-[60ch] text-muted">{erasure.requested_at === null ? t('erase.lead') : t('erase.waiting', { when: formatDateTime(erasure.requested_at, locale) })}</p>
         {erasure.blocks.length > 0 ? (
-          <div className="text-small flex max-w-[60ch] flex-col gap-1">
-            <p className="font-semibold">{t('erase.blocks')}</p>
-            <ul className="list-disc ps-5">
+          <div className="text-small flex flex-col gap-1.5 rounded-control bg-wait-bg px-4 py-3">
+            <p className="flex items-start gap-2 font-semibold text-wait-fg">
+              <Icon name="alert" className="mt-0.5 size-4.5 shrink-0" />
+              {t('erase.blocks')}
+            </p>
+            <ul className="list-disc ps-9">
               {erasure.blocks.map((block) => (
                 <li key={block}>{t(`erase.block.${block}`)}</li>
               ))}

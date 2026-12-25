@@ -93,10 +93,11 @@ export function Reel() {
         {view === 'wide' && <SoundButton className="size-12! bg-ink/60!" />}
       </div>
 
-      <button type="button" aria-haspopup="dialog" onClick={() => setHow(true)} className="group absolute end-4 bottom-[calc(var(--strip)+14px)] grid w-[196px] overflow-hidden rounded-card bg-ink text-start shadow-float ring-1 ring-surface/20 md:end-[clamp(20px,3.4vw,40px)] md:bottom-[calc(var(--strip)+24px)] md:w-[260px]">
-        <span className="relative block h-[72px] overflow-hidden md:h-[104px]"><img src="/media/wide-s.jpg" alt="" loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-105" /></span>
-        <span className="absolute start-1/2 top-[72px] grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-blue-600 transition-transform duration-200 group-hover:scale-110 md:top-[104px] md:size-12 rtl:translate-x-1/2"><Icon name="play" size={20} /></span>
-        <span className="grid gap-0.5 px-4 pt-7 pb-3"><span className="text-[15px] leading-6 font-semibold">{t('hero.howDoesLaqtaWork')}</span><span className="text-micro text-blue-300">{t('hero.sixStepsUnderMinute')}</span></span>
+      {/* On phones one line, so that the captions of the reel stay in sight. */}
+      <button type="button" aria-haspopup="dialog" onClick={() => setHow(true)} className="group absolute end-4 bottom-[calc(var(--strip)+14px)] flex min-h-12 items-center gap-2.5 overflow-hidden rounded-card bg-ink py-1.5 ps-1.5 pe-4 text-start shadow-float ring-1 ring-surface/20 md:end-[clamp(20px,3.4vw,40px)] md:bottom-[calc(var(--strip)+24px)] md:grid md:w-[260px] md:gap-0 md:p-0">
+        <span className="relative h-[104px] overflow-hidden max-md:hidden"><img src="/media/wide-s.jpg" alt="" loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-105" /></span>
+        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-blue-600 transition-transform duration-200 group-hover:scale-110 md:absolute md:start-1/2 md:top-[104px] md:size-12 md:-translate-x-1/2 md:-translate-y-1/2 rtl:md:translate-x-1/2"><Icon name="play" size={20} /></span>
+        <span className="grid gap-0.5 md:px-4 md:pt-7 md:pb-3"><span className="text-small font-semibold md:text-[15px] md:leading-6">{t('hero.howDoesLaqtaWork')}</span><span className="text-micro text-blue-300 max-md:sr-only">{t('hero.sixStepsUnderMinute')}</span></span>
       </button>
 
       <nav aria-label={t('hero.whoRunCampaigns')} className="absolute end-0 bottom-0 h-(--strip) w-full bg-surface text-ink [clip-path:polygon(var(--cut)_0,100%_0,100%_100%,0_100%)] md:w-[74%] rtl:[clip-path:polygon(0_0,calc(100%-var(--cut))_0,100%_100%,0_100%)]">

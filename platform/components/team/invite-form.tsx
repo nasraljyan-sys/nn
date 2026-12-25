@@ -67,29 +67,31 @@ export function InviteForm({
         error={fieldError('email')}
         required
       />
-      <fieldset className="flex flex-col">
-        <legend className="text-small font-semibold">{t('roleLegend')}</legend>
-        {fieldError('roles') ? <p className="text-small font-semibold text-no-fg">{fieldError('roles')}</p> : null}
-        {roles.map((role, index) => (
-          <Check
-            key={role.value}
-            type={multipleRoles ? 'checkbox' : 'radio'}
-            name="roles"
-            value={role.value}
-            label={role.label}
-            hint={role.hint}
-            defaultChecked={!multipleRoles && index === 0}
-          />
-        ))}
-      </fieldset>
-      {permissions.length > 0 ? (
+      <div className="grid min-w-0 gap-x-8 gap-y-5 md:grid-cols-[repeat(auto-fit,minmax(240px,1fr))]">
         <fieldset className="flex flex-col">
-          <legend className="text-small font-semibold">{t('permissionLegend')}</legend>
-          {permissions.map((permission) => (
-            <Check key={permission.value} name="permissions" value={permission.value} label={permission.label} hint={permission.hint} />
+          <legend className="text-small font-semibold">{t('roleLegend')}</legend>
+          {fieldError('roles') ? <p className="text-small font-semibold text-no-fg">{fieldError('roles')}</p> : null}
+          {roles.map((role, index) => (
+            <Check
+              key={role.value}
+              type={multipleRoles ? 'checkbox' : 'radio'}
+              name="roles"
+              value={role.value}
+              label={role.label}
+              hint={role.hint}
+              defaultChecked={!multipleRoles && index === 0}
+            />
           ))}
         </fieldset>
-      ) : null}
+        {permissions.length > 0 ? (
+          <fieldset className="flex flex-col">
+            <legend className="text-small font-semibold">{t('permissionLegend')}</legend>
+            {permissions.map((permission) => (
+              <Check key={permission.value} name="permissions" value={permission.value} label={permission.label} hint={permission.hint} />
+            ))}
+          </fieldset>
+        ) : null}
+      </div>
       <div>
         <SubmitButton pendingLabel={tc('pending')}>{t('inviteSubmit')}</SubmitButton>
       </div>

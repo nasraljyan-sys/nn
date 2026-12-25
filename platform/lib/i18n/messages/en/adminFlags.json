@@ -1,11 +1,6 @@
 {
   "title": "Flags",
   "lead": "A flag is a question about a clip's numbers, not a verdict. A person or the system raises it, and a campaign manager decides it.",
-  "stage": {
-    "open": "{count, plural, =0 {No open flags} one {1 open flag} other {{shown} open flags}}",
-    "high": "{count, plural, one {1 of them is high} other {{shown} of them are high}}",
-    "lead": "While a flag is open, the clip's reward is not made available."
-  },
   "filter": "Show",
   "show": {
     "open": "Open",
@@ -90,5 +85,7 @@
     "submit": "Raise the flag",
     "sending": "Saving…",
     "done": "The flag is raised."
-  }
+  },
+  "holds": "While it is open the clip's reward is not released.",
+  "high": "{count, plural, one {1 high flag} other {{shown} high flags}}"
 }

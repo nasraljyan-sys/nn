@@ -1,11 +1,9 @@
 {
   "stage": {
     "title": "Clippers",
-    "lead": "Applications to join the network, and where every clipper in it stands.",
     "waiting": "{count, plural, =0 {No applications waiting for a decision} one {# application waiting for a decision} other {# applications waiting for a decision}}",
     "many": "{count} or more applications waiting for a decision",
-    "next": "Applicants do not see campaigns until their application is accepted.",
-    "none": "Every new application appears here until it is decided."
+    "next": "Applicants do not see campaigns until their application is accepted."
   },
   "applications": {
     "title": "Applications",

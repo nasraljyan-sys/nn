@@ -22,7 +22,7 @@ export function RefundForm({ orgId, amount, freshKey }: { orgId: string; /** Wha
       <FormAnswer at={answer} error={formError} done={null} />
       <input type="hidden" name="org_id" value={orgId} />
       <input type="hidden" name="idempotency_key" value={key} />
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 md:max-desk:grid-cols-2">
         <SelectField key={keyOf('kind')} {...field('kind')} label={t('kindLabel')} placeholder={t('choose')} required options={refundKinds.map((kind) => ({ value: kind, label: t(`kind.${kind}`) }))} />
         <AmountField key={keyOf('amount')} {...field('amount')} label={t('amount')} currency={tc('currency')} required />
       </div>

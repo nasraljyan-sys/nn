@@ -1,3 +1,4 @@
+import { formatDateTime } from '@/lib/format';
 import { createElement as h, type ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Round } from '@/lib/clips/types';
@@ -115,7 +116,7 @@ describe('the history of a clip', () => {
 
   it('says what was decided, why and what was written, as text', async () => {
     const html = await shown([change]);
-    for (const part of [messages.en.clips.decided.request_changes, 'A missing hashtag', messages.en.campaigns.side.agency, '20 Dec 2026']) expect(words(html)).toContain(part);
+    for (const part of [messages.en.clips.decided.request_changes, 'A missing hashtag', messages.en.campaigns.side.agency, formatDateTime('2026-12-20T09:30:00Z', 'en')]) expect(words(html)).toContain(part);
     expect(html).toContain('Add &lt;b&gt;it&lt;/b&gt;');
   });
 
@@ -148,7 +149,7 @@ describe('time', () => {
 
   it('tells the deadline and how far it is, in the largest unit', async () => {
     const left = async (locale: 'ar' | 'en', until: string) => words(await renderServer(locale, h(TimeLeft, { until, locale })));
-    expect(await left('en', '2026-12-22T09:00:00Z')).toBe('22 Dec 2026, 12:00 · 1 day left');
+    expect(await left('en', '2026-12-22T09:00:00Z')).toBe('22 Dec, 12:00 · 1 day left');
     expect(await left('en', '2026-12-20T13:30:00Z')).toContain('3 hours left');
     expect(await left('en', '2026-12-20T10:00:00Z')).toContain(messages.en.clipParts.time.passed);
     expect(await left('ar', '2026-12-22T10:00:00Z')).toContain('بقي يومان');

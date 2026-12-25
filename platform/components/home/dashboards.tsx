@@ -83,7 +83,7 @@ export function Dashboards() {
                   {slides.map((s, i) => (
                     <li key={s.img} inert={i !== at} aria-label={`${i + 1} / ${n}`} className="grid w-full shrink-0 snap-start snap-always content-start p-1.5 md:grid-cols-[minmax(0,1.38fr)_minmax(0,1fr)]">
                       <div className="relative aspect-[4/3] overflow-hidden rounded-[15px] bg-paper ring-1 ring-line-soft md:aspect-auto md:min-h-[364px]">
-                        <img src={`/media/s-${s.img}-${lang}.jpg`} alt={t('dashboards.screenshot', { who: s.who, title: s.title, value: s.who.toLowerCase() })} width={1200} height={900} loading="lazy" className="absolute inset-0 size-full object-cover" ref={css({ objectPosition: dir === 'rtl' ? '100% 0' : '0 0' })} />
+                        <img src={`/media/s-${s.img}-${lang}.webp`} alt={t('dashboards.screenshot', { who: s.who, title: s.title, value: s.who.toLowerCase() })} width={1200} height={900} loading="lazy" className="absolute inset-0 size-full object-cover" ref={css({ objectPosition: dir === 'rtl' ? '100% 0' : '0 0' })} />
                       </div>
                       <div className="flex min-w-0 flex-col items-start gap-3 px-3.5 pt-5 pb-5 md:px-6 md:py-6">
                         <span className="inline-flex items-center gap-2 text-small font-medium text-blue-700"><Icon name={s.icon} size={17} />{s.who}</span>

@@ -9,11 +9,12 @@ import { dialogActionsClass, dialogBodyClass, dialogClass } from '@/components/u
 import { SelectField, TextAreaField } from '@/components/ui/field';
 import { SubmitButton } from '@/components/ui/submit-button';
 import { useAnswer, useFirstError } from '@/components/campaigns/use-answer';
+import { KeyHint } from './key-hint';
 
 /**
  * A decision on a clip with its reason, chosen from the list, and an explanation in words
  * (BR-3.5): a change request, a rejection, the client's opinion that it should be rejected.
- * Without `reasons` only the explanation is asked for.
+ * Without `reasons` only the explanation is asked for; without `withNote` too it is a question.
  *
  * It waits for the server as `ReasonDialog` does: refused, it stays open, says why and keeps
  * what was chosen and typed; done, it closes. It cannot be left while the answer is on its way.
@@ -21,7 +22,9 @@ import { useAnswer, useFirstError } from '@/components/campaigns/use-answer';
 export function DecisionDialog({
   trigger,
   tone = 'default',
-  triggerVariant = tone === 'danger' ? 'danger' : 'secondary',
+  triggerVariant = tone === 'default' ? 'secondary' : tone,
+  triggerClass = '',
+  shortcut,
   title,
   body,
   reasons,
@@ -30,6 +33,7 @@ export function DecisionDialog({
   noteLabel,
   noteHint,
   noteRequired = true,
+  withNote = true,
   confirm,
   pending,
   cancel,
@@ -38,7 +42,11 @@ export function DecisionDialog({
 }: {
   trigger: string;
   triggerVariant?: ButtonVariant;
-  tone?: 'default' | 'danger';
+  triggerClass?: string;
+  /** `ok` accepts, `danger` refuses: the button that opens it and the one that does it say so. */
+  tone?: 'default' | 'danger' | 'ok';
+  /** The letter that presses the button that opens it, on a page that listens for letters (`ReviewKeys`). */
+  shortcut?: string;
   title: string;
   body?: ReactNode;
   /** The codes that fit the decision (`reasonsFor`), labelled in the reader's language. */
@@ -49,6 +57,8 @@ export function DecisionDialog({
   /** Who will read the explanation. */
   noteHint?: string;
   noteRequired?: boolean;
+  /** Off for a decision that needs no words: it only asks whether the person is sure. */
+  withNote?: boolean;
   confirm: string;
   pending: string;
   cancel: string;
@@ -60,7 +70,7 @@ export function DecisionDialog({
   const [state, formAction, sending] = useActionState(action, null);
   // A refusal belongs to the attempt it answered: closing the dialog puts it away.
   const [putAway, setPutAway] = useState<FormState>(null);
-  const { formError, fieldError } = useAnswer(state === putAway ? null : state, reasons.length > 0 ? ['reason_code', 'review_note'] : ['review_note']);
+  const { formError, fieldError } = useAnswer(state === putAway ? null : state, [...(reasons.length > 0 ? ['reason_code'] : []), ...(withNote ? ['review_note'] : [])]);
   // What was chosen and typed stays even then, for whoever opens it again.
   const kept = (name: string): string => (state && !state.ok ? (state.values?.[name] ?? '') : '');
   const form = useFirstError(state);
@@ -75,8 +85,9 @@ export function DecisionDialog({
 
   return (
     <>
-      <button type="button" aria-haspopup="dialog" className={buttonClass(triggerVariant)} onClick={() => dialog.current?.showModal()}>
+      <button type="button" aria-haspopup="dialog" aria-keyshortcuts={shortcut} className={buttonClass(triggerVariant, triggerClass)} onClick={() => dialog.current?.showModal()}>
         {trigger}
+        {shortcut ? <KeyHint letter={shortcut} /> : null}
       </button>
       <dialog
         ref={dialog}
@@ -111,7 +122,7 @@ export function DecisionDialog({
               error={fieldError('reason_code')}
             />
           ) : null}
-          <TextAreaField
+          {withNote ? <TextAreaField
             key={`note:${kept('review_note')}`}
             id={`${id}-note`}
             name="review_note"
@@ -122,12 +133,12 @@ export function DecisionDialog({
             maxLength={1000}
             defaultValue={kept('review_note')}
             error={fieldError('review_note')}
-          />
+          /> : null}
           <div className={dialogActionsClass}>
             <button type="button" aria-disabled={sending} className={buttonClass('secondary')} onClick={() => (sending ? undefined : dialog.current?.close())}>
               {cancel}
             </button>
-            <SubmitButton variant={tone === 'danger' ? 'danger' : 'primary'} pendingLabel={pending}>
+            <SubmitButton variant={tone === 'default' ? 'primary' : tone} pendingLabel={pending}>
               {confirm}
             </SubmitButton>
           </div>

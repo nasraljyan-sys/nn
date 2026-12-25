@@ -11,7 +11,7 @@ import { Head, phoneWide, Rail, Section, TileLink } from './base';
 /** Four pages of the site worth reading first, each with a picture of what it explains. */
 export function Guides() {
   const { t, lang } = useApp();
-  const shot = (k: string) => `/media/${k}-${lang}.jpg`;
+  const shot = (k: string) => `/media/${k}-${lang}.webp`;
   const guides: { href: string; title: string; text: string; art: ReactNode }[] = [
     { href: '/how-it-works', title: t('guides.howWork'), text: t('guides.fourStagesEachOneWhat'), art: <Board src={shot('s-campaign')} /> },
     { href: '/advertisers', title: t('guides.advertisers'), text: t('guides.whatCampaignGivesHowPrice'), art: <Phones src={shot('m-overview')} clip="p01" /> },

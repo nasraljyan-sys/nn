@@ -3,8 +3,6 @@ import { requireAgency } from '@/lib/auth/guards';
 import { pageStart, type PageProps } from '@/lib/auth/page';
 import { campaignName } from '@/lib/campaigns/data';
 import { upkeep } from '@/lib/campaigns/upkeep';
-import { formatDate } from '@/lib/format';
-import { formatAmount, formatCount } from '@/lib/money';
 import { panelMetadata } from '@/lib/panel/metadata';
 import { holdsList, rewardTotals } from '@/lib/rewards/data';
 import { holdShows } from '@/lib/rewards/vocabulary';
@@ -13,16 +11,16 @@ import { Amount } from '@/components/campaigns/amount';
 import { FilterLinks } from '@/components/campaigns/filter-links';
 import { Pager } from '@/components/campaigns/pager';
 import { CampaignLine } from '@/components/clips/campaign-line';
-import { HoldChip } from '@/components/rewards/chips';
-import { ListedClipRow } from '@/components/rewards/listed-clip-row';
-import { Card, StatCard } from '@/components/ui/card';
-import { SimulatedChip } from '@/components/ui/chips';
+import { HoldRow, holdGrid } from '@/components/finance/hold-row';
+import { QueueHead } from '@/components/finance/queue-parts';
+import { PageHeader, PanelShell } from '@/components/panel/panel-shell';
+import { surfaceClass } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
-import { PageHeader, PanelShell, Stage } from '@/components/panel/panel-shell';
+import { Facts } from '@/components/ui/facts';
 
 export const generateMetadata = panelMetadata({ panel: 'admin', section: 'rewards' }, ({ t }) => t('adminRewards.title'));
 
-const cards = ['reserved', 'released', 'reversed', 'uncovered'] as const;
+const figures = ['reserved', 'released', 'reversed', 'uncovered'] as const;
 
 /** What clips have earned, for finance: on hold, available and taken back. Nothing here moves money. */
 export default async function RewardsPage(props: PageProps) {
@@ -37,21 +35,20 @@ export default async function RewardsPage(props: PageProps) {
   const [holds, totals, campaign] = await Promise.all([holdsList({ show, campaignId, page }), rewardTotals(), campaignId ? campaignName(campaignId) : null]);
   const t = await getTranslations('adminRewards');
   const tr = await getTranslations('rewards');
-  const tp = await getTranslations('panel');
-  const tc = await getTranslations('common');
 
   return (
     <PanelShell context={context} panel="admin" current="rewards">
       <PageHeader title={t('title')} lead={t('lead')} />
-      <Stage compact titleAs="h2" title={t('stage.held')}>
-        <Amount halalas={totals?.held ?? 0} size="stage" simulated={totals?.is_simulated ?? true} locale={locale} />
-        <p className="text-body max-w-[60ch] text-muted">{t('stage.lead')}</p>
-      </Stage>
-      <div className="grid min-w-0 gap-4 sm:grid-cols-2 desk:grid-cols-4">
-        {cards.map((name) => (
-          <StatCard key={name} label={tr(`money.${name}`)} value={formatAmount(totals?.[name] ?? 0)} unit={tc('currency')} chip={totals?.is_simulated === false ? undefined : <SimulatedChip />} />
-        ))}
-      </div>
+      <section aria-label={t('totals')} className={`${surfaceClass} grid gap-x-8 gap-y-5 p-4 md:p-5 desk:grid-cols-[minmax(0,300px)_minmax(0,1fr)] desk:items-center`}>
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <p className="text-label font-medium text-muted">{tr('money.held')}</p>
+          <Amount halalas={totals?.held ?? 0} size="stat" simulated={totals?.is_simulated ?? true} locale={locale} />
+          <p className="text-micro text-muted">{t('heldNote')}</p>
+        </div>
+        <div className="border-t border-line-soft pt-4 desk:border-s desk:border-t-0 desk:ps-8 desk:pt-0">
+          <Facts columns={4} items={figures.map((name) => ({ label: tr(`money.${name}`), value: <Amount halalas={totals?.[name] ?? 0} locale={locale} /> }))} />
+        </div>
+      </section>
       <FilterLinks
         label={t('filter')}
         pathname="/admin/rewards"
@@ -62,37 +59,20 @@ export default async function RewardsPage(props: PageProps) {
       />
       {campaign ? <CampaignLine name={campaign} allHref={shown ? `/admin/rewards?show=${shown}` : '/admin/rewards'} locale={locale} /> : null}
       {show === 'due' ? <p className="text-small text-muted">{t('dueNote')}</p> : null}
-      {holds.rows.length > 0 ? (
-        <Card>
-          <ul aria-label={t(`show.${show}`)} className="flex min-w-0 flex-col">
-            {holds.rows.map((hold) => (
-              <ListedClipRow
-                key={hold.hold_id}
-                clip={hold}
-                locale={locale}
-                chips={
-                  <div className="text-small flex min-w-0 flex-col items-start gap-1.5">
-                    <p className="text-body">
-                      <Amount halalas={hold.amount} simulated={hold.is_simulated} locale={locale} />
-                    </p>
-                    <HoldChip status={hold.status} blocked={hold.blocked} />
-                    <p className="text-muted">
-                      {hold.released_at !== null
-                        ? t('row.releasedOn', { date: formatDate(hold.released_at, locale) })
-                        : hold.status === 'held'
-                          ? t('row.releaseOn', { date: formatDate(hold.release_at, locale) })
-                          : null}
-                    </p>
-                    <p className="text-muted">{hold.views !== null ? t('row.forViews', { shown: formatCount(hold.views) }) : t('row.fixed')}</p>
-                  </div>
-                }
-              />
-            ))}
-          </ul>
-        </Card>
-      ) : (
-        <EmptyState icon="gift" title={t('empty.title')} body={t('empty.body')} />
-      )}
+      <div className={`${surfaceClass} overflow-hidden`}>
+        {holds.rows.length > 0 ? (
+          <>
+            <QueueHead className={holdGrid} names={['', t('columns.clip'), t('columns.for'), t('columns.amount'), t('columns.state')]} />
+            <ul aria-label={t(`show.${show}`)} className="flex min-w-0 flex-col">
+              {holds.rows.map((hold) => (
+                <HoldRow key={hold.hold_id} hold={hold} locale={locale} />
+              ))}
+            </ul>
+          </>
+        ) : (
+          <EmptyState icon="gift" title={t('empty.title')} body={t('empty.body')} />
+        )}
+      </div>
       <Pager pathname="/admin/rewards" query={{ show: shown, campaign: campaignId }} page={page} hasPrevious={holds.hasPrevious} hasNext={holds.hasNext} />
       <p className="text-small text-muted">{t('closing')}</p>
     </PanelShell>

@@ -14,22 +14,23 @@ export default async function AdminNotificationsPage(props: PageProps) {
   const { locale, query } = await pageStart(props);
   const context = await requireAgency('/admin/notifications');
   const t = await getTranslations('notices');
-  const tp = await getTranslations('panel');
   return (
     <PanelShell context={context} panel="admin" current="notifications">
-      <PageHeader
-       
-        title={t('title')}
-        lead={t('lead.admin')}
-        action={
-          context.agency_roles.includes('agency_owner') ? (
-            <Link href="/admin/notifications/templates" className={buttonClass('secondary')}>
-              {t('texts')}
-            </Link>
-          ) : undefined
-        }
-      />
-      <NoticesView panel="admin" unread={query('show') === 'unread'} page={pageParam(query('page') ?? undefined)} locale={locale} />
+      {/* As wide as the list, so that the button stands over its edge. */}
+      <div className="flex w-full max-w-[960px] min-w-0 flex-col gap-4 md:gap-5">
+        <PageHeader
+          title={t('title')}
+          lead={t('lead.admin')}
+          action={
+            context.agency_roles.includes('agency_owner') ? (
+              <Link href="/admin/notifications/templates" className={buttonClass('secondary')}>
+                {t('texts')}
+              </Link>
+            ) : undefined
+          }
+        />
+        <NoticesView panel="admin" unread={query('show') === 'unread'} page={pageParam(query('page') ?? undefined)} locale={locale} />
+      </div>
     </PanelShell>
   );
 }

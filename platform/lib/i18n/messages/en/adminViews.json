@@ -1,10 +1,6 @@
 {
   "title": "Views",
   "lead": "A reading is entered with its proof, then another person approves it. Only then does it count.",
-  "stage": {
-    "waiting": "{count, plural, =0 {No readings awaiting approval} one {1 reading awaiting approval} other {{shown} readings awaiting approval}}",
-    "due": "{count, plural, =0 {No clip's views count at the moment} one {The views of 1 clip still count} other {The views of {shown} clips still count}}"
-  },
   "sync": {
     "title": "Where readings come from",
     "none": "No platform is connected. Every reading is entered by hand with its proof.",
@@ -24,14 +20,14 @@
     "late": "Outside the earning window",
     "approvedNow": "Approved now: {shown}",
     "noneYet": "No approved reading yet",
-    "approvedAt": "Approved: {shown}, read {when}",
     "decided": "Decided by <name></name> · {when}",
     "open": "Views page",
     "enter": "Enter a reading",
     "hasWaiting": "{count, plural, one {1 reading waiting} other {{shown} readings waiting}}",
     "windowEnds": "Counts until",
     "lastEntered": "Last entered {when}",
-    "neverEntered": "No reading entered yet"
+    "neverEntered": "No reading entered yet",
+    "readAt": "Read {when}"
   },
   "empty": {
     "waiting": "No readings awaiting approval",

@@ -1,14 +1,11 @@
 {
   "title": "Incoming requests",
-  "lead": "Campaign requests and messages that came from the site, newest first.",
   "stageTitle": "{count, plural, =0 {No new requests} one {# new request} other {# new requests}}",
   "stageLead": "Each request is followed up by hand: contact the sender, then close it.",
   "caption": "Requests received from the site",
   "from": "From",
-  "kind": "Type",
   "details": "Details",
   "received": "Received",
-  "status": "Status",
   "actions": "Action",
   "kinds": {
     "campaign": "Campaign request",
@@ -29,6 +26,5 @@
   "noteLabel": "Note",
   "emptyTitle": "No requests yet",
   "emptyBody": "When a visitor sends a campaign request or a message from the site, it appears here.",
-  "emptyAction": "Open the campaign request form",
-  "updated": "The request’s status was updated."
+  "emptyAction": "Open the campaign request form"
 }

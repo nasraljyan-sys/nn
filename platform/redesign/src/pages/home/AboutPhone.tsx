@@ -7,7 +7,7 @@ export function PhoneShot({ screen, alt, className = '' }: { screen: 'overview' 
   const { lang } = useApp();
   return (
     <span className={cx('block rounded-stage bg-ink p-1.5 shadow-clip ring-1 ring-surface/25', className)}>
-      <img src={`./media/m-${screen}-${lang}.jpg`} alt={alt} width={780} height={1560} loading="lazy" decoding="async" className="aspect-[1/2] w-full rounded-card bg-paper object-cover object-top" />
+      <img src={`./media/m-${screen}-${lang}.webp`} alt={alt} width={780} height={1560} loading="lazy" decoding="async" className="aspect-[1/2] w-full rounded-card bg-paper object-cover object-top" />
     </span>
   );
 }

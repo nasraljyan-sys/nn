@@ -111,7 +111,6 @@
       "emptyTitle": "Start by requesting a campaign",
       "emptyBody": "Say what you want from the campaign, its platforms and the budget you have in mind, then send the request. The agency team reviews it and agrees its terms with you before it starts.",
       "emptyAction": "New campaign request",
-      "openCampaigns": "Open your campaigns",
       "noPermission": "Requesting a campaign is open to the account owner and to members given the right to request campaigns."
     }
   },
@@ -172,7 +171,12 @@
       "rejectedTitle": "Your application was not accepted",
       "rejectedBody": "The team's note is on the application page, where you can also send a new application.",
       "viewApplication": "Open the application page",
-      "browseCampaigns": "Browse campaigns"
+      "browseCampaigns": "Browse campaigns",
+      "steps": {
+        "apply": "Application",
+        "decision": "The team’s decision",
+        "start": "First campaign"
+      }
     }
   },
   "menuOpen": "More",

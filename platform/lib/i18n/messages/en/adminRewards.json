@@ -1,10 +1,6 @@
 {
   "title": "Rewards",
   "lead": "What clips have earned from approved views. Every amount is simulated: no real transfer.",
-  "stage": {
-    "held": "Rewards on hold",
-    "lead": "Made available automatically after the hold, unless a flag or a clip on hold prevents it."
-  },
   "filter": "Show",
   "show": {
     "held": "On hold",
@@ -17,12 +13,20 @@
   "row": {
     "releasedOn": "Made available {date}",
     "releaseOn": "Available from {date}",
-    "forViews": "For {shown} approved views",
+    "forViews": "<shown></shown> approved views",
     "fixed": "For the accepted clip"
   },
   "empty": {
     "title": "No amounts here",
     "body": "A reward appears once a reading of an accepted clip is approved."
   },
-  "closing": "No money moves from this page. Withdrawals are handled under “Withdrawals”."
+  "closing": "No amount moves from this page. Withdrawals and payouts are under “Withdrawals”.",
+  "totals": "Reward totals",
+  "heldNote": "Becomes available by itself after the hold, unless a flag or a suspension stops it.",
+  "columns": {
+    "clip": "Clip",
+    "for": "For",
+    "amount": "Reward",
+    "state": "State"
+  }
 }

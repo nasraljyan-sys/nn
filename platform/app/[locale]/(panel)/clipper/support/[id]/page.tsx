@@ -25,8 +25,8 @@ export default async function ClipperTicketPage(props: PageProps<{ id: string }>
   return (
     <PanelShell context={context} panel="clipper" current="support">
       <PageHeader
-        eyebrow={ticket.category ? tc(ticket.category) : t('title')}
         title={<bdi>{ticket.subject}</bdi>}
+        lead={ticket.category ? tc(ticket.category) : undefined}
         chip={<TicketStatusChip status={ticket.status} side="writer" />}
         action={<BackLink href="/clipper/support" label={t('back')} />}
       />

@@ -162,11 +162,13 @@ test('a settled campaign: a report the ledger agrees with, an invoice, and the r
   await test.step('the client reads their report, their invoice and what came back, and not the reason', async () => {
     const client = await visitor(browser);
     await signIn(client.page, people.client.email);
-    await client.page.goto('/brand/reports');
-    await main(client.page).locator('table a').first().click();
-    await expect(stateChip(client.page, ar.campaigns.status.settled)).toBeVisible();
-    await expect(main(client.page)).toContainText(ar.reports.final);
-    await expect(main(client.page)).not.toContainText(ar.reports.matches.split(':')[0]!);
+    // Their latest report is open in the section itself; its own address shows the same sheet.
+    for (const path of ['/brand/reports', `/brand/reports/${campaignId}`]) {
+      await client.page.goto(path);
+      await expect(stateChip(client.page, ar.campaigns.status.settled)).toBeVisible();
+      await expect(main(client.page)).toContainText(ar.reports.final);
+      await expect(main(client.page)).not.toContainText(ar.reports.matches.split(':')[0]!);
+    }
     await client.page.goto('/brand/billing');
     await expect(main(client.page).locator('section').first()).toContainText(formatAmount(600_000));
     await expect(main(client.page)).toContainText(ar.billing.refundKind.refund);

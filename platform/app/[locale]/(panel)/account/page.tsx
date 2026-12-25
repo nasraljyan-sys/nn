@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/lib/i18n/navigation';
 import { myErasure } from '@/lib/account/data';
@@ -8,7 +9,7 @@ import { panelMetadata } from '@/lib/panel/metadata';
 import { createClient } from '@/lib/supabase/server';
 import { EraseCard } from '@/components/account/erase-card';
 import { ProfileForm } from '@/components/auth/profile-form';
-import { Card, PanelShell, Stage } from '@/components/panel/panel-shell';
+import { Card, PageHeader, PanelShell } from '@/components/panel/panel-shell';
 import { ActionButton } from '@/components/ui/action-button';
 import { buttonClass } from '@/components/ui/button';
 import { StatusChip } from '@/components/ui/status-chip';
@@ -26,57 +27,69 @@ export default async function AccountPage(props: PageProps) {
 
   return (
     <PanelShell context={context} panel="account" current="account">
-      <Stage eyebrow={t('eyebrow')} title={context.full_name ?? ''}>
-        <p className="text-body break-all text-muted">
-          <bdi dir="ltr">{context.email}</bdi>
-        </p>
-      </Stage>
-
-      <Card title={t('profileTitle')}>
-        <ProfileForm
-          fullName={context.full_name ?? ''}
-          locale={context.locale ?? 'ar'}
-          phone={profile?.phone ?? ''}
-          saved={query('saved') === '1'}
-        />
-      </Card>
-
-      <Card title={t('securityTitle')}>
-        <div className="flex flex-col gap-3">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="font-semibold">{t('mfa')}</span>
-            <StatusChip tone={context.mfa_enrolled ? 'ok' : 'mute'}>{context.mfa_enrolled ? t('mfaOn') : t('mfaOff')}</StatusChip>
-          </div>
-          <p className="text-small max-w-[60ch] text-muted">{staff ? t('mfaLeadStaff') : t('mfaLead')}</p>
-          {context.mfa_enrolled ? (
-            staff ? null : (
-              <ActionButton
-                action={disableMfaAction}
-                label={t('mfaDisable')}
-                pending={tc('pending')}
-                variant="danger"
-                confirm={{ question: t('mfaDisableQuestion'), yes: t('mfaDisableYes'), no: t('cancel') }}
-              />
-            )
-          ) : (
-            <div>
-              <Link href="/mfa/setup" className={buttonClass('secondary')}>
-                {t('mfaEnable')}
-              </Link>
+      <PageHeader
+        title={t('eyebrow')}
+        lead={
+          <span className="[overflow-wrap:anywhere]">
+            {context.full_name ? <><bdi className="font-semibold text-ink">{context.full_name}</bdi> · </> : null}
+            <bdi dir="ltr">{context.email}</bdi>
+          </span>
+        }
+      />
+      <div className="grid min-w-0 gap-4 md:gap-5 desk:grid-cols-2 desk:items-start">
+        <Card title={t('profileTitle')}>
+          <ProfileForm fullName={context.full_name ?? ''} locale={context.locale ?? 'ar'} phone={profile?.phone ?? ''} saved={query('saved') === '1'} />
+        </Card>
+        <div className="flex min-w-0 flex-col gap-4 md:gap-5">
+          <Card title={t('securityTitle')}>
+            <div className="flex min-w-0 flex-col divide-y divide-line-soft border-t border-line-soft">
+              <SecurityRow
+                title={t('mfa')}
+                chip={<StatusChip tone={context.mfa_enrolled ? 'ok' : 'mute'}>{context.mfa_enrolled ? t('mfaOn') : t('mfaOff')}</StatusChip>}
+                lead={staff ? t('mfaLeadStaff') : t('mfaLead')}
+              >
+                {context.mfa_enrolled ? (
+                  staff ? null : (
+                    <ActionButton
+                      action={disableMfaAction}
+                      label={t('mfaDisable')}
+                      pending={tc('pending')}
+                      variant="danger"
+                      confirm={{ question: t('mfaDisableQuestion'), yes: t('mfaDisableYes'), no: t('cancel') }}
+                    />
+                  )
+                ) : (
+                  <Link href="/mfa/setup" className={buttonClass('secondary')}>
+                    {t('mfaEnable')}
+                  </Link>
+                )}
+              </SecurityRow>
+              <SecurityRow title={tc('password')} lead={t('passwordLead')}>
+                <Link href="/reset-password" className={buttonClass('secondary')}>
+                  {t('passwordChange')}
+                </Link>
+              </SecurityRow>
             </div>
-          )}
+          </Card>
+          {erasure ? <EraseCard erasure={erasure} locale={locale} /> : null}
         </div>
-        <div className="flex flex-col gap-3 border-t border-line-soft pt-4">
-          <span className="font-semibold">{tc('password')}</span>
-          <p className="text-small max-w-[60ch] text-muted">{t('passwordLead')}</p>
-          <div>
-            <Link href="/reset-password" className={buttonClass('secondary')}>
-              {t('passwordChange')}
-            </Link>
-          </div>
-        </div>
-      </Card>
-      {erasure ? <EraseCard erasure={erasure} locale={locale} /> : null}
+      </div>
     </PanelShell>
+  );
+}
+
+/** One way the account is protected: what it is, how it stands, and what may be done about it. */
+function SecurityRow({ title, chip, lead, children }: { title: string; chip?: ReactNode; lead: string; children?: ReactNode }) {
+  return (
+    <div className="flex flex-col items-start gap-3 py-4 last:pb-0">
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <h3 className="text-body flex flex-wrap items-center gap-2 font-semibold">
+          {title}
+          {chip}
+        </h3>
+        <p className="text-small max-w-[60ch] text-muted">{lead}</p>
+      </div>
+      {children}
+    </div>
   );
 }

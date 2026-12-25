@@ -1,9 +1,6 @@
 {
   "title": "Reports",
   "titleOf": "Report: {name}",
-  "brandLead": "The results of each campaign and what was spent of its budget.",
-  "adminLead": "What moved in a period, and each campaign’s report.",
-  "stage": "{count, plural, =0 {No reports yet} one {1 campaign report} other {{shown} campaign reports}}",
   "stageLead": "Views come from approved readings and amounts from the ledger. A report is final once its campaign is settled.",
   "list": "Campaign reports",
   "source": "Views come from approved readings. Each campaign’s report says their source and time.",
@@ -13,7 +10,12 @@
     "views": "Approved views",
     "spent": "Spent",
     "budget": "Budget",
-    "end": "End"
+    "end": "End",
+    "platform": "Platform",
+    "share": "Share",
+    "source": "Source and time",
+    "clip": "Clip",
+    "reward": "Spent on it"
   },
   "empty": "No reports yet",
   "emptyBody": "A campaign’s report appears once its funding is confirmed.",
@@ -26,20 +28,26 @@
   "runningNote": "The figures may change until the campaign is settled.",
   "madeAt": "Made {when}.",
   "settledCell": "Settled {date}",
-  "results": "Results",
-  "approvedViews": "Approved views",
   "cost": "Actual cost per 1,000 views",
   "noCost": "Appears after the first approved reading",
   "clips": {
     "approved": "Accepted clips",
-    "of": "Of {submitted} submitted · {rejected} refused · {reversed} reversed",
+    "of": "Of {submitted} submitted · {rejected} rejected · {reversed} reversed",
     "clippers": "Clippers with accepted clips"
   },
-  "period": "Campaign period",
   "periodOf": "{from} to {to}",
   "rate": "Rate per 1,000 views",
   "fixed": "Fixed reward per clip",
   "byPlatform": "By platform",
+  "days": {
+    "title": "Views, day by day",
+    "titleWeeks": "Views, week by week",
+    "lead": "What the approved readings added, by the day they were read.",
+    "table": "Show as a table",
+    "day": "Day",
+    "week": "Week",
+    "total": "Total"
+  },
   "money": "Money",
   "simulated": "Every amount is simulated: no real money has moved.",
   "budget": "Rewards budget",
@@ -78,5 +86,10 @@
       "paid": "Paid withdrawals",
       "refunded": "After settlement or cancellation"
     }
-  }
+  },
+  "ofBudget": "Out of a budget of",
+  "costAgreed": "Actual cost per thousand views, agreed at <rate></rate>",
+  "soFar": "So far",
+  "viewsOf": "{count, plural, =0 {No views} one {One view} other {{shown} views}}",
+  "basis": "Views come from approved readings, amounts from the ledger."
 }

@@ -160,7 +160,7 @@ export async function DashboardShot({ screen, alt }: { screen: 'overview' | 'cam
   return (
     <figure className="rounded-stage bg-blue-100 p-2.5 md:p-4">
       {/* eslint-disable-next-line @next/next/no-img-element -- a fixed file with its size written on it */}
-      <img src={`/media/s-${screen}-${locale}.jpg`} alt={alt} width={1200} height={900} loading="lazy" decoding="async" className="block w-full rounded-card shadow-clip ring-1 ring-line" />
+      <img src={`/media/s-${screen}-${locale}.webp`} alt={alt} width={1200} height={900} loading="lazy" decoding="async" className="block w-full rounded-card shadow-clip ring-1 ring-line" />
       <figcaption className="flex justify-end pt-2.5 text-muted md:pt-3">
         <DemoChip />
       </figcaption>

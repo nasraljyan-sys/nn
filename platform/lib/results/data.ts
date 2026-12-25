@@ -8,6 +8,7 @@ import {
   clipFigureOf, clipperOverviewOf, clipperRewardOf, clipResultsOf, performanceOf, queuedAppealOf,
   type ClipFigure, type ClipperOverview, type ClipperReward, type ClipResults, type Performance, type QueuedAppeal,
 } from './narrow';
+import { viewsByDay, type DaySeries } from './days';
 import type { appealShows, rewardShows } from './vocabulary';
 
 /**
@@ -49,6 +50,42 @@ export const clipResults = cache(async (id: string): Promise<ClipResults | null>
 export async function brandPerformance(orgId: string, campaignId?: string): Promise<Performance | null> {
   const supabase = await createClient();
   return performanceOf(dataOf('performance', await supabase.rpc('brand_performance', { p_org: orgId, p_campaign: campaignId })));
+}
+
+/** How many readings one answer carries (`max_rows` in supabase/config.jsonc), and how many answers are asked for at most. */
+const READINGS = 200;
+const ANSWERS = 15;
+/** Fewer days with a reading than this say nothing as a drawing. */
+const FEWEST_DAYS = 3;
+
+/**
+ * A campaign's approved views by the day they were read, from the readings this person may
+ * read (RLS). `total` is what the campaign's report says: a drawing that does not come to it,
+ * or that would need more readings than are asked for, is left out rather than shown wrong.
+ */
+export async function campaignDays(campaignId: string, total: number): Promise<DaySeries | null> {
+  if (total === 0) return null;
+  const supabase = await createClient();
+  const answer = async (page: number, count?: 'exact') =>
+    supabase
+      .from('view_snapshots')
+      .select('clip_id, views, captured_at, clips!inner(platform)', { count })
+      .eq('status', 'approved')
+      .eq('counted', true)
+      .eq('clips.campaign_id', campaignId)
+      .in('clips.status', ['approved', 'suspended'])
+      .order('captured_at')
+      .order('id')
+      .range(page * READINGS, (page + 1) * READINGS - 1);
+  const first = await answer(0, 'exact');
+  const rows = dataOf('readings', first) ?? [];
+  const answers = Math.ceil((first.count ?? 0) / READINGS);
+  if (answers > ANSWERS) return null;
+  const rest = await Promise.all(Array.from({ length: Math.max(0, answers - 1) }, (_, i) => answer(i + 1)));
+  for (const more of rest) rows.push(...(dataOf('readings', more) ?? []));
+  const series = viewsByDay(rows.map(({ clips, ...reading }) => ({ ...reading, platform: clips.platform })));
+  if (series === null || series.total !== total) return null;
+  return series.days.filter((day) => day.total > 0).length < FEWEST_DAYS ? null : series;
 }
 
 export async function appealsQueue({ show, page }: { show: (typeof appealShows)[number]; page: number }): Promise<Page<QueuedAppeal>> {

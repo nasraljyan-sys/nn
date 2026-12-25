@@ -4,19 +4,22 @@ import { pageStart, type PageProps } from '@/lib/auth/page';
 import { upkeep } from '@/lib/campaigns/upkeep';
 import { financeCounts, payoutMethodsQueue, refunds, withdrawalsQueue } from '@/lib/finance/data';
 import { withdrawalShows } from '@/lib/finance/vocabulary';
-import { formatCount } from '@/lib/money';
 import { panelMetadata } from '@/lib/panel/metadata';
 import { choiceParam, pageParam } from '@/lib/validation/campaigns';
 import { FilterLinks } from '@/components/campaigns/filter-links';
 import { Pager } from '@/components/campaigns/pager';
-import { MethodItem } from '@/components/finance/method-item';
+import { MethodItem, methodGrid } from '@/components/finance/method-item';
+import { QueueHead } from '@/components/finance/queue-parts';
 import { ReauthNote } from '@/components/finance/reauth-note';
 import { RefundsView } from '@/components/finance/refunds-view';
-import { WithdrawalItem } from '@/components/finance/withdrawal-item';
+import { WithdrawalQueue } from '@/components/finance/withdrawal-queue';
+import { surfaceClass } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
-import { PageHeader, PanelShell, Stage } from '@/components/panel/panel-shell';
+import { PageHeader, PanelShell } from '@/components/panel/panel-shell';
 
 export const generateMetadata = panelMetadata({ panel: 'admin', section: 'withdrawals' }, ({ t }) => t('adminWithdrawals.title'));
+
+const methodColumns = ['clipper', 'holder', 'kind', 'added', 'next'] as const;
 
 /** Money on its way out: withdrawals by two people, payout methods to verify and clients' refunds. All of it simulated (D7). */
 export default async function AdminWithdrawalsPage(props: PageProps) {
@@ -34,28 +37,18 @@ export default async function AdminWithdrawalsPage(props: PageProps) {
     show === 'refunds' ? refunds() : null,
   ]);
   const t = await getTranslations('adminWithdrawals');
-  const tp = await getTranslations('panel');
   const waiting: Partial<Record<(typeof withdrawalShows)[number], number>> = counts;
-  const label = (value: (typeof withdrawalShows)[number]) => {
-    const count = waiting[value];
-    return count ? t('counted', { name: t(`show.${value}`), count: formatCount(count) }) : t(`show.${value}`);
-  };
 
   return (
     <PanelShell context={context} panel="admin" current="withdrawals">
       <PageHeader title={t('title')} lead={t('lead')} />
-      <Stage compact titleAs="h2" title={t('stage', { count: counts.open, shown: formatCount(counts.open) })}>
-        <p className="text-body max-w-[65ch] text-muted">{t('stageLead')}</p>
-      </Stage>
-      <ReauthNote next={`/admin/withdrawals${shown ? `?show=${shown}` : ''}`} />
-      <FilterLinks label={t('filter')} pathname="/admin/withdrawals" param="show" current={shown} options={withdrawalShows.map((value) => ({ value: value === 'open' ? undefined : value, label: label(value) }))} />
-      {list ? (
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-6 gap-y-2">
+        <FilterLinks label={t('filter')} pathname="/admin/withdrawals" param="show" current={shown} options={withdrawalShows.map((value) => ({ value: value === 'open' ? undefined : value, label: t(`show.${value}`), count: waiting[value] || undefined }))} />
+        <ReauthNote next={`/admin/withdrawals${shown ? `?show=${shown}` : ''}`} />
+      </div>
+      {queue && list ? (
         list.rows.length > 0 ? (
-          <ul aria-label={t(`show.${show}`)} className="flex min-w-0 flex-col gap-4">
-            {list.rows.map((item) => (
-              <WithdrawalItem key={item.withdrawal_id} item={item} locale={locale} />
-            ))}
-          </ul>
+          <WithdrawalQueue show={queue} rows={list.rows} whole={!list.hasPrevious && !list.hasNext} locale={locale} />
         ) : (
           <EmptyState icon="wallet" title={t(show === 'open' ? 'empty.open' : 'empty.other')} body={t('empty.body')} />
         )
@@ -63,11 +56,14 @@ export default async function AdminWithdrawalsPage(props: PageProps) {
       {list ? <Pager pathname="/admin/withdrawals" query={{ show: shown }} page={page} hasPrevious={list.hasPrevious} hasNext={list.hasNext} /> : null}
       {methods ? (
         methods.length > 0 ? (
-          <ul aria-label={t('show.methods')} className="flex min-w-0 flex-col gap-4">
-            {methods.map((method) => (
-              <MethodItem key={method.method_id} method={method} locale={locale} />
-            ))}
-          </ul>
+          <div className={surfaceClass}>
+            <QueueHead className={methodGrid} names={methodColumns.map((name) => t(`methods.columns.${name}`))} />
+            <ul aria-label={t('show.methods')} className="flex min-w-0 flex-col">
+              {methods.map((method) => (
+                <MethodItem key={method.method_id} method={method} locale={locale} />
+              ))}
+            </ul>
+          </div>
         ) : (
           <EmptyState icon="check" title={t('methods.empty')} body={t('methods.emptyBody')} />
         )

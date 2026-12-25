@@ -9,17 +9,18 @@ import { panelMetadata } from '@/lib/panel/metadata';
 import { flagsQueue, openFlagCounts } from '@/lib/rewards/data';
 import { flagShows } from '@/lib/rewards/vocabulary';
 import { choiceParam, isUuid, pageParam } from '@/lib/validation/campaigns';
+import { CaseLine } from '@/components/admin-ops/case-line';
+import { Filters } from '@/components/admin-ops/filters';
 import { Amount } from '@/components/campaigns/amount';
-import { FilterLinks } from '@/components/campaigns/filter-links';
 import { Pager } from '@/components/campaigns/pager';
 import { CampaignLine } from '@/components/clips/campaign-line';
 import { ClipStatusChip } from '@/components/clips/status-chips';
 import { FlagChip, SeverityChip } from '@/components/rewards/chips';
-import { ListedClipRow } from '@/components/rewards/listed-clip-row';
 import { buttonClass } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
+import { surfaceClass } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
-import { PageHeader, PanelShell, Stage } from '@/components/panel/panel-shell';
+import { StatusChip } from '@/components/ui/status-chip';
+import { PageHeader, PanelShell } from '@/components/panel/panel-shell';
 
 export const generateMetadata = panelMetadata({ panel: 'admin', section: 'flags' }, ({ t }) => t('adminFlags.title'));
 
@@ -35,57 +36,65 @@ export default async function FlagsPage(props: PageProps) {
   const [flags, counts, campaign] = await Promise.all([flagsQueue({ show, campaignId, page }), openFlagCounts(), campaignId ? campaignName(campaignId) : null]);
   const t = await getTranslations('adminFlags');
   const tr = await getTranslations('rewards');
-  const tp = await getTranslations('panel');
 
   return (
     <PanelShell context={context} panel="admin" current="flags">
-      <PageHeader title={t('title')} lead={t('lead')} />
-      <Stage compact titleAs="h2" title={t('stage.open', { count: counts.open, shown: formatCount(counts.open) })}>
-        <p className="text-body max-w-[60ch] text-muted">{counts.high > 0 ? t('stage.high', { count: counts.high, shown: formatCount(counts.high) }) : t('stage.lead')}</p>
-      </Stage>
-      <FilterLinks
+      <PageHeader
+        title={t('title')}
+        chip={counts.high > 0 ? <StatusChip tone="no">{t('high', { count: counts.high, shown: formatCount(counts.high) })}</StatusChip> : undefined}
+        lead={
+          <>
+            {t('lead')} {t('holds')}
+          </>
+        }
+      />
+      <Filters
         label={t('filter')}
         pathname="/admin/flags"
         param="show"
         current={shown}
         keep={{ campaign: campaignId }}
-        options={flagShows.map((value) => ({ value: value === 'open' ? undefined : value, label: t(`show.${value}`) }))}
+        // Counted over every campaign: beside one campaign's list it would mislead.
+        options={flagShows.map((value) => ({ value: value === 'open' ? undefined : value, label: t(`show.${value}`), count: value === 'open' && !campaignId ? counts.open : undefined }))}
       />
       {campaign ? <CampaignLine name={campaign} allHref={shown ? `/admin/flags?show=${shown}` : '/admin/flags'} locale={locale} /> : null}
       {flags.rows.length > 0 ? (
-        <Card>
-          <ul aria-label={t(`show.${show}`)} className="flex min-w-0 flex-col">
-            {flags.rows.map((flag) => (
-              <ListedClipRow
-                key={flag.flag_id}
-                clip={flag}
-                locale={locale}
-                chips={
-                  <div className="text-small flex min-w-0 flex-col items-start gap-1.5">
-                    <p className="text-body font-semibold">{tr(`signal.${flag.signal}`)}</p>
-                    <span className="flex flex-wrap items-center gap-1.5">
-                      <FlagChip status={flag.status} />
-                      <SeverityChip severity={flag.severity} />
-                      <ClipStatusChip status={flag.clip_status} />
-                    </span>
-                    <p className="text-muted">
-                      <bdi>{flag.raised_by_name ?? tr('system')}</bdi> · <time dateTime={flag.created_at}>{formatDateTime(flag.created_at, locale)}</time>
-                    </p>
-                    <p>
-                      {t('row.atStake')} <Amount halalas={flag.at_stake} simulated={flag.is_simulated && flag.at_stake > 0} locale={locale} />
-                    </p>
-                  </div>
-                }
-                actions={
-                  <Link href={`/admin/flags/${flag.clip_id}`} className={buttonClass(flag.status === 'open' ? 'primary' : 'secondary')}>
-                    {t('row.open')}
-                    <span className="sr-only"> {flag.clipper_name}</span>
-                  </Link>
-                }
-              />
-            ))}
-          </ul>
-        </Card>
+        <ul aria-label={t(`show.${show}`)} className={`${surfaceClass} flex flex-col divide-y divide-line-soft`}>
+          {flags.rows.map((flag) => (
+            <CaseLine
+              key={flag.flag_id}
+              href={`/admin/flags/${flag.clip_id}`}
+              clip={flag}
+              locale={locale}
+              oneAction
+              aside={
+                <>
+                  <span className="flex flex-wrap items-center gap-1.5">
+                    <FlagChip status={flag.status} />
+                    <ClipStatusChip status={flag.clip_status} />
+                  </span>
+                  <p className="text-small">
+                    <span className="text-muted">{t('row.atStake')}</span> <Amount halalas={flag.at_stake} simulated={flag.is_simulated && flag.at_stake > 0} locale={locale} />
+                  </p>
+                </>
+              }
+              actions={
+                <Link href={`/admin/flags/${flag.clip_id}`} className={buttonClass('secondary', 'text-blue-700')}>
+                  {t('row.open')}
+                  <span className="sr-only"> {flag.clipper_name}</span>
+                </Link>
+              }
+            >
+              <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span className="text-body font-semibold">{tr(`signal.${flag.signal}`)}</span>
+                <SeverityChip severity={flag.severity} />
+              </span>
+              <p className="text-label text-muted">
+                <bdi>{flag.raised_by_name ?? tr('system')}</bdi> · <time dateTime={flag.created_at}>{formatDateTime(flag.created_at, locale)}</time>
+              </p>
+            </CaseLine>
+          ))}
+        </ul>
       ) : (
         <EmptyState icon="flag" title={t(show === 'open' ? 'empty.open' : 'empty.other')} body={t('empty.body')} />
       )}

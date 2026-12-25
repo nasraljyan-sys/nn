@@ -142,13 +142,8 @@
     "erasure": "Account erasure"
   },
   "title": "Audit log",
-  "lead": "Who did what, and when, for every sensitive act.",
-  "stage": {
-    "title": "A log nobody can edit or delete",
-    "body": "The system writes it with every act, and only the agency owner sees it. Newest first."
-  },
+  "lead": "Written by the system with every sensitive act. It is never changed or deleted, and only the agency’s owner sees it.",
   "filter": {
-    "title": "Filter",
     "group": "Kind",
     "all": "All kinds",
     "from": "From",
@@ -160,7 +155,6 @@
     "actor": "Only what <name>{person}</name> did.",
     "entity": "Only what happened to one record."
   },
-  "entries": "Entries",
   "system": "The system",
   "somebody": "Somebody",
   "open": "Open the record",
@@ -176,5 +170,11 @@
   },
   "pages": "Pages of the log",
   "older": "Older",
-  "newest": "Back to the newest"
+  "newest": "Back to the newest",
+  "columns": {
+    "time": "Time",
+    "who": "Who",
+    "what": "What",
+    "change": "Before, then after"
+  }
 }

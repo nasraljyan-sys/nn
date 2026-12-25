@@ -23,7 +23,7 @@ const figure = { dir: 'ltr', autoComplete: 'off', maxLength: 40, className: 'rtl
  * A client's details. Without `client` it creates one and leads to its page; with it, it
  * saves the changes, stays and says so.
  */
-export function ClientForm({ locale, client }: { locale: Locale; client?: ClientValues }) {
+export function ClientForm({ locale, client, narrow = false }: { locale: Locale; client?: ClientValues; /** One field a line, for the column beside a list. */ narrow?: boolean }) {
   const t = useTranslations('adminClients.form');
   const tc = useTranslations('common');
   const [state, formAction] = useActionState<FormState, FormData>(client ? updateClientAction : createClientAction, null);
@@ -40,7 +40,7 @@ export function ClientForm({ locale, client }: { locale: Locale; client?: Client
     <form ref={form} action={formAction} noValidate className="flex min-w-0 flex-col gap-5">
       {formError ? <Alert tone="no">{formError}</Alert> : null}
       {client ? <input type="hidden" name="org_id" value={client.id} /> : <input type="hidden" name="locale" value={locale} />}
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className={`grid gap-5 md:grid-cols-2 ${narrow ? 'desk:grid-cols-1' : ''}`}>
         <Field key={keyOf('name_ar')} {...field('name_ar')} dir="rtl" lang="ar" autoComplete="off" maxLength={160} required />
         <Field key={keyOf('name_en')} {...field('name_en')} {...optional} dir="ltr" lang="en" autoComplete="off" maxLength={160} />
         <Field key={keyOf('commercial_reg')} {...field('commercial_reg')} {...optional} {...figure} />
@@ -48,7 +48,7 @@ export function ClientForm({ locale, client }: { locale: Locale; client?: Client
         <Field key={keyOf('billing_email')} {...field('billing_email')} {...optional} type="email" autoComplete="off" maxLength={254} />
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        <SubmitButton pendingLabel={tc('saving')}>{t(client ? 'save' : 'create')}</SubmitButton>
+        <SubmitButton variant={client && narrow ? 'secondary' : 'primary'} pendingLabel={tc('saving')}>{t(client ? 'save' : 'create')}</SubmitButton>
         {client ? (
           <p role="status" className="text-small font-semibold text-ok-fg">
             {state?.ok ? t('saved') : null}

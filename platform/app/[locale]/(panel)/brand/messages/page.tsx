@@ -16,7 +16,6 @@ export default async function BrandMessagesPage(props: PageProps) {
   const { locale } = await pageStart(props);
   const { context, brand } = await requireBrand('/brand/messages');
   const t = await getTranslations('support.brand');
-  const tp = await getTranslations('panel');
   const [tickets, articles] = await Promise.all([myTickets(brand.org_id), articlesFor('brand')]);
   return (
     <PanelShell context={context} panel="brand" current="messages">

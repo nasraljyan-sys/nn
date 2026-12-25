@@ -2,12 +2,11 @@
   "title": "Ledger",
   "lead": "Every movement of money with its two sides. No entry is changed or deleted; a mistake is answered by an opposite entry.",
   "check": {
-    "never": "The ledger has not been checked yet",
-    "ok": "The ledger agrees with the records",
+    "never": "Not checked yet",
+    "ok": "Balanced",
     "wrong": "{count, plural, =0 {No difference in the ledger} one {1 difference in the ledger} other {{shown} differences in the ledger}}",
     "at": "Last checked {when}",
-    "title": "Reconciliation",
-    "what": "The sum of the entries is compared with the balances and with the records of rewards and withdrawals, every hour.",
+    "what": "The entries are compared with the balances and with the records of rewards and withdrawals, every hour.",
     "figures": "Expected {expected} SAR, found {actual} SAR",
     "run": "Check now",
     "running": "Checking…"
@@ -22,8 +21,7 @@
     "PAID_MISMATCH": "Money paid to clippers does not match the paid requests",
     "SPENT_MISMATCH": "What a campaign spent does not match its rewards"
   },
-  "only": "Showing one campaign’s entries:",
-  "balances": "Balances",
+  "balances": "Balances now",
   "balancesLead": "The total of each kind of account now.",
   "accounts": {
     "client_funding": "Client funding",
@@ -43,7 +41,7 @@
   "count": "{count, plural, =0 {No entries} one {1 entry} other {{shown} entries}}",
   "filter": {
     "kind": "Kind",
-    "all": "All",
+    "all": "All movements",
     "from": "From",
     "to": "To",
     "apply": "Show",
@@ -68,7 +66,6 @@
     "appeal_settled": "Amount owed after an appeal paid",
     "manual_adjustment": "Adjustment by the owner"
   },
-  "sides": "Both sides",
   "debit": "Debit",
   "credit": "Credit",
   "system": "System",
@@ -96,5 +93,19 @@
     "save": "Record the adjustment",
     "saving": "Recording…",
     "done": "The adjustment is recorded."
-  }
+  },
+  "account": "Account",
+  "sum": "Total",
+  "groups": {
+    "clients": "Held for clients",
+    "clippers": "Clippers’ rewards",
+    "agency": "Agency and VAT"
+  },
+  "columns": {
+    "date": "Date",
+    "movement": "Movement",
+    "amount": "Amount"
+  },
+  "campaign": "Campaign <code></code>",
+  "entriesOf": "Entries of <campaign></campaign>"
 }

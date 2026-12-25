@@ -12,7 +12,7 @@ export async function ClientState({ client }: { client: Pick<ClientRow, 'id' | '
   return (
     <section id="state" className="scroll-mt-24">
       <Card title={t('title')}>
-        <p className="text-body max-w-[65ch] text-muted">{t(active ? 'activeLead' : 'suspendedLead')}</p>
+        <p className="text-small max-w-[65ch] text-muted">{t(active ? 'activeLead' : 'suspendedLead')}</p>
         {active ? (
           <div>
             <ReasonDialog

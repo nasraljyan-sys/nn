@@ -18,8 +18,8 @@ async function Entry({ entry, locale }: { entry: TimelineEntry; locale: Locale }
   const completion = completed ? oneOf(completionReasons, entry.reason) : null;
   const quoted = completed ? null : entry.reason?.trim() || null;
   return (
-    <li className="flex min-w-0 flex-col gap-2 border-b border-line-soft py-4 first:pt-0 last:border-0 last:pb-0">
-      <p className="text-body font-semibold [overflow-wrap:anywhere]">
+    <li className="flex min-w-0 flex-col gap-1.5 border-b border-line-soft py-3 first:pt-0 last:border-0 last:pb-0">
+      <p className="text-small font-semibold [overflow-wrap:anywhere]">
         {t.rich(`activity.${activityKeyOf(entry)}`, {
           has: activityHas(entry),
           subject: entry.subject ?? '',
@@ -47,11 +47,11 @@ async function Entry({ entry, locale }: { entry: TimelineEntry; locale: Locale }
         </blockquote>
       ) : null}
       {entry.amount !== null ? (
-        <p className="text-body">
+        <p className="text-small">
           <Amount halalas={entry.amount} locale={locale} simulated={entry.simulated === true} />
         </p>
       ) : null}
-      <p className="text-label flex flex-wrap items-center gap-x-2 gap-y-1 text-muted">
+      <p className="text-micro flex flex-wrap items-center gap-x-2 gap-y-1 text-muted">
         {entry.actor_name !== null ? <bdi className="[overflow-wrap:anywhere]">{entry.actor_name}</bdi> : null}
         <StatusChip tone="mute">{t(`side.${entry.actor_side ?? 'system'}`)}</StatusChip>
         <time dateTime={entry.at}>{formatDateTime(entry.at, locale)}</time>

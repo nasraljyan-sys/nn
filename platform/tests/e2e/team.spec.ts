@@ -58,7 +58,7 @@ test.describe('teams and invitations', () => {
     await expect(reviewer).toHaveURL(/\/mfa\/setup$/);
     await setUpAuthenticator(reviewer);
     await expect(reviewer).toHaveURL(/\/admin$/);
-    await expect(reviewer.getByText(ar.roles.reviewer, { exact: true })).toBeVisible();
+    await expect(reviewer.locator('main').getByText(ar.roles.reviewer, { exact: true })).toBeVisible();
 
     // A reviewer sees the team and can change nothing.
     await reviewer.goto('/admin/team');
@@ -79,7 +79,7 @@ test.describe('teams and invitations', () => {
     await row.getByRole('button', { name: ar.team.save, exact: true }).click();
     await expect(row.getByRole('status').filter({ hasText: ar.team.saved })).toBeVisible();
     await reviewer.goto('/admin');
-    await expect(reviewer.getByText(ar.roles.finance, { exact: true })).toBeVisible();
+    await expect(reviewer.locator('main').getByText(ar.roles.finance, { exact: true })).toBeVisible();
 
     // …and then removes them: the dashboard no longer exists for that person.
     await row.getByRole('button', { name: ar.team.remove }).click();

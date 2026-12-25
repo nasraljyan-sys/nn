@@ -25,9 +25,12 @@ export function ReferenceForm({
       {Object.entries(hidden).map(([name, value]) => (
         <input key={name} type="hidden" name={name} value={value} />
       ))}
-      <Field key={keyOf('reference')} {...field('reference')} label={texts.label} hint={texts.hint} maxLength={120} autoComplete="off" required className="md:max-w-sm" />
-      <div>
-        <SubmitButton pendingLabel={texts.pending}>{texts.submit}</SubmitButton>
+      {/* The button stands beside the box, under the height of the box's own label. */}
+      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-2 md:max-w-sm">
+        <Field key={keyOf('reference')} {...field('reference')} label={texts.label} hint={texts.hint} maxLength={120} autoComplete="off" required className="min-w-0" />
+        <div className="pt-[28px]">
+          <SubmitButton pendingLabel={texts.pending}>{texts.submit}</SubmitButton>
+        </div>
       </div>
     </form>
   );

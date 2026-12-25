@@ -9,29 +9,31 @@ import { clipperOffers, clipperViewOf } from '@/lib/campaigns/offers';
 import { myClipperProfile } from '@/lib/campaigns/people-data';
 import { clipCounts } from '@/lib/clips/data';
 import { submitStandingOf } from '@/lib/clips/offers';
-import { formatPercent } from '@/lib/format';
 import { myClipperApplication } from '@/lib/panel/data';
 import { namedIn, panelMetadata } from '@/lib/panel/metadata';
 import { isUuid } from '@/lib/validation/campaigns';
 import { CampaignClipsCard } from '@/components/clipper-clips/campaign-clips-card';
+import { AsRows } from '@/components/clipper-campaigns/as-rows';
+import { CampaignHead } from '@/components/clipper-campaigns/campaign-head';
 import { JoinForm } from '@/components/clipper-campaigns/join-form';
 import { LeaveCampaign } from '@/components/clipper-campaigns/leave-campaign';
+import { RewardCalculator } from '@/components/clipper-campaigns/reward-calculator';
+import { exampleTermsOf } from '@/components/clipper-campaigns/reward-example';
 import { StandingNotice } from '@/components/clipper-campaigns/standing-notice';
 import { StateNotice } from '@/components/clipper-campaigns/state-notice';
-import { rewardsOf, showsBudget, standingKindOf } from '@/components/clipper-campaigns/view';
-import { Amount } from '@/components/campaigns/amount';
+import { TitleChip } from '@/components/clipper-campaigns/title-chip';
+import { showsBudget, standingKindOf } from '@/components/clipper-campaigns/view';
 import { BackLink } from '@/components/campaigns/back-link';
 import { ClipperContentList } from '@/components/campaigns/content-list';
 import { DefinitionList, type Definition } from '@/components/campaigns/definition-list';
 import { InstructionsView } from '@/components/campaigns/instructions-view';
-import { FreeText, LocalText } from '@/components/campaigns/long-text';
-import { PercentBar } from '@/components/campaigns/percent-bar';
-import { PlatformMarks } from '@/components/campaigns/platform-marks';
-import { CampaignStatusChip, ParticipantChip } from '@/components/campaigns/status-chips';
+import { FreeText } from '@/components/campaigns/long-text';
 import { ClipperTermsList } from '@/components/campaigns/terms-list';
+import { ActionBar } from '@/components/ui/action-bar';
 import { buttonClass } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { DemoChip } from '@/components/ui/chips';
+import { Tag } from '@/components/ui/chips';
+import { Icon } from '@/components/ui/icon';
 import { PageHeader, PanelShell, Stage } from '@/components/panel/panel-shell';
 
 export const generateMetadata = panelMetadata<{ id: string }>({ panel: 'clipper', section: 'campaigns' }, async ({ t, locale, params }) => namedIn(locale, isUuid(params.id) ? await clipperCampaignName(params.id) : null) ?? t('clipperCampaigns.page.title'));
@@ -48,7 +50,6 @@ export default async function ClipperCampaignPage(props: PageProps<{ id: string 
   const standing = context.clipper?.status ?? 'applied';
   const found = await clipperCampaign(id);
   const t = await getTranslations('clipperCampaigns.page');
-  const tp = await getTranslations('panel');
 
   const frame = (children: ReactNode) => (
     <PanelShell context={context} panel="clipper" current="campaigns">
@@ -86,83 +87,97 @@ export default async function ClipperCampaignPage(props: PageProps<{ id: string 
     campaign.participation !== null ? clipCounts({ side: 'clipper', campaignId: id }) : null,
   ]);
   const tt = await getTranslations('campaigns.terms');
-  const tc = await getTranslations('clipperCampaigns.card');
+  const ts = await getTranslations('clipperClips.campaignCard');
+  const submitStanding = submitStandingOf(campaign, standing, now);
+  const example = showsBudget(campaign) ? exampleTermsOf(campaign) : null;
 
-  const about: Definition[] = [{ label: tt('platforms'), value: <PlatformMarks platforms={campaign.platforms} /> }];
+  const about: Definition[] = [];
+  if (campaign.objective?.trim()) about.push({ label: tt('objective'), value: <FreeText text={campaign.objective} /> });
+  if (campaign.audience_note?.trim()) about.push({ label: tt('audience_note'), value: <FreeText text={campaign.audience_note} /> });
   if (campaign.category?.trim()) about.push({ label: tt('category'), value: <FreeText text={campaign.category} /> });
-  if (campaign.objective?.trim()) about.push({ label: tt('objective'), value: <FreeText text={campaign.objective} />, wide: true });
-  if (campaign.audience_note?.trim()) about.push({ label: tt('audience_note'), value: <FreeText text={campaign.audience_note} />, wide: true });
 
-  return (
-    <PanelShell context={context} panel="clipper" current="campaigns">
-      <PageHeader
-        eyebrow={<LocalText ar={campaign.brand_name_ar} en={campaign.brand_name_en} locale={locale} />}
-        title={<LocalText ar={campaign.title_ar} en={campaign.title_en} locale={locale} />}
-        chip={
-          <>
-            <CampaignStatusChip status={campaign.status} />
-            {campaign.participation !== null ? <ParticipantChip status={campaign.participation} /> : null}
-            {campaign.is_demo ? <DemoChip /> : null}
-          </>
-        }
-        action={<BackLink href="/clipper/campaigns" label={t('back')} />}
-      />
-      <Stage compact>
-        <dl className="flex flex-wrap gap-x-12 gap-y-4">
-          {rewardsOf(campaign).map((reward) => (
-            <div key={reward.kind} className="flex flex-col gap-1">
-              <dt className="text-small font-semibold text-muted">{tt(reward.kind)}</dt>
-              <dd>
-                <Amount halalas={reward.halalas} locale={locale} size="stage" />
-              </dd>
-            </div>
-          ))}
-        </dl>
-        {showsBudget(campaign) ? (
-          <div className="max-w-md">
-            <PercentBar
-             
-              label={tc('budget')}
-              percent={campaign.budget_remaining_pct}
-              valueText={formatPercent(campaign.budget_remaining_pct ?? 0, locale)}
-              emptyText={tc('budgetUnknown')}
-            />
-          </div>
-        ) : null}
-        {joinOffer ? (
-          <div className="pt-1">
-            <a href="#join" className={buttonClass()}>
-              {t(joinOffer === 'join' ? 'toJoin' : 'toAccept')}
-            </a>
-          </div>
-        ) : null}
-      </Stage>
-      <StateNotice campaign={campaign} view={view} offers={offers} standing={standing} versions={versions} removalReason={removalReason} now={now} />
-      <Card title={t('about.title')}>
-        <DefinitionList columns={2} items={about} />
-      </Card>
-      <Card title={t('terms.title')} lead={t('terms.lead')}>
-        <ClipperTermsList campaign={campaign} locale={locale} />
-      </Card>
+  // The one thing to do here: join, accept a later version, or send a clip.
+  const action = (variant: 'on-stage' | 'primary') =>
+    joinOffer ? (
+      <a href="#join" className={buttonClass(variant)}>
+        {t(joinOffer === 'join' ? 'toJoin' : 'toAccept')}
+      </a>
+    ) : counts && submitStanding === 'open' ? (
+      <Link href={`/clipper/clips/submit?campaign=${campaign.id}`} className={buttonClass(variant)}>
+        <Icon name="plus" className="size-[18px]" />
+        {ts('submit')}
+      </Link>
+    ) : null;
+
+  const instructions = (
+    <div key="instructions" id="instructions" className="min-w-0 scroll-mt-24">
       <Card title={t('instructions.title')} lead={t('instructions.lead')}>
         {versions.length > 0 ? (
           <InstructionsView versions={versions} current={version} accepted={campaign.accepted_terms_version} locale={locale} />
         ) : (
           <p className="text-body text-muted">{t('instructions.empty')}</p>
         )}
+        {joinOffer === 'join' ? (
+          <p className="text-small flex items-center gap-2.5 border-t border-line-soft pt-3.5 text-muted">
+            <Icon name="lock" className="size-[18px]" />
+            {t('content.afterJoining')}
+          </p>
+        ) : null}
       </Card>
-      <JoinForm campaignId={campaign.id} version={version ?? 0} offer={joinOffer} joined={campaign.participation === 'joined'} />
-      {content ? (
-        <Card title={t('content.title')} lead={t('content.lead')}>
-          <ClipperContentList items={content} locale={locale} empty={t('content.empty')} />
-        </Card>
-      ) : joinOffer === 'join' ? (
-        <Card title={t('content.title')}>
-          <p className="text-body text-muted">{t('content.afterJoining')}</p>
-        </Card>
+    </div>
+  );
+  const material = content ? (
+    <Card key="content" title={t('content.title')} lead={t('content.lead')}>
+      <ClipperContentList items={content} locale={locale} empty={t('content.empty')} />
+    </Card>
+  ) : null;
+  const calculator = example ? (
+    <Card key="example" title={t('example.title')} action={<TitleChip><Tag>{t('example.label')}</Tag></TitleChip>}>
+      <RewardCalculator terms={example} />
+    </Card>
+  ) : null;
+  // These two stay on the page after their command, to say what it did: a key keeps each the same one wherever it stands.
+  const join = <JoinForm key="join" campaignId={campaign.id} version={version ?? 0} offer={joinOffer} joined={campaign.participation === 'joined'} />;
+  const leave = <LeaveCampaign key="leave" campaignId={campaign.id} offered={offers.includes('leave')} left={campaign.participation === 'left'} />;
+  const terms = (
+    <Card key="terms" title={t('terms.title')} lead={t('terms.lead')}>
+      <AsRows>
+        <ClipperTermsList campaign={campaign} locale={locale} />
+      </AsRows>
+    </Card>
+  );
+  const aboutCard =
+    about.length > 0 ? (
+      <Card key="about" title={t('about.title')}>
+        <DefinitionList columns={2} items={about} />
+      </Card>
+    ) : null;
+  const mine = counts ? <CampaignClipsCard key="mine" campaignId={campaign.id} counts={counts} standing={submitStanding} /> : null;
+
+  const barAction = action('primary');
+  return (
+    <PanelShell context={context} panel="clipper" current="campaigns">
+      <div className="-my-2 sm:-ms-4">
+        <BackLink href="/clipper/campaigns" label={t('back')} />
+      </div>
+      <CampaignHead campaign={campaign} action={action('on-stage')} locale={locale} />
+      {/* An open door is said by the join card itself. */}
+      {view === 'open' && joinOffer === 'join' ? null : (
+        <StateNotice campaign={campaign} view={view} offers={offers} standing={standing} versions={versions} removalReason={removalReason} now={now} />
+      )}
+      <div className="grid min-w-0 items-start gap-4 md:gap-5 desk:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+        <div className="flex min-w-0 flex-col gap-4 md:gap-5">
+          {joinOffer ? [instructions, material, calculator, aboutCard] : [material, instructions, calculator, aboutCard]}
+        </div>
+        <div className="flex min-w-0 flex-col gap-4 md:gap-5">
+          {joinOffer === 'join' ? [leave, terms, join, mine] : offers.includes('leave') ? [join, mine, terms, leave] : [join, leave, mine, terms]}
+        </div>
+      </div>
+      {barAction ? (
+        <div className="contents lg:hidden">
+          <ActionBar>{barAction}</ActionBar>
+        </div>
       ) : null}
-      <LeaveCampaign campaignId={campaign.id} offered={offers.includes('leave')} left={campaign.participation === 'left'} />
-      {counts ? <CampaignClipsCard campaignId={campaign.id} counts={counts} standing={submitStandingOf(campaign, standing, now)} /> : null}
     </PanelShell>
   );
 }

@@ -42,9 +42,8 @@ export async function StateNotice({
   return (
     <Alert tone={view === 'joined' && campaign.status === 'paused' ? 'wait' : tones[view]}>
       <div className="flex min-w-0 flex-col gap-2 font-normal">
-        <p className="text-body font-bold">{t(`${said}.title`)}</p>
         <p>
-          {said === 'terms_changed' ? t('terms_changed.body', { version: campaign.current_terms_version ?? 0, accepted }) : t(`${said}.body`)}
+          <strong className="me-1.5">{t(`${said}.title`)}</strong> {said === 'terms_changed' ? t('terms_changed.body', { version: campaign.current_terms_version ?? 0, accepted }) : t(`${said}.body`)}
           {noticeLinesOf(view, offers, campaign, now).map((line) => ` ${t(`line.${line}`)}`)}
         </p>
         {missed.map((version) => (

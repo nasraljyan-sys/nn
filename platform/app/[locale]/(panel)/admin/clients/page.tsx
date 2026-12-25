@@ -6,16 +6,16 @@ import { countClients, listClients } from '@/lib/campaigns/people-data';
 import { clientStatuses } from '@/lib/campaigns/vocabulary';
 import { panelMetadata } from '@/lib/panel/metadata';
 import { choiceParam, pageParam } from '@/lib/validation/campaigns';
+import { Filters } from '@/components/admin-ops/filters';
 import { ClientForm } from '@/components/admin-people/client-form';
 import { ClientTable } from '@/components/admin-people/client-table';
 import { textLinkClass } from '@/components/auth/auth-shell';
-import { FilterLinks } from '@/components/campaigns/filter-links';
 import { Pager } from '@/components/campaigns/pager';
 import { buttonClass } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
+import { Card, surfaceClass } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Icon } from '@/components/ui/icon';
-import { PageHeader, PanelShell, Stage } from '@/components/panel/panel-shell';
+import { PageHeader, PanelShell } from '@/components/panel/panel-shell';
 
 export const generateMetadata = panelMetadata({ panel: 'admin', section: 'clients' }, ({ t }) => t('adminClients.list.title'));
 
@@ -28,7 +28,6 @@ export default async function AdminClientsPage(props: PageProps) {
   const [clients, active, suspended] = await Promise.all([listClients({ status, page }), countClients('active'), countClients('suspended')]);
   const t = await getTranslations('adminClients.list');
   const tf = await getTranslations('adminClients.form');
-  const tp = await getTranslations('panel');
   const ts = await getTranslations('campaigns.clientStatus');
   // A plain anchor: the same page, so the browser itself moves the focus with it.
   const add = (variant: 'primary' | 'secondary') => (
@@ -38,48 +37,45 @@ export default async function AdminClientsPage(props: PageProps) {
     </a>
   );
   const filtered = status !== undefined || page > 1;
+  const standing = `${t('stageTitle', { count: active })}${suspended > 0 ? `. ${t('stageSuspended', { count: suspended })}` : '.'}`;
 
   return (
     <PanelShell context={context} panel="admin" current="clients">
-      <PageHeader title={t('title')} lead={t('lead')} action={add('primary')} />
-      <Stage compact titleAs="h2" title={t('stageTitle', { count: active })}>
-        {suspended > 0 ? <p className="text-body max-w-[60ch] text-muted">{t('stageSuspended', { count: suspended })}</p> : null}
-      </Stage>
-      <Card>
-        <FilterLinks
-          label={t('filter')}
-          pathname="/admin/clients"
-          param="status"
-          current={status}
-          options={[{ value: undefined, label: t('all') }, ...clientStatuses.map((value) => ({ value, label: ts(value) }))]}
-        />
-        <ClientTable
-          rows={clients.rows}
-          locale={locale}
-          empty={
-            filtered ? (
-              <EmptyState
-                icon="building"
-                title={t('noneTitle')}
-                body={t('noneBody')}
-                action={
-                  <Link href="/admin/clients" className={buttonClass('secondary')}>
-                    {t('showAll')}
-                  </Link>
-                }
-              />
-            ) : (
-              <EmptyState icon="building" title={t('emptyTitle')} body={t('emptyBody')} action={add('secondary')} />
-            )
-          }
-        />
-        <Pager pathname="/admin/clients" query={{ status }} page={clients.page} hasPrevious={clients.hasPrevious} hasNext={clients.hasNext} />
-      </Card>
-      <section id="new" className="scroll-mt-24">
-        <Card title={tf('title')} lead={tf('lead')}>
-          <ClientForm locale={locale} />
-          <div className="border-t border-line-soft pt-4">
-            <p className="text-small max-w-[75ch] text-muted">
+      {/* Beside the list on wide screens the form is in sight: the way to it is for the narrower ones. */}
+      <PageHeader title={t('title')} lead={standing} action={<span className="desk:hidden">{add('primary')}</span>} />
+      <div className="grid min-w-0 items-start gap-x-5 gap-y-4 desk:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="flex min-w-0 flex-col gap-3">
+          <Filters
+            label={t('filter')}
+            pathname="/admin/clients"
+            param="status"
+            current={status}
+            options={[{ value: undefined, label: t('all'), count: active + suspended }, ...clientStatuses.map((value) => ({ value, label: ts(value), count: value === 'active' ? active : suspended }))]}
+          />
+          {clients.rows.length > 0 ? (
+            <div className={surfaceClass}>
+              <ClientTable rows={clients.rows} locale={locale} />
+            </div>
+          ) : filtered ? (
+            <EmptyState
+              icon="building"
+              title={t('noneTitle')}
+              body={t('noneBody')}
+              action={
+                <Link href="/admin/clients" className={buttonClass('secondary')}>
+                  {t('showAll')}
+                </Link>
+              }
+            />
+          ) : (
+            <EmptyState icon="building" title={t('emptyTitle')} body={t('emptyBody')} action={add('secondary')} />
+          )}
+          <Pager pathname="/admin/clients" query={{ status }} page={clients.page} hasPrevious={clients.hasPrevious} hasNext={clients.hasNext} />
+        </div>
+        <section id="new" className="min-w-0 scroll-mt-24">
+          <Card title={tf('title')} lead={tf('lead')}>
+            <ClientForm locale={locale} narrow />
+            <p className="text-label max-w-[75ch] border-t border-line-soft pt-3 text-muted">
               {tf.rich('fromRequest', {
                 requests: (chunks) => (
                   <Link href="/admin/requests" className={textLinkClass}>
@@ -88,9 +84,9 @@ export default async function AdminClientsPage(props: PageProps) {
                 ),
               })}
             </p>
-          </div>
-        </Card>
-      </section>
+          </Card>
+        </section>
+      </div>
     </PanelShell>
   );
 }

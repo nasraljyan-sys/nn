@@ -12,13 +12,9 @@ export default async function BrandNotificationsPage(props: PageProps) {
   const { locale, query } = await pageStart(props);
   const { context } = await requireBrand('/brand/notifications');
   const t = await getTranslations('notices');
-  const tp = await getTranslations('panel');
   return (
     <PanelShell context={context} panel="brand" current="notifications">
-      <PageHeader
-        title={t('title')}
-        lead={t('lead.brand')}
-      />
+      <PageHeader title={t('title')} lead={t('lead.brand')} />
       <NoticesView panel="brand" unread={query('show') === 'unread'} page={pageParam(query('page') ?? undefined)} locale={locale} />
     </PanelShell>
   );

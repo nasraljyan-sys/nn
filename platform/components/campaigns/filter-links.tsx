@@ -1,4 +1,5 @@
 import { Link } from '@/lib/i18n/navigation';
+import { formatCount } from '@/lib/money';
 import { addressOf } from './address';
 
 /**
@@ -19,7 +20,8 @@ export function FilterLinks({
   pathname: string;
   param: string;
   current: string | undefined;
-  options: { value: string | undefined; label: string }[];
+  /** `count` is how many stand under it, where the page knows. */
+  options: { value: string | undefined; label: string; count?: number }[];
   keep?: Record<string, string | null | undefined>;
 }) {
   const labelId = `filter-${param}`;
@@ -40,6 +42,12 @@ export function FilterLinks({
                 className={`text-small inline-flex min-h-11 items-center rounded-control px-3.5 font-semibold whitespace-nowrap transition-colors duration-150 ${chosen ? 'bg-ink text-surface' : 'bg-surface text-muted ring-1 ring-line ring-inset hover:text-ink'}`}
               >
                 {option.label}
+                {option.count === undefined ? null : (
+                  <span className={`text-micro ms-2 leading-none font-bold ${chosen ? 'text-blue-300' : ''}`}>
+                    {' '}
+                    <span className="num">{formatCount(option.count)}</span>
+                  </span>
+                )}
               </Link>
             </li>
           );
