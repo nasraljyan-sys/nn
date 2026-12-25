@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Link } from '@/lib/i18n/navigation';
 import type { FormState } from '@/lib/errors';
 import { submitClipperApplicationAction } from '@/lib/site/actions';
-import { platforms } from '@/lib/validation/site';
+import { platforms } from '@/lib/site/choices';
 import { ActionBar } from '@/components/ui/action-bar';
 import { Alert } from '@/components/ui/alert';
 import { surfaceClass } from '@/components/ui/card';

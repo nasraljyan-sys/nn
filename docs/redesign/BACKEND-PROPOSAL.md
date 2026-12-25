@@ -47,7 +47,7 @@ These appear in the preview with demo data. Everything else on the redrawn scree
 | What the preview shows | What the server has today | What it would need |
 |---|---|---|
 | Clips that play inside the review, client and clipper screens | The address of each post, not a video file | The platforms' official players inside the dashboards (the same three addresses as part 6), or an optional file upload with each clip. Until then a poster and «open on TikTok» do the job |
-| Views day by day, split by platform | Dated readings for each clip, and totals by platform | One read-only function that adds the readings up by day and platform. No new data is collected |
+| Views day by day, split by platform. **Built since, for campaigns of up to 200 read clips**, from readings the person may already see | Dated readings for each clip, and totals by platform | For larger campaigns, one read-only function that adds the readings up by day and platform: read one by one, each is checked for access, which takes seconds on thousands. No new data is collected |
 | One work list for the admin, with each item's waiting time | Counts and the oldest date for each queue | One read-only function that lists the items of the existing queues, limited by role exactly as the queues are |
 | «Past its target» marks | Nothing. The target hours in the preview are examples | Your target times, as settings |
 | Handing a clip or a reading to a teammate | Only support tickets can be handed over | An «assigned to» field on clips and readings, with one command |

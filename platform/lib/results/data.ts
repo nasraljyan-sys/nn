@@ -6,7 +6,7 @@ import type { Page } from '@/lib/campaigns/types';
 import { createClient } from '@/lib/supabase/server';
 import {
   clipFigureOf, clipperOverviewOf, clipperRewardOf, clipResultsOf, performanceOf, queuedAppealOf,
-  type ClipFigure, type ClipperOverview, type ClipperReward, type ClipResults, type Performance, type QueuedAppeal,
+  type ClipFigure, type ClipperOverview, type ClipperReward, type ClipResults, type Performance, type QueuedAppeal, type TotalFigure,
 } from './narrow';
 import { viewsByDay, type DaySeries } from './days';
 import type { appealShows, rewardShows } from './vocabulary';
@@ -52,38 +52,38 @@ export async function brandPerformance(orgId: string, campaignId?: string): Prom
   return performanceOf(dataOf('performance', await supabase.rpc('brand_performance', { p_org: orgId, p_campaign: campaignId })));
 }
 
-/** How many readings one answer carries (`max_rows` in supabase/config.jsonc), and how many answers are asked for at most. */
-const READINGS = 200;
-const ANSWERS = 15;
+/**
+ * More clips than this and the drawing is left out: access is checked on every reading of every
+ * clip. It is also what one answer carries (`max_rows` in supabase/config.jsonc). A function in
+ * the database would have no such limit: docs/redesign/BACKEND-PROPOSAL.md.
+ */
+export const MOST_CLIPS = 200;
 /** Fewer days with a reading than this say nothing as a drawing. */
 const FEWEST_DAYS = 3;
 
 /**
  * A campaign's approved views by the day they were read, from the readings this person may
- * read (RLS). `total` is what the campaign's report says: a drawing that does not come to it,
- * or that would need more readings than are asked for, is left out rather than shown wrong.
+ * read (RLS). It starts from the campaign's clips: read the other way round, access would be
+ * checked on every reading there is. `total` is what the campaign's report says, and a drawing
+ * that does not come to it is left out rather than shown wrong. So is one that fails: the
+ * report stands without it.
  */
-export async function campaignDays(campaignId: string, total: number): Promise<DaySeries | null> {
-  if (total === 0) return null;
+export async function campaignDays(campaignId: string, { views: total, clips: read }: Pick<TotalFigure, 'views' | 'clips'>): Promise<DaySeries | null> {
+  if (total === 0 || read > MOST_CLIPS) return null;
   const supabase = await createClient();
-  const answer = async (page: number, count?: 'exact') =>
-    supabase
-      .from('view_snapshots')
-      .select('clip_id, views, captured_at, clips!inner(platform)', { count })
-      .eq('status', 'approved')
-      .eq('counted', true)
-      .eq('clips.campaign_id', campaignId)
-      .in('clips.status', ['approved', 'suspended'])
-      .order('captured_at')
-      .order('id')
-      .range(page * READINGS, (page + 1) * READINGS - 1);
-  const first = await answer(0, 'exact');
-  const rows = dataOf('readings', first) ?? [];
-  const answers = Math.ceil((first.count ?? 0) / READINGS);
-  if (answers > ANSWERS) return null;
-  const rest = await Promise.all(Array.from({ length: Math.max(0, answers - 1) }, (_, i) => answer(i + 1)));
-  for (const more of rest) rows.push(...(dataOf('readings', more) ?? []));
-  const series = viewsByDay(rows.map(({ clips, ...reading }) => ({ ...reading, platform: clips.platform })));
+  const { data: clips, error } = await supabase
+    .from('clips')
+    .select('id, platform, view_snapshots!inner(views, captured_at)')
+    .eq('campaign_id', campaignId)
+    .in('status', ['approved', 'suspended'])
+    .eq('view_snapshots.status', 'approved')
+    .eq('view_snapshots.counted', true)
+    .limit(MOST_CLIPS);
+  if (error) {
+    console.error('the days of a campaign could not be read', error.code, error.message);
+    return null;
+  }
+  const series = viewsByDay(clips.flatMap(({ id, platform, view_snapshots: readings }) => readings.map((reading) => ({ ...reading, clip_id: id, platform }))));
   if (series === null || series.total !== total) return null;
   return series.days.filter((day) => day.total > 0).length < FEWEST_DAYS ? null : series;
 }

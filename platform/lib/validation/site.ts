@@ -1,10 +1,10 @@
 import { z } from 'zod';
+import { budgetRanges, platforms } from '@/lib/site/choices';
 import { email, orgName, personName } from './auth';
 
 /** Input rules for the public site's forms. The database commands check the same things again. */
 
-export const platforms = ['tiktok', 'instagram', 'youtube', 'snapchat', 'x'] as const;
-export const budgetRanges = ['under_5k', '5k_20k', '20k_50k', 'over_50k', 'unsure'] as const;
+export { budgetRanges, platforms };
 
 const optional = <S extends z.ZodType>(schema: S) => z.union([z.literal(''), schema]).optional();
 const phone = z.string().trim().regex(/^\+?[0-9 ]{6,20}$/);

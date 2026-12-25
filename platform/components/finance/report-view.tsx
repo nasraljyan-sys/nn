@@ -1,10 +1,10 @@
-import type { ReactNode } from 'react';
+import { Suspense, type ReactNode } from 'react';
 import { getTranslations } from 'next-intl/server';
 import type { Report } from '@/lib/finance/narrow';
 import { formatDate, formatDateTime, formatPercent } from '@/lib/format';
 import type { Locale } from '@/lib/i18n/routing';
 import { formatAmount, formatCount } from '@/lib/money';
-import { campaignDays } from '@/lib/results/data';
+import { campaignDays, MOST_CLIPS } from '@/lib/results/data';
 import type { Figure, TotalFigure } from '@/lib/results/narrow';
 import { CampaignCover } from '@/components/brand-campaigns/campaign-cover';
 import { Amount } from '@/components/campaigns/amount';
@@ -14,6 +14,7 @@ import { CampaignStatusChip } from '@/components/campaigns/status-chips';
 import { ClipLink } from '@/components/clips/clip-link';
 import { Handle } from '@/components/clips/handle';
 import { DayColumns } from '@/components/results/day-columns';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Alert } from '@/components/ui/alert';
 import { BudgetBar } from '@/components/ui/budget-bar';
 import { surfaceClass } from '@/components/ui/card';
@@ -51,7 +52,6 @@ export async function ReportView({ report, titled = false, action, locale }: { r
   const tr = await getTranslations('rewards');
   const ts = await getTranslations('results');
   const { money, billing, clips, pricing, ledger, views, is_simulated: simulated } = report;
-  const days = await campaignDays(report.id, views.views);
   const amount = (halalas: number) => <Amount halalas={halalas} locale={locale} />;
   const final = report.settled_at !== null;
   const rate = pricing.model === 'fixed' ? null : pricing.rate_per_1000;
@@ -144,10 +144,19 @@ export async function ReportView({ report, titled = false, action, locale }: { r
           </dl>
         </div>
 
-        {days ? (
-          <Part title={t(days.step === 7 ? 'days.titleWeeks' : 'days.title')} note={<span className="text-micro text-muted">{t('days.lead')}</span>}>
-            <DayColumns series={days} locale={locale} />
-          </Part>
+        {/* It follows the rest of the report, which does not wait for it. */}
+        {views.views > 0 && views.clips <= MOST_CLIPS ? (
+          <Suspense
+            fallback={
+              <Part title={t('days.title')}>
+                <Skeleton className="h-68 md:h-76" />
+              </Part>
+            }
+          >
+            <DaysPart campaignId={report.id} views={views} locale={locale} />
+          </Suspense>
+        ) : views.views > 0 ? (
+          <p className="text-label text-muted print:hidden">{t('days.tooMany', { count: MOST_CLIPS })}</p>
         ) : null}
 
         {read.length > 1 ? (
@@ -295,5 +304,16 @@ export async function ReportView({ report, titled = false, action, locale }: { r
         </div>
       </div>
     </article>
+  );
+}
+
+async function DaysPart({ campaignId, views, locale }: { campaignId: string; views: TotalFigure; locale: Locale }) {
+  const days = await campaignDays(campaignId, views);
+  if (days === null) return null;
+  const t = await getTranslations('reports.days');
+  return (
+    <Part title={t(days.step === 7 ? 'titleWeeks' : 'title')} note={<span className="text-micro text-muted">{t('lead')}</span>}>
+      <DayColumns series={days} locale={locale} />
+    </Part>
   );
 }

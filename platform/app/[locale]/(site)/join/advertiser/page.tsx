@@ -1,7 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import { pageStart, type PageProps } from '@/lib/auth/page';
 import { siteMetadata } from '@/lib/site-metadata';
-import { budgetRanges } from '@/lib/validation/site';
+import { budgetRanges } from '@/lib/site/choices';
 import { TextLink } from '@/components/ui/tile';
 import { InquiryForm } from '@/components/site/inquiry-form';
 import { BluePanel, FormLayout, PageBody, PageIntro, PanelSteps } from '@/components/site/site-shell';

@@ -46,7 +46,8 @@
     "table": "Show as a table",
     "day": "Day",
     "week": "Week",
-    "total": "Total"
+    "total": "Total",
+    "tooMany": "The daily chart shows for campaigns with up to {count} clips that have an approved reading."
   },
   "money": "Money",
   "simulated": "Every amount is simulated: no real money has moved.",

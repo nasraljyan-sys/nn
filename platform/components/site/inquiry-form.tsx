@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Link } from '@/lib/i18n/navigation';
 import type { FormState } from '@/lib/errors';
 import { contactAction, requestCampaignAction } from '@/lib/site/actions';
-import { budgetRanges, platforms } from '@/lib/validation/site';
+import { budgetRanges, platforms } from '@/lib/site/choices';
 import { Alert } from '@/components/ui/alert';
 import { buttonClass } from '@/components/ui/button';
 import { Check, ChoiceGroup, Field, SelectField, TextAreaField } from '@/components/ui/field';
