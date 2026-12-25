@@ -100,7 +100,7 @@ export function TimeColumns({ days, series, height = 220, unit, caption, onDark 
             </table>
           </div>
         ) : w > 0 && (
-          <svg width={w} height={height} role="img" aria-labelledby={id} tabIndex={0} onPointerMove={move} onPointerDown={move} onPointerLeave={() => setAt(null)} onKeyDown={key} onBlur={() => setAt(null)} className="block touch-pan-y rounded-chip">
+          <svg width={w} height={height} role="img" aria-labelledby={id} tabIndex={0} onPointerMove={move} onPointerDown={move} onPointerLeave={() => setAt(null)} onKeyDown={key} onBlur={() => setAt(null)} className="block max-w-full touch-pan-y rounded-chip">
             <title id={id}>{caption}</title>
             {[0, 0.5, 1].map((f) => (
               <g key={f} className={soft}>

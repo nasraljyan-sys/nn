@@ -103,7 +103,8 @@ test.describe('two-step verification', () => {
     }
     await setUpAuthenticator(page);
     await expect(page).toHaveURL(/\/admin$/);
-    await expect(page.getByText(ar.roles.agency_owner)).toBeVisible();
+    // Beside the name in the side menu, and among the roles at the head of the page.
+    await expect(page.locator('main').getByText(ar.roles.agency_owner)).toBeVisible();
 
     // Staff cannot switch it off.
     await page.goto('/account');

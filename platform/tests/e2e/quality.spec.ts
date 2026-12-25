@@ -40,7 +40,8 @@ async function violations(page: Page): Promise<string[]> {
     Promise.all(
       document
         .getAnimations()
-        .filter((animation) => animation.effect?.getComputedTiming().iterations !== Infinity)
+        // One that repeats, or stands paused such as a slide's timer, has no end to wait for.
+        .filter((animation) => animation.playState === 'running' && animation.effect?.getComputedTiming().iterations !== Infinity)
         .map((animation) => animation.finished.catch(() => null)),
     ),
   );

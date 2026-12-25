@@ -153,7 +153,7 @@ function Cumulative() {
       <p className="flex flex-wrap items-center justify-between gap-2 text-small font-semibold">{t('problem.approvedViewsCumulative')}<DemoTag className="text-muted" /></p>
       <div ref={box} dir="ltr" className="relative mt-2 min-h-[176px] flex-1">
         {w > 0 && (
-          <svg ref={svg} width={w} height={H} role="img" tabIndex={0} onPointerMove={point} onPointerDown={point} onPointerLeave={() => setOn(null)} onKeyDown={key} onBlur={() => setOn(null)} className="absolute inset-0 touch-pan-y rounded-chip"
+          <svg ref={svg} width={w} height={H} role="img" tabIndex={0} onPointerMove={point} onPointerDown={point} onPointerLeave={() => setOn(null)} onKeyDown={key} onBlur={() => setOn(null)} className="absolute inset-0 max-w-full touch-pan-y rounded-chip"
             aria-label={t('problem.approvedViewsDuhaPodcastCampaign', { sums: formatCount(sums[0]!), value: day(0), total: formatCount(total), n: day(n) })}>
             {[0, 500000, 1000000].map((v) => (
               <g key={v} className="text-muted">

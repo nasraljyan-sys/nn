@@ -62,3 +62,12 @@ Migration, commands and tests first; then the admin screen; then the homepage re
 ## Your decision
 
 Approve all, approve part 1 to 5 without outside video, or leave the homepage content in code for now.
+
+## A false alarm in the ledger check
+
+Found by the browser tests on 25 December 2026. It is in the stable version too, and has nothing to do with the redesign. **Not fixed: it needs a database change.**
+
+- **What happens:** a campaign is approved and funded, then cancelled before it runs. The client gets everything back, the agency's fee included, which is right. From then on the hourly ledger check reports «المصروف من حملة لا يساوي مكافآتها», with a difference equal to the fee.
+- **Is any amount wrong?** No. The entries balance and the refund is complete. Only the check is wrong. The harm is that a real difference could hide behind a false one.
+- **Cause:** `internal.campaign_returned()` adds up the whole amount returned at settlement, fee included, and `internal.campaign_ledger_spent()` subtracts it from the rewards budget alone.
+- **Fix:** in `campaign_ledger_spent()`, subtract only what came back from the campaign's own budget (`campaign_budget`), in one new migration, with a database test for a campaign cancelled before it runs. No stored amount changes.

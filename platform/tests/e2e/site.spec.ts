@@ -219,7 +219,7 @@ test.describe('the public site', () => {
     await clipperPage.goto('/join/clipper');
     await expect(clipperPage.locator('main').getByRole('link', { name: ar.site.joinClipper.continue })).toHaveAttribute('href', '/clipper/application');
     // The site's header now leads to the dashboard instead of the sign-in page.
-    await expect(clipperPage.getByRole('link', { name: ar.site.nav.dashboard })).toBeVisible();
+    await expect(clipperPage.getByRole('banner').getByRole('link', { name: ar.site.nav.dashboard })).toBeVisible();
     await other.close();
   });
 

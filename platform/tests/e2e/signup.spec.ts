@@ -25,7 +25,7 @@ test.describe('sign-up', () => {
     await followEmailLink(page, email, started);
 
     await expect(page).toHaveURL(/\/brand$/);
-    await expect(page.getByRole('heading', { name: ar.panel.greeting.replace('{name}', 'سارة العتيبي') })).toBeVisible();
+    await expect(page.locator('main')).toContainText(ar.panel.greeting.replace('{name}', 'سارة العتيبي'));
     await expect(page.getByText(ar.roles.brand_owner)).toBeVisible();
 
     await page.getByRole('link', { name: ar.panel.brand.sections.team.nav }).click();

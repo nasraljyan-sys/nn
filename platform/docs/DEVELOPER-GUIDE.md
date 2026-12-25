@@ -247,9 +247,15 @@ with a free-form path.
 - The design system is `docs/specs/DESIGN-SYSTEM.md`; every component with all its states
   is on `/dev/components`. **Look there before writing a component**, and add a new shared
   component to that gallery.
-- **One blue `Stage` per screen**, carrying the screen's key number or state. Dashboards
-  put the page heading (`PageHeader`, the only `h1`) above a compact stage with
-  `titleAs="h2"`.
+- Dashboards open with the page heading (`PageHeader`, the only `h1`) and their figures in one
+  strip. The blue `Stage` belongs to the public site and to a number that deserves it; a
+  campaign's page has a dark head with its stages (design system §10).
+- A list is one surface with thin lines between its rows: tile, name, state, figure, act. Not a
+  card for each row. `Facts` holds a few labelled facts, `ActionBar` keeps a phone's main act
+  at the bottom of the screen, `ClipThumb` stands for a clip whose picture we do not have.
+- The homepage's sections are in `components/home/`. GSAP and Lenis serve that page alone.
+  Sections below the first screens are laid out late (`content-visibility`); whatever
+  measures positions lays them all out first (`components/home/motion.ts`).
 - Building blocks: `PanelShell`, `PageHeader`, `Stage`, `Card`, `StatCard`, `DataTable`
   (a table from the `tableFrom` breakpoint up, cards below it), `EmptyState`, `Field` /
   `AmountField` / `SelectField` / `TextAreaField` / `FileField` / `Check` / `ChoiceGroup`,
@@ -354,6 +360,13 @@ npm run i18n:index
   It rewrites `lib/i18n/messages/index.ts`, the typed list of sections (a missing key is
   then a compile error). `npm run check:conventions` fails when a key exists in one
   language only or the index is out of date.
+- A part of a sentence that is code (an amount, a number, a link) is a tag, `<amount></amount>`,
+  and the page passes a function: `t.rich(key, { amount: () => … })`. Written as `{amount}` the
+  page crashes, and only once the line is shown. `tests/unit/rich-texts.test.ts` catches it.
+- The browser gets only the texts its own code reads: `lib/i18n/client-sections.ts` lists them for
+  each area. When a client component reads a new section,
+  `node scripts/client-messages.mjs` prints what each area needs, and
+  `tests/unit/client-messages.test.ts` fails until the list has it.
 - Shared sections: `common`, `errors` (one sentence per error code), `fieldErrors` (one per
   field name), `status`, `platforms`, `roles`, `panel`. Keep a feature's own texts in the
   feature's file.
@@ -406,6 +419,10 @@ npm run i18n:index
 
 ### 6.1 Traps while working
 
+- Run the journeys on `http://127.0.0.1:3000`, the value `npm run env:local` writes. The links in
+  the local e-mails lead there, so on `localhost` a person who follows one is signed out again.
+- Name the project when you run unit tests by hand: `npx vitest run --project unit`. Without it the
+  stack tests run too, and empty the shared local database.
 - Open the development server as `http://localhost:<port>`, never by IP address: under
   `127.0.0.1` it refuses its own connection, and no page runs its JavaScript. Forms still
   post, so it looks half broken. The production build has no such limit.
