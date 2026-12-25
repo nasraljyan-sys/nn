@@ -1,7 +1,7 @@
 'use client';
 
 import { A } from '@/components/ui/tile';
-import { useState, type ReactNode } from 'react';
+import { startTransition, useState, type ReactNode } from 'react';
 import { EXAMPLE, useApp, type HomeKey } from './app';
 import { campaign, CATEGORY, formatDay, type Campaign } from './data';
 import { actualCpm, formatCount } from './rules';
@@ -76,7 +76,7 @@ export function Clients() {
               const cls = cx('group relative flex size-full overflow-hidden rounded-card text-start transition-[transform,box-shadow] duration-300 ease-out-soft hover:-translate-y-1 hover:shadow-float', s.box, tall ? 'flex-col items-start p-4 md:p-6 lg:p-8' : 'items-center justify-center p-3');
               return (
                 <li key={id} className={cx('min-w-0', at)}>
-                  {id === 'duha' ? <A href={EXAMPLE} className={cls}>{body}</A> : <button type="button" aria-haspopup="dialog" onClick={() => setOpen(c)} className={cls}>{body}</button>}
+                  {id === 'duha' ? <A href={EXAMPLE} className={cls}>{body}</A> : <button type="button" aria-haspopup="dialog" onClick={() => startTransition(() => setOpen(c))} className={cls}>{body}</button>}
                 </li>
               );
             })}

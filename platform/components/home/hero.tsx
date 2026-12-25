@@ -1,7 +1,7 @@
 'use client';
 
 import { A } from '@/components/ui/tile';
-import { useState, type ReactNode } from 'react';
+import { startTransition, useState, type ReactNode } from 'react';
 import { EXAMPLE, useApp, useMedia } from './app';
 import { Icon } from './icons';
 import { cx, Dialog } from './kit';
@@ -94,7 +94,7 @@ export function Reel() {
       </div>
 
       {/* On phones one line, so that the captions of the reel stay in sight. */}
-      <button type="button" aria-haspopup="dialog" onClick={() => setHow(true)} className="group absolute end-4 bottom-[calc(var(--strip)+14px)] flex min-h-12 items-center gap-2.5 overflow-hidden rounded-card bg-ink py-1.5 ps-1.5 pe-4 text-start shadow-float ring-1 ring-surface/20 md:end-[clamp(20px,3.4vw,40px)] md:bottom-[calc(var(--strip)+24px)] md:grid md:w-[260px] md:gap-0 md:p-0">
+      <button type="button" aria-haspopup="dialog" onClick={() => startTransition(() => setHow(true))} className="group absolute end-4 bottom-[calc(var(--strip)+14px)] flex min-h-12 items-center gap-2.5 overflow-hidden rounded-card bg-ink py-1.5 ps-1.5 pe-4 text-start shadow-float ring-1 ring-surface/20 md:end-[clamp(20px,3.4vw,40px)] md:bottom-[calc(var(--strip)+24px)] md:grid md:w-[260px] md:gap-0 md:p-0">
         <span className="relative h-[104px] overflow-hidden max-md:hidden"><img src="/media/wide-s.jpg" alt="" loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-105" /></span>
         <span className="grid size-9 shrink-0 place-items-center rounded-full bg-blue-600 transition-transform duration-200 group-hover:scale-110 md:absolute md:start-1/2 md:top-[104px] md:size-12 md:-translate-x-1/2 md:-translate-y-1/2 rtl:md:translate-x-1/2"><Icon name="play" size={20} /></span>
         <span className="grid gap-0.5 md:px-4 md:pt-7 md:pb-3"><span className="text-small font-semibold md:text-[15px] md:leading-6">{t('hero.howDoesLaqtaWork')}</span><span className="text-micro text-blue-300 max-md:sr-only">{t('hero.sixStepsUnderMinute')}</span></span>

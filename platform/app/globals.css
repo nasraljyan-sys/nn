@@ -1,6 +1,11 @@
 /* Design tokens — docs/specs/DESIGN-SYSTEM.md §2, sizes and corners of the approved redesign.
    Components use these tokens only; no colour or radius value is written inside a component. */
-@import 'tailwindcss';
+/* Only the platform's own code is read for classes: anything else in this folder (redesign/, docs/)
+   would add its classes to the stylesheet that every page waits for. */
+@import 'tailwindcss' source(none);
+@source './';
+@source '../components';
+@source '../lib';
 
 @theme {
   /* The default Tailwind palette is removed on purpose: only these colours exist. */

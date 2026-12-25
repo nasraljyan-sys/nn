@@ -147,7 +147,8 @@ export function Segmented<V extends string>({ value, onChange, options, label, c
 /**
  * The browser's own modal dialog, opened by the state of the part that owns it: a sheet at the
  * bottom of a phone, a window on wider screens. Its content exists only while it is open. The
- * rest of the page hears `laqta-modal`, so clips and smooth scrolling pause behind it.
+ * rest of the page hears `laqta-modal`, so clips and smooth scrolling pause behind it. Open it in a
+ * `startTransition`: the press is answered first, whatever the content takes to draw.
  */
 export function Dialog({ open, onClose, title, children, wide = false }: { open: boolean; onClose: () => void; title: string; children: ReactNode; wide?: boolean }) {
   const { t } = useApp();

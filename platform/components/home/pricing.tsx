@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { startTransition, useState } from 'react';
 import { useApp } from './app';
 import { formatAmount, formatCount, viewsCovered } from './rules';
 import { Icon } from './icons';
@@ -52,7 +52,7 @@ export function Pricing() {
                     </tr>); })}
                 </tbody>
               </table>
-              <TileButton wide aria-haspopup="dialog" onClick={() => setOpen(true)} className="mt-8">{t('pricing.workOutOwnBudget')}</TileButton>
+              <TileButton wide aria-haspopup="dialog" onClick={() => startTransition(() => setOpen(true))} className="mt-8">{t('pricing.workOutOwnBudget')}</TileButton>
               <p className="mx-auto mt-5 max-w-[68ch] text-center text-small leading-6 text-balance text-muted">{t('pricing.workedArithmeticNotPriceList')}</p>
             </div>
 

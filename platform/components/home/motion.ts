@@ -28,16 +28,24 @@ export function useSmoothScroll(motion: Motion) {
  * The sections under the first screens (`.later` in globals.css) are laid out only when they come
  * near, so the first paint does not wait for a page of twenty screens. Once the page is loaded and
  * idle they are laid out one after the other, and from then on every height is the real one.
+ * On a touch screen each then goes back to resting while it is out of sight, keeping that height:
+ * opening the menu or a sheet restyles all that is laid out, a quarter of a second on a phone.
  */
 export function useLaterSections(scope: React.RefObject<HTMLElement | null>) {
   useEffect(() => {
     const rest = [...(scope.current?.querySelectorAll<HTMLElement>('.later') ?? [])];
     const idle = window.requestIdleCallback ?? ((run: () => void) => window.setTimeout(run, 60));
+    const touch = matchMedia('(pointer: coarse)').matches;
     let live = true;
     const next = () => {
       const section = live ? rest.shift() : undefined;
       if (!section) return;
       section.style.contentVisibility = 'visible';
+      if (touch) {
+        const { paddingTop, paddingBottom } = getComputedStyle(section);
+        section.style.containIntrinsicBlockSize = `auto ${section.clientHeight - parseFloat(paddingTop) - parseFloat(paddingBottom)}px`;
+        section.style.contentVisibility = 'auto';
+      }
       idle(next);
     };
     const start = () => idle(next);

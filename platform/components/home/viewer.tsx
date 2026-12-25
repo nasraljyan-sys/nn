@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, startTransition, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import { useApp } from './app';
 import { campaign, clip, clipReward, formatDay, readAt, type Clip, type MediaKey } from './data';
 import { Icon } from './icons';
@@ -14,7 +14,7 @@ export const useViewer = () => useContext(Ctx);
 export function ViewerProvider({ children }: { children: ReactNode }) {
   const { t, lang, dir } = useApp();
   const [s, setS] = useState<{ id: string; list: string[] } | null>(null);
-  const open = useCallback<Viewer['open']>((id, list = [id]) => setS({ id, list }), []);
+  const open = useCallback<Viewer['open']>((id, list = [id]) => startTransition(() => setS({ id, list })), []);
   const value = useMemo(() => ({ open }), [open]);
   const x = s ? clip(s.id) : null;
   const i = s ? s.list.indexOf(s.id) : -1;

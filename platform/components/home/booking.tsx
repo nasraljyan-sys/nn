@@ -125,7 +125,7 @@ export function Booking() {
                 </div>
               ) : (
                 <>
-                  <Calendar {...{ day, month, today, first, last, isOpen, fmt, full }} onDay={setDay} onMonth={setMonth} />
+                  <Calendar {...{ day, month, today, first, last, isOpen, fmt, full }} onDay={setDay} onMonth={(next) => startTransition(() => setMonth(next))} />
                   {/* When in the day, and who is asking */}
                   <div className="flex flex-col gap-4 border-line p-5 max-lg:border-t md:border-s md:p-7">
                     <fieldset aria-describedby={tried && e.part ? 'book-part' : undefined}>

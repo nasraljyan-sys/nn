@@ -295,6 +295,10 @@ with a free-form path.
   column becomes a block and does the same. A name or title that may be in the other
   language's script goes through `LocalText`; text a person typed once, through `FreeText`
   (`components/campaigns/long-text.tsx`).
+- Tailwind reads only `app/`, `components/` and `lib/` for classes (`@source` in `globals.css`). Without
+  that it read every folder here, and one side project added a fifth to the stylesheet all pages wait for.
+- Opening a modal restyles everything laid out behind it, and drawing its content inside the press adds
+  to that. On a long page open it in a `startTransition`, so the press is answered first.
 - In a Tailwind arbitrary selector an underscore means a space: `[name=fee_type]` silently
   matches nothing. Match the beginning of the name instead (`[name^=fee]`).
 - **Honesty labels are part of the screen:** every view count shows its source and when it
