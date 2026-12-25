@@ -4,7 +4,7 @@
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
-import { test as base, expect, type Browser, type BrowserContextOptions, type Locator, type Page } from '@playwright/test';
+import { test as base, expect, type Browser, type BrowserContext, type BrowserContextOptions, type Locator, type Page } from '@playwright/test';
 import { createTranslator } from 'next-intl';
 import { createAccount, latestEmail, PASSWORD, stackPool } from '../support/stack';
 import { totp } from '../support/totp';
@@ -19,12 +19,17 @@ const newAddress = (): string => {
   return `198.18.${part()}.${part()}`;
 };
 
+/** The published clips' preview pictures come from their platform; here one of our own files stands in for them, so no test depends on it. */
+export const standInPreviews = (target: BrowserContext | Page): Promise<unknown> =>
+  target.route('**/_next/image**', (route) => route.fulfill({ path: path.join(import.meta.dirname, '..', '..', 'public', 'media', 'p01.jpg') }));
+
 export const test = base.extend<{ visitorAddress: string }>({
   // Each test is a different visitor: request limits are counted per address, and every
   // journey here would otherwise share 127.0.0.1.
   visitorAddress: async ({}, provide) => provide(newAddress()),
   context: async ({ context, visitorAddress }, provide) => {
     await context.setExtraHTTPHeaders({ 'x-forwarded-for': `${visitorAddress}, 10.0.0.1` });
+    await standInPreviews(context);
     await provide(context);
   },
 });

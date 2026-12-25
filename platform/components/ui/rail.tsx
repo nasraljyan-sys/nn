@@ -59,7 +59,7 @@ export function Rail({ label, previousLabel, nextLabel, title, action, children 
         </div>
       </div>
       {/* The padding leaves room for the focus ring, which the scrolling box would cut. */}
-      <ul ref={list} aria-label={label} className="no-scrollbar -mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 py-1.5 *:shrink-0 *:snap-start md:-mx-1.5 md:scroll-px-1.5 md:px-1.5">
+      <ul ref={list} aria-label={label} className="no-scrollbar relative -mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 py-1.5 *:shrink-0 *:snap-start md:-mx-1.5 md:scroll-px-1.5 md:px-1.5">
         {children}
       </ul>
     </div>

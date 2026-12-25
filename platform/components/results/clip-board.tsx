@@ -142,7 +142,7 @@ export function ClipBoard({
 
         <div className={beside ? 'desk:grid desk:grid-cols-[minmax(0,1fr)_280px] desk:gap-x-8' : ''}>
           {/* On phones the columns scroll sideways inside their own box. */}
-          <div className="-mx-4 no-scrollbar overflow-x-auto px-2.5 md:mx-0 md:px-0">
+          <div className="no-scrollbar relative -mx-4 overflow-x-auto px-2.5 md:mx-0 md:px-0">
             <ol key={only ?? ''} aria-label={t('title')} onPointerLeave={() => setNear(null)} className="flex w-max min-w-full md:w-auto">
               {shown.map((clip, index) => {
                 const dim = lit !== null && lit.id !== clip.id;

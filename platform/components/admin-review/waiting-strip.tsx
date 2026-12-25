@@ -27,7 +27,8 @@ export async function WaitingStrip({ clips, currentId, nextId, more, locale }: {
           </Link>
         ) : null}
       </div>
-      <ol className="no-scrollbar flex gap-1 overflow-x-auto px-2.5 pb-1 md:max-lg:px-4.5 lg:p-1.5 desk:max-h-[70dvh] desk:flex-col desk:gap-0.5 desk:overflow-x-hidden desk:overflow-y-auto">
+      {/* relative: the hidden labels are placed from this row, so that they scroll with it instead of widening the page. */}
+      <ol className="no-scrollbar relative flex gap-1 overflow-x-auto px-2.5 pb-1 md:max-lg:px-4.5 lg:p-1.5 desk:max-h-[70dvh] desk:flex-col desk:gap-0.5 desk:overflow-x-hidden desk:overflow-y-auto">
         {clips.map((clip) => {
           const current = clip.clip_id === currentId;
           return (

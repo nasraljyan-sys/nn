@@ -166,11 +166,13 @@ export function PostedProvider({ clips, episode, children }: { clips: readonly P
   const value = useMemo(() => ({ clips, episode, open }), [clips, episode, open]);
   const at = now ? now.list.findIndex((clip) => clip.id === now.id) : -1;
   const clip = now?.list[at];
-  const step = (d: number) => setNow((v) => { const next = v && v.list[(v.list.findIndex((c) => c.id === v.id) + d + v.list.length) % v.list.length]; return v && next ? { ...v, id: next.id } : v; });
+  // As transitions, because taking a platform's player away is slow on a phone, and the press should answer first.
+  const close = () => startTransition(() => setNow(null));
+  const step = (d: number) => startTransition(() => setNow((v) => { const next = v && v.list[(v.list.findIndex((c) => c.id === v.id) + d + v.list.length) % v.list.length]; return v && next ? { ...v, id: next.id } : v; }));
   return (
     <Ctx.Provider value={value}>
       {children}
-      <Dialog open={!!clip} onClose={() => setNow(null)} title={clip?.wide ? t('posted.fullEpisode') : t('posted.examples')} wide>
+      <Dialog open={!!clip} onClose={close} title={clip?.wide ? t('posted.fullEpisode') : t('posted.examples')} wide>
         {clip && now && (
           <div className={cx('grid gap-5', !clip.wide && 'md:grid-cols-[minmax(0,320px)_1fr]')} onKeyDown={(e) => { if (now.list.length < 2) return; if (e.key === 'ArrowRight') step(dir === 'rtl' ? -1 : 1); if (e.key === 'ArrowLeft') step(dir === 'rtl' ? 1 : -1); }}>
             <PostedPlayer key={clip.id} clip={clip} auto eager sizes={clip.wide ? '(width < 48rem) 100vw, 860px' : '320px'} className={cx('mx-auto w-full', clip.wide ? 'aspect-video' : 'aspect-[9/16] max-w-[270px] md:max-w-none')} />

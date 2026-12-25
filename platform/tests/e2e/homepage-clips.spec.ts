@@ -2,9 +2,8 @@
 // its official player, one clip plays at a time, and a clip that cannot play offers its post.
 // The platforms themselves are stood in for here, so the test says nothing about their own pages:
 // `npm run check:clips` asks them.
-import path from 'node:path';
 import type { Page } from '@playwright/test';
-import { ar, expect, test, watchConsole } from './fixtures';
+import { ar, expect, standInPreviews, test, watchConsole } from './fixtures';
 
 const player = /^https:\/\/www\.(youtube-nocookie\.com\/embed|tiktok\.com\/player\/v1)\//;
 const text = ar.home.posted;
@@ -12,7 +11,6 @@ const text = ar.home.posted;
 /** A player that answers in its platform's language, or reports the error of a clip that may not be embedded. */
 async function standIns(page: Page, answer: 'plays' | 'fails' | 'silent' = 'plays'): Promise<string[]> {
   const asked: string[] = [];
-  await page.route('**/_next/image**', (route) => route.fulfill({ path: path.join(import.meta.dirname, '..', '..', 'public', 'media', 'p01.jpg') }));
   await page.route(player, (route) => {
     asked.push(route.request().url());
     const youtube = route.request().url().includes('youtube');
@@ -99,6 +97,7 @@ test('a player that stays silent is given the link beside it', async ({ page }) 
 
 test('on a phone a tap plays the clip in its card, inside the screen', async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  await standInPreviews(context);
   const page = await context.newPage();
   await standIns(page);
   const { middle } = await middleOfRow(page);

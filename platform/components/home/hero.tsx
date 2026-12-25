@@ -1,7 +1,7 @@
 'use client';
 
 import { A } from '@/components/ui/tile';
-import { startTransition, useState, type ReactNode } from 'react';
+import { memo, startTransition, useState, type ReactNode } from 'react';
 import type { PostedClip } from '@/lib/site/clip-player';
 import { EXAMPLE, useApp } from './app';
 import { css } from './css';
@@ -68,24 +68,24 @@ export function Reel() {
   const round = 'grid size-12 place-items-center rounded-full bg-ink/70 text-surface ring-1 ring-surface/30 transition-colors hover:bg-blue-600';
   return (
     <section id="reel" aria-label={t('posted.examples')} className="relative isolate h-[560px] overflow-hidden bg-ink bg-[radial-gradient(70%_120%_at_50%_50%,var(--color-blue-700),transparent)] text-surface [--cut:calc(var(--strip)*0.714)] [--strip:76px] md:h-[clamp(520px,46vw,680px)] md:[--strip:104px]">
-      {whole ? (
+      {whole && (
         <button type="button" aria-haspopup="dialog" onClick={() => open(whole.id, [whole])} aria-label={t('hero.watchEpisode', { title: whole.title })} className="group absolute inset-0 grid place-items-center -outline-offset-4">
           <Preview clip={whole} sizes="100vw" eager className="absolute inset-0 size-full" />
           <span className="absolute inset-0 bg-ink/25" />
           <PlayMark className="relative size-18" />
         </button>
-      ) : (
-        <div className="no-scrollbar absolute inset-0 grid items-center overflow-x-auto [[data-motion=full]_&]:overflow-hidden">
-          <div data-held={held || undefined} className="drift flex w-max data-held:[animation-play-state:paused]! [--drift:-50%] rtl:[--drift:50%]" ref={css({ '--drift-time': `${clips.length * 7}s` })}>
-            {/* The second round is only there so that the row never runs out. */}
-            {(motion === 'full' ? [0, 1] : [0]).map((round) => (
-              <ul key={round} inert={round === 1} aria-hidden={round === 1 || undefined} className="flex shrink-0 gap-3 pe-3 md:gap-5 md:pe-5">
-                {clips.map((clip, i) => <li key={clip.id}><ReelCard clip={clip} eager={round === 0 && i < 5} onOpen={() => open(clip.id)} /></li>)}
-              </ul>
-            ))}
-          </div>
-        </div>
       )}
+      {/* Hidden, not taken away: drawing every card again is slow on a phone. */}
+      <div hidden={whole !== null} className="no-scrollbar absolute inset-0 grid items-center overflow-x-auto [[data-motion=full]_&]:overflow-hidden">
+        <div data-held={held || undefined} className="drift flex w-max data-held:[animation-play-state:paused]! [--drift:-50%] rtl:[--drift:50%]" ref={css({ '--drift-time': `${clips.length * 7}s` })}>
+          {/* The second round is only there so that the row never runs out. */}
+          {(motion === 'full' ? [0, 1] : [0]).map((round) => (
+            <ul key={round} inert={round === 1} aria-hidden={round === 1 || undefined} className="flex shrink-0 gap-3 pe-3 md:gap-5 md:pe-5">
+              {clips.map((clip, i) => <li key={clip.id}><ReelCard clip={clip} eager={round === 0 && i < 5} open={open} /></li>)}
+            </ul>
+          ))}
+        </div>
+      </div>
 
       {/* What we cut. Real client or press logos can stand here once there are any. */}
       <div className="absolute start-0 top-0 h-(--strip) w-[82%] bg-surface text-ink [clip-path:polygon(0_0,100%_0,calc(100%-var(--cut))_100%,0_100%)] md:w-[58%] rtl:[clip-path:polygon(0_0,100%_0,100%_100%,var(--cut)_100%)]">
@@ -127,14 +127,15 @@ export function Reel() {
   );
 }
 
-function ReelCard({ clip, eager, onOpen }: { clip: PostedClip; eager: boolean; onOpen: () => void }) {
+/** Remembered, so that the band's own buttons do not draw every card again. */
+const ReelCard = memo(function ReelCard({ clip, eager, open }: { clip: PostedClip; eager: boolean; open: (id: string) => void }) {
   const { t } = useApp();
   return (
-    <button type="button" aria-haspopup="dialog" onClick={onOpen} aria-label={t('posted.play', { title: clip.title, account: clip.account })} className="group relative block aspect-[9/16] h-[336px] overflow-hidden rounded-stage bg-ink text-start ring-1 ring-surface/20 -outline-offset-4 md:h-[clamp(330px,28.5vw,430px)]">
+    <button type="button" aria-haspopup="dialog" onClick={() => open(clip.id)} aria-label={t('posted.play', { title: clip.title, account: clip.account })} className="group relative block aspect-[9/16] h-[336px] overflow-hidden rounded-stage bg-ink text-start ring-1 ring-surface/20 -outline-offset-4 md:h-[clamp(330px,28.5vw,430px)]">
       <Preview clip={clip} sizes="(width < 48rem) 190px, 264px" eager={eager} className="absolute inset-0 size-full" />
-      <span className={cx('absolute inset-0 grid place-items-center', BELOW_CAPTIONS)}><PlayMark className="size-12" /></span>
       {/* On phones the band's buttons lie over the foot of the cards, so the name stands above them. */}
-      <span className="absolute inset-x-0 bottom-0 flex items-center gap-2 bg-linear-to-t from-ink to-transparent px-3.5 pt-12 pb-10 text-small font-semibold md:pb-3.5"><PlatformIcon name={clip.platform} size={16} className="shrink-0" /><bdi className="line-clamp-2 min-w-0 leading-snug">{clip.account}</bdi></span>
+      <span className="absolute inset-x-0 bottom-0 flex items-center gap-2 bg-linear-to-t from-ink to-transparent max-md:via-ink/90 max-md:via-60% px-3.5 pt-12 pb-10 text-small font-semibold md:pb-3.5"><PlatformIcon name={clip.platform} size={16} className="shrink-0" /><bdi className="line-clamp-2 min-w-0 leading-snug">{clip.account}</bdi></span>
+      <span className={cx('absolute inset-0 grid place-items-center', BELOW_CAPTIONS)}><PlayMark className="size-12" /></span>
     </button>
   );
-}
+});
