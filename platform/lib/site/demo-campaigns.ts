@@ -107,12 +107,12 @@ export async function campaignPage(slug: string, locale: Locale): Promise<Campai
 }
 
 /** One real clip for each of the nine fields of the homepage's gallery. */
-export async function fieldClips(locale: Locale): Promise<{ field: ContentField; clip: PostedClip; focus?: readonly [number, number] }[]> {
+export async function fieldClips(locale: Locale): Promise<{ field: ContentField; clip: PostedClip; focus?: readonly [number, number]; slice?: number }[]> {
   const list = await Promise.all(
     contentFields.map(async (field) => {
       const entry = fieldExamples[field];
       const clip = readDemoClip(entry, { name: entry.creator[locale], handle: entry.handle }, entry.category, locale);
-      return clip && { field, clip: await withPreviews(clip), focus: entry.focus };
+      return clip && { field, clip: await withPreviews(clip), focus: entry.focus, slice: entry.slice };
     }),
   );
   return list.filter((one) => one !== null);

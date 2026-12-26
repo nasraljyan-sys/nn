@@ -73,7 +73,7 @@ export function HomePage({ clips, original, campaigns, fields }: { clips: readon
   );
 }
 
-/** Back to the top, with a ring that fills as the page is read. */
+/** Back to the top, with a ring that fills as the page is read. Not on phones, where it would lie over the page's own buttons. */
 function ToTop() {
   const { t, motion } = useApp();
   const [at, setAt] = useState(0);
@@ -89,7 +89,7 @@ function ToTop() {
       aria-label={t('parts.toTop')}
       inert={!at}
       className={cx(
-        'fixed end-4 bottom-4 z-30 grid size-12 place-items-center rounded-full bg-blue-100 text-blue-700 shadow-card transition-opacity duration-200 hover:bg-surface md:end-6 md:bottom-6',
+        'fixed end-4 bottom-4 z-30 hidden size-12 place-items-center rounded-full bg-blue-100 text-blue-700 shadow-card transition-opacity duration-200 hover:bg-surface md:end-6 md:bottom-6 md:grid',
         !at && 'opacity-0',
       )}
     >

@@ -150,7 +150,7 @@ export function Ticks({ items }: { items: string[] }) {
 }
 
 /** One of our dashboards with demo data in it, as a window on a pale ground. */
-export async function DashboardShot({ screen, alt }: { screen: 'overview' | 'campaign' | 'reports' | 'review' | 'wallet'; alt: string }) {
+export async function DashboardShot({ screen, alt }: { screen: 'campaign'; alt: string }) {
   const locale = await getLocale();
   return (
     <figure className="rounded-stage bg-blue-100 p-2.5 md:p-4">

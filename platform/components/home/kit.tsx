@@ -4,8 +4,8 @@ import { useEffect, useId, useRef, type ButtonHTMLAttributes, type ReactNode } f
 import { wideDialogClass, dialogClass } from '@/components/ui/dialog';
 import { useApp } from './app';
 import { css } from './css';
-import { formatStamp, PLATFORM, type CampaignStatus, type ClipStatus, type Platform } from './data';
-import { Icon, PlatformIcon, type IconName } from './icons';
+import { formatStamp, type CampaignStatus } from './data';
+import { Icon, type IconName } from './icons';
 import { formatAmount, formatCount } from './rules';
 
 /* The small parts the homepage repeats. The dashboards have their own, wired to real records; these take the demo data above. */
@@ -65,7 +65,6 @@ export function CampaignStatusBadge({ s, className }: { s: CampaignStatus; class
   const { t } = useApp();
   return s === 'settled' ? <Badge tone="mute" className={className}>{t('parts.settled')}</Badge> : <Badge tone="ok" className={className}>{t('parts.active')}</Badge>;
 }
-
 
 /** Where a view count came from and when it was read (BR-4.6). Always shown beside the count it belongs to. */
 export function SourceTag({ source, at, className = '' }: { source: 'platform' | 'manual'; at?: string; className?: string }) {

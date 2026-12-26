@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { usePathname } from '@/lib/i18n/navigation';
+import { Link, usePathname } from '@/lib/i18n/navigation';
 import { wideDialogClass } from '@/components/ui/dialog';
 import { Icon } from '@/components/ui/icon';
+import { LogoMark, Wordmark } from '@/components/ui/logo';
 import { tabClass } from './tab-class';
 
 /**
@@ -57,8 +58,8 @@ export function PanelMenu({ label, title, closeLabel, marked, current, children 
   );
 }
 
-/** On phones the top bar names the brand while the page's own heading shows, and the page once that has scrolled away. */
-export function TopTitle({ brand }: { brand: string }) {
+/** On phones the top bar carries the logo while the page's own heading shows, and the small mark with the page's name once that has scrolled away. */
+export function TopTitle({ brand, href }: { brand: string; href: string }) {
   const pathname = usePathname();
   const [gone, setGone] = useState<string | null>(null);
   useEffect(() => {
@@ -72,10 +73,13 @@ export function TopTitle({ brand }: { brand: string }) {
     };
   }, [pathname]);
   return (
-    <span className="min-w-0 truncate font-display text-[19px] leading-tight font-black">
+    <>
+      <Link href={href} aria-label={brand} className="-ms-2 inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-control px-2 text-blue-600">
+        {gone ? <LogoMark /> : <Wordmark className="h-7 w-auto" />}
+      </Link>
       {/* The heading is read where it stands: here it is for the eye. */}
-      {gone ? <span aria-hidden="true">{gone}</span> : brand}
-    </span>
+      {gone ? <span aria-hidden="true" className="min-w-0 truncate font-display text-[19px] leading-tight font-black">{gone}</span> : null}
+    </>
   );
 }
 

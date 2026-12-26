@@ -72,9 +72,6 @@
     "originalVideo": "The original video",
     "watchOriginal": "Watch the full video: {title}"
   },
-  "problem": {
-    "problem": "The problem"
-  },
   "process": {
     "ratePer1000": "Rate per 1,000",
     "minimum": "Minimum",

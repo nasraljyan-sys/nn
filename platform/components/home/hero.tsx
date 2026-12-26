@@ -131,7 +131,7 @@ export function Reel() {
         <span aria-hidden="true" className="absolute inset-0 -z-10 bg-surface [clip-path:polygon(var(--cut)_0,100%_0,100%_100%,0_100%)] rtl:[clip-path:polygon(0_0,calc(100%-var(--cut))_0,100%_100%,0_100%)]" />
         <div className="grid h-full content-center gap-1.5 ps-[calc(var(--cut)+14px)] pe-4 md:gap-2 md:pe-[clamp(20px,3.4vw,40px)]">
           <p className="text-micro font-semibold text-muted">{tm('hero.postOn')}</p>
-          <ul className="flex items-center gap-x-5 md:gap-x-8">{(['tiktok', 'instagram', 'youtube'] as const).map((one) => <li key={one} className="flex items-center gap-2 font-display text-[18px] leading-none font-bold whitespace-nowrap md:text-[23px]"><PlatformIcon name={one} size={18} className="shrink-0" />{t(FORMAT[one])}</li>)}</ul>
+          <ul className="flex items-center gap-x-3.5 md:gap-x-5 lg:gap-x-8">{(['tiktok', 'instagram', 'youtube'] as const).map((one) => <li key={one} className="flex items-center gap-1.5 font-display text-[clamp(15px,4.3vw,18px)] leading-none font-bold whitespace-nowrap md:gap-2 md:text-[20px] lg:text-[23px]"><PlatformIcon name={one} size={18} className="shrink-0" />{t(FORMAT[one])}</li>)}</ul>
         </div>
       </div>
     </section>

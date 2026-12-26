@@ -20,7 +20,7 @@ export function TwoWays() {
       <div data-reveal="children" className="shell grid gap-3 md:grid-cols-2 md:gap-5">
         {ways.map(({ key, href, look, shape, path, box, cta }) => (
           <A key={key} href={href} className={cx(side, look)}>
-            <svg viewBox={box} aria-hidden="true" className="absolute -end-10 -top-8 -z-10 w-[62%] transition-transform duration-700 ease-out-soft group-hover:-translate-x-3 rtl:group-hover:translate-x-3"><path d={path} className={shape} /></svg>
+            <svg viewBox={box} aria-hidden="true" className="absolute -end-6 -top-6 -z-10 w-[clamp(120px,34%,220px)] transition-transform duration-700 ease-out-soft group-hover:-translate-x-3 rtl:group-hover:translate-x-3"><path d={path} className={shape} /></svg>
             <h2 className="font-display text-[clamp(32px,3.9vw,58px)] leading-[1.1] font-extrabold text-balance">{t(`end.${key}.t`)}</h2>
             <p className="max-w-[40ch] text-[16px] leading-[1.75] text-blue-on">{t(`end.${key}.d`)}</p>
             <span className={arrow}>{cta}<Icon name="arrow" size={20} className="text-blue-600" /></span>

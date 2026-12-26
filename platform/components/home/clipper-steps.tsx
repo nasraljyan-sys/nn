@@ -100,7 +100,7 @@ function Pick({ onNext }: { onNext: () => void }) {
           <label key={one.id} data-part className="group/pick relative grid cursor-pointer grid-cols-[92px_1fr_auto] items-center gap-3 rounded-card bg-blue-700 p-2 transition-colors hover:bg-surface/16 has-checked:bg-surface has-checked:text-ink has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus md:grid-cols-[124px_1fr_auto] md:gap-4">
             <input type="radio" name={name} value={one.id} checked={one.id === chosen.id} onChange={() => choose(one.id)} className="peer sr-only" />
             <span className="relative aspect-[16/10] overflow-hidden rounded-[9px] bg-ink"><Cover campaign={one} sizes="124px" className="absolute inset-0 size-full" /></span>
-            <span className="grid min-w-0"><bdi className="truncate text-[15px] font-semibold md:text-[17px]">{one.creator}</bdi><span className="truncate text-label text-blue-on group-has-checked/pick:text-muted">{t('leftShort', { percent: percentLeft(one) })}</span></span>
+            <span className="grid min-w-0"><bdi className="truncate text-[15px] font-semibold md:text-[17px]">{one.creator}</bdi><span className="text-label leading-snug text-blue-on group-has-checked/pick:text-muted">{t('leftShort', { percent: percentLeft(one) })}</span></span>
             <span className="grid justify-items-end pe-2 md:pe-3"><span className="fig text-[26px] leading-none! group-has-checked/pick:text-blue-700 md:text-[30px]">{shortAmount(one.rate)}</span><span className="text-micro text-blue-on group-has-checked/pick:text-muted">{t('sarPer1000')}</span></span>
           </label>
         ))}

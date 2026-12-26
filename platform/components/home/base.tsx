@@ -1,6 +1,5 @@
 'use client';
 
-import { css } from './css';
 import { isValidElement, useEffect, useId, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { Eyebrow } from '@/components/ui/eyebrow';
 import { useApp, useMedia } from './app';
@@ -45,23 +44,6 @@ export { phoneWide, TextLink, TileButton, TileLink } from '@/components/ui/tile'
 
 /** The white card with one hairline used across the page. */
 export const card = 'rounded-card bg-surface ring-1 ring-line';
-
-function Digits({ value, className }: { value: string; className: string }) {
-  const [ref, seen] = useSeen<HTMLSpanElement>();
-  return (
-    <span ref={ref} className={cx('fig inline-flex w-fit', className)}>
-      <span className="sr-only">{value}</span>
-      <span aria-hidden="true" dir="ltr" className="inline-flex h-[1.1em] overflow-hidden leading-[1.1]">
-        {[...value].map((ch, i) => /\d/.test(ch) ? (
-          <span key={i} className="grid h-[11em] self-start transition-transform duration-[1100ms] ease-out-soft" ref={css({ transform: `translateY(${seen ? -Number(ch) * 1.1 : 0}em)`, transitionDelay: `${i * 45}ms` })}>
-            {Array.from({ length: 10 }, (_, d) => <span key={d} className="h-[1.1em]">{d}</span>)}
-          </span>
-        ) : <span key={i}>{ch}</span>)}
-      </span>
-    </span>
-  );
-}
-
 
 const RAIL = {
   lg: { query: '(width < 64rem)', list: 'lg:mx-0 lg:mt-0 lg:grid lg:snap-none lg:overflow-visible lg:px-0 lg:py-0', item: 'lg:w-auto', dots: 'lg:hidden' },

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { playerAddress, playerOrder, readPlayerNews, type PostedClip } from '@/lib/site/clip-player';
-import { css, refs } from './css';
+import { refs } from './css';
 import { cx } from './kit';
 import { notAgain } from './posted';
 

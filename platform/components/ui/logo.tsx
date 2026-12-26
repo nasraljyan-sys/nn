@@ -26,12 +26,12 @@ export function LogoMark({ size = 28, onBlue = false }: { size?: number; onBlue?
   );
 }
 
-/** The logo with its name for screen readers. With an empty label, the small mark alone: the link around it says whose it is. */
+/** The logo with its name for screen readers. */
 export function Logo({ label, size = 'h-8', white = false }: { label: string; size?: string; white?: boolean }) {
   return (
     <span className={`inline-flex items-center ${white ? 'text-surface' : 'text-blue-600'}`}>
-      {label ? <Wordmark className={`${size} w-auto`} /> : <LogoMark />}
-      {label ? <span className="sr-only">{label}</span> : null}
+      <Wordmark className={`${size} w-auto`} />
+      <span className="sr-only">{label}</span>
     </span>
   );
 }

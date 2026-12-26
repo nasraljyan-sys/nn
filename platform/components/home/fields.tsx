@@ -7,11 +7,12 @@ import type { PostedClip } from '@/lib/site/clip-player';
 import { useChosen } from '@/components/campaigns/chosen';
 import { TileLink } from '@/components/ui/tile';
 import { Rail, Section } from './base';
+import { css } from './css';
 import { Icon, PlatformIcon } from './icons';
 import { cx } from './kit';
 import { PlayMark, Preview, usePosted } from './posted';
 
-export interface FieldClip { field: ContentField; clip: PostedClip; focus?: readonly [number, number] }
+export interface FieldClip { field: ContentField; clip: PostedClip; focus?: readonly [number, number]; slice?: number }
 
 /**
  * The nine fields of content a campaign can be about, each opened by a real clip somebody published
@@ -39,13 +40,15 @@ export function Fields({ list }: { list: readonly FieldClip[] }) {
             <p className="lead max-w-[56ch]">{t('kinds.lead')}</p>
           </header>
           <ul className="hidden h-[500px] gap-2 lg:flex" aria-label={t('kinds.label')}>
-            {list.map(({ field, clip, focus }, i) => {
+            {list.map(({ field, clip, focus, slice = 50 }, i) => {
               const on = i === at;
               return (
                 <li key={field} onPointerEnter={(event) => event.pointerType === 'mouse' && setAt(i)} className={cx('relative min-w-0 basis-0 overflow-hidden rounded-stage bg-ink text-surface transition-[flex-grow] duration-500 ease-out-soft', on ? 'grow-[3.6]' : 'grow')}>
                   <button type="button" aria-haspopup="dialog" aria-label={t('kinds.play', { field: t(`kinds.${field}.t`), creator: clip.creator })} onFocus={() => setAt(i)} onClick={() => open(clip.id, clips)} className="group absolute inset-0 grid place-items-center -outline-offset-4">
-                    {/* As wide as an open slice, so that opening one does not stretch its picture. */}
-                    <span className="absolute inset-y-0 start-1/2 w-[400px] -translate-x-1/2 rtl:translate-x-1/2"><Preview clip={clip} focus={focus} sizes="400px" className={cx('size-full transition-[transform,opacity] duration-700 ease-out-soft', on ? 'scale-100' : 'scale-105 opacity-70')} /></span>
+                    {/* As wide as an open slice, so that opening one does not stretch its picture. A closed one is moved to its subject. */}
+                    <span className="absolute inset-y-0 start-1/2 w-[400px] -translate-x-1/2 rtl:translate-x-1/2">
+                      <span ref={css({ '--to': `${(50 - slice) * 4}px` })} className={cx('block size-full transition-[transform,opacity] duration-700 ease-out-soft', on ? 'translate-x-0' : 'translate-x-(--to,0px) opacity-75')}><Preview clip={clip} focus={focus} sizes="400px" className="size-full" /></span>
+                    </span>
                     <PlayMark className={cx('relative size-14 transition-opacity duration-300', !on && 'opacity-0')} />
                   </button>
                   <span aria-hidden="true" className={cx('pointer-events-none absolute inset-x-0 bottom-0 flex h-4/5 items-end justify-center bg-linear-to-t from-ink to-transparent pb-6 transition-opacity duration-300', on && 'opacity-0')}>

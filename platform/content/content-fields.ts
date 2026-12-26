@@ -7,6 +7,7 @@ import type { DemoClip, Words } from './demo-campaigns';
  * لتبديل مقطع: ضع رابط المنشور الجديد واسم صاحبه ومعرّفه ووصف ما يحدث فيه، ثم شغّل `npm run check:clips`.
  * لا يتكرر صانع محتوى في مجالين، ولا يظهر هنا أحد من أصحاب الحملات التجريبية.
  * focus: النقطة التي تبقى ظاهرة من الغلاف عند القص، بالنسبة المئوية من اليسار ثم من الأعلى.
+ * slice: موضع الوجه أو الشيء المهم من يسار البطاقة المفتوحة، ليبقى ظاهراً وهي شريحة ضيقة (بين ١٤ و٨٦، والوسط ٥٠).
  */
 export const contentFields = ['streaming', 'gaming', 'entertainment', 'food', 'sports', 'cars', 'travel', 'tech', 'podcast'] as const;
 export type ContentField = (typeof contentFields)[number];
@@ -15,6 +16,7 @@ export interface FieldExample extends DemoClip {
   handle: string;
   category: ClipCategory;
   focus?: readonly [number, number];
+  slice?: number;
 }
 
 export const fieldExamples: Record<ContentField, FieldExample> = {
@@ -24,12 +26,12 @@ export const fieldExamples: Record<ContentField, FieldExample> = {
     title: { ar: 'عزيز يخمّن اللاعبين من صور طفولتهم', en: 'Aziz guesses players from their childhood photos' },
   },
   gaming: {
-    url: 'https://www.tiktok.com/@tmfaisal/video/7683594647049964821', handle: 'tmfaisal', category: 'gaming',
+    url: 'https://www.tiktok.com/@tmfaisal/video/7683594647049964821', slice: 80, handle: 'tmfaisal', category: 'gaming',
     creator: { ar: 'تي ام فيصل', en: 'TMFaisal' },
     title: { ar: 'تي ام فيصل مع كرت شاشة في الصحراء', en: 'TMFaisal with a graphics card in the desert' },
   },
   entertainment: {
-    url: 'https://www.instagram.com/reel/DhSF-aOoEB9/', handle: 'omr94', category: 'entertainment',
+    url: 'https://www.instagram.com/reel/DhSF-aOoEB9/', slice: 60, handle: 'omr94', category: 'entertainment',
     creator: { ar: 'عمر فاروق', en: 'Omar Farooq' },
     title: { ar: 'عمر فاروق يشرح كيف يصير الإنترنت', en: 'Omar Farooq shows how the internet reaches you' },
   },
@@ -44,7 +46,7 @@ export const fieldExamples: Record<ContentField, FieldExample> = {
     title: { ar: 'كواليس جلسة تصوير لاعبي الهلال', en: 'Behind the scenes of Al Hilal’s photo shoot' },
   },
   cars: {
-    url: 'https://www.tiktok.com/@yazeedracing/video/7715606548336217396', handle: 'yazeedracing', category: 'cars',
+    url: 'https://www.tiktok.com/@yazeedracing/video/7715606548336217396', slice: 62, handle: 'yazeedracing', category: 'cars',
     creator: { ar: 'فريق يزيد الراجحي', en: 'Yazeed Racing' },
     title: { ar: 'سيارة رالي تميل على جنبها في الرمل', en: 'A rally car tilts onto its side in the sand' },
   },
@@ -54,7 +56,7 @@ export const fieldExamples: Record<ContentField, FieldExample> = {
     title: { ar: 'خالد العامري يصعد برج أمبولواوا في سريلانكا', en: 'Khalid Al Ameri climbs Ambuluwawa Tower in Sri Lanka' },
   },
   tech: {
-    url: 'https://www.tiktok.com/@7alsabe/video/7722422354600676616', handle: '7alsabe', category: 'tech',
+    url: 'https://www.tiktok.com/@7alsabe/video/7722422354600676616', slice: 70, handle: '7alsabe', category: 'tech',
     creator: { ar: 'عبدالله السبع', en: 'Abdullah Alsabe' },
     title: { ar: 'عبدالله السبع يجرّب لابتوب لينوفو يوغا الجديد', en: 'Abdullah Alsabe tries the new Lenovo Yoga laptop' },
   },

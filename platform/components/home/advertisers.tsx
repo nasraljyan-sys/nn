@@ -3,13 +3,10 @@
 import { useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import type { IconName } from '@/components/ui/icon';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useApp } from './app';
 import { Section, TextLink, TileLink } from './base';
 import { Icon } from './icons';
 import { gsap, useGSAP } from './motion';
-
-gsap.registerPlugin(ScrollTrigger);
 
 const STEPS = [['brief', 'pencil'], ['open', 'megaphone'], ['review', 'eye'], ['report', 'receipt']] as const satisfies readonly (readonly [string, IconName])[];
 const POINTS = ['views', 'rejected', 'rest'] as const;
@@ -36,7 +33,7 @@ export function Advertisers() {
               <span className="block size-full origin-top scale-y-(--drawn) bg-blue-600 lg:scale-x-(--drawn) lg:scale-y-100 ltr:lg:origin-left rtl:lg:origin-right" />
             </li>
             {STEPS.map(([step, icon]) => (
-              <li key={step} className="relative grid grid-cols-[56px_1fr] gap-x-4 lg:grid-cols-1 lg:gap-y-5">
+              <li key={step} className="relative grid grid-cols-[56px_1fr] content-start gap-x-4 lg:grid-cols-1 lg:gap-y-5">
                 <span className="grid size-14 place-items-center rounded-card bg-blue-600 text-surface ring-6 ring-blue-100"><Icon name={icon} size={24} /></span>
                 <div className="grid content-start gap-1.5"><h3 className="h-item">{t(`ads.${step}.t`)}</h3><p className="max-w-[34ch] text-[15px] leading-[1.75] text-pretty text-muted">{t(`ads.${step}.d`)}</p></div>
               </li>

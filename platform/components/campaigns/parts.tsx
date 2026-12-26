@@ -44,6 +44,7 @@ export function Avatar({ campaign, size = 44, className = 'size-11' }: { campaig
   const { src, srcSet } = getImageProps({ src: from, alt: '', width: focus ? size * 4 : size, height: focus ? size * 2 : size }).props;
   return (
     <span className={look}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- the address and sizes are next/image's own; the element is ours so that a refused picture gives way to a letter */}
       <img
         src={src} srcSet={srcSet} alt="" width={size} height={size} loading="lazy" decoding="async" draggable={false}
         ref={(el) => { css({ objectPosition: focus && `${focus[0]}% ${focus[1]}%`, transformOrigin: focus && `50% ${focus[1]}%` })(el); if (el?.complete && !el.naturalWidth) setFailed(true); }}

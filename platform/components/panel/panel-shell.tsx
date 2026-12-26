@@ -192,10 +192,7 @@ export async function PanelFrame({
       </aside>
       <div className="min-w-0">
         <header className="sticky top-(--bar) z-40 flex h-13 items-center gap-2.5 border-b border-line bg-surface/92 px-4 backdrop-blur-md lg:hidden print:hidden">
-          <Link href={homeHref} aria-label={tc('brand')} className="-ms-2 inline-flex size-11 shrink-0 items-center justify-center rounded-control">
-            <Logo label="" />
-          </Link>
-          <TopTitle brand={tc('brand')} />
+          <TopTitle brand={tc('brand')} href={homeHref} />
           <span className="text-micro ms-auto max-w-[45%] shrink-0 truncate text-muted">{person.role}</span>
         </header>
         <main id="main" tabIndex={-1} className="mx-auto flex w-full max-w-[1320px] min-w-0 flex-col gap-4 px-4 pt-5 pb-28 outline-none md:gap-5 md:px-6 lg:px-8 lg:py-7 print:max-w-none print:p-0">

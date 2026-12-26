@@ -61,9 +61,9 @@ export function Marketplace({ campaigns, start }: { campaigns: readonly Campaign
   const chip = (on: boolean) => cx('inline-flex min-h-11 shrink-0 items-center gap-2 rounded-control px-3.5 text-small font-semibold whitespace-nowrap transition-colors', on ? 'bg-ink text-surface' : 'bg-line-soft text-ink hover:bg-blue-100 hover:text-blue-700');
 
   return (
-    <div className="grid gap-6 md:gap-8">
-      <div className="grid gap-3 rounded-stage p-3 ring-1 ring-line md:p-4">
-        <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_auto_auto]">
+    <div className="grid grid-cols-1 gap-6 md:gap-8">
+      <div className="grid grid-cols-1 gap-3 rounded-stage p-3 ring-1 ring-line md:p-4">
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_auto_auto]">
           <label className="relative block">
             <span className="sr-only">{t('search')}</span>
             <Icon name="search" size={20} className="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-muted" />

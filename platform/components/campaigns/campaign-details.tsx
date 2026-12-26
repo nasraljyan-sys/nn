@@ -17,6 +17,13 @@ import { Earnings } from './earnings';
 import { Avatar, BudgetLeft, Cover, DemoLabel, FIELD_NAME, Platforms, Rate, SaveButton } from './parts';
 import { TryIt } from './try-it';
 
+/** The examples fill their rows whatever their number: five stand as one large clip with four beside it. */
+const THREE = 'sm:grid-cols-3 sm:gap-4';
+const GRID: Record<number, string> = {
+  4: 'sm:grid-cols-4 sm:gap-3',
+  5: 'sm:grid-cols-4 sm:gap-3 sm:[&>li:first-child]:col-span-2 sm:[&>li:first-child]:row-span-2 sm:[&>li:first-child>button]:aspect-auto sm:[&>li:first-child>button]:h-full',
+};
+
 /** Everything a clipper asks before joining one campaign. The way in stays beside it, or under the thumb on a phone. */
 export function CampaignDetails({ campaign, next }: { campaign: CampaignPage; next: CampaignCard }) {
   const { motion } = useApp();
@@ -40,7 +47,7 @@ function Page({ campaign, next }: { campaign: CampaignPage; next: CampaignCard }
         <A href="/campaigns" className="inline-flex min-h-11 items-center font-semibold hover:text-blue-700">{t('page.campaigns')}</A><Icon name="next" size={14} />
         <A href={`/campaigns?field=${campaign.field}`} className="inline-flex min-h-11 items-center font-semibold hover:text-blue-700">{th(FIELD_NAME[campaign.field])}</A>
       </nav>
-      <div className="grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_400px] lg:grid-rows-[auto_1fr] xl:gap-x-16">
+      <div className="grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr] desk:grid-cols-[minmax(0,1fr)_400px] xl:gap-x-16">
         <figure className="grid gap-2.5">
           <div className="relative aspect-video overflow-hidden rounded-stage bg-ink">
             <Cover campaign={campaign} sizes="(width < 64rem) 100vw, 880px" eager className="absolute inset-0 size-full" />
@@ -78,10 +85,10 @@ function Page({ campaign, next }: { campaign: CampaignPage; next: CampaignCard }
 
           <Part title={t('page.examples')} lead={t('page.examplesLead', { creator: campaign.creator })}>
             <Rail
-              label={t('page.examples')} until="sm" item="w-[62%]" grid="sm:grid-cols-3 sm:gap-4"
+              label={t('page.examples')} until="sm" item="w-[62%]" grid={GRID[campaign.clips.length] ?? THREE}
               items={campaign.clips.map((clip) => (
                 <button key={clip.id} type="button" aria-haspopup="dialog" onClick={() => open(clip.id, campaign.clips)} className="group relative block aspect-[9/16] w-full overflow-hidden rounded-stage bg-ink text-start text-surface -outline-offset-4">
-                  <Preview clip={clip} sizes="(width < 36rem) 62vw, 280px" className="absolute inset-0 size-full transition-transform duration-700 ease-out-soft group-hover:scale-[1.03]" />
+                  <Preview clip={clip} sizes="(width < 36rem) 62vw, 400px" className="absolute inset-0 size-full transition-transform duration-700 ease-out-soft group-hover:scale-[1.03]" />
                   <span className="absolute inset-0 grid place-items-center"><PlayMark className="size-13" /></span>
                   <span className="absolute inset-x-0 bottom-0 grid gap-1 bg-linear-to-t from-ink via-ink/80 to-transparent p-3.5 pt-14"><span dir="auto" className="line-clamp-2 text-small leading-snug font-semibold">{clip.title}</span><span className="flex items-center gap-1.5 text-micro text-blue-on"><PlatformIcon name={clip.platform} size={13} />{th(FORMAT[clip.platform])}</span></span>
                 </button>
