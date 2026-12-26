@@ -53,6 +53,8 @@ These appear in the preview with demo data. Everything else on the redrawn scree
 | Handing a clip or a reading to a teammate | Only support tickets can be handed over | An «assigned to» field on clips and readings, with one command |
 | Where in the episode each clip was cut from | Not recorded | Two optional fields when a clip is submitted: start and end second |
 | Open campaigns listed for visitors on the homepage | Visible to approved clippers only | One public read with the title, category, rate, platforms and the percentage left. Never the budget in riyals (BR-8.3) |
+| A cover picture for a **real** campaign, in the dashboards and one day on `/campaigns` | No picture field. The dashboards show a plain tile with the platform's sign; only the nine demo campaigns, which live in a file, have real covers | One optional field on `campaigns` (the address of a published video, or an uploaded image through the existing upload ticket), who allowed it, and one command to set it |
+| Real campaigns in the public market `/campaigns`, in place of the nine demo ones | Visible to approved clippers only | The public read of the row above: title, category, rate, platforms and percentage left. The demo cards show riyals because the owner's brief asks for them; for real campaigns BR-8.3 keeps the amounts private |
 | Clips and approved views on the homepage | Not public | Covered by parts 1 to 4, and only with the approval to show each clip |
 
 ## Size and order
