@@ -18,6 +18,17 @@ export NEXT_PUBLIC_APP_ENV=development DO_NOT_TRACK=1
 exec 9>/tmp/clipmode-preview.lock
 flock -n 9 || { echo "The preview is already running or starting: ${APP_ORIGIN}/preview"; exit 0; }
 
+# A space keeps the version it was made with, so each start takes what the branch has since.
+if [ -n "${CODESPACE_NAME:-}" ] && [ -z "${PREVIEW_UPDATED:-}" ]; then
+  before="$(git rev-parse HEAD)"
+  git pull -q --ff-only || echo 'Could not fetch the newest version; starting the one that is here.'
+  if [ "$(git rev-parse HEAD)" != "$before" ]; then
+    git diff --quiet "$before" HEAD -- package-lock.json || npm ci --no-audit --no-fund
+    git diff --quiet "$before" HEAD -- supabase/migrations preview/demo-data.ts || rm -f preview/.accounts.json
+    PREVIEW_UPDATED=1 exec preview/start.sh "$@"
+  fi
+fi
+
 [ -d node_modules ] || npm ci --no-audit --no-fund
 if [ "${1:-}" = "--fresh" ]; then rm -f preview/.accounts.json; fi
 for _ in $(seq 60); do docker info >/dev/null 2>&1 && break; sleep 1; done
