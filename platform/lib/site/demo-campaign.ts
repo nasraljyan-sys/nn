@@ -93,7 +93,9 @@ export interface CampaignQuery {
 /** The campaigns that match, in the order asked for. Equal ones keep the order of the settings file. */
 export function findCampaigns<T extends CampaignCard>(all: readonly T[], { text, field, platform, sort }: CampaignQuery): T[] {
   const words = plainText(text).split(' ').filter(Boolean);
-  const found = all.filter((one) => (!field || one.field === field) && (!platform || one.platforms.includes(platform)) && words.every((word) => one.find.includes(word)));
+  // A name of two words is often typed as one.
+  const says = (one: T) => { const joined = one.find.replaceAll(' ', ''); return words.every((word) => one.find.includes(word) || joined.includes(word)); };
+  const found = all.filter((one) => (!field || one.field === field) && (!platform || one.platforms.includes(platform)) && says(one));
   if (sort === 'reward') return found.sort((a, b) => b.rate - a.rate);
   if (sort === 'remaining') return found.sort((a, b) => b.remaining - a.remaining);
   return found;

@@ -56,13 +56,6 @@
     "trap": "Leave this field empty",
     "writeBriefMeanwhile": "Write your brief now, if you like"
   },
-  "clips": {
-    "previousClip": "Previous clip",
-    "nextClip": "Next clip",
-    "clip": "Clip {value} of {length}: {title}, by {account}",
-    "soundOn": "Turn the sound on",
-    "soundOff": "Turn the sound off"
-  },
   "hero": {
     "clip": "We clip from",
     "whatVideoShows": "What the video shows",
@@ -168,7 +161,7 @@
     "loading": "The player is on its way",
     "failed": "This clip does not play here.",
     "postedBy": "Posted by <account></account> on {platform}",
-    "notOurs": "These clips belong to their creators. We show them from their platforms as examples of a short clip. They are not Laqta’s work, nor part of the demo campaigns on this page.",
+    "notOurs": "These clips belong to their creators. We show them from their own platforms as examples of a short clip. They are not Laqta’s work and imply no partnership.",
     "previous": "Previous clip",
     "next": "Next clip",
     "original": "The full original video",

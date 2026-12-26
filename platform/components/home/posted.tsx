@@ -78,31 +78,24 @@ function WatchThere({ clip, className = '' }: { clip: PostedClip; className?: st
   return <a href={clip.url} target="_blank" rel="noopener noreferrer" className={cx(plate, className)}><PlatformIcon name={clip.platform} size={16} />{t('posted.watchThere')}<span className="sr-only">{t('posted.newTab', { title: clip.title })}</span></a>;
 }
 
-
 /**
  * One clip at its card's size. A press loads the platform's official player in the picture's place;
- * with `self` it is loaded without sound when the clip's turn comes. Nothing of ours lies over it
+ * with `self` it is loaded without sound as soon as it stands on the page. Nothing of ours lies over it
  * while it runs. A clip that may not be embedded, or whose player reports a failure, offers its post
  * on the platform instead; one that fails before anybody pressed simply keeps its picture.
  */
-export function PostedPlayer({ clip, active = true, auto = false, self = false, loud = false, onSelf, sizes, className = '', rounded = 'rounded-card', eager = false }: {
-  clip: PostedClip; /** Losing its turn puts the picture back. */ active?: boolean; /** The visitor has already pressed play, on the card that opened this. */ auto?: boolean;
-  /** It may start by itself, without sound. */ self?: boolean; /** The visitor asked for the sound of a clip that started by itself. */ loud?: boolean; /** Tells when it runs by itself. */ onSelf?: (running: boolean) => void;
+export function PostedPlayer({ clip, auto = false, self = false, sizes, className = '', rounded = 'rounded-card', eager = false }: {
+  clip: PostedClip; /** The visitor has already pressed play, on the card that opened this. */ auto?: boolean;
+  /** It may start by itself, without sound. The platform's own controls give it sound. */ self?: boolean;
   sizes: string; className?: string; rounded?: string; eager?: boolean;
 }) {
   const { t } = useApp();
   const [on, setOn] = useState(auto);
   const [failed, setFailed] = useState(false);
   const [shown, setShown] = useState(false); // the muted player has a moving picture
-  const pressed = on && active && !failed && clip.embeds;
-  const muted = !pressed && self && active && !failed && maySelfStart(clip);
-  // Losing its turn forgets the press.
-  const [was, setWas] = useState(active);
-  if (was !== active) { setWas(active); if (!active) setOn(false); }
-  const tell = useRef(onSelf);
-  useEffect(() => { tell.current = onSelf; });
+  const pressed = on && !failed && clip.embeds;
+  const muted = !pressed && self && !failed && maySelfStart(clip);
   const runs = muted && shown;
-  useEffect(() => { tell.current?.(runs); }, [runs]);
   return (
     <div className={cx('relative isolate overflow-hidden text-surface', pressed && clip.platform === 'instagram' ? 'bg-surface' : 'bg-ink', rounded, className)}>
       <Preview clip={clip} sizes={sizes} eager={eager} className="absolute inset-0 size-full" />
@@ -117,7 +110,7 @@ export function PostedPlayer({ clip, active = true, auto = false, self = false, 
             <WatchThere clip={clip} />
           </div>
         )}
-      {muted && <Muted clip={clip} loud={loud} shown={shown} onShown={setShown} />}
+      {muted && <Muted clip={clip} shown={shown} onShown={setShown} />}
     </div>
   );
 }
@@ -158,14 +151,13 @@ function connect(clip: PostedClip, frame: HTMLIFrameElement, onNews: (news: NonN
  * A clip that plays by itself without sound while most of it is on screen, over its picture. It appears only
  * once it really moves; until then, and if it never does, the picture with its play button stays.
  */
-function Muted({ clip, loud, shown, onShown }: { clip: PostedClip; loud: boolean; shown: boolean; onShown: (shown: boolean) => void }) {
+function Muted({ clip, shown, onShown }: { clip: PostedClip; shown: boolean; onShown: (shown: boolean) => void }) {
   const { t } = useApp();
   const id = useId();
   const frame = useRef<HTMLIFrameElement>(null);
   const [gone, setGone] = useState(false);
   const say = useRef(onShown);
   useEffect(() => { say.current = onShown; });
-  const line = useRef<((order: PlayerOrder) => void) | null>(null);
 
   useEffect(() => {
     const el = frame.current;
@@ -177,7 +169,6 @@ function Muted({ clip, loud, shown, onShown }: { clip: PostedClip; loud: boolean
       if (first) { first = false; follow(); }
       if (news === 'playing' && !playing) { playing = true; say.current(true); }
     });
-    line.current = send;
     const follow = () => { if (!first) send(seen && !behind ? 'play' : 'pause'); };
     const watch = new IntersectionObserver(([entry]) => { seen = (entry?.intersectionRatio ?? 0) > 0.5; follow(); }, { threshold: [0, 0.5, 0.6] });
     watch.observe(el);
@@ -192,15 +183,9 @@ function Muted({ clip, loud, shown, onShown }: { clip: PostedClip; loud: boolean
       clearTimeout(patience);
       removeEventListener('laqta-modal', onModal);
       removeEventListener('laqta-play', onOther);
-      line.current = null;
       say.current(false);
     };
   }, [clip, id, gone]);
-
-  useEffect(() => {
-    if (loud) dispatchEvent(new CustomEvent('laqta-play', { detail: id }));
-    line.current?.(loud ? 'unMute' : 'mute');
-  }, [loud, id, shown]);
 
   if (gone) return null;
   return <iframe ref={frame} src={withOrigin(clip, playerAddress(clip, 'muted'))} title={t('posted.player', { title: clip.title, account: clip.creator })} {...FRAME} inert={!shown} className={cx('absolute inset-0 size-full border-0 transition-opacity duration-300', !shown && 'pointer-events-none opacity-0')} />;

@@ -177,14 +177,6 @@ export const homepageClips: readonly [HomepageClip, ...HomepageClip[]] = [
     thumbnail: 'official',
   },
   {
-    order: 170, category: 'cars', creator: 'يزيد الراجحي', handle: 'yazeedracing',
-    platform: 'tiktok', videoId: '7715608294517148948',
-    url: 'https://www.tiktok.com/@yazeedracing/video/7715608294517148948',
-    title: 'يزيد الراجحي بين الكثبان',
-    titleEn: 'Yazeed Al-Rajhi races through the dunes',
-    thumbnail: 'official',
-  },
-  {
     order: 180, category: 'challenges', creator: 'AboFlah', handle: 'AboFlah',
     platform: 'youtube', videoId: 'hKPLITnfRG8',
     url: 'https://www.youtube.com/shorts/hKPLITnfRG8',

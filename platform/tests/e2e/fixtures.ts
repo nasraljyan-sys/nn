@@ -21,7 +21,7 @@ const newAddress = (): string => {
 
 /** The published clips' preview pictures come from their platform; here one of our own files stands in for them, so no test depends on it. */
 export const standInPreviews = (target: BrowserContext | Page): Promise<unknown> =>
-  target.route('**/_next/image**', (route) => route.fulfill({ path: path.join(import.meta.dirname, '..', '..', 'public', 'media', 'p01.jpg') }));
+  target.route('**/_next/image**', (route) => route.fulfill({ path: path.join(import.meta.dirname, '..', '..', 'public', 'media', 'm-overview-ar.webp') }));
 
 export const test = base.extend<{ visitorAddress: string }>({
   // Each test is a different visitor: request limits are counted per address, and every
