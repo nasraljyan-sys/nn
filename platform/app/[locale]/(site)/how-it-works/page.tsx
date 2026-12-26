@@ -25,13 +25,15 @@ const decisions = [
 export default async function HowItWorksPage(props: PageProps) {
   await pageStart(props);
   const t = await getTranslations('site.how');
+  const tNav = await getTranslations('site.nav');
 
   return (
     <ClientTexts area="home">
       <PageBody>
         <PageIntro badge={t('badge')} title={t('stageTitle')} lead={`${t('lead')} ${t('stageLead')}`}>
           <Actions>
-            <TileLink href="/example-campaign">{t('seeExample')}</TileLink>
+            <TileLink href="/join/advertiser">{tNav('requestCampaign')}</TileLink>
+            <TileLink href="/campaigns" v="outline">{t('explore')}</TileLink>
           </Actions>
         </PageIntro>
 

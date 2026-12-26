@@ -20,10 +20,10 @@ export async function ClipScreen({ url, platform }: { url: string; platform: Pla
   return (
     <div className="flex min-w-0 flex-row items-center gap-4 rounded-t-card bg-ink p-4 text-surface lg:flex-col lg:gap-5 lg:rounded-none lg:px-5 lg:py-8">
       <span className="flex rounded-[8px] ring-1 ring-surface/25 max-lg:hidden">
-        <ClipThumb size="xl" label={tp(platform)} platform={platform} seed={url} />
+        <ClipThumb size="xl" label={tp(platform)} platform={platform} />
       </span>
       <span className="flex rounded-[8px] ring-1 ring-surface/25 lg:hidden">
-        <ClipThumb size="lg" label={tp(platform)} platform={platform} seed={url} />
+        <ClipThumb size="lg" label={tp(platform)} platform={platform} />
       </span>
       <div className="flex min-w-0 flex-1 flex-col items-start gap-2 lg:w-full lg:items-center">
         {web ? (

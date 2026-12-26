@@ -6,6 +6,7 @@ import { siteFacts } from '@/lib/site';
 import { DemoChip } from '@/components/ui/chips';
 import { Eyebrow } from '@/components/ui/eyebrow';
 import { Icon, type IconName } from '@/components/ui/icon';
+import { PLAY } from '@/components/ui/logo';
 import { TileLink } from '@/components/ui/tile';
 import { SiteFooter } from './site-footer';
 import { SiteHeader } from './site-header';
@@ -113,27 +114,21 @@ export function CardGrid({ columns = 3, ordered = false, children }: { columns?:
   return <List className={`grid gap-3 sm:grid-cols-2 md:gap-5 ${wide}`}>{children}</List>;
 }
 
-/** A card with one hairline. It opens with a picture, an icon or the number of its step. */
-export function InfoCard({ title, body, step, icon, picture }: { title: string; body: string; step?: number; icon?: IconName; picture?: string }) {
+/** A card with one hairline. It opens with an icon or the number of its step. */
+export function InfoCard({ title, body, step, icon }: { title: string; body: string; step?: number; icon?: IconName }) {
   return (
-    <li className="flex min-w-0 flex-col overflow-hidden rounded-card bg-surface ring-1 ring-line ring-inset">
-      {picture ? (
-        // eslint-disable-next-line @next/next/no-img-element -- a fixed file with its size written on it
-        <img src={`/media/${picture}.jpg`} alt="" width={1280} height={720} loading="lazy" decoding="async" className="aspect-video w-full object-cover" />
+    <li className="flex min-h-[180px] min-w-0 flex-col gap-2 rounded-card bg-surface p-5 ring-1 ring-line ring-inset md:p-6">
+      {step ? (
+        <span aria-hidden="true" className="fig mb-auto grid h-7 w-9 place-items-center rounded-chip bg-ink text-[14px] text-surface">
+          {String(step).padStart(2, '0')}
+        </span>
+      ) : icon ? (
+        <span className="mb-auto grid size-11 place-items-center rounded-control bg-blue-100 text-blue-700">
+          <Icon name={icon} />
+        </span>
       ) : null}
-      <div className={`flex flex-1 flex-col gap-2 p-5 md:p-6 ${picture ? '' : 'min-h-[180px]'}`}>
-        {step ? (
-          <span aria-hidden="true" className="fig mb-auto grid h-7 w-9 place-items-center rounded-chip bg-ink text-[14px] text-surface">
-            {String(step).padStart(2, '0')}
-          </span>
-        ) : icon ? (
-          <span className="mb-auto grid size-11 place-items-center rounded-control bg-blue-100 text-blue-700">
-            <Icon name={icon} />
-          </span>
-        ) : null}
-        <h3 className="h-item pt-4">{title}</h3>
-        <p className="text-[15px] leading-[1.75] text-pretty text-muted">{body}</p>
-      </div>
+      <h3 className="h-item pt-4">{title}</h3>
+      <p className="text-[15px] leading-[1.75] text-pretty text-muted">{body}</p>
     </li>
   );
 }
@@ -168,7 +163,7 @@ export async function DashboardShot({ screen, alt }: { screen: 'overview' | 'cam
   );
 }
 
-/** What ends a public page: the next step, on a pale ground with our slash behind it. */
+/** What ends a public page: the next step, on a pale ground with the logo's play sign behind it. */
 export async function ClosingCta({ title, primary = 'brand' }: { title: string; primary?: 'brand' | 'clipper' }) {
   const t = await getTranslations('site.nav');
   const brand = (
@@ -183,8 +178,8 @@ export async function ClosingCta({ title, primary = 'brand' }: { title: string; 
   );
   return (
     <section className="relative overflow-hidden rounded-stage bg-blue-100 px-[clamp(20px,5vw,72px)] py-[clamp(36px,6vw,84px)]">
-      <svg viewBox="0 0 200 200" aria-hidden="true" className="pointer-events-none absolute -end-16 -bottom-20 size-[260px] md:-end-4 md:-bottom-24 md:size-[460px]">
-        <path d="M62 168 138 32" className="stroke-surface" strokeWidth="34" strokeLinecap="round" />
+      <svg viewBox="940 236 130 122" aria-hidden="true" className="pointer-events-none absolute -end-14 -bottom-16 size-[240px] md:end-6 md:-bottom-24 md:size-[440px]">
+        <path d={PLAY} className="fill-surface" />
       </svg>
       <div className="relative flex flex-col items-start gap-7">
         <h2 className="h-sec max-w-[19ch]">{title}</h2>

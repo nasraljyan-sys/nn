@@ -16,7 +16,7 @@ export const clientSections = {
   root: ['errors', 'notFound', 'panel.error'],
   auth: [...forms, 'auth.common', 'auth.mfa'],
   site: [...forms, 'platforms', 'site'],
-  home: [...forms, 'platforms', 'site', 'home'],
+  home: [...forms, 'platforms', 'site', 'home', 'market'],
   account: [...forms, 'account', 'auth.common'],
   admin: [
     ...forms,

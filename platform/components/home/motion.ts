@@ -2,12 +2,13 @@
 
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { useEffect } from 'react';
 import type { Motion } from './app';
 
-gsap.registerPlugin(useGSAP);
-export { gsap, useGSAP };
+gsap.registerPlugin(useGSAP, ScrollTrigger);
+export { gsap, useGSAP, ScrollTrigger };
 
 let lenis: Lenis | null = null;
 /** The strip above every page outside production (env-banner.tsx). */
@@ -19,6 +20,8 @@ export function useSmoothScroll(motion: Motion) {
     if (motion !== 'full' || !matchMedia('(pointer: fine)').matches) return;
     const l = new Lenis({ autoRaf: true, lerp: 0.14, anchors: false });
     lenis = l;
+    // Without this, what follows the scroll is painted one frame late.
+    l.on('scroll', ScrollTrigger.update);
     const onModal = (e: Event) => { if ((e as CustomEvent<boolean>).detail) l.stop(); else l.start(); };
     addEventListener('laqta-modal', onModal);
     return () => { removeEventListener('laqta-modal', onModal); l.destroy(); lenis = null; };

@@ -71,7 +71,7 @@ export async function CampaignHead({
         <div className="flex min-w-0 flex-col gap-5">
           <header className="flex min-w-0 gap-4">
             <div className="pt-1 max-md:hidden">
-              <CampaignCover id={campaign.id} draft={status === 'draft'} size="lg" onInk />
+              <CampaignCover draft={status === 'draft'} size="lg" onInk />
             </div>
             <div className="flex min-w-0 flex-col gap-1.5">
               <p className="text-label flex flex-wrap items-center gap-x-2 text-blue-on">

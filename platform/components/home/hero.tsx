@@ -1,18 +1,21 @@
 'use client';
 
-import { A } from '@/components/ui/tile';
-import { memo, startTransition, useEffect, useRef, useState, type ReactNode } from 'react';
+import { memo, useState, type ReactNode } from 'react';
+import { useTranslations } from 'next-intl';
 import { clipCategories } from '@/content/homepage-clips';
-import { playerAddress, playerOrder, readPlayerNews, type PostedClip } from '@/lib/site/clip-player';
-import { EXAMPLE, useApp } from './app';
+import type { PostedClip } from '@/lib/site/clip-player';
+import { useChosen } from '@/components/campaigns/chosen';
+import { Avatar } from '@/components/campaigns/parts';
+import { A } from '@/components/ui/tile';
+import { useApp } from './app';
 import { css, refs } from './css';
 import { Icon, PlatformIcon } from './icons';
-import { cx, Dialog } from './kit';
+import { FORMAT } from './data';
+import { cx } from './kit';
 import { liveName, useDragDrift, useLiveCards } from './live-band';
-import { BELOW_CAPTIONS, FIELD, notAgain, PlayMark, Preview, usePosted } from './posted';
-import { phoneWide, TileLink } from './base';
+import { BELOW_CAPTIONS, FIELD, PlayMark, Preview, usePosted } from './posted';
+import { Moving } from './moving';
 import { gsap, useGSAP } from './motion';
-import { Story } from './story';
 
 /** One word carried by a drawn stroke. */
 function Stroke({ children }: { children: ReactNode }) {
@@ -24,8 +27,14 @@ function Stroke({ children }: { children: ReactNode }) {
   );
 }
 
+/**
+ * Two readers and one screen: what Laqta does in a line each can finish, then a way in for either,
+ * equal in size and weight. The faces are the creators of the demo campaigns below.
+ */
 export function Hero() {
-  const { t, lang, motion } = useApp();
+  const { lang, motion } = useApp();
+  const t = useTranslations('market');
+  const { campaigns } = useChosen();
   const [root, setRoot] = useState<HTMLElement | null>(null);
   useGSAP(() => {
     if (motion !== 'full' || !root) return;
@@ -33,21 +42,26 @@ export function Hero() {
       .from('[data-in]', { y: 22, stagger: 0.06, clearProps: 'transform' }, 0) // text stays readable from the first frame
       .fromTo('[data-stroke]', { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.8, ease: 'power2.inOut' }, 0.35);
   }, { scope: { current: root }, dependencies: [root, motion, lang], revertOnUpdate: true });
-  const facts = [t('hero.rateWrittenBeforeStart'), t('hero.rejectedClipsCostNothing'), t('hero.whatLeftBudgetStaysYours')];
+  const way = 'group relative isolate flex min-h-[116px] items-center gap-4 overflow-hidden rounded-stage p-4 text-start text-surface transition-[background-color,transform] duration-200 active:scale-[0.99] md:min-h-[188px] md:flex-col md:items-start md:justify-between md:gap-6 md:p-6';
+  const arrow = 'grid size-12 shrink-0 place-items-center rounded-[13px] bg-surface transition-transform duration-300 ease-out-soft group-hover:-translate-x-1 md:absolute md:end-6 md:top-6 md:size-14 ltr:group-hover:translate-x-1';
+  const words = 'grid min-w-0 flex-1 gap-1 md:flex-none md:gap-1.5';
   return (
-    <section ref={setRoot} aria-labelledby="hero-title" className="bg-surface pt-[104px] pb-10 md:pt-[124px] md:pb-12">
+    <section ref={setRoot} aria-labelledby="hero-title" className="bg-surface pt-[92px] pb-8 md:pt-[124px] md:pb-12">
       <div className="shell grid justify-items-center text-center">
-        <p data-in className="flex items-center gap-3 text-[14px] md:text-[15px]">
-          <span aria-hidden="true" className="flex">{(['p01', 'coffee', 'football'] as const).map((k, i) => <img key={k} src={`/media/face-${k}.jpg`} alt="" width={36} height={36} className={cx('size-9 rounded-full object-cover ring-3 ring-surface', i > 0 && '-ms-2.5')} />)}</span>
-          <span className="text-muted">{t('hero.pay')}<strong className="font-semibold text-ink">{t('hero.verifiedViews')}</strong>{t('hero.notPromises')}</span>
-        </p>
-        <h1 id="hero-title" data-in className="h-hero mt-5 max-w-[15em]">{t('hero.turnLongContent')} <br className="max-sm:hidden" />{t('hero.into')}<Stroke>{t('hero.verified')}</Stroke>{t('hero.views')}</h1>
-        <p data-in className="mt-6 max-w-[56ch] text-[16px] leading-[1.8] text-muted text-pretty md:text-[18px]">{t('hero.laqtaSaudiAgencyCutsEpisodes')}</p>
-        <div data-in className="mt-7 flex flex-wrap justify-center gap-3 max-sm:w-full max-sm:flex-col">
-          <TileLink href={'/join/advertiser'} className={phoneWide}>{t('hero.startCampaign')}</TileLink>
-          <TileLink v="outline" href={EXAMPLE} className={phoneWide}>{t('hero.seeFullCampaign')}</TileLink>
+        <h1 id="hero-title" data-in className="h-hero max-w-[15em]">{t('hero.spreads')} <br />{t('hero.yourTalent')} <Stroke>{t('hero.earns')}</Stroke></h1>
+        <p data-in className="mt-5 max-w-[60ch] text-[16px] leading-[1.8] text-pretty text-muted md:mt-6 md:text-[18px]">{t('hero.lead')}</p>
+        <div data-in className="mt-6 grid w-full max-w-[960px] gap-2.5 md:mt-9 md:grid-cols-2 md:gap-4">
+          <A href="/join/advertiser" className={cx(way, 'bg-blue-600 hover:bg-blue-700')}>
+            <span className="text-small font-semibold text-blue-on max-md:hidden">{t('hero.brandFor')}</span>
+            <span className={words}><span className="font-display text-[26px] leading-tight font-extrabold md:text-[38px]">{t('launch')}</span><span className="text-small leading-snug text-blue-on md:text-[16px]">{t('hero.brandWhat')}</span></span>
+            <span className={cx(arrow, 'text-blue-700')}><Icon name="arrow" size={22} /></span>
+          </A>
+          <A href="/join/clipper" className={cx(way, 'bg-ink hover:bg-ink/90')}>
+            <span className="flex items-center max-md:hidden">{campaigns.slice(0, 5).map((one, i) => <Avatar key={one.id} campaign={one} size={36} className={cx('size-9 ring-3 ring-ink', i > 0 && '-ms-2.5')} />)}</span>
+            <span className={words}><span className="font-display text-[26px] leading-tight font-extrabold md:text-[38px]">{t('start')}</span><span className="text-small leading-snug text-blue-on md:text-[16px]">{t('hero.clipperWhat')}</span></span>
+            <span className={cx(arrow, 'text-ink')}><Icon name="arrow" size={22} /></span>
+          </A>
         </div>
-        <ul data-in className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-1.5 text-small text-muted">{facts.map((x) => <li key={x} className="inline-flex items-center gap-1.5"><Icon name="check" size={16} strokeWidth={2.4} className="text-blue-600" />{x}</li>)}</ul>
       </div>
     </section>
   );
@@ -56,20 +70,20 @@ export function Hero() {
 /* ── The band under the hero ─────────────────────────────────────────────── */
 /**
  * Real clips drifting past, from every field we cut for. Each card is the platform's own preview picture, one or
- * two of them moving without sound; pressing a card plays its clip in its platform's player. The strips lean at the angle of our mark: ten across for every fourteen up (`--cut`).
+ * two of them moving without sound; pressing a card plays its clip in its platform's player. The strips lean like the
+ * dots of the logo: ten across for every fourteen up (`--cut`).
  */
 export function Reel() {
-  const { t, dir, section, motion } = useApp();
+  const { t, dir, motion } = useApp();
+  const tm = useTranslations('market');
   const { clips, original, open } = usePosted();
   const [view, setView] = useState<'clips' | 'original'>('clips');
   const [held, setHeld] = useState(false);
-  const [how, setHow] = useState(false);
   const whole = view === 'original' ? original : null;
   const [band, setBand] = useState<HTMLElement | null>(null);
   const { rail, dragging } = useDragDrift(motion === 'full');
   const { live, hold, want } = useLiveCards(band, rail, clips, dir === 'rtl');
   const kinds = clipCategories.map((field) => t(FIELD[field]));
-  const who = [[t('hero.creators'), 'audience'], [t('hero.brands'), 'audience'], [t('hero.publicFigures'), 'audience'], [t('hero.sports'), 'audience']] as const;
   const round = 'grid size-12 place-items-center rounded-full bg-ink/70 text-surface ring-1 ring-surface/30 transition-colors hover:bg-blue-600';
   return (
     <section ref={setBand} id="reel" aria-label={t('posted.examples')} className="relative isolate h-[560px] overflow-hidden bg-ink bg-[radial-gradient(70%_120%_at_50%_50%,var(--color-blue-700),transparent)] text-surface [--cut:calc(var(--strip)*0.714)] [--strip:76px] md:h-[clamp(520px,46vw,680px)] md:[--strip:104px]">
@@ -112,22 +126,14 @@ export function Reel() {
         {motion === 'full' && !whole && <button type="button" onClick={() => setHeld((v) => !v)} aria-label={held ? t('hero.keepMoving') : t('hero.stopMoving')} className={round}><Icon name={held ? 'play' : 'pause'} size={20} /></button>}
       </div>
 
-      {/* On phones one line, so that the clips stay in sight. */}
-      <button type="button" aria-haspopup="dialog" onClick={() => startTransition(() => setHow(true))} className="group absolute end-4 bottom-[calc(var(--strip)+14px)] flex min-h-12 items-center gap-2.5 overflow-hidden rounded-card bg-ink py-1.5 ps-1.5 pe-4 text-start shadow-float ring-1 ring-surface/20 md:end-[clamp(20px,3.4vw,40px)] md:bottom-[calc(var(--strip)+24px)] md:grid md:w-[260px] md:gap-0 md:p-0">
-        <span className="relative h-[104px] overflow-hidden max-md:hidden"><img src="/media/w-football-s.jpg" alt="" loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-105" /></span>
-        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-blue-600 transition-transform duration-200 group-hover:scale-110 md:absolute md:start-1/2 md:top-[104px] md:size-12 md:-translate-x-1/2 md:-translate-y-1/2 rtl:md:translate-x-1/2"><Icon name="play" size={20} /></span>
-        <span className="grid gap-0.5 md:px-4 md:pt-7 md:pb-3"><span className="text-small font-semibold md:text-[15px] md:leading-6">{t('hero.howDoesLaqtaWork')}</span><span className="text-micro text-blue-300 max-md:sr-only">{t('hero.sixStepsUnderMinute')}</span></span>
-      </button>
-
-      <nav aria-label={t('hero.whoRunCampaigns')} className="absolute end-0 bottom-0 isolate h-(--strip) w-full text-ink md:w-[74%]">
-        {/* The slant is on the ground alone: cut on the whole strip, a browser may draw it square, because the list in it scrolls. */}
+      <div className="absolute end-0 bottom-0 isolate h-(--strip) w-[82%] text-ink md:w-[52%]">
+        {/* The slant is on the ground alone, so that the words on it are never cut. */}
         <span aria-hidden="true" className="absolute inset-0 -z-10 bg-surface [clip-path:polygon(var(--cut)_0,100%_0,100%_100%,0_100%)] rtl:[clip-path:polygon(0_0,calc(100%-var(--cut))_0,100%_100%,0_100%)]" />
-        <ul className="no-scrollbar flex h-full items-center gap-x-1 overflow-x-auto ps-[calc(var(--cut)+14px)] pe-4 md:justify-center">
-          <li className="pe-3 text-micro font-semibold whitespace-nowrap text-blue-700 md:pe-5 md:text-small">{t('hero.campaigns')}</li>
-          {who.map(([label, sub], i) => <li key={label} className={cx('flex items-center', i > 0 && 'border-s border-line')}><A href={section(sub)} className="inline-flex min-h-11 items-center gap-1.5 px-3 font-display text-[18px] font-bold whitespace-nowrap transition-colors hover:text-blue-700 md:px-5 md:text-[21px]">{label}<Icon name="arrow" size={14} className="-rotate-45 text-muted rtl:rotate-45" /></A></li>)}
-        </ul>
-      </nav>
-      <Dialog open={how} onClose={() => setHow(false)} title={t('hero.howDoesLaqtaWork')} wide><div className="-m-5"><Story /></div></Dialog>
+        <div className="grid h-full content-center gap-1.5 ps-[calc(var(--cut)+14px)] pe-4 md:gap-2 md:pe-[clamp(20px,3.4vw,40px)]">
+          <p className="text-micro font-semibold text-muted">{tm('hero.postOn')}</p>
+          <ul className="flex items-center gap-x-5 md:gap-x-8">{(['tiktok', 'instagram', 'youtube'] as const).map((one) => <li key={one} className="flex items-center gap-2 font-display text-[18px] leading-none font-bold whitespace-nowrap md:text-[23px]"><PlatformIcon name={one} size={18} className="shrink-0" />{t(FORMAT[one])}</li>)}</ul>
+        </div>
+      </div>
     </section>
   );
 }
@@ -161,41 +167,3 @@ const ReelCard = memo(function ReelCard({ clip, name, spare, live, hold, eager, 
     </button>
   );
 });
-
-/** The width TikTok's player is drawn at before it is made small enough for a card. */
-const DRAWN = 360;
-
-/** A clip that moves in the place of its picture: TikTok's own player, without sound or controls. It appears once it really plays. */
-function Moving({ clip, hold, shown, onShown }: { clip: PostedClip; hold: boolean; shown: boolean; onShown: (shown: boolean) => void }) {
-  const frame = useRef<HTMLIFrameElement>(null);
-  const [gone, setGone] = useState(false);
-  const held = useRef(hold);
-  const { origin } = new URL(playerAddress(clip, 'picture'));
-  useEffect(() => {
-    held.current = hold;
-    if (shown) frame.current?.contentWindow?.postMessage(playerOrder(clip.platform, hold ? 'pause' : 'play'), origin);
-  }, [hold, shown, clip, origin]);
-  useEffect(() => {
-    if (gone) return;
-    let playing = false;
-    const giveUp = (why: 'failed' | 'refused') => { notAgain(clip, why); setGone(true); };
-    const onMessage = (event: MessageEvent) => {
-      if (event.source !== frame.current?.contentWindow || event.origin !== origin) return;
-      const news = readPlayerNews(clip.platform, event.data);
-      if (news === 'failed' || news === 'refused') giveUp(news);
-      if (news === 'playing' && !playing) { playing = true; onShown(true); }
-    };
-    const patience = setTimeout(() => { if (!playing && !held.current) giveUp('failed'); }, 9000);
-    addEventListener('message', onMessage);
-    return () => { clearTimeout(patience); removeEventListener('message', onMessage); onShown(false); };
-  }, [clip, origin, onShown, gone]);
-  if (gone) return null;
-  return (
-    <span aria-hidden="true" dir="ltr" className={cx('pointer-events-none absolute inset-0 overflow-hidden rounded-stage bg-ink transition-opacity duration-300', !shown && 'opacity-0')}>
-      <iframe
-        ref={refs(frame, (el: HTMLIFrameElement | null) => { if (el) el.style.transform = `scale(${(el.parentElement!.clientWidth + 1) / DRAWN})`; })} src={playerAddress(clip, 'picture')} title="" tabIndex={-1} inert
-        allow="autoplay; encrypted-media" referrerPolicy="strict-origin-when-cross-origin" className="absolute start-0 top-0 h-[640px] w-[360px] origin-top-left border-0"
-      />
-    </span>
-  );
-}

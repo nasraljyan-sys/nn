@@ -10,7 +10,7 @@ export interface PostedClip {
   handle: string;
   /** In the page's language. */
   title: string;
-  category: ClipCategory;
+  category: ClipCategory | 'lifestyle';
   /** The long content it was cut from, where that is public. */
   source: string | null;
   /** A full video: a lying picture and player instead of an upright one. */

@@ -26,7 +26,7 @@ export async function NeedsYou({ clip, detail, others, locale }: { clip: MyClip;
         {clip.fix_deadline ? <DeadlineChip until={clip.fix_deadline} locale={locale} /> : null}
       </div>
       <div className="flex min-w-0 flex-1 gap-4">
-        <ClipThumb label={tp(clip.platform)} size="xl" platform={clip.platform} seed={clip.url} />
+        <ClipThumb label={tp(clip.platform)} size="xl" platform={clip.platform} />
         <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
           <p className="text-body font-semibold [overflow-wrap:anywhere]">
             <LocalText ar={clip.campaign_title_ar} en={clip.campaign_title_en} locale={locale} />

@@ -25,7 +25,7 @@ export async function HoldRow({ hold, locale }: { hold: ListedHold; locale: Loca
   return (
     <li className={`text-small grid min-w-0 grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-b border-line-soft px-4 py-3 last:border-0 md:px-5 ${holdGrid}`}>
       <span className="[&>span]:w-9 max-desk:row-span-2 max-desk:self-start">
-        <ClipThumb label={tp(hold.platform)} platform={hold.platform} seed={hold.url} size="sm" />
+        <ClipThumb label={tp(hold.platform)} platform={hold.platform} size="sm" />
       </span>
       {/* On narrow screens the link leaves the names and takes the line under them, where it can be read. */}
       <div className="min-w-0 leading-snug max-desk:contents">

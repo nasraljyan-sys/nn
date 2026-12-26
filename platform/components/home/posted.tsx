@@ -2,9 +2,10 @@
 
 import { getImageProps } from 'next/image';
 import { createContext, startTransition, useCallback, useContext, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
-import type { ClipCategory, ClipPlatform } from '@/content/homepage-clips';
+import type { ClipPlatform } from '@/content/homepage-clips';
 import { playerAddress, playerOrder, readPlayerNews, startsByItself, startsSilent, type PlayerOrder, type PostedClip } from '@/lib/site/clip-player';
 import { useApp, type HomeKey } from './app';
+import { css, refs } from './css';
 import { FORMAT, PLATFORM } from './data';
 import { Icon, PlatformIcon } from './icons';
 import { cx, Dialog, IconButton } from './kit';
@@ -21,10 +22,10 @@ const Ctx = createContext<{ clips: readonly PostedClip[]; original: PostedClip |
 export const usePosted = () => useContext(Ctx);
 
 /** What kind of content a clip is an example of. */
-export const FIELD: Record<ClipCategory, HomeKey> = {
+export const FIELD: Record<PostedClip['category'], HomeKey> = {
   streaming: 'fields.streaming', gaming: 'fields.gaming', entertainment: 'fields.entertainment', challenges: 'fields.challenges', food: 'fields.food',
   sports: 'fields.sports', cars: 'fields.cars', tech: 'fields.tech', travel: 'fields.travel', fashion: 'fields.fashion', business: 'fields.business',
-  podcast: 'fields.podcast', brands: 'fields.brands',
+  podcast: 'fields.podcast', brands: 'fields.brands', lifestyle: 'fields.lifestyle',
 };
 
 /** How long an official player may stay silent before the link to the platform is offered beside it. */
@@ -56,7 +57,7 @@ export function useSelfPlay(): boolean {
 }
 
 /** The preview picture the platform offers. When there is none, or it does not load, the platform's mark on our own ground. */
-export function Preview({ clip, sizes, className = '', eager = false }: { clip: PostedClip; /** The width it is shown at, so that a small file is asked for. */ sizes: string; className?: string; eager?: boolean }) {
+export function Preview({ clip, sizes, className = '', eager = false, focus }: { clip: Pick<PostedClip, 'previews' | 'platform' | 'wide'>; /** The width it is shown at, so that a small file is asked for. */ sizes: string; className?: string; eager?: boolean; /** The point to keep in sight when it is cut to another shape, in percent from its left and its top. */ focus?: readonly [number, number] }) {
   const [at, setAt] = useState(0);
   const src = clip.previews[at];
   // A picture can fail before the page wakes up, when nobody is listening yet.
@@ -67,7 +68,7 @@ export function Preview({ clip, sizes, className = '', eager = false }: { clip: 
   const { src: file, srcSet: every = '' } = getImageProps({ src, alt: '', ...size, sizes }).props;
   // The platforms' addresses are long and repeated for every width, so an upright card names only the widths it can use.
   const srcSet = clip.wide ? every : every.split(', ').filter((one) => { const width = parseInt(one.slice(one.lastIndexOf(' ') + 1), 10); return width >= 128 && width <= 640; }).join(', ');
-  return <img key={src} ref={check} src={file} srcSet={srcSet} sizes={sizes} alt="" {...size} draggable={false} decoding="async" loading={eager ? 'eager' : 'lazy'} onError={() => setAt((n) => n + 1)} className={cx('object-cover', className)} />;
+  return <img key={src} ref={refs(check, css({ objectPosition: focus && `${focus[0]}% ${focus[1]}%` }))} src={file} srcSet={srcSet} sizes={sizes} alt="" {...size} draggable={false} decoding="async" loading={eager ? 'eager' : 'lazy'} onError={() => setAt((n) => n + 1)} className={cx('object-cover', className)} />;
 }
 
 /* `relative`: the words for screen readers inside must not stretch a row that scrolls sideways. */
@@ -77,19 +78,6 @@ function WatchThere({ clip, className = '' }: { clip: PostedClip; className?: st
   return <a href={clip.url} target="_blank" rel="noopener noreferrer" className={cx(plate, className)}><PlatformIcon name={clip.platform} size={16} />{t('posted.watchThere')}<span className="sr-only">{t('posted.newTab', { title: clip.title })}</span></a>;
 }
 
-/** What kind of clip it is, whose, and where it was posted. The platform's name opens the post itself. */
-export function Credit({ clip, children, className = '' }: { clip: PostedClip; /** A control of the player above, which may not lie over it. */ children?: ReactNode; className?: string }) {
-  const { t } = useApp();
-  return (
-    <div className={cx('flex min-h-15 items-center justify-between gap-1.5', className)}>
-      <p className="grid min-w-0 gap-0.5"><span className="text-micro font-semibold text-blue-700">{t(FIELD[clip.category])}</span><span className="truncate font-display text-[17px] leading-tight font-bold md:text-[18px]"><bdi>{clip.creator}</bdi></span></p>
-      <span className="flex shrink-0 items-center gap-1">
-        {children}
-        <a href={clip.url} target="_blank" rel="noopener noreferrer" draggable={false} className="relative inline-flex min-h-11 shrink-0 items-center gap-1.5 text-micro text-muted transition-colors hover:text-blue-700 md:text-[13px]"><PlatformIcon name={clip.platform} size={14} />{t(PLATFORM[clip.platform])}<Icon name="external" size={13} /><span className="sr-only">{t('posted.newTab', { title: clip.title })}</span></a>
-      </span>
-    </div>
-  );
-}
 
 /**
  * One clip at its card's size. A press loads the platform's official player in the picture's place;

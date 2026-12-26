@@ -117,7 +117,7 @@ export function SubmitForm({
 
       <div className={`${surfaceClass} grid desk:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]`}>
         <div className="flex min-w-0 items-start gap-4 p-4 md:p-5">
-          {reading?.ok ? <ClipThumb label={tp(reading.platform)} size="lg" platform={reading.platform} seed={typed} /> : null}
+          {reading?.ok ? <ClipThumb label={tp(reading.platform)} size="lg" platform={reading.platform} /> : null}
           <Field
             type="text"
             dir="ltr"

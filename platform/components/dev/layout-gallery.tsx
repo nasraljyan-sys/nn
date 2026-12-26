@@ -53,7 +53,7 @@ export async function LayoutGallery() {
         >
           {Array.from({ length: 12 }, (_, index) => (
             <li key={index} className="flex w-44 items-center gap-3 rounded-card border border-line p-3">
-              <ClipThumb label={t('thumbLabel')} size="lg" seed={`clip-${index}`} platform={platforms[index % platforms.length]} />
+              <ClipThumb label={t('thumbLabel')} size="lg" platform={platforms[index % platforms.length]} />
               <TextLink href="#main" className="num">
                 {index + 1}
               </TextLink>

@@ -48,7 +48,7 @@ export async function ReportDesk({ report, reports, locale }: { report: Report; 
                     aria-current={item.current ? 'page' : undefined}
                     className="group flex items-center gap-3 rounded-control p-2 transition-colors duration-100 hover:bg-line-soft aria-[current=page]:bg-blue-100"
                   >
-                    <CampaignCover id={item.key} />
+                    <CampaignCover />
                     <span className="flex min-w-0 flex-col">
                       <span className="text-small line-clamp-2 font-semibold group-aria-[current=page]:text-blue-700">{item.name}</span>
                       <span className="text-micro text-muted">{item.note}</span>

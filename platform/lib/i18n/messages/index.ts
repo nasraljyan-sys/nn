@@ -38,6 +38,7 @@ import ar_fieldErrors from './ar/fieldErrors.json';
 import ar_gallery from './ar/gallery.json';
 import ar_home from './ar/home.json';
 import ar_learning from './ar/learning.json';
+import ar_market from './ar/market.json';
 import ar_meta from './ar/meta.json';
 import ar_moneyParts from './ar/moneyParts.json';
 import ar_notFound from './ar/notFound.json';
@@ -95,6 +96,7 @@ import en_fieldErrors from './en/fieldErrors.json';
 import en_gallery from './en/gallery.json';
 import en_home from './en/home.json';
 import en_learning from './en/learning.json';
+import en_market from './en/market.json';
 import en_meta from './en/meta.json';
 import en_moneyParts from './en/moneyParts.json';
 import en_notFound from './en/notFound.json';
@@ -155,6 +157,7 @@ export const messages = {
     gallery: ar_gallery,
     home: ar_home,
     learning: ar_learning,
+    market: ar_market,
     meta: ar_meta,
     moneyParts: ar_moneyParts,
     notFound: ar_notFound,
@@ -214,6 +217,7 @@ export const messages = {
     gallery: en_gallery,
     home: en_home,
     learning: en_learning,
+    market: en_market,
     meta: en_meta,
     moneyParts: en_moneyParts,
     notFound: en_notFound,

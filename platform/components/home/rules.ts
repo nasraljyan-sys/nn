@@ -32,10 +32,6 @@ export function rewardFor(views: number, terms: Terms): RewardParts {
   const capped = terms.clipCap > 0 && sum > terms.clipCap;
   return { perView, fixed, total: capped ? terms.clipCap : sum, belowMin, capped };
 }
-/** How many paid views a rewards budget covers at a rate (fees and tax excluded). */
-export function viewsCovered(budget: number, rate: number): number {
-  return rate > 0 ? Math.floor((budget * 1000) / rate) : 0;
-}
 /** BR-5.8: the actual cost of 1,000 approved views, in halalas. */
 export function actualCpm(spent: number, views: number): number {
   return views > 0 ? Math.round((spent * 1000) / views) : 0;

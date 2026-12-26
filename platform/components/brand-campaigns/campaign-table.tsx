@@ -127,7 +127,7 @@ export function CampaignRows({ rows, reports, label, locale }: { rows: CampaignL
         const figures = reports.find(({ campaign_id }) => campaign_id === row.id);
         return (
           <li key={row.id} className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3.5 gap-y-3 py-3.5 md:grid-cols-[auto_minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,0.9fr)] md:items-center md:gap-x-5">
-            <CampaignCover id={row.id} draft={row.status === 'draft'} />
+            <CampaignCover draft={row.status === 'draft'} />
             <Name row={row} locale={locale} />
             {/* On phones a campaign that has not started takes one line for both. */}
             <div className={`max-md:col-span-2 max-md:grid max-md:gap-x-5 max-md:gap-y-3 md:contents ${figures ? '' : 'max-md:grid-cols-[auto_minmax(0,1fr)]'}`}>
@@ -177,7 +177,7 @@ export async function CampaignTable({ rows, reports, empty, locale }: { rows: Ca
                 <tr key={row.id} className="border-b border-line-soft transition-colors duration-100 last:border-0 hover:bg-paper">
                   <th scope="row" className={`${cell} w-[34%]`}>
                     <div className="flex items-center gap-4">
-                      <CampaignCover id={row.id} draft={row.status === 'draft'} size="lg" />
+                      <CampaignCover draft={row.status === 'draft'} size="lg" />
                       <Name row={row} locale={locale} />
                     </div>
                   </th>

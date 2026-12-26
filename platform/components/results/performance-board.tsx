@@ -76,7 +76,6 @@ export async function PerformanceBoard({
           platform: clip.platform,
           platformName: tn(clip.platform),
           handle: clip.handle,
-          seed: clip.url,
           views: clip.figure.views,
           reading: `${ts(`source.${clip.figure.source}`)} · ${ts('views.readAt', { when: formatDateTime(clip.figure.captured_at, locale) })}`,
           detail: (

@@ -39,7 +39,7 @@ export async function WaitingStrip({ clips, currentId, nextId, more, locale }: {
                 aria-keyshortcuts={clip.clip_id === nextId ? 'N' : undefined}
                 className="flex min-w-0 gap-3 rounded-control p-1.5 transition-colors duration-100 hover:bg-line-soft aria-[current=page]:bg-blue-100 max-desk:aria-[current=page]:ring-2 max-desk:aria-[current=page]:ring-blue-600 max-desk:aria-[current=page]:ring-inset"
               >
-                <ClipThumb size="sm" label={tp(clip.platform)} platform={clip.platform} seed={clip.url} />
+                <ClipThumb size="sm" label={tp(clip.platform)} platform={clip.platform} />
                 <span className="flex min-w-0 flex-1 flex-col max-desk:sr-only">
                   <span className="text-small truncate font-semibold">
                     <bdi dir="ltr">@{clip.handle}</bdi>

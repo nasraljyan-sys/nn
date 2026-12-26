@@ -10,7 +10,6 @@ import { myClipperApplication } from '@/lib/panel/data';
 import { panelMetadata } from '@/lib/panel/metadata';
 import { StandingNotice } from '@/components/clipper-campaigns/standing-notice';
 import { standingKindOf } from '@/components/clipper-campaigns/view';
-import { CampaignCover } from '@/components/clipper-campaigns/campaign-cover';
 import { CampaignChoice } from '@/components/clipper-clips/campaign-choice';
 import { SubmitForm } from '@/components/clipper-clips/submit-form';
 import { BackLink } from '@/components/campaigns/back-link';
@@ -95,7 +94,6 @@ export default async function SubmitClipPage(props: PageProps) {
           <ul className="flex min-w-0 flex-col divide-y divide-line-soft">
             {shut.map(({ id, title_ar, title_en, why }) => (
               <li key={id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
-                <CampaignCover seed={id} quiet className="h-14 w-10 shrink-0 rounded-[8px]" />
                 <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-6">
                   <div className="flex min-w-0 flex-col">
                     <span className="text-body font-semibold [overflow-wrap:anywhere]">

@@ -36,7 +36,7 @@ export async function ClipLine({
   return (
     <li className="group/row relative grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-2.5 transition-colors duration-100 hover:bg-paper md:gap-x-4 md:max-desk:grid-cols-[auto_minmax(0,1fr)_minmax(0,auto)_auto_auto_auto] desk:grid-cols-[auto_minmax(0,1.1fr)_minmax(0,1.2fr)_minmax(0,1.3fr)_7.5rem_auto_auto]">
       <span className="flex max-md:row-span-2 max-md:self-start max-md:pt-0.5">
-        <ClipThumb size="sm" label={tp(clip.platform)} platform={clip.platform} seed={clip.url} />
+        <ClipThumb size="sm" label={tp(clip.platform)} platform={clip.platform} />
       </span>
       <div className="flex min-w-0 flex-col">
         <Link href={href} className="text-body leading-snug font-semibold [overflow-wrap:anywhere] after:absolute after:inset-0">

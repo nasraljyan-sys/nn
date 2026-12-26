@@ -14,9 +14,8 @@ const FRAME: Record<ClipThumbnail, string> = { official: 'oardefault', start: 'o
 const WIDE_FRAME: Record<ClipThumbnail, string> = { official: 'maxresdefault', start: 'maxres1', middle: 'maxres2', end: 'maxres3' };
 
 /** YouTube's pictures have fixed addresses. The last one exists for every video. TikTok and Instagram give theirs on request: clip-previews.ts. */
-function previewsOf(entry: HomepageClip, id: string, wide: boolean): string[] {
-  if (entry.platform !== 'youtube') return [];
-  const names = wide ? [...new Set([WIDE_FRAME[entry.thumbnail], WIDE_FRAME.official, 'hqdefault'])] : [...new Set([FRAME[entry.thumbnail], entry.thumbnail === 'middle' ? FRAME.official : FRAME.middle, 'hqdefault'])];
+export function youtubeFrames(id: string, frame: ClipThumbnail, wide: boolean): string[] {
+  const names = wide ? [...new Set([WIDE_FRAME[frame], WIDE_FRAME.official, 'hqdefault'])] : [...new Set([FRAME[frame], frame === 'middle' ? FRAME.official : FRAME.middle, 'hqdefault'])];
   return names.map((name) => `https://i.ytimg.com/vi/${id}/${name}.jpg`);
 }
 
@@ -35,7 +34,7 @@ export function readPostedClip(entry: HomepageClip, locale: Locale = 'ar', wide 
     source: entry.source ?? null,
     wide,
     embeds: entry.embed !== false,
-    previews: previewsOf(entry, link.videoId, wide),
+    previews: entry.platform === 'youtube' ? youtubeFrames(link.videoId, entry.thumbnail, wide) : [],
   };
 }
 

@@ -1,5 +1,6 @@
 import { pageStart, type PageProps } from '@/lib/auth/page';
 import { clipsWithPreviews } from '@/lib/site/clip-previews';
+import { campaignCards, fieldClips } from '@/lib/site/demo-campaigns';
 import { postedOriginal } from '@/lib/site/posted-clips';
 import { siteMetadata } from '@/lib/site-metadata';
 import { HomePage } from '@/components/home/home-page';
@@ -9,10 +10,10 @@ export const generateMetadata = siteMetadata('home');
 
 export default async function Page(props: PageProps) {
   const { locale } = await pageStart(props);
-  const clips = await clipsWithPreviews(locale);
+  const [clips, campaigns, fields] = await Promise.all([clipsWithPreviews(locale), campaignCards(locale), fieldClips(locale)]);
   return (
     <ClientTexts area="home">
-      <HomePage clips={clips} original={postedOriginal(locale)} />
+      <HomePage clips={clips} original={postedOriginal(locale)} campaigns={campaigns} fields={fields} />
     </ClientTexts>
   );
 }

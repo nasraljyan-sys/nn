@@ -89,7 +89,7 @@ export async function ReportView({ report, titled = false, action, locale }: { r
         </p>
       </div>
       <header className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-3 border-b border-line-soft p-4 md:px-6 md:py-5 print:px-0">
-        {titled ? <CampaignCover id={report.id} /> : null}
+        {titled ? <CampaignCover /> : null}
         <div className="flex min-w-0 flex-1 basis-52 flex-col">
           {titled ? (
             <>
@@ -243,7 +243,7 @@ export async function ReportView({ report, titled = false, action, locale }: { r
                     <tr key={row.clip_id} className="border-b border-line-soft last:border-0 print:break-inside-avoid">
                       <th scope="row" className="py-2 text-start font-normal">
                         <span className="flex min-w-0 items-center gap-3">
-                          <ClipThumb label={tp(row.platform)} platform={row.platform} seed={row.url} size="sm" />
+                          <ClipThumb label={tp(row.platform)} platform={row.platform} size="sm" />
                           {/* A sheet of paper is as narrow as a phone, where the address is cut: on paper it is written whole. */}
                           <span className="flex min-w-0 flex-col items-start print:[&_a_.text-micro]:line-clamp-none">
                             <span className="font-semibold">
@@ -265,7 +265,7 @@ export async function ReportView({ report, titled = false, action, locale }: { r
               <ul className="flex min-w-0 flex-col divide-y divide-line-soft md:hidden print:hidden">
                 {report.rows.map((row) => (
                   <li key={row.clip_id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-x-3 py-3 first:pt-0">
-                    <ClipThumb label={tp(row.platform)} platform={row.platform} seed={row.url} size="sm" />
+                    <ClipThumb label={tp(row.platform)} platform={row.platform} size="sm" />
                     <div className="text-small flex min-w-0 flex-col items-start">
                       <span className="font-semibold">
                         <Handle handle={row.handle} />

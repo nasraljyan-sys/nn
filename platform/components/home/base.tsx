@@ -1,7 +1,7 @@
 'use client';
 
 import { css } from './css';
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { isValidElement, useEffect, useId, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { Eyebrow } from '@/components/ui/eyebrow';
 import { useApp, useMedia } from './app';
 import { Icon } from './icons';
@@ -46,12 +46,6 @@ export { phoneWide, TextLink, TileButton, TileLink } from '@/components/ui/tile'
 /** The white card with one hairline used across the page. */
 export const card = 'rounded-card bg-surface ring-1 ring-line';
 
-/** A figure whose digits roll into place the first time it is seen. Screen readers get the plain number. */
-export function Rolling({ value, className = '' }: { value: string; className?: string }) {
-  const { motion } = useApp();
-  // Plain text as served, and for whoever asked for less motion.
-  return motion === 'full' ? <Digits value={value} className={className} /> : <span dir="ltr" className={cx('fig inline-flex w-fit leading-[1.1]', className)}>{value}</span>;
-}
 function Digits({ value, className }: { value: string; className: string }) {
   const [ref, seen] = useSeen<HTMLSpanElement>();
   return (
@@ -68,27 +62,24 @@ function Digits({ value, className }: { value: string; className: string }) {
   );
 }
 
-/** One point splitting into `n` evenly spaced ones, drawn with dashes that run outward. Sits between the two rows it joins. */
-export function Branch({ n, className = '', height = 48 }: { n: number; className?: string; height?: number }) {
-  const at = (i: number) => ((i + 0.5) / n) * 100;
-  return (
-    <svg viewBox={`0 0 100 ${height}`} preserveAspectRatio="none" aria-hidden="true" className={cx('block w-full text-blue-600', className)} ref={css({ height })}>
-      {Array.from({ length: n }, (_, i) => <path key={i} d={`M50 0 C50 ${height * 0.62} ${at(i)} ${height * 0.38} ${at(i)} ${height}`} fill="none" stroke="currentColor" strokeWidth="1.6" vectorEffect="non-scaling-stroke" className="dash-flow" />)}
-    </svg>
-  );
-}
 
+const RAIL = {
+  lg: { query: '(width < 64rem)', list: 'lg:mx-0 lg:mt-0 lg:grid lg:snap-none lg:overflow-visible lg:px-0 lg:py-0', item: 'lg:w-auto', dots: 'lg:hidden' },
+  sm: { query: '(width < 36rem)', list: 'sm:mx-0 sm:mt-0 sm:grid sm:snap-none sm:overflow-visible sm:px-0 sm:py-0', item: 'sm:w-auto', dots: 'sm:hidden' },
+};
 /**
- * A row of cards that becomes a swipe rail below `lg`: native scroll with snap, position dots, and the word «اسحب».
- * `grid` holds the desktop layout classes, `item` the phone width of one card.
+ * A row of cards that becomes a swipe rail below `until`: native scroll with snap, position dots, and the word «اسحب».
+ * `grid` holds the layout classes of wider screens, `item` the width of one card in the rail.
  */
-export function Rail({ items, grid, item = 'w-[82%] sm:w-[46%]', label, className = '' }: { items: ReactNode[]; grid: string; item?: string; label: string; className?: string }) {
+export function Rail({ items, grid, item = 'w-[82%] sm:w-[46%]', until = 'lg', label, list, className = '' }: { items: ReactNode[]; grid: string; item?: string; until?: keyof typeof RAIL; label: string; /** For whoever moves the cards (use-flip.ts). */ list?: RefObject<HTMLUListElement | null>; className?: string }) {
   const { t, dir } = useApp();
-  const ref = useRef<HTMLUListElement>(null);
+  const own = useRef<HTMLUListElement>(null);
+  const ref = list ?? own;
   const [at, setAt] = useState(0);
-  // It only scrolls below `lg`, and only then may the keyboard stop on it.
-  const swipes = useMedia('(width < 64rem)', true);
-  const onScroll = useCallback(() => {
+  // It only scrolls below that width, and only then may the keyboard stop on it.
+  const look = RAIL[until];
+  const swipes = useMedia(look.query, true);
+  const onScroll = () => {
     const el = ref.current;
     if (!el) return;
     const box = el.getBoundingClientRect();
@@ -97,13 +88,13 @@ export function Rail({ items, grid, item = 'w-[82%] sm:w-[46%]', label, classNam
     [...el.children].forEach((c, i) => { const r = c.getBoundingClientRect(); const d = Math.abs((dir === 'rtl' ? r.right : r.left) - start); if (d < near) { near = d; best = i; } });
     if (el.scrollWidth - el.clientWidth - Math.abs(el.scrollLeft) < 4) best = items.length - 1;
     setAt(best);
-  }, [dir, items.length]);
+  };
   return (
     <div className={className}>
-      <ul ref={ref} onScroll={onScroll} aria-label={label} tabIndex={swipes ? 0 : undefined} className={cx('no-scrollbar -mx-4 -mt-1 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pt-1 pb-1 lg:mx-0 lg:mt-0 lg:grid lg:snap-none lg:overflow-visible lg:px-0 lg:py-0', grid)}>
-        {items.map((x, i) => <li key={i} className={cx('min-w-0 shrink-0 snap-start lg:w-auto', item)}>{x}</li>)}
+      <ul ref={ref} onScroll={onScroll} aria-label={label} tabIndex={swipes ? 0 : undefined} className={cx('no-scrollbar -mx-4 -mt-1 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pt-1 pb-1', look.list, grid)}>
+        {items.map((x, i) => <li key={isValidElement(x) ? x.key : i} className={cx('min-w-0 shrink-0 snap-start', look.item, item)}>{x}</li>)}
       </ul>
-      <div aria-hidden="true" className="mt-5 flex items-center justify-center gap-4 lg:hidden">
+      <div aria-hidden="true" className={cx('mt-5 flex items-center justify-center gap-4', look.dots)}>
         <span className="flex items-center gap-1.5">{items.map((_, i) => <span key={i} className={cx('h-1.5 rounded-full transition-[width,background-color] duration-200', i === at ? 'w-5 bg-blue-600' : 'w-1.5 bg-line')} />)}</span>
         <span className="inline-flex items-center gap-1.5 text-micro text-muted">{t('parts.swipe')}<Icon name="arrow" size={14} /></span>
       </div>

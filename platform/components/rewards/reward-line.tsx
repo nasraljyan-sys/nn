@@ -48,7 +48,7 @@ export async function RewardLine({ reward, sum, locale }: { reward: ClipperRewar
   return (
     <li className={`grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2 py-3.5 md:items-center md:py-3 ${columns}`}>
       <div className="max-md:row-span-3">
-        <ClipThumb label={tp(reward.platform)} size="sm" platform={reward.platform} seed={reward.clip_id} />
+        <ClipThumb label={tp(reward.platform)} size="sm" platform={reward.platform} />
       </div>
       <Link href={`/clipper/clips/${reward.clip_id}`} className="text-body -my-2.5 w-fit max-w-full py-2.5 font-semibold text-pretty underline-offset-4 [overflow-wrap:anywhere] hover:text-blue-700 hover:underline">
         <LocalText ar={reward.campaign_title_ar} en={reward.campaign_title_en} locale={locale} />

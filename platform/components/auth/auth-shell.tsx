@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/lib/i18n/navigation';
-import { Logo } from '@/components/ui/logo';
+import { DOTS, Logo, PLAY } from '@/components/ui/logo';
 import { LanguageSwitch } from '@/components/ui/language-switch';
 
 /**
@@ -46,29 +46,20 @@ export async function AuthShell({
             <p className="font-display text-[clamp(26px,3.6vw,50px)] leading-[1.16] font-extrabold text-balance">{stageTitle}</p>
             <p className="max-w-[40ch] text-[16px] leading-[1.75] text-pretty text-blue-on md:text-[18px]">{stageLead}</p>
           </div>
-          <ClipBars />
+          <Sign />
         </aside>
       </div>
     </div>
   );
 }
 
-/** Clips standing as the columns of a chart: the brand's own drawing. The words above it say everything. */
-const BARS = [
-  { clip: 'p04', height: 'h-[46%]' },
-  { clip: 'coffee', height: 'h-[70%]' },
-  { clip: 'p01', height: 'h-full' },
-];
-function ClipBars() {
+/** The logo itself, large and cut by the edge of the stage. The words above it say everything. */
+function Sign() {
   return (
-    <div aria-hidden="true" className="hidden h-[min(46vh,440px)] items-end gap-3 px-[clamp(20px,3.4vw,48px)] md:flex lg:gap-4">
-      {BARS.map(({ clip, height }) => (
-        <span key={clip} className={`min-w-0 flex-1 overflow-hidden rounded-t-card bg-blue-700 ${height}`}>
-          {/* eslint-disable-next-line @next/next/no-img-element -- a fixed file with its size written on it */}
-          <img src={`/media/${clip}.jpg`} alt="" width={432} height={768} loading="lazy" decoding="async" className="min-h-full w-full object-cover object-top" />
-        </span>
-      ))}
-    </div>
+    <svg viewBox="835 40 300 320" aria-hidden="true" className="hidden h-[min(52vh,500px)] self-end fill-surface md:block">
+      <path d={DOTS} className="fill-blue-300" />
+      <path d={PLAY} />
+    </svg>
   );
 }
 

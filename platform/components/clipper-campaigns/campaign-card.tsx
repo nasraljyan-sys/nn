@@ -49,7 +49,7 @@ export async function CampaignCard({
   return (
     // The whole card is the title's link: the link is stretched over it, so it is read out as the title alone.
     <li className={`group relative flex min-w-0 flex-col gap-3 ${className}`}>
-      <CampaignCover seed={campaign.id} quiet={!running} className="flex min-h-[228px] flex-col justify-between gap-6 rounded-card">
+      <CampaignCover quiet={!running} className="flex min-h-[228px] flex-col justify-between gap-6 rounded-card">
         <div className="flex items-start justify-between gap-3 px-4 pt-3.5">
           <p className="t-h3 min-w-0 [overflow-wrap:anywhere]">
             <LocalText ar={campaign.brand_name_ar} en={campaign.brand_name_en} locale={locale} />

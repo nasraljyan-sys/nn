@@ -1,0 +1,272 @@
+{
+  "demo": "Demo campaign",
+  "title": "Pick a campaign. Start earning.",
+  "lead": "Discover campaigns, make your clips, and get rewarded for approved views.",
+  "notReal": "These are demo campaigns that show how it works. Their figures are made up, and they do not mean a partnership with the creators. Pictures and clips come from the creators' own published accounts.",
+  "allCampaigns": "See all campaigns ({count})",
+  "register": "Sign up as a clipper",
+  "start": "Start as a clipper",
+  "explore": "Explore campaigns",
+  "launch": "Launch your campaign",
+  "sar": "SAR",
+  "per1000": "per 1,000 views",
+  "sarPer1000": "SAR per 1,000",
+  "left": "Left",
+  "ofTotal": "of",
+  "leftLabel": "{percent}% of the rewards budget left",
+  "leftShort": "{percent}% of the budget left",
+  "save": "Save campaign",
+  "saved": "Saved",
+  "saveNamed": "Save campaign: {title}",
+  "watch": "Watch a clip",
+  "watchNamed": "Watch a clip by {creator}",
+  "details": "Campaign details",
+  "sortBy": "Sort campaigns",
+  "sort": {
+    "featured": "Featured",
+    "reward": "Top reward",
+    "remaining": "Most left"
+  },
+  "search": "Search by creator name",
+  "searchHint": "Search by creator name",
+  "platform": "Platform",
+  "all": "All",
+  "field": "Category",
+  "allFields": "All categories",
+  "savedOnly": "Saved",
+  "found": "{count, plural, =0 {No results} =1 {1 campaign} other {{count} campaigns}}",
+  "clear": "Clear filters",
+  "noneFound": "No campaign matches that",
+  "noneFoundHow": "Try another name, or a wider category or platform.",
+  "noneSaved": "You have not saved a campaign yet",
+  "noneSavedHow": "Press the bookmark on any campaign you like, and find it here later.",
+  "showAll": "Show all campaigns",
+  "hero": {
+    "spreads": "Your content travels.",
+    "yourTalent": "Your talent",
+    "earns": "earns.",
+    "lead": "Laqta brings content owners and clippers together to make short clips that spread across social platforms, with rewards based on approved views.",
+    "brandFor": "For content owners and brands",
+    "brandWhat": "We turn your streams and episodes into clips that travel. You pay for approved views.",
+    "clipperWhat": "You make the clip. Your approved views earn the reward.",
+    "postOn": "Post on"
+  },
+  "calc": {
+    "title": "How much could your views earn?",
+    "campaign": "Pick a campaign",
+    "views": "Approved views",
+    "viewsNow": "{views} views",
+    "presets": "Ready-made view counts",
+    "reward": "Your estimated reward",
+    "capped": "That is all the budget left: {amount} SAR covers {views} views.",
+    "net": "Laqta's fee is paid by the advertiser. It is never taken from your reward.",
+    "estimate": "These figures are estimates for demonstration. Actual rewards depend on the campaign's terms and approved views."
+  },
+  "earn": {
+    "title": "Turn your views into income",
+    "lead": "Pick content you enjoy, turn it into a short clip, and post it on your accounts. Every approved view brings you closer to your reward.",
+    "steps": "How clippers earn",
+    "pick": {
+      "t": "Pick your campaign",
+      "d": "Browse the campaigns and choose the category and reward that suit you."
+    },
+    "cut": {
+      "t": "Make your clip and post it",
+      "d": "Choose the best moments, add your touch, and post on the campaign's platforms."
+    },
+    "earn": {
+      "t": "Get your reward",
+      "d": "Follow your approved views and rewards from your dashboard."
+    },
+    "choose": "Picked it. What's next?",
+    "realClip": "A clip from their own account",
+    "postOn": "Post your clip on",
+    "posted": "Posted it. What's next?",
+    "inPanel": "In your dashboard",
+    "viewsApproved": "Approved views",
+    "rateOf": "Reward for {creator}",
+    "count": "Work it out yourself"
+  },
+  "kinds": {
+    "title": "For anyone whose content deserves to be seen",
+    "lead": "Nine categories, with a real clip from each. Press one and watch.",
+    "label": "Content categories",
+    "play": "{field}: watch a clip by {creator}",
+    "demo": "A campaign like this",
+    "launch": "Launch your campaign",
+    "note": "Published clips that belong to their owners, shown as examples of each category.",
+    "streaming": {
+      "t": "Live streams and streamers",
+      "s": "Live streams",
+      "d": "Hours on air, and moments worth sharing."
+    },
+    "gaming": {
+      "t": "Gaming and challenges",
+      "s": "Gaming",
+      "d": "The win, the loss, and the reaction after it."
+    },
+    "entertainment": {
+      "t": "Celebrities and creators",
+      "s": "Creators",
+      "d": "The moment people send to each other."
+    },
+    "food": {
+      "t": "Restaurants and food",
+      "s": "Food",
+      "d": "One first bite says more than a long review."
+    },
+    "sports": {
+      "t": "Sports and football",
+      "s": "Sports",
+      "d": "The goal, the story, and the verdict after it."
+    },
+    "cars": {
+      "t": "Cars",
+      "s": "Cars",
+      "d": "The sound, the details, and the first drive."
+    },
+    "travel": {
+      "t": "Travel and adventure",
+      "s": "Travel",
+      "d": "Somewhere new in under a minute."
+    },
+    "tech": {
+      "t": "Tech and reviews",
+      "s": "Tech",
+      "d": "The answer before you buy, with no preamble."
+    },
+    "podcast": {
+      "t": "Podcasts and shows",
+      "s": "Podcasts",
+      "d": "One sentence that opens the whole episode."
+    }
+  },
+  "ads": {
+    "title": "Send your content. We do the rest.",
+    "lead": "We run the campaign from brief to report, and you see every clip and every number in your dashboard.",
+    "more": "More for advertisers",
+    "brief": {
+      "t": "Send your brief",
+      "d": "The content, the audience and the budget. You approve the terms before anything goes live."
+    },
+    "open": {
+      "t": "We open the campaign",
+      "d": "Clippers we have approved pick it up and post from their own accounts."
+    },
+    "review": {
+      "t": "We review every clip",
+      "d": "Someone on our team accepts it, asks for an edit, or rejects it."
+    },
+    "report": {
+      "t": "You get your report",
+      "d": "Approved views, what was spent, and what is left of your budget."
+    },
+    "points": {
+      "views": "Rewards are for approved views",
+      "rejected": "Rejected clips are not charged to you",
+      "rest": "Rewards never go over your budget"
+    }
+  },
+  "faq": {
+    "title": "Before you start",
+    "all": "All common questions"
+  },
+  "end": {
+    "label": "Start with Laqta",
+    "clipper": {
+      "t": "Your editing talent is worth something",
+      "d": "Sign up, pick a campaign, and put your clips to work."
+    },
+    "brand": {
+      "t": "Your content deserves a bigger audience",
+      "d": "Send us what you have, and we come back with a brief and an offer."
+    }
+  },
+  "page": {
+    "metaTitle": "{title} — Laqta",
+    "path": "Where you are",
+    "campaigns": "Campaigns",
+    "all": "All campaigns",
+    "coverFrom": "Picture from a video published by {creator}",
+    "watchFull": "Watch the full video",
+    "stillPays": "What is left covers {views} approved views.",
+    "about": "About the campaign",
+    "moments": "Moments worth clipping",
+    "momentsLead": "Start with one of these, or surprise us with one nobody noticed.",
+    "examples": "What a good clip looks like",
+    "examplesLead": "Clips {creator} posted on their own accounts. They show the pace and length we are after.",
+    "rules": "Clip requirements",
+    "wanted": "What we want",
+    "unwanted": "What we do not accept",
+    "length": "Suggested length",
+    "seconds": "<from></from> to <to></to> seconds",
+    "shape": "Vertical 9:16 video at 1080×1920.",
+    "publishing": "Posting requirements",
+    "ownAccount": "Post from the account you verified with us, then hand in the clip's link in your dashboard.",
+    "keepUp": "Keep the clip up for the whole counting period. Deleting it stops the count.",
+    "review": "From handing in to getting paid",
+    "hand": {
+      "t": "You hand in the link",
+      "d": "Once per clip, and in one campaign only."
+    },
+    "person": {
+      "t": "A person reviews it",
+      "d": "Accepted, sent back for an edit, or rejected with a written reason you can appeal."
+    },
+    "count": {
+      "t": "Views are approved",
+      "d": "We read the count from the platform or prove it by hand, and leave out abnormal numbers."
+    },
+    "pay": {
+      "t": "Your reward is added",
+      "d": "It stays pending for a written period, then becomes available to withdraw."
+    },
+    "reward": "How is your reward worked out?",
+    "rewardLead": "Approved views ÷ 1,000 × {rate} SAR, until the campaign's budget runs out.",
+    "questions": "About this campaign",
+    "next": "Next campaign"
+  },
+  "try": {
+    "title": "Try taking part",
+    "short": "Try it out",
+    "step": "Step {now} of {all}:",
+    "back": "Back",
+    "again": "Try again",
+    "terms": {
+      "t": "Agree to the campaign's terms",
+      "go": "I agree, join the campaign"
+    },
+    "clip": {
+      "t": "Get your clip ready",
+      "moment": "Which moment will you clip?",
+      "where": "Where will you post it?",
+      "go": "I posted the clip"
+    },
+    "link": {
+      "t": "Hand in the clip's link",
+      "label": "Your clip's link on {platform}",
+      "note": "This runs in your browser only. The link is not sent or stored.",
+      "sample": "Use a sample link",
+      "go": "Hand in the clip",
+      "wrong": "That is not a full clip link. Copy the clip's own link from TikTok, Instagram or YouTube.",
+      "elsewhere": "That platform is not one of the campaign's platforms."
+    },
+    "result": {
+      "t": "Your clip is accepted",
+      "accepted": "Accepted",
+      "got": {
+        "t": "We have the link",
+        "d": "It shows in your dashboard as “under review”."
+      },
+      "seen": {
+        "t": "Someone on the team reviewed it",
+        "d": "Here we accepted it at once. In real campaigns the decision reaches you in your dashboard."
+      },
+      "counted": {
+        "t": "Its approved views are counted",
+        "d": "Move the slider and watch your reward change."
+      },
+      "nothing": "This is only a try-out: no clip was recorded, you owe nothing, and no reward is paid. To take part for real, sign up as a clipper."
+    }
+  }
+}

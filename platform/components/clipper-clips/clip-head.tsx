@@ -71,10 +71,10 @@ export async function ClipHead({ detail, view, results, earned, terms, locale }:
     <header className={`${surfaceClass} grid min-w-0 ${earned ? 'desk:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]' : ''}`}>
       <div className="flex min-w-0 gap-4 p-4 md:gap-6 md:p-6">
         <div className="shrink-0 max-md:hidden">
-          <ClipThumb label={tp(clip.platform)} size="xl" platform={clip.platform} seed={clip.url} />
+          <ClipThumb label={tp(clip.platform)} size="xl" platform={clip.platform} />
         </div>
         <div className="shrink-0 md:hidden">
-          <ClipThumb label={tp(clip.platform)} size="lg" platform={clip.platform} seed={clip.url} />
+          <ClipThumb label={tp(clip.platform)} size="lg" platform={clip.platform} />
         </div>
         <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
           <Link href={`/clipper/campaigns/${campaign.id}`} className="text-small -my-3 max-w-full py-3 font-semibold text-blue-700 underline-offset-4 [overflow-wrap:anywhere] hover:underline">

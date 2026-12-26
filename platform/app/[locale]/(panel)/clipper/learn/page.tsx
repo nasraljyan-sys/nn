@@ -33,7 +33,7 @@ export default async function LearnPage(props: PageProps) {
           <ol aria-label={t('title')} className="flex min-w-0 flex-col divide-y divide-line-soft">
             {articles.map((item, index) => (
               <li key={item.id} className="group relative flex items-center gap-4 px-4 py-3.5 transition-colors duration-100 hover:bg-line-soft md:px-5">
-                <CampaignCover seed={item.slug} className="flex size-14 shrink-0 items-center justify-center rounded-control">
+                <CampaignCover className="flex size-14 shrink-0 items-center justify-center rounded-control">
                   <span aria-hidden="true" className="num text-[22px] leading-none font-black">
                     {formatCount(index + 1)}
                   </span>

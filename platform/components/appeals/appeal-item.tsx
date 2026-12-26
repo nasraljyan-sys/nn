@@ -45,7 +45,7 @@ export async function AppealItem({ appeal, canOpenClip, locale }: { appeal: Queu
   return (
     <li className={`${surfaceClass} grid lg:grid-cols-[232px_minmax(0,1fr)] desk:grid-cols-[272px_minmax(0,1fr)]`}>
       <div className="flex min-w-0 gap-4 border-line-soft p-4 max-lg:border-b md:p-5 lg:flex-col lg:border-e">
-        <ClipThumb size="lg" label={tp(appeal.platform)} platform={appeal.platform} seed={appeal.url} />
+        <ClipThumb size="lg" label={tp(appeal.platform)} platform={appeal.platform} />
         <div className="flex min-w-0 flex-col items-start gap-1">
           <p className="text-body leading-snug font-semibold [overflow-wrap:anywhere]">
             <bdi dir="ltr">@{appeal.handle}</bdi>

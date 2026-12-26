@@ -1,17 +1,19 @@
 'use client';
 
-import { startTransition, useActionState, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { startTransition, useActionState, useEffect, useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { Alert } from '@/components/ui/alert';
 import { Field } from '@/components/ui/field';
 import { useFormMessages } from '@/components/auth/use-form-messages';
 import type { FormState } from '@/lib/errors';
 import { contactAction } from '@/lib/site/actions';
 import { useApp } from './app';
-import { Icon, Mark, type IconName } from './icons';
+import { LogoMark } from '@/components/ui/logo';
+import { Icon, type IconName } from './icons';
 import { cx, IconButton, Segmented } from './kit';
-import { card, Head, Section, TextLink, TileButton, TileLink } from './base';
+import { card, Head, TextLink, TileButton, TileLink } from './base';
 
-/* A request for a call, not a booking system: the visitor names a day and a part of it, and the campaign manager
+/* Stands on the advertisers' page.
+   A request for a call, not a booking system: the visitor names a day and a part of it, and the campaign manager
    confirms the hour by email. It is sent as a message through the contact form's own action (lib/site/actions.ts),
    with the chosen time written into it, so the team finds it with the other requests from the site. */
 
@@ -33,6 +35,7 @@ type Part = 'morning' | 'noon' | 'evening';
 type Way = 'video' | 'phone';
 
 export function Booking() {
+  const h = useId();
   const { t, lang } = useApp();
   const today = useMemo(() => riyadhToday(), []);
   const first = today.slice(0, 7), last = plusMonths(first, AHEAD);
@@ -88,16 +91,14 @@ export function Booking() {
     ['wallet', t('booking.roughBudgetIfHaveOne')],
   ];
   return (
-    <Section id="booking">
-      {(h) => (
-        <div className="shell">
+    <section id="booking" aria-labelledby={h} className="scroll-mt-28 outline-none">
           <Head id={h} badge={t('booking.bookCall')} title={t('booking.pickTimeWillPlanCampaign')} sub={t('booking.bringLinkContentGoalCome')} />
           <div data-reveal className={cx(card, 'mt-10 rounded-stage md:mt-14')}>
             <form noValidate onSubmit={submit} className="grid md:max-lg:grid-cols-2 lg:min-h-[528px] lg:grid-cols-[minmax(0,0.86fr)_minmax(0,1.08fr)_minmax(0,1.36fr)]">
               {/* Who, and what to bring */}
               <div className="flex flex-col gap-5 p-5 md:col-span-2 md:p-7 lg:col-span-1">
                 <div className="grid gap-3">
-                  <p className="flex items-center gap-2.5 text-[15px] font-semibold"><Mark size={36} />{t('brand')}</p>
+                  <p className="flex items-center gap-2.5 text-[15px] font-semibold"><LogoMark size={36} />{t('brand')}</p>
                   <h3 className="h-item">{t('booking.introductoryCallCampaignManager')}</h3>
                   <p className="text-[15px] leading-7 text-muted">{t('booking.listenFirstThenTellPlainly')}</p>
                 </div>
@@ -166,9 +167,7 @@ export function Booking() {
             </form>
           </div>
           <p className="mt-6 text-center text-[15px] text-muted">{t('booking.wouldRatherWriteThanTalk')} <TextLink href={'/join/advertiser'} className="inline-block">{t('booking.writeBriefNow')}</TextLink></p>
-        </div>
-      )}
-    </Section>
+    </section>
   );
 }
 

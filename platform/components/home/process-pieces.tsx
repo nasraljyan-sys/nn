@@ -2,14 +2,13 @@
 
 import { useState, type ReactNode } from 'react';
 import { useApp } from './app';
-import { campaign, clip, clipReward, clips, episode, formatDay, PLATFORM, readAt, settledCampaign, timecode } from './data';
+import { answers, episode, formatDay, openCampaign, people, PLATFORM, reviewed, reviewedReward, settledCampaign, timecode } from './data';
 import { actualCpm, formatAmount, formatCount } from './rules';
 import { Icon, PlatformIcon, type IconName } from './icons';
 import { Badge, BudgetBar, CampaignStatusBadge, cx, DemoTag, Money, Segmented, SourceTag } from './kit';
-import { PlaceholderTag, poster } from './player';
 import { Sum } from './base';
 
-const DUHA = campaign('duha');
+const DUHA = openCampaign;
 const KHOBAR = settledCampaign;
 
 /** The window every step's picture is drawn in: what it is, its state, and the mark that the figures are demo ones. */
@@ -42,7 +41,7 @@ export function Brief() {
   return (
     <Sheet icon="book" title={t('process.campaignBrief')} sub={t(DUHA.name)} state={<Badge tone="ok">{t('process.clientApproved')}</Badge>}>
       <div className="flex items-center gap-3">
-        <img src={poster('wide')} alt="" width={854} height={480} loading="lazy" className="h-[52px] w-[92px] shrink-0 rounded-chip object-cover" />
+        <span aria-hidden="true" className="grid h-[52px] w-[92px] shrink-0 place-items-center rounded-chip bg-ink text-surface"><Icon name="play" size={22} /></span>
         <p className="min-w-0 flex-1 text-small"><span className={cx('block', small)}>{t('process.rawContent')}<span className="@md:hidden">{t('process.text')}<span className="fig">{timecode(episode.length)}</span></span></span><span className="block truncate leading-[26px] font-semibold">{t(episode.title)}</span></p>
         <span className="fig text-small text-muted @max-md:hidden">{timecode(episode.length)}</span>
       </div>
@@ -59,10 +58,6 @@ export function Brief() {
 }
 
 /* 02. The campaign open, with clippers joining */
-const PEOPLE = ['@rayan.demo', '@layan.demo', '@majed.demo', '@noura.demo'].map((handle) => {
-  const own = clips.filter((x) => x.campaign === 'duha' && x.handle === handle);
-  return { handle, sent: own.length, on: [...new Set(own.map((x) => x.platform))] };
-});
 export function Open() {
   const { t, lang } = useApp();
   return (
@@ -72,7 +67,7 @@ export function Open() {
       </div>
       <p className="mt-3.5 flex items-center justify-between text-small font-semibold">{t('process.verifiedAccountsAcceptedTerms')}<Icon name="shield" size={18} className="text-blue-600" /></p>
       <ul className="mt-1 flex flex-1 flex-col">
-        {PEOPLE.map((x, i) => (
+        {people.map((x, i) => (
           <li key={x.handle} className="flex min-h-12 flex-1 items-center gap-2.5 border-t border-line text-small first:border-0">
             <span aria-hidden="true" className={cx('grid size-8 shrink-0 place-items-center rounded-full font-display text-[15px] font-bold uppercase', i % 2 ? 'bg-blue-100 text-blue-700' : 'bg-ink text-surface')}>{x.handle[1]}</span>
             <span dir="ltr" className="min-w-0 truncate leading-[26px] font-medium">{x.handle}</span>
@@ -81,7 +76,7 @@ export function Open() {
           </li>
         ))}
       </ul>
-      <p className="flex items-center justify-between gap-3 pt-2 text-micro text-muted">{t('process.more', { value: DUHA.clippers - PEOPLE.length })}<DemoTag /></p>
+      <p className="flex items-center justify-between gap-3 pt-2 text-micro text-muted">{t('process.more', { value: DUHA.clippers - people.length })}<DemoTag /></p>
     </Sheet>
   );
 }
@@ -91,13 +86,13 @@ type Decision = 'accept' | 'edit' | 'reject';
 export function Review() {
   const { t, lang } = useApp();
   const [d, setD] = useState<Decision>('accept');
-  const x = clip('c01'), edit = clip('c15').reason!, no = clip('c16').reason!;
+  const x = reviewed;
   const met = [t('process.podcastNamed'), t('process.tagThere'), t('process.clearlyMarkedAd')];
   return (
     <Sheet icon="eye" title={t('process.reviewingClip')} sub={<>{t(x.title)}<span className="@max-md:hidden">{t('process.text')}<span dir="ltr">{x.handle}</span></span></>} state={<Badge tone={d === 'accept' ? 'ok' : d === 'edit' ? 'info' : 'no'}>{d === 'accept' ? t('process.accepted2') : d === 'edit' ? t('process.needsEdit') : t('process.rejected')}</Badge>}>
       <div className="flex min-h-0 flex-1 gap-3.5 md:gap-5">
         <div className="flex w-[104px] shrink-0 flex-col gap-3 @md:w-[158px]">
-          <div className="relative aspect-[9/16] overflow-hidden rounded-control @md:aspect-auto @md:flex-1"><img src={poster(x.media)} alt="" width={432} height={768} loading="lazy" className="absolute inset-0 size-full object-cover" /><span className="absolute inset-x-0 top-2 flex justify-center whitespace-nowrap"><PlaceholderTag /></span></div>
+          <div className="relative aspect-[9/16] overflow-hidden rounded-control @md:aspect-auto @md:flex-1"><span aria-hidden="true" className="absolute inset-0 grid place-items-center bg-ink text-surface"><PlatformIcon name={x.platform} size={34} /></span></div>
           <div className="flex flex-1 flex-col gap-0.5 text-micro text-muted @md:hidden"><span className="inline-flex items-center gap-1.5 font-medium text-ink"><PlatformIcon name={x.platform} size={12} />{t(PLATFORM[x.platform])}</span><span dir="ltr" className="self-start">{x.handle}</span><span>{formatDay(x.postedAt, lang)}</span><DemoTag className="mt-auto self-start" /></div>
         </div>
         <div className="flex min-w-0 flex-1 flex-col">
@@ -107,12 +102,12 @@ export function Review() {
             {d === 'accept' ? (
               <>
                 <ul className="grid gap-1">{met.map((m) => <li key={m} className="flex items-start gap-1.5 text-micro leading-5 md:text-[13px]"><Icon name="check" size={15} strokeWidth={2.4} className="mt-0.5 text-blue-600" />{m}</li>)}</ul>
-                <div className="border-t border-line pt-2.5"><p className={small}>{t('process.approvedViews')}</p><p className="mt-0.5"><span className="fig text-[26px] md:text-[30px]">{formatCount(x.views)}</span></p><SourceTag source={x.source} at={readAt(x)} /></div>
-                <p className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 rounded-control bg-line-soft px-3 py-2"><Sum className="text-[13px] text-muted md:text-small">{`${formatCount(x.views)} ÷ 1,000 × ${formatAmount(DUHA.rate)}`}</Sum><Money v={clipReward(x).total} className="text-[18px]" /></p>
+                <div className="border-t border-line pt-2.5"><p className={small}>{t('process.approvedViews')}</p><p className="mt-0.5"><span className="fig text-[26px] md:text-[30px]">{formatCount(x.views)}</span></p><SourceTag source={x.source} at={x.readAt} /></div>
+                <p className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 rounded-control bg-line-soft px-3 py-2"><Sum className="text-[13px] text-muted md:text-small">{`${formatCount(x.views)} ÷ 1,000 × ${formatAmount(DUHA.rate)}`}</Sum><Money v={reviewedReward} className="text-[18px]" /></p>
               </>
             ) : (
               <>
-                <div className={cx('rounded-control p-2.5 @md:p-3', d === 'edit' ? 'bg-info-bg text-info-fg' : 'bg-no-bg text-no-fg')}><p className="text-small font-semibold">{t((d === 'edit' ? edit : no).text)}</p><p className="mt-0.5 text-micro leading-5 text-ink">{t((d === 'edit' ? edit : no).note)}</p></div>
+                <div className={cx('rounded-control p-2.5 @md:p-3', d === 'edit' ? 'bg-info-bg text-info-fg' : 'bg-no-bg text-no-fg')}><p className="text-small font-semibold">{t(answers[d].text)}</p><p className="mt-0.5 text-micro leading-5 text-ink">{t(answers[d].note)}</p></div>
                 <p className="text-micro leading-5 text-muted md:text-[13px]">{d === 'edit' ? t('process.clipperHasSetTimeFix') : t('process.ifClipperAppealsDifferentPerson')}</p>
                 <p className="flex flex-wrap items-baseline justify-between gap-x-3 rounded-control bg-line-soft px-3 py-2 text-small text-muted">{t('process.charged')}<Money v={0} className="text-[18px] text-ink" /></p>
               </>

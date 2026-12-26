@@ -93,7 +93,7 @@ export async function AwaitingClip({ clip, named, brand, codes, locale }: Shown)
   const t = await getTranslations('platforms');
   return (
     <li className="flex min-w-0 items-start gap-3.5">
-      <ClipThumb size="xl" label={t(clip.platform)} platform={clip.platform} seed={clip.url} />
+      <ClipThumb size="xl" label={t(clip.platform)} platform={clip.platform} />
       <div className="flex min-h-[170px] min-w-0 flex-1 flex-col gap-0.5">
         <Origin clip={clip} named={named} locale={locale} />
         <ClipLink url={clip.url} platform={clip.platform} />
@@ -114,7 +114,7 @@ export async function BrandClipRow({ clip, result, named, brand, codes, locale }
   const opinions: ReactNode = brandClipOffers(clip, brand).length > 0 ? <Opinions clip={clip} brand={brand} codes={codes} locale={locale} /> : null;
   return (
     <li className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-x-4 gap-y-2.5 border-b border-line-soft py-3.5 last:border-0 md:grid-cols-[auto_minmax(0,1.5fr)_minmax(0,1fr)] md:items-center desk:grid-cols-[auto_minmax(0,1.5fr)_minmax(0,0.9fr)_minmax(0,1fr)]">
-      <ClipThumb label={tp(clip.platform)} platform={clip.platform} seed={clip.url} />
+      <ClipThumb label={tp(clip.platform)} platform={clip.platform} />
       <div className="flex min-w-0 flex-col">
         <Origin clip={clip} named={named} locale={locale} />
         <ClipLink url={clip.url} platform={clip.platform} />

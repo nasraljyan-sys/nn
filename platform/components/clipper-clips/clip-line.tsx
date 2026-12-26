@@ -48,7 +48,7 @@ export async function ClipLine({ clip, result, end, size = 'sm', locale }: { cli
   return (
     <div className={`grid min-w-0 grid-cols-[auto_minmax(0,1fr)_44px] items-start gap-x-3 gap-y-2 py-3 desk:items-center desk:py-2.5 ${columns}`}>
       <div className="row-span-2 desk:row-span-1">
-        <ClipThumb label={tp(clip.platform)} size={size} platform={clip.platform} seed={clip.url} />
+        <ClipThumb label={tp(clip.platform)} size={size} platform={clip.platform} />
       </div>
       <div className="flex min-w-0 flex-col">
         <Link href={`/clipper/clips/${clip.clip_id}`} className="text-body -my-2.5 w-fit max-w-full py-2.5 font-semibold underline-offset-4 [overflow-wrap:anywhere] hover:text-blue-700 hover:underline">

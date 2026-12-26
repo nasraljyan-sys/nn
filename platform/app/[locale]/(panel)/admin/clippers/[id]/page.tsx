@@ -133,7 +133,7 @@ export default async function ClipperFilePage(props: PageProps<{ id: string }>) 
                   const name = <LocalText ar={row.campaign_title_ar} en={row.campaign_title_en} locale={locale} />;
                   return (
                     <li key={row.id} className={`relative grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-2.5 md:px-5 ${reviews ? 'transition-colors duration-100 hover:bg-paper' : ''}`}>
-                      <ClipThumb label={tpl(row.platform)} platform={row.platform} seed={row.id} size="sm" />
+                      <ClipThumb label={tpl(row.platform)} platform={row.platform} size="sm" />
                       <div className="flex min-w-0 flex-col">
                         {reviews ? (
                           <Link href={`/admin/review/${row.id}`} className="text-small font-semibold underline-offset-4 [overflow-wrap:anywhere] after:absolute after:inset-0 hover:underline">

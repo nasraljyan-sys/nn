@@ -38,7 +38,7 @@ export async function CaseLine({
   const tp = await getTranslations('platforms');
   return (
     <li className={`grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-2 px-4 py-3.5 md:gap-x-4 md:max-desk:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] desk:px-5 ${oneAction ? 'desk:grid-cols-[auto_minmax(0,1fr)_minmax(0,1.15fr)_minmax(0,1fr)_minmax(max-content,8rem)]' : 'desk:grid-cols-[auto_minmax(0,1fr)_minmax(0,1.15fr)_minmax(0,1fr)_minmax(auto,19.5rem)]'}`}>
-      <ClipThumb label={tp(clip.platform)} platform={clip.platform} seed={clip.url} />
+      <ClipThumb label={tp(clip.platform)} platform={clip.platform} />
       <div className="flex min-w-0 flex-col items-start">
         <Link href={href} className="text-body inline-block font-semibold underline-offset-4 max-md:-my-2.5 max-md:py-2.5 [overflow-wrap:anywhere] hover:text-blue-700 hover:underline">
           <bdi dir="ltr">@{clip.handle}</bdi>

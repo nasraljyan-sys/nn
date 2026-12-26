@@ -16,7 +16,7 @@ export async function CampaignChoice({ campaign, known, locale }: { campaign: Su
   const left = known && showsBudget(known) ? known.budget_remaining_pct : null;
   return (
     <>
-      <CampaignCover seed={campaign.id} className="flex w-[72px] shrink-0 items-end rounded-control p-2.5 sm:w-20">
+      <CampaignCover className="flex w-[72px] shrink-0 items-end rounded-control p-2.5 sm:w-20">
         <ul className="flex flex-wrap gap-2">
           {campaign.platforms.map((platform) => (
             <li key={platform} className="inline-flex">

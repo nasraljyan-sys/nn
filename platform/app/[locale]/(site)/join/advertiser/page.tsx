@@ -8,7 +8,7 @@ import { BluePanel, FormLayout, PageBody, PageIntro, PanelSteps } from '@/compon
 
 export const generateMetadata = siteMetadata('joinBrand');
 
-/** `?budget=` comes from the homepage's calculator: the range the visitor worked out there is already chosen here. */
+/** `?budget=` chooses a budget range in the form, for links that already know it. */
 export default async function RequestCampaignPage(props: PageProps & { searchParams: Promise<{ budget?: string | string[] }> }) {
   await pageStart(props);
   const t = await getTranslations('site.joinBrand');
@@ -23,7 +23,7 @@ export default async function RequestCampaignPage(props: PageProps & { searchPar
             <p className="max-w-[45ch] text-[16px] leading-[1.75] text-blue-on">{t('stageLead')}</p>
             <h3 className="text-small mt-3 font-bold">{t('nextTitle')}</h3>
             <PanelSteps items={(['n1', 'n2', 'n3'] as const).map((key) => t(key))} />
-            <TextLink href="/#booking" className="inline-flex min-h-11 items-center self-start text-surface!">
+            <TextLink href="/advertisers#booking" className="inline-flex min-h-11 items-center self-start text-surface!">
               {t('callLink')}
             </TextLink>
           </BluePanel>

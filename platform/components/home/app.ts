@@ -11,8 +11,6 @@ export { useMedia };
 export type HomeKey = Parameters<ReturnType<typeof useTranslations<'home'>>>[0];
 export type Lang = Locale;
 export type Motion = 'full' | 'calm';
-/** The public page that shows one invented campaign from its brief to its report. */
-export const EXAMPLE = '/example-campaign';
 
 /** What every part of the homepage asks for: its texts, the direction, whether it may move, and links to its own sections. */
 export function useApp() {

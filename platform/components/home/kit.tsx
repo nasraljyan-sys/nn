@@ -61,30 +61,11 @@ export function Badge({ tone, children, className = '' }: { tone: Tone; children
     </span>
   );
 }
-export function ClipStatusBadge({ s, className }: { s: ClipStatus; className?: string }) {
-  const { t } = useApp();
-  const look: Record<ClipStatus, [Tone, string]> = {
-    approved: ['ok', t('parts.accepted')],
-    review: ['wait', t('parts.underReview')],
-    changes: ['info', t('parts.needsEdit')],
-    rejected: ['no', t('parts.rejected')],
-  };
-  return <Badge tone={look[s][0]} className={className}>{look[s][1]}</Badge>;
-}
 export function CampaignStatusBadge({ s, className }: { s: CampaignStatus; className?: string }) {
   const { t } = useApp();
   return s === 'settled' ? <Badge tone="mute" className={className}>{t('parts.settled')}</Badge> : <Badge tone="ok" className={className}>{t('parts.active')}</Badge>;
 }
 
-export function PlatformTag({ name, className = '', withName = true }: { name: Platform; className?: string; withName?: boolean }) {
-  const { t } = useApp();
-  return (
-    <span className={cx('inline-flex items-center gap-1.5', className)}>
-      <PlatformIcon name={name} size={14} />
-      <span className={withName ? undefined : 'sr-only'}>{t(PLATFORM[name])}</span>
-    </span>
-  );
-}
 
 /** Where a view count came from and when it was read (BR-4.6). Always shown beside the count it belongs to. */
 export function SourceTag({ source, at, className = '' }: { source: 'platform' | 'manual'; at?: string; className?: string }) {

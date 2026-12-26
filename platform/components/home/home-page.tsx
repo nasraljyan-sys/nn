@@ -2,38 +2,29 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type { PostedClip } from '@/lib/site/clip-player';
+import type { CampaignCard } from '@/lib/site/demo-campaign';
+import { ChosenCampaign } from '@/components/campaigns/chosen';
+import { Advertisers } from './advertisers';
 import { useApp } from './app';
-import { About } from './about';
-import { Audience } from './audience';
-import { Benefits } from './benefits';
-import { Booking } from './booking';
-import { Clients } from './clients';
-import { ClipRow } from './clip-row';
-import { Compare } from './compare';
+import { ClipperSteps } from './clipper-steps';
+import { Calculator, Market } from './market';
 import { css } from './css';
-import { Dashboards } from './dashboards';
-import { Definition } from './definition';
 import { Faq } from './faq';
-import { Features } from './features';
-import { Guides } from './guides';
+import { Fields, type FieldClip } from './fields';
 import { Hero, Reel } from './hero';
 import { Icon } from './icons';
 import { cx } from './kit';
 import { scrollToId, scrollToY, useLaterSections, useReveal, useSmoothScroll } from './motion';
-import { Pricing } from './pricing';
-import { Problem } from './problem';
-import { Process } from './process';
-import { Results } from './results';
-import { Safety } from './safety';
 import { PostedProvider } from './posted';
+import { TwoWays } from './two-ways';
 
 /**
- * The homepage. Every campaign and figure on it is invented and marked «demo data» (data.ts). The
- * clips a visitor can play are real, published by their creators, and shown as examples of short
- * clips (posted.tsx); no invented figure ever stands on one of them. The texts are in `messages/<language>/home.json`. The movement and the smooth
- * scrolling live here only, and only for visitors who have not asked for less motion.
+ * The homepage, for two readers at once: the owner of the content and the clipper. The clips and the
+ * creators on it are real, published on their own platforms and named; the nine campaigns and every
+ * figure on them are invented, and each says so (content/demo-campaigns.ts). The movement and the
+ * smooth scrolling live here only, and only for visitors who have not asked for less motion.
  */
-export function HomePage({ clips, original }: { clips: readonly PostedClip[]; original: PostedClip | null }) {
+export function HomePage({ clips, original, campaigns, fields }: { clips: readonly PostedClip[]; original: PostedClip | null; campaigns: readonly CampaignCard[]; fields: readonly FieldClip[] }) {
   const { motion } = useApp();
   const root = useRef<HTMLDivElement>(null);
   useSmoothScroll(motion);
@@ -64,27 +55,19 @@ export function HomePage({ clips, original }: { clips: readonly PostedClip[]; or
 
   return (
     <PostedProvider clips={clips} original={original}>
-      <div ref={root} data-motion={motion}>
-        <Hero />
-        <Reel />
-        <Clients />
-        <Booking />
-        <Problem />
-        <Features />
-        <Process />
-        <Safety />
-        <Results />
-        <ClipRow />
-        <Dashboards />
-        <About />
-        <Benefits />
-        <Pricing />
-        <Definition />
-        <Audience />
-        <Compare />
-        <Faq />
-        <Guides />
-      </div>
+      <ChosenCampaign campaigns={campaigns}>
+        <div ref={root} data-motion={motion}>
+          <Hero />
+          <Reel />
+          <Market />
+          <ClipperSteps />
+          <Calculator />
+          <Fields list={fields} />
+          <Advertisers />
+          <Faq />
+          <TwoWays />
+        </div>
+      </ChosenCampaign>
       <ToTop />
     </PostedProvider>
   );

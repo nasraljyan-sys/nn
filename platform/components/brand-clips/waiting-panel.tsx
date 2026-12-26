@@ -30,7 +30,7 @@ export async function WaitingPanel({ awaiting, clips, drafts, locale }: { /** Ho
       <ul className="flex min-w-0 flex-col px-4 md:px-5">
         {clips.slice(0, SHOWN).map((clip) => (
           <li key={clip.clip_id} className={row}>
-            <ClipThumb size="sm" label={tp(clip.platform)} platform={clip.platform} seed={clip.url} />
+            <ClipThumb size="sm" label={tp(clip.platform)} platform={clip.platform} />
             <div className="min-w-0 flex-1">
               <p className="text-small truncate font-semibold">
                 <Handle handle={clip.handle} />
@@ -44,7 +44,7 @@ export async function WaitingPanel({ awaiting, clips, drafts, locale }: { /** Ho
         ))}
         {drafts.map((draft) => (
           <li key={draft.id} className={row}>
-            <CampaignCover id={draft.id} draft />
+            <CampaignCover draft />
             <div className="min-w-0 flex-1">
               <p className="text-small font-semibold">
                 <LocalText ar={draft.title_ar} en={draft.title_en} locale={locale} />

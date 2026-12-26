@@ -178,7 +178,7 @@ export async function PanelFrame({
     <div className="lg:grid lg:grid-cols-[236px_minmax(0,1fr)] print:block">
       <aside className={`sticky top-(--bar) hidden h-[calc(100dvh-var(--bar))] flex-col lg:flex print:hidden ${dark ? 'bg-ink text-surface' : 'border-e border-line bg-surface'}`}>
         <Link href={homeHref} className="mx-3 mt-3 mb-1 flex min-h-11 shrink-0 items-center rounded-control px-2">
-          <Logo label={tc('brand')} />
+          <Logo label={tc('brand')} white={dark} />
         </Link>
         <KeepInSight className="relative min-h-0 flex-1 overflow-y-auto px-2.5 pb-2 [scrollbar-width:thin]">
           <nav aria-label={t('navLabel')} className="flex flex-col gap-2">

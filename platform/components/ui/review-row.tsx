@@ -11,7 +11,6 @@ import { ClipThumb } from './clip-thumb';
 export function ReviewRow({
   thumbLabel,
   platform,
-  seed,
   title,
   meta,
   link,
@@ -20,7 +19,6 @@ export function ReviewRow({
 }: {
   thumbLabel: string;
   platform?: Platform;
-  seed?: string;
   title: ReactNode;
   meta: ReactNode;
   link?: ReactNode;
@@ -29,7 +27,7 @@ export function ReviewRow({
 }) {
   return (
     <li className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-3 border-b border-line-soft py-3.5 last:border-0 md:grid-cols-[auto_minmax(0,1.5fr)_minmax(0,1fr)_auto]">
-      <ClipThumb label={thumbLabel} platform={platform} seed={seed} />
+      <ClipThumb label={thumbLabel} platform={platform} />
       <div className="flex min-w-0 flex-col gap-0.5">
         <span className="text-body leading-snug font-semibold">{title}</span>
         <span className="text-label text-muted">{meta}</span>

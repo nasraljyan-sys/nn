@@ -4,6 +4,7 @@ import { demoCampaign } from '@/lib/demo';
 import { formatAmount } from '@/lib/money';
 import { siteMetadata } from '@/lib/site-metadata';
 import { PhoneShot } from '@/components/home/about-phone';
+import { Booking } from '@/components/home/booking';
 import { DemoChip } from '@/components/ui/chips';
 import { TextLink, TileLink } from '@/components/ui/tile';
 import { Actions, BluePanel, CardGrid, ClosingCta, DashboardShot, InfoCard, PageBody, PageIntro, Section, Ticks } from '@/components/site/site-shell';
@@ -12,9 +13,9 @@ import { ClientTexts } from '@/components/ui/client-texts';
 export const generateMetadata = siteMetadata('advertisers');
 
 const who = [
-  { key: 'w1', picture: 'w-studio' },
-  { key: 'w2', picture: 'wide' },
-  { key: 'w3', picture: 'w-coffee' },
+  { key: 'w1', icon: 'users' },
+  { key: 'w2', icon: 'megaphone' },
+  { key: 'w3', icon: 'building' },
 ] as const;
 const take = [
   { key: 'b1', icon: 'book' },
@@ -59,16 +60,16 @@ export default async function AdvertisersPage(props: PageProps) {
         >
           <Actions>
             <TileLink href="/join/advertiser">{tNav('requestCampaign')}</TileLink>
-            <TileLink href="/example-campaign" v="outline">
-              {t('seeExample')}
+            <TileLink href="#booking" v="outline">
+              {t('book')}
             </TileLink>
           </Actions>
         </PageIntro>
 
         <Section title={t('who.title')}>
           <CardGrid>
-            {who.map(({ key, picture }) => (
-              <InfoCard key={key} picture={picture} title={t(`who.${key}.t`)} body={t(`who.${key}.d`)} />
+            {who.map(({ key, icon }) => (
+              <InfoCard key={key} icon={icon} title={t(`who.${key}.t`)} body={t(`who.${key}.d`)} />
             ))}
           </CardGrid>
         </Section>
@@ -93,12 +94,16 @@ export default async function AdvertisersPage(props: PageProps) {
             <section key={key} className="flex flex-col items-start gap-3 rounded-stage p-[clamp(20px,3.4vw,40px)] ring-1 ring-line ring-inset">
               <h2 className="h-item">{t(`${key}.title`)}</h2>
               <p className="lead">{t(`${key}.body`)}</p>
-              <TextLink href={key === 'pricing' ? '/#pricing' : '/how-it-works'} className="mt-auto inline-flex min-h-11 items-center text-[15px]">
-                {t(`${key}.link`)}
-              </TextLink>
+              {key === 'manage' && (
+                <TextLink href="/how-it-works" className="mt-auto inline-flex min-h-11 items-center text-[15px]">
+                  {t('manage.link')}
+                </TextLink>
+              )}
             </section>
           ))}
         </div>
+
+        <Booking />
 
         <ClosingCta title={t('closing')} />
       </PageBody>

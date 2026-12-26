@@ -7,15 +7,12 @@ import type { Platform } from '@/lib/campaigns/types';
 import { formatCount } from '@/lib/money';
 import { Icon } from '@/components/ui/icon';
 import { PlatformIcon } from '@/components/ui/platform-icon';
-import { TileArt } from './tile-art';
 
 export interface BoardClip {
   id: string;
   platform: Platform;
   platformName: string;
   handle: string;
-  /** What its tile is drawn from: its address. */
-  seed: string;
   views: number;
   /** Where the figure came from and when it was read, in words. */
   reading: string;
@@ -167,7 +164,7 @@ export function ClipBoard({
                           height={`${Math.max(LOWEST, top === 0 ? 0 : (clip.views / top) * TALLEST)}%`}
                           className={`shrink-0 origin-bottom animate-rise rounded-t-[10px] transition-opacity duration-150 ${dim ? 'opacity-40' : ''}`}
                         >
-                          <TileArt seed={clip.seed} />
+                          <rect width="100%" height="100%" className="fill-blue-600" />
                           <svg x="9" y="9" width="16" height="16" className="text-surface">
                             <PlatformIcon platform={clip.platform} className="" />
                           </svg>

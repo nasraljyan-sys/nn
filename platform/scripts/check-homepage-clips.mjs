@@ -1,12 +1,15 @@
-// Is every clip on the homepage still there, may it be embedded, and do the settings describe it rightly?
+// Is every clip on the public pages still there, may it be embedded, and do the settings describe it rightly?
 //
-//   npm run check:clips                  every clip of content/homepage-clips.ts, then how they divide
+//   npm run check:clips                  every clip of content/homepage-clips.ts, demo-campaigns.ts and
+//                                        content-fields.ts, with the campaigns' covers, then how they divide
 //   npm run check:clips -- <address>     one post you may want to add: prints the entry to paste
 //
 // Asks each platform's public oEmbed address about each post, the same question any page asks before
 // embedding one, and reads TikTok's own page of a clip for the names and the cover that its answer
 // leaves out. It changes nothing and needs no key. It cannot hear a clip or judge it: watch each new one.
 
+import { contentFields, fieldExamples } from '../content/content-fields.ts';
+import { demoCampaigns } from '../content/demo-campaigns.ts';
 import { clipCategories, homepageClips, homepageOriginal } from '../content/homepage-clips.ts';
 import { readClipLink } from '../lib/clips/link.ts';
 
@@ -65,7 +68,7 @@ async function check(entry, wide = false) {
   same('videoId', entry.videoId, read.videoId);
   same('handle', entry.handle.toLowerCase(), said.handle.toLowerCase());
   // Instagram's answer has the handle only.
-  if (said.creator && !said.creator.includes(entry.creator)) wrong.push(`the account is called "${said.creator}" there`);
+  if (said.creator && entry.creator && !said.creator.includes(entry.creator)) wrong.push(`the account is called "${said.creator}" there`);
   if (said.upright === wide) wrong.push(wide ? 'not a lying video' : 'not an upright video');
   if (!said.picture || !(await isPicture(said.picture))) wrong.push(read.platform === 'youtube' ? `no '${entry.thumbnail ?? 'official'}' picture: choose another of ${Object.keys(FRAMES).join(', ')}` : 'no preview picture: the card shows the platform’s mark instead');
   return { wrong, says: `${said.creator ?? ''} (@${said.handle}): ${(said.says ?? '').replace(/\s+/g, ' ').slice(0, 110)}`, facts };
@@ -89,10 +92,25 @@ if (address) {
   process.exit(0);
 }
 
-const entries = [...[...homepageClips].sort((a, b) => a.order - b.order).map((clip) => [clip, false]), ...(homepageOriginal ? [[homepageOriginal, true]] : [])];
+/** The clips of the other two files name less: what is left out is read from the address, so it cannot be wrong. */
+function entryOf(clip, order, category, handle) {
+  const read = readClipLink(clip.url);
+  return { ...clip, order, category, platform: read.platform, videoId: read.videoId, handle: clip.handle ?? handle, creator: '', title: clip.title.ar, thumbnail: clip.frame };
+}
+/** A cover or a profile picture taken from a video: there, embeddable, on the creator's own channel, with that frame. */
+const stillOf = (still, order, category, channel) => [entryOf({ ...still, title: { ar: 'cover or profile picture' } }, order, category, channel), true];
+const entries = [
+  ...[...homepageClips].sort((a, b) => a.order - b.order).map((clip) => [clip, false]),
+  ...(homepageOriginal ? [[homepageOriginal, true]] : []),
+  ...contentFields.map((field) => [entryOf(fieldExamples[field], 'field', field), false]),
+  ...demoCampaigns.flatMap(({ slug, field, creator, cover, clips }) => {
+    const channel = creator.accounts.find(({ platform }) => platform === 'youtube').label.slice(1);
+    return [stillOf(cover, slug, field, channel), ...(typeof creator.avatar === 'string' ? [] : [stillOf(creator.avatar, slug, field, channel)]), ...clips.map((clip) => [entryOf(clip, slug, field, creator.handle), false])];
+  }),
+];
 const results = [];
 // A few at a time: a platform may stop answering somebody who asks for everything at once.
-for (let i = 0; i < entries.length; i += 4) results.push(...(await Promise.all(entries.slice(i, i + 4).map(([entry, wide]) => check(entry, wide)))));
+for (let i = 0; i < entries.length; i += 3) results.push(...(await Promise.all(entries.slice(i, i + 3).map(([entry, wide]) => check(entry, wide)))));
 let bad = 0;
 entries.forEach(([entry], i) => {
   const { wrong, says } = results[i];
@@ -101,6 +119,6 @@ entries.forEach(([entry], i) => {
 });
 
 const count = (key) => Object.entries(Object.groupBy(homepageClips, (clip) => clip[key])).map(([name, all]) => `${name} ${all.length} (${Math.round((all.length / homepageClips.length) * 100)}%)`).join(', ');
-console.log(`\n${homepageClips.length} clips\nBy platform: ${count('platform')}\nBy category: ${count('category')}`);
+console.log(`\n${homepageClips.length} clips in the homepage's reel\nBy platform: ${count('platform')}\nBy category: ${count('category')}`);
 console.log(bad ? `\n${bad} to look at.` : '\nAll there.');
 process.exitCode = bad ? 1 : 0;
