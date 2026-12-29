@@ -205,6 +205,10 @@
     "path": "Where you are",
     "campaigns": "Campaigns",
     "all": "All campaigns",
+    "gone": {
+      "title": "This campaign is not open right now",
+      "lead": "It may have ended or been paused, or its link may have changed. Every open campaign is on one page."
+    },
     "coverFrom": "Picture from a video published by {creator}",
     "watchFull": "Watch the full video",
     "stillPays": "What is left covers {views} approved views.",

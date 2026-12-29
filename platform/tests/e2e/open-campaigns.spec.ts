@@ -95,7 +95,11 @@ test('an open campaign is on the site with its cover, without its budget and its
     await expect(picture).not.toContainText(parts.cover.by.split(':')[0]!);
     expect((await someone.page.request.get(`/api/covers/${cover}`)).status()).toBe(404);
     await as(people.manager!, 'cmd_campaign_pause', { p_campaign: campaignId, p_reason: 'مراجعة المادة مع العميل' });
-    expect((await someone.page.request.get(address)).status()).toBe(404);
+    // Whoever kept its link is told so, inside the site, and led to the ones that are open.
+    expect((await someone.page.goto(address))?.status()).toBe(404);
+    await expect(someone.page.getByRole('heading', { level: 1 })).toHaveText(text.page.gone.title);
+    await someone.page.locator('main').getByRole('link', { name: text.page.all }).click();
+    await expect(someone.page).toHaveURL(/\/campaigns$/);
     await reachesTheSite(async () => {
       await someone.page.goto('/campaigns');
       await expect(cardOf(someone.page, title)).toHaveCount(0, { timeout: 1_000 });
