@@ -1,0 +1,53 @@
+# Puts the closed trial of the new platform on the internet and renews it (decision D16). What it needs and
+# what to do when it stops: platform/docs/LAUNCH-GUIDE.md.
+#
+# It starts only when a line is added to docs/TRIAL-RELEASES.md on the stable branch, so that ordinary work
+# never reaches the trial by itself. The keys are the repository's secrets, given to the last step alone; what
+# this prints is public, and the launch keeps keys, addresses and the entry code out of it.
+name: Closed trial
+
+on:
+  push:
+    branches: ["claude/sharp-newton-sby8nt"]
+    paths: ["docs/TRIAL-RELEASES.md"]
+
+permissions:
+  contents: read
+
+# One at a time, and never cut off half way through the database.
+concurrency:
+  group: closed-trial
+  cancel-in-progress: false
+
+jobs:
+  launch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: platform
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --no-audit --no-fund
+      - name: Install the host's tool
+        run: |
+          npm install --global --ignore-scripts vercel@69.10.0
+          vercel --version
+          npx supabase --version
+      - name: Launch
+        run: npm run launch
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          MAIL_ADDRESS: ${{ secrets.MAIL_ADDRESS }}
+          MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
+          TRIAL_CODE: ${{ secrets.TRIAL_CODE }}
+          # Needed only when the owner's address or the mail server is another one.
+          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
+          MAIL_HOST: ${{ secrets.MAIL_HOST }}
+          MAIL_USER: ${{ secrets.MAIL_USER }}

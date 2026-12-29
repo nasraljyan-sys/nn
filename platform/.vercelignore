@@ -1,9 +1,10 @@
-# What the host does not need: the approved preview, the local preview, the tests and the reference pictures.
+# What the host does not need: the approved preview, the local preview, the database's own files (the launch
+# applies those itself), the tools and the tests.
 /redesign
 /preview
 /tests
-/supabase/tests
-/supabase/seed.sql
+/supabase
+/scripts
 /screenshots
 /test-results
 /playwright-report

@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": "22.x || 24.x"
   },
   "scripts": {
     "dev": "next dev",
@@ -14,6 +14,7 @@
     "lint": "eslint .",
     "check:conventions": "node scripts/check-conventions.mjs",
     "check:clips": "node scripts/check-homepage-clips.mjs",
+    "check:site": "node scripts/check-site.mjs",
     "i18n:index": "node scripts/i18n-index.mjs",
     "test": "vitest run --project unit",
     "test:db": "vitest run --project db",
@@ -27,6 +28,7 @@
     "db:types": "supabase gen types typescript --local --schema public > lib/supabase/database.types.ts",
     "env:local": "node scripts/local-env.mjs",
     "owner:grant": "node scripts/owner.mjs",
+    "launch": "node scripts/launch.mjs",
     "perf": "PERF=1 playwright test tests/e2e/performance.spec.ts --trace off",
     "share-images": "node scripts/share-images.mjs",
     "screenshots": "SCREENSHOTS=1 playwright test tests/e2e/screenshots.spec.ts --trace off"
