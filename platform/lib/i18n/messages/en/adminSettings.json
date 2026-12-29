@@ -50,7 +50,7 @@
     },
     "vat_base": {
       "label": "What the tax is charged on",
-      "hint": "No campaign can be funded before it is chosen. Decide it with your accountant; it applies to what is not funded yet."
+      "hint": "Until it is chosen, no tax is added to simulated funding and no real money is accepted. Decide it with your accountant; it applies to what is not funded yet."
     },
     "vat_rate": {
       "label": "Tax rate",
@@ -230,7 +230,8 @@
     "why": {
       "approval": "Simulated. No real payment is turned on before a provider is chosen, the legal requirements are known and you approve.",
       "undecided": "Off, and not approved yet.",
-      "mail": "No notification email is sent before a provider is chosen and you approve.",
+      "mailOn": "On. A message goes out for every event you have written an email text for, in notification texts.",
+      "mailOff": "Off. No notification email is sent before a mail server is set up. Sign-in emails are not affected.",
       "platforms": "Off. Views are entered by hand until you approve connecting a platform and the agency has a developer account."
     }
   },

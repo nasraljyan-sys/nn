@@ -161,7 +161,7 @@ export function adviceFor(tool, output) {
   if (/forbidden|\b403\b|token[^.\n]{0,40}(permission|scope)/i.test(output)) {
     return tool === 'vercel'
       ? 'مفتاح Vercel لا يصل إلى فريقك. أنشئه من جديد واختر الفريق وكل مشاريعه (All Projects).'
-      : 'مفتاح Supabase ينقصه إذن. أنشئه من جديد لكل مشاريع المنظمة وبصلاحية كاملة (Full access).';
+      : 'مفتاح Supabase ينقصه إذن. أنشئه من جديد لكل مشاريع المنظمة وبصلاحية كاملة (Full access). وإن كان كذلك أصلاً فأنشئ مفتاحاً من النوع القديم (Create legacy token) من الصفحة نفسها.';
   }
   if (tool === 'supabase' && /maximum|limit[^.\n]{0,60}(project|free)|free[^.\n]{0,60}limit/i.test(output)) {
     return 'حسابك في Supabase بلغ حد المشاريع المجانية. أوقف مشروعاً لا تحتاجه من لوحته، ثم أعد التشغيل.';

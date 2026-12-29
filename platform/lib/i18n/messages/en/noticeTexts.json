@@ -4,7 +4,10 @@
   "backToList": "All texts",
   "lead": "Every event has ready words. Write your own to say it differently, and add an email text for what deserves one.",
   "stage": "{count, plural, =0 {All texts are the built-in ones} one {One event has your own text} other {{shown} events have your own text}}",
-  "stageLead": "No email is sent yet: its provider has not been chosen. What you write for it is kept until then.",
+  "mail": {
+    "on": "Email is on. A message goes out for every event you write an email text for, and for no other.",
+    "off": "Email is off now: what you write for it is kept, and nothing is sent until it is turned on."
+  },
   "for": "Goes to",
   "panels": {
     "all": "Everyone",
@@ -26,7 +29,7 @@
   "inAppTitle": "Inside the platform",
   "inAppLead": "The line shown on the notifications page.",
   "emailTitle": "By email",
-  "emailLead": "This event is emailed if you write a text for it, once an email provider is chosen.",
+  "emailLead": "This event is emailed if you write a text for it.",
   "form": {
     "subject_ar": "Title in Arabic",
     "subject_en": "Title in English",

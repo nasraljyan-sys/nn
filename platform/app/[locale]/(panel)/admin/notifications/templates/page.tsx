@@ -1,4 +1,5 @@
 import { getTranslations } from 'next-intl/server';
+import { emailsLeave, settings } from '@/lib/administration/data';
 import { requireAgency } from '@/lib/auth/guards';
 import { pageStart, type PageProps } from '@/lib/auth/page';
 import { Link } from '@/lib/i18n/navigation';
@@ -24,7 +25,7 @@ export default async function NotificationTextsPage(props: PageProps) {
   const { query } = await pageStart(props);
   const context = await requireAgency('/admin/notifications/templates', []);
   const t = await getTranslations('noticeTexts');
-  const events = await eventTexts();
+  const [events, mail] = await Promise.all([eventTexts(), settings().then(emailsLeave)]);
   const asked = query('for');
   const audience = eventPanels.find((value) => value === asked);
   const rows = events.filter((event) => audience === undefined || event.panel === audience);
@@ -33,7 +34,7 @@ export default async function NotificationTextsPage(props: PageProps) {
     <PanelShell context={context} panel="admin" current="notifications">
       <PageHeader title={t('title')} lead={t('lead')} action={<BackLink href="/admin/notifications" label={t('back')} />} />
       <Mark tone="quiet" icon="info">
-        {t('stageLead')}
+        {t(mail ? 'mail.on' : 'mail.off')}
       </Mark>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <FilterLinks

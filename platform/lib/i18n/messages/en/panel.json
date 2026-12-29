@@ -117,6 +117,7 @@
   "clipper": {
     "nav": "Clipper",
     "eyebrow": "Clipper dashboard",
+    "notJoined": "Not joined yet",
     "status": {
       "applied": "Application under review",
       "approved": "Accepted into the network",
@@ -180,9 +181,6 @@
     }
   },
   "menuOpen": "More",
-  "planned": {
-    "chip": "Not built yet"
-  },
   "error": {
     "title": "This page could not be shown",
     "retry": "Try again"

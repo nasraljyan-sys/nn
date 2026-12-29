@@ -249,7 +249,8 @@ export async function PanelShell({
   const role = () => {
     if (home === 'admin') return new Intl.ListFormat(locale, { type: 'unit' }).format(context.agency_roles.map((name) => tr(name)));
     if (home === 'brand' && brand) return <bdi>{locale === 'en' && brand.name_en ? brand.name_en : brand.name_ar}</bdi>;
-    if (home === 'clipper' && context.clipper) return t(`clipper.status.${context.clipper.status}`);
+    // `applied` is also somebody who has not sent the application, or whose application was refused.
+    if (home === 'clipper' && context.clipper) return context.clipper.status === 'applied' ? t('clipper.notJoined') : t(`clipper.status.${context.clipper.status}`);
     return t('account');
   };
   const others = panels.filter((other) => other !== home);

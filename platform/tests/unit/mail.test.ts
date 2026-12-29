@@ -1,5 +1,6 @@
 import { createServer, type AddressInfo, type Server, type Socket } from 'node:net';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Setting } from '@/lib/administration/narrow';
 import { letterOf } from '@/lib/notices/letter';
 
 const env = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
@@ -130,6 +131,18 @@ describe('the mail server', () => {
     expect(() => currentMailer()).toThrow('SMTP_PASSWORD is missing');
     env.value = { MAIL_PROVIDER: 'none' };
     expect(currentMailer()).toBeNull();
+  });
+});
+
+describe('what the owner is told about mail', () => {
+  it('is that it works only when the database puts letters in line and this server has somebody to send them', async () => {
+    const { emailsLeave } = await import('@/lib/administration/data');
+    const chosen = (value: string) => new Map([['email_provider', { key: 'email_provider', value } as unknown as Setting]]);
+    expect(emailsLeave(chosen('smtp'))).toBe(true);
+    expect(emailsLeave(chosen('none'))).toBe(false);
+    expect(emailsLeave(new Map())).toBe(false);
+    env.value = { MAIL_PROVIDER: 'none' };
+    expect(emailsLeave(chosen('smtp'))).toBe(false);
   });
 });
 

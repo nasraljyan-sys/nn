@@ -3,6 +3,7 @@ import { cache } from 'react';
 import { dataOf, known } from '@/lib/campaigns/read';
 import { reasonCodeOf } from '@/lib/clips/narrow';
 import type { ReasonCode } from '@/lib/clips/types';
+import { serverEnv } from '@/lib/env.server';
 import { createClient } from '@/lib/supabase/server';
 import { queues } from './vocabulary';
 import { auditEntryOf, clipperFileOf, operationsOf, settingOf, type AuditEntry, type ClipperFile, type Operations, type Setting } from './narrow';
@@ -46,6 +47,15 @@ export async function settings(): Promise<Map<string, Setting>> {
   const rows = dataOf('settings', await supabase.rpc('settings_list'));
   return new Map(known((rows ?? []).map(settingOf)).map((setting) => [setting.key, setting]));
 }
+
+/**
+ * Whether notification emails leave, from what `settings` answered: the database has to put them
+ * in line (`email_provider`) and this server has to have somebody to send them (MAIL_PROVIDER).
+ */
+export const emailsLeave = (from: ReadonlyMap<string, Setting>): boolean => {
+  const inLine = from.get('email_provider')?.value ?? 'none';
+  return inLine !== 'none' && serverEnv().MAIL_PROVIDER !== 'none';
+};
 
 /** Every reason a decision may carry, the inactive ones too. */
 export async function allReasons(): Promise<ReasonCode[]> {

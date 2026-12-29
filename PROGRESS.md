@@ -4,7 +4,7 @@
 
 ## الخلاصة بالعربية
 
-- **أين نحن:** بداية المرحلة ٥ (الإطلاق). اخترت في 29 ديسمبر 2026 أن نبدأ **بتجربة مغلقة** (القرار D16 في `CLAUDE.md`). العمل الآن على تجهيزها: القسم «Launch» أدناه.
+- **أين نحن:** المرحلة ٥ (الإطلاق). اخترت في 29 ديسمبر 2026 أن نبدأ **بتجربة مغلقة** (القرار D16 في `CLAUDE.md`). كل ما يلزمها من جهتنا مبني ومختبر، وبقيت مفاتيحك الخمسة: `platform/docs/LAUNCH-GUIDE.md`.
 - **التصميم الجديد دُمج في الفرع المستقر** في 29 ديسمبر 2026 بموافقتك: `docs/redesign/BEFORE-AND-AFTER.md`. لم يُنشر شيء.
 - **الوحدات ٤ إلى ١٢ مبنية ومختبرة ولم تعتمدها أنت بعد.** تجربتها بيدك هي غرض التجربة المغلقة: `docs/ACCEPTANCE-LIST.md`.
 - **الملاحظات الأمنية الثلاث أُصلحت**، ولكل منها اختبار فشل قبل الإصلاح ونجح بعده.
@@ -14,13 +14,17 @@
 ## Launch (phase 5, decision D16)
 
 - **Decided by the owner, 29 December 2026:** a closed trial first, on Vercel and Supabase, in accounts the owner opens and pays for themselves. Also approved with it: merging the redesign into the stable branch, four database changes, hiding the nine demo campaigns when the site opens to the public (unless their owners agree), and every payment staying simulated. **Opening to the public needs a second approval.**
-- **Before the merge**, on the merged state: 1,248 database and 2,051 stack tests pass (29 December); 921 unit and 113 browser tests passed on the same code on 26 December.
-- **Built: the four database changes and what shows them** (migration `0032`).
-  - Real open campaigns stand first in `/campaigns`, on the homepage, in its three steps and in the calculator, each with its own page `/campaigns/<code>`, labelled «حملة مفتوحة». They show the reward, the platforms and the percentage left; never the budget in riyals, the fee or the client (BR-8.3).
-  - A real campaign may have a cover (BR-8.6): the agency picks a picture from the campaign's content and writes who allowed it. It shows on the public pages and in the clipper's dashboard, and can be taken away at any time.
-  - The ledger check no longer raises a false alarm for a campaign cancelled before it ran. The chart of views by day works for a campaign of any size.
-  - The nine demo campaigns have a switch, `DEMO_CAMPAIGNS`: shown everywhere but in production, hidden there unless it is set to `on`.
-- **Being built, in this order:** the closed trial's entry code; a real mail sender, a schedule for the periodic work and a health check; search and sharing data and the error pages; the deployment files, the check before launch, the backup and the owner's step-by-step guide; a dry run of the first day on an empty database.
+- **Waits for the owner:** two free accounts and five keys, pasted on the repository's Actions secrets page. The steps, with every button's name: `platform/docs/LAUNCH-GUIDE.md`. Nothing is hosted yet, and no key has been given to anybody.
+- **Built and tested, all on the stable branch:**
+  - **The four database changes** (migration `0032`) and what shows them. Real open campaigns stand first in `/campaigns`, on the homepage, in its three steps and in the calculator, each with its own page `/campaigns/<code>`, labelled «حملة مفتوحة»: the reward, the platforms and the percentage left; never the budget in riyals, the fee or the client (BR-8.3). A real campaign may have a cover (BR-8.6): the agency picks a picture from the campaign's content and writes who allowed it. The ledger check no longer raises a false alarm for a campaign cancelled before it ran. The chart of views by day works for a campaign of any size.
+  - **The switch of the nine demo campaigns**, `DEMO_CAMPAIGNS`: shown everywhere but in production, hidden there unless it is set to `on`.
+  - **The closed trial's door** (`TRIAL_CODE`): no page is seen before the code, search engines are kept out, and changing the code sends everybody back to the door.
+  - **A real mail sender** (any SMTP server), the **schedule** of the periodic work (every five minutes, `platform/vercel.json`) and the **health check** `/api/v1/health`.
+  - **Search and sharing data** (sitemap, titles, sharing pictures) and error pages in the approved design.
+  - **The launch tool** (`platform/scripts/launch.mjs`), run by GitHub with the owner's own keys (`.github/workflows/closed-trial.yml`). It makes the database and the site, sets the sign-in rules and the mail, deploys, checks the site from outside, and makes the first owner. Run again it renews the site and keeps the data. **A line added to `docs/TRIAL-RELEASES.md` on the stable branch starts it, so that file is touched for nothing else.**
+- **How it was tested, 29 December 2026:** GitHub's own gates on the stable branch: 1,005 unit, 1,258 database and 2,051 stack tests and 118 browser journeys. The launch with the real tools against stand-ins of Vercel, Supabase and Gmail: five complete launches and nine failures, each answered with what to do. **The first day** on the copy it made, from an empty database: the owner's first password and second step, five team members, a client, a clipper, a campaign with its video, terms, funding, a clip, its review and views, the reward, a withdrawal paid by two people, the report, the invoice and the balanced ledger. Its pictures showed five untrue or leftover texts, corrected the same day.
+- **Not tested, because it needs the owner's accounts:** the real Vercel, Supabase and Gmail.
+- **Backups:** none are kept in the closed trial (the free database plan has none; the guide says so). A paid database plan with a tried restore comes before opening to the public.
 
 ## Redesign (merged into the stable branch on 29 December 2026)
 
@@ -28,7 +32,7 @@
 - **Branch:** `claude/project-thread-dpvw8h`, from the stable `5bcbf66`, merged with the owner's approval. The old website is untouched. Every commit message on it starts with `[CF-Pages-Skip]`, because Cloudflare Pages otherwise publishes a public copy of any pushed branch.
 - **Done:** every screen of `platform/` in the approved design, Arabic and English. What changed, the measurements and what was fixed on the way: `docs/redesign/BEFORE-AND-AFTER.md`.
 - **Gates, 25 December 2026:** 1,248 database, 2,051 stack and 861 unit tests, types, lint, conventions and build pass. End-to-end on the production build: 89 of 89 across the runs, the last ones after fixing what they found; 39 of them (every screen, the public site, a settled report) run again after the last two speed fixes. The three speed runs on the large data set pass. After the stack run only screens, texts and one read (`lib/results/data.ts`) changed.
-- **Homepage refinement and the clipper experience** (the owner's brief of 26 December 2026, decision D15), built, tested and pushed, waits for the owner's eye:
+- **Homepage refinement and the clipper experience** (the owner's brief of 26 December 2026, decision D15), built, tested and pushed. The owner on 29 December 2026: «كل شيء ممتاز».
   - Two equal audiences. Order: hero with two entrances, the band of clips, six of nine demo campaigns, the clipper section, the earnings calculator, nine fields, the advertiser section, questions, the two entrances again, footer. Three advertiser sections, the pricing link and `/example-campaign` are gone (it leads to `/campaigns`).
   - Nine demo campaigns with the owner's exact figures, in `platform/content/demo-campaigns.ts` (`isDemo: true`): `/campaigns` with search, fields, platforms, sorting and saving; a page for each, `/campaigns/<slug>`; «جرّب طريقة المشاركة», which sends nothing and stores nothing. No database table, command or money rule was touched.
   - The new logo everywhere the old one was. The small mark (two dots and the play sign) is derived from it by us, not drawn by the owner.
@@ -263,11 +267,11 @@ Taken to keep the work moving (D12). Each is easy to change and none is recorded
 
 - **Module 7:** a client's overview works out its figures on every visit (measured in Module 12: under 0.7 s on 10,000 clips).
 
-- **Module 8:** periodic work, the deletion of proofs included, runs when the operations room or a campaign page is opened. The audit log shows field names as the database has them.
+- **Module 8:** without a scheduler (a developer's machine, the preview) periodic work, the deletion of proofs included, runs when an agency page is opened. A hosted copy has the scheduler. The audit log shows field names as the database has them.
 
 - **Module 9:** an amount paid for an accepted appeal is not taken back when the same clip is reversed later; the owner corrects it by hand. (Measured in Module 12: the check takes 0.22 s on 240,000 entries.)
 
-- **Module 10:** once turned on, emails leave only when an agency page is opened (no scheduler). Invitation links are still handed over by hand.
+- **Module 10:** an email leaves only for an event whose email text the owner has written; a new database has none. Invitation links are still handed over by hand.
 
 - **Module 11:** the YouTube adapter was written from Google's published description of the interface and tested against sample answers, never against YouTube itself. Its views count from the first moment of playback, so a campaign's instructions must say which figure counts.
 
@@ -275,7 +279,7 @@ Taken to keep the work moving (D12). Each is easy to change and none is recorded
 
 ## 8. Questions still open from earlier reports
 
-- A staging Supabase project and a mail provider, or continue locally for now.
+- A sending service with the agency's own domain, before opening to the public (the closed trial sends from a Gmail account).
 - Making the repository private.
 - May one person be both a member of a client and a clipper (currently allowed). It now has a practical effect: decision 73 closes giving the client's opinion, not the joining.
 - Minimum clipper age (setting defaults to 18) and the legal review of the terms and privacy texts.
@@ -286,11 +290,13 @@ Taken to keep the work moving (D12). Each is easy to change and none is recorded
 
 ## 9. Exact next step
 
-1. **The owner's turn:** open the private preview (`platform/preview/README.md`; asked for by the owner on 24 Dec 2026, tested in GitHub's own container image but not yet inside a real codespace), try `docs/ACCEPTANCE-LIST.md` with the team, then approve Modules 4 to 12 or send remarks. Remarks are the next work.
-2. **Decisions that unblock the launch**, each with its build: payment provider, mail provider, a hosted test environment, a scheduler for the periodic work, prices and VAT base, the lawyer's review (operations guide §8).
-3. Waiting for approval and a developer account: YouTube.
-4. Still in force: no real payments, no real platform or provider connection, no deployment, no paid tools (`CLAUDE.md` §3).
-5. After every push, look at the result of the automatic check on GitHub.
+1. **The owner's turn:** the five keys (`platform/docs/LAUNCH-GUIDE.md`, steps 1 to 4), then the word that they are in place.
+2. **Then ours, at once:** add the first line to `docs/TRIAL-RELEASES.md` on the stable branch, follow the run at https://github.com/nasraljyan-sys/nn/actions/workflows/closed-trial.yml, mend what the real accounts show, and give the owner the address and the first sign-in steps.
+3. The owner and the team try `docs/ACCEPTANCE-LIST.md` on it. Their remarks are the next work, and Modules 4 to 12 are approved or sent back there.
+4. **Before opening to the public**, which needs a second approval: the final name and domain, contact and registration details, the lawyer (terms, privacy, retention, licence, minimum age), the accountant (VAT base), the creators' permission, a sending service, a paid database plan with a tried restore, something that watches `/api/v1/health` (operations guide §8).
+5. Waiting for approval and a developer account: YouTube. Waiting for approval as a proposal: `docs/redesign/BACKEND-PROPOSAL.md`.
+6. Still in force: no real payments, no real platform or payment provider, nothing open to the public, no paid tools (`CLAUDE.md` §3).
+7. After every push, look at the result of the automatic check on GitHub.
 
 ## 10. Resuming the environment
 

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { getTranslations } from 'next-intl/server';
-import { allReasons, settings as loadSettings } from '@/lib/administration/data';
+import { allReasons, emailsLeave, settings as loadSettings } from '@/lib/administration/data';
 import type { Setting } from '@/lib/administration/narrow';
 import { fixedSettings, limitNames, settingGroups, settingKinds, settingParts, type SettingGroup, type SettingKey } from '@/lib/administration/vocabulary';
 import { requireAgency } from '@/lib/auth/guards';
@@ -241,12 +241,15 @@ export default async function SettingsPage(props: PageProps) {
           </Part>
           <Part id="fixed" title={t('fixed.title')} lead={t('fixed.lead')}>
             <dl className="min-w-0">
-              {(Object.keys(fixedSettings) as (keyof typeof fixedSettings)[]).map((key) => (
-                <div key={key} className="grid min-w-0 gap-x-5 gap-y-0.5 border-t border-line-soft px-4 py-3 md:grid-cols-[200px_minmax(0,1fr)] md:px-5">
-                  <dt className="text-small font-semibold">{t(`fixed.items.${key}`)}</dt>
-                  <dd className="text-small text-muted">{t(`fixed.why.${fixedSettings[key]}`)}</dd>
-                </div>
-              ))}
+              {(Object.keys(fixedSettings) as (keyof typeof fixedSettings)[]).map((key) => {
+                const why = fixedSettings[key];
+                return (
+                  <div key={key} className="grid min-w-0 gap-x-5 gap-y-0.5 border-t border-line-soft px-4 py-3 md:grid-cols-[200px_minmax(0,1fr)] md:px-5">
+                    <dt className="text-small font-semibold">{t(`fixed.items.${key}`)}</dt>
+                    <dd className="text-small text-muted">{t(`fixed.why.${why === 'mail' ? (emailsLeave(settings) ? 'mailOn' : 'mailOff') : why}`)}</dd>
+                  </div>
+                );
+              })}
             </dl>
           </Part>
         </div>

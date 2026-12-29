@@ -41,7 +41,6 @@ import { SectionLinks } from '@/components/admin-ops/section-links';
 import { CampaignClipsCard } from '@/components/admin-review/campaign-clips-card';
 import { ActivityList } from '@/components/campaigns/activity-list';
 import { DoneAlert } from '@/components/campaigns/done-alert';
-import { LaterNote } from '@/components/campaigns/later-note';
 import { Pager } from '@/components/campaigns/pager';
 import { buttonClass } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -121,7 +120,6 @@ export default async function AdminCampaignPage(props: PageProps<{ id: string }>
           />
         </Card>
       </section>
-      <LaterNote items={['top_up']} />
     </div>
   );
 

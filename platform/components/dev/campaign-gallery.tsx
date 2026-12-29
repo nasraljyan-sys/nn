@@ -17,7 +17,6 @@ import { DoneAlert } from '@/components/campaigns/done-alert';
 import { FilterLinks } from '@/components/campaigns/filter-links';
 import { Fold } from '@/components/campaigns/fold';
 import { InstructionsView } from '@/components/campaigns/instructions-view';
-import { LaterNote } from '@/components/campaigns/later-note';
 import { LongText } from '@/components/campaigns/long-text';
 import { MissingList } from '@/components/campaigns/missing-list';
 import { PercentField, WholeNumberField } from '@/components/campaigns/number-fields';
@@ -374,9 +373,6 @@ export async function CampaignGallery({ locale, campaignId }: { locale: Locale; 
           </div>
         </Card>
       </div>
-      <Card title={t('LaterNote')}>
-        <LaterNote items={['top_up']} />
-      </Card>
 
       <Card title={t('DraftFormCreate')}>
         <DemoDraftForm

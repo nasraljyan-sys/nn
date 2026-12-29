@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import { emailsLeave, settings } from '@/lib/administration/data';
 import { requireAgency } from '@/lib/auth/guards';
 import { pageStart, type PageProps } from '@/lib/auth/page';
 import { eventTexts } from '@/lib/notices/data';
@@ -26,6 +27,7 @@ export default async function NotificationTextPage(props: PageProps<{ event: str
   const event = kind ? (await eventTexts()).find((row) => row.kind === kind) : undefined;
   if (!kind || !event) notFound();
   const t = await getTranslations('noticeTexts');
+  const mail = emailsLeave(await settings());
   const state = event.texts.in_app?.active ? 'own' : 'builtIn';
   return (
     <PanelShell context={context} panel="admin" current="notifications">
@@ -38,7 +40,7 @@ export default async function NotificationTextPage(props: PageProps<{ event: str
       <Card title={t('inAppTitle')} lead={t('inAppLead')}>
         <TemplateForm kind={kind} channel="in_app" hasCode={event.has_code} own={event.texts.in_app ?? null} />
       </Card>
-      <Card title={t('emailTitle')} lead={t('emailLead')}>
+      <Card title={t('emailTitle')} lead={mail ? t('emailLead') : `${t('emailLead')} ${t('mail.off')}`}>
         <TemplateForm kind={kind} channel="email" hasCode={event.has_code} own={event.texts.email ?? null} />
       </Card>
     </PanelShell>

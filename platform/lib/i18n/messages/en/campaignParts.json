@@ -138,11 +138,5 @@
   },
   "amount": {
     "notSet": "Not set"
-  },
-  "later": {
-    "text": "Coming in later modules: {items}.",
-    "items": {
-      "top_up": "raising the budget of a running campaign"
-    }
   }
 }
