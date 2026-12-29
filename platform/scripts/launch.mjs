@@ -73,6 +73,15 @@ function read(text) {
   }
 }
 
+/** Whether the address shows what was just deployed: nothing older knows the new secret. */
+async function showsNew(origin, cronSecret) {
+  for (const until = Date.now() + 45_000; ; await pause(3000)) {
+    const answer = await fetch(`${origin}/api/v1/cron/upkeep`, { method: 'POST', redirect: 'manual', headers: { authorization: `Bearer ${cronSecret}` }, signal: AbortSignal.timeout(60_000) }).catch(() => null);
+    if (answer && answer.status !== 404) return true;
+    if (Date.now() > until) return false;
+  }
+}
+
 async function launch(work) {
   // ── The keys, before anything is made ────────────────────────────────────────────────
   title('المفاتيح');
@@ -202,7 +211,8 @@ async function launch(work) {
   done('حفظت إعداداته');
   const deploy = async () => {
     try {
-      return read(await inTeam(['deploy', '--prod', '--yes', '--json'], { cwd: site, minutes: 20 })).productionUrl;
+      // `--force`: a new version even when only its settings have changed, such as the entry code.
+      return read(await inTeam(['deploy', '--prod', '--force', '--yes', '--json'], { cwd: site, minutes: 20 }));
     } catch (error) {
       const failed = error.detail?.match(/"url": "(https:[^"]+)"/)?.[1];
       if (!failed) throw error;
@@ -210,15 +220,18 @@ async function launch(work) {
       throw new Stop('لم يكتمل بناء الموقع عند Vercel. إن كانت له نسخة سابقة فهي ما زالت تعمل.', log.split('\n').slice(-80).join('\n'));
     }
   };
-  const given = new URL(await deploy()).origin;
-  if (domains.length === 0 && given !== origin) {
+  let { url, productionUrl } = await deploy();
+  if (domains.length === 0 && productionUrl && new URL(productionUrl).origin !== origin) {
     // The host names a new site only when it is first published, and the name was not the one expected:
     // tell both sides, and build once more with it.
-    origin = given;
+    origin = new URL(productionUrl).origin;
     await tellSignIn();
     await store({ name: 'APP_ORIGIN', value: origin });
-    await deploy();
+    ({ url } = await deploy());
   }
+  // Once somebody has gone back to an earlier version by hand, the host goes on showing that one until it is told
+  // otherwise.
+  if (!(await showsNew(origin, cronSecret))) await inTeam(['promote', url, '--yes', '--timeout', '5m'], { cwd: site, minutes: 6 });
   done('نُشر');
 
   title('فحص الموقع من الخارج');
