@@ -54,6 +54,8 @@ export const agencyOfferNames = [
   'add_content',
   'remove_content',
   'toggle_content',
+  'set_cover',
+  'remove_cover',
   'remove_participant',
 ] as const;
 export type AgencyOffer = (typeof agencyOfferNames)[number];
@@ -68,7 +70,7 @@ export function agencyOffers({
   roles,
   funded,
 }: {
-  campaign: Pick<CampaignRow, 'status' | 'settled_at' | 'pause_requested_at'>;
+  campaign: Pick<CampaignRow, 'status' | 'settled_at' | 'pause_requested_at' | 'cover_file_id'>;
   roles: readonly AgencyRole[];
   funded: boolean;
 }): AgencyOffer[] {
@@ -79,7 +81,9 @@ export function agencyOffers({
   const offers = new Set<AgencyOffer>();
   const add = (...names: AgencyOffer[]) => names.forEach((name) => offers.add(name));
 
-  if (manager && takesContent(campaign.status)) add('add_content', 'remove_content', 'toggle_content');
+  if (manager && takesContent(campaign.status)) add('add_content', 'remove_content', 'toggle_content', 'set_cover');
+  // A permission can be taken back at any time, and the cover goes with it.
+  if (manager && campaign.cover_file_id !== null) add('remove_cover');
 
   switch (campaign.status) {
     case 'draft':

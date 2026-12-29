@@ -13,7 +13,7 @@ import { isUuid } from '@/lib/validation/campaigns';
 import { MyAppeal } from '@/components/appeals/my-appeal';
 import { AudienceCard } from '@/components/audience/audience-card';
 import { AsRows } from '@/components/clipper-campaigns/as-rows';
-import { exampleTermsOf } from '@/components/clipper-campaigns/reward-example';
+import { exampleTermsOf } from '@/lib/rewards/example';
 import { ClipHead } from '@/components/clipper-clips/clip-head';
 import { ReadingsCard } from '@/components/clipper-clips/readings-card';
 import { ResubmitForm } from '@/components/clipper-clips/resubmit-form';

@@ -81,3 +81,21 @@ export async function setAssetVisibilityAction(_previous: FormState, form: FormD
     ),
   );
 }
+
+export async function setCoverAction(_previous: FormState, form: FormData): Promise<FormState> {
+  return plain(
+    await runCommand(form, v.coverInput, ['campaign_id', 'asset_id', 'cover_allowed_by'], (person, d) =>
+      person.rpc('cmd_campaign_set_cover', { p_campaign: d.campaign_id, p_asset: d.asset_id, p_allowed_by: d.cover_allowed_by }),
+    ),
+  );
+}
+
+/** The picture stays in the content; only the public stops seeing it. */
+export async function removeCoverAction(_previous: FormState, form: FormData): Promise<FormState> {
+  return plain(
+    await runCommand(form, v.coverRemoveInput, ['campaign_id'], (person, d) =>
+      // The generated types do not know that these two may be null.
+      person.rpc('cmd_campaign_set_cover', { p_campaign: d.campaign_id, p_asset: null as unknown as string, p_allowed_by: null as unknown as string }),
+    ),
+  );
+}

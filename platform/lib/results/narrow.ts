@@ -28,6 +28,9 @@ export const totalFigureOf = shaped((from) => ({
 }));
 export type TotalFigure = Shape<typeof totalFigureOf>;
 
+/** A row of `campaign_views_by_day()`: what one Riyadh day added on one platform. */
+export const dayViewsOf = shaped((from) => ({ day: from.text('day'), platform: from.one('platform', platforms), views: from.count('views') }));
+
 const campaignTitle = (from: Fields) => ({ campaign_title_ar: from.text('campaign_title_ar'), campaign_title_en: from.textOrNull('campaign_title_en') });
 
 /** A row of `clip_figures()`. `earned` only ever comes to the clipper. */

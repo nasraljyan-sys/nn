@@ -8,7 +8,7 @@
     "titleEn": "Title in English",
     "objectiveHint": "What should a viewer learn or do?",
     "audienceHint": "Who should it reach? For example age, city and interests.",
-    "categoryHint": "One or two words, for example: podcast.",
+    "categoryHint": "Pick one from the list, or write a word or two. Visitors see it with the campaign and can filter by it.",
     "platforms": "Platforms wanted",
     "budgetHint": "A first estimate, reviewed before the campaign is approved.",
     "needs": "The Arabic title and one platform are enough to save. Before sending for review, the campaign also needs its objective, the requested budget and at least one item of raw footage: a file or a link.",
@@ -80,6 +80,21 @@
     "removing": "Removing…",
     "removeAsk": "Remove this item from the campaign's content? This cannot be undone.",
     "removeYes": "Remove the item",
+    "removeNo": "Keep it"
+  },
+  "cover": {
+    "chip": "Cover",
+    "by": "Allowed by: <name>{person}</name>",
+    "set": "Make it the cover",
+    "title": "The campaign's cover on the site",
+    "body": "Every visitor sees it in the list of campaigns and on the campaign's page while the campaign is open, and clippers see it in their dashboards.",
+    "allowedBy": "Who allowed this picture to be shown?",
+    "allowedByHint": "The name of the person or company. It is kept in the log and never shown on the site.",
+    "confirm": "Use it as the cover",
+    "remove": "Remove the cover",
+    "removing": "Removing…",
+    "removeAsk": "Take the cover off the site? The picture stays in the campaign's content.",
+    "removeYes": "Remove the cover",
     "removeNo": "Keep it"
   },
   "file": {

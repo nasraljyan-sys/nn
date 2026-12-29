@@ -236,6 +236,13 @@ A campaign file belongs to the client, not to whoever uploaded it. `files_read` 
 the client is active, and a clipper the file is shown to read it; having uploaded it gives
 nothing, so a person removed from the team loses the files they sent.
 
+The one picture shown to everybody is a campaign's **cover** (BR-8.6): `GET /api/covers/[file]` →
+`readCover` (`system.ts`), which asks `campaign_cover` where the picture is kept and sends its bytes
+under the type the server found in it. The database answers for a file that is a cover now and for
+nothing else, so a guessed id of another file is a 404. Show it with `CampaignCover` or `CoverPicture`
+(`components/clipper-campaigns/campaign-cover.tsx`), through the image optimiser, never with the
+original address in an `img`.
+
 A module with uploads of its own (proof of a view count, a ticket attachment) follows the
 same steps with its own bucket, path rule and commands. The functions of `system.ts` accept
 the campaign bucket and the bucket of view proofs (`isUploadBucket` in
@@ -449,6 +456,15 @@ Measured on 10,000 clips and 100,000 readings (`npm run db:bulk`, then `npm run 
   for every filter at once reads the whole table.
 - The end of a clip's earning window for many clips comes from the view `internal.clip_windows`, not from
   calling `internal.clip_window_end()` for each.
+
+### 6.3 What the public site reads from the database
+
+One thing: the open campaigns, by `open_campaigns()` with the publishable key and no session
+(`lib/site/open-campaigns.ts`). The list is kept for 30 seconds in each server process and is given up
+on after 4 seconds, so the lists stand without the database; one campaign's page always asks afresh.
+A browser test that counts the campaigns on the site calls `onlyDemoCampaigns()` first, and one that
+waits for a change on it uses `reachesTheSite()` (`tests/e2e/fixtures.ts`). The nine demo campaigns are
+a file (`content/demo-campaigns.ts`) behind the switch `DEMO_CAMPAIGNS`.
 
 ## 7. The gates
 

@@ -1,8 +1,9 @@
 import { getTranslations } from 'next-intl/server';
 import { pageStart, type PageProps } from '@/lib/auth/page';
-import { campaignCards } from '@/lib/site/demo-campaigns';
+import { someCampaigns } from '@/lib/site/campaigns';
+import { labelOfAll } from '@/lib/site/market';
 import { siteMetadata } from '@/lib/site-metadata';
-import { DemoLabel } from '@/components/campaigns/parts';
+import { Label } from '@/components/campaigns/parts';
 import { CampaignRows, EarningsOfAll } from '@/components/campaigns/try-now';
 import { TextLink, TileLink } from '@/components/ui/tile';
 import { Actions, BluePanel, CardGrid, ClosingCta, InfoCard, PageBody, PageIntro, Section, Ticks } from '@/components/site/site-shell';
@@ -22,7 +23,9 @@ export default async function ClippersPage(props: PageProps) {
   const tTake = await getTranslations('site.take');
   const tNav = await getTranslations('site.nav');
   const tMarket = await getTranslations('market');
-  const campaigns = await campaignCards(locale);
+  const { campaigns } = await someCampaigns(locale);
+  const few = campaigns.slice(0, 4);
+  const label = labelOfAll(few);
 
   return (
     <ClientTexts area="home">
@@ -32,14 +35,16 @@ export default async function ClippersPage(props: PageProps) {
           title={t('title')}
           lead={t('lead')}
           side={
-            <BluePanel>
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <h2 className="font-display text-[clamp(24px,2.4vw,32px)] leading-tight font-bold">{t('stageTitle')}</h2>
-                <DemoLabel />
-              </div>
-              <p className="max-w-[45ch] text-[15px] leading-[1.75] text-blue-on">{t('stageLead')}</p>
-              <CampaignRows campaigns={campaigns.slice(0, 4)} />
-            </BluePanel>
+            few.length > 0 && (
+              <BluePanel>
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <h2 className="font-display text-[clamp(24px,2.4vw,32px)] leading-tight font-bold">{t(label === 'demo' ? 'stageTitle' : 'stageAnyTitle')}</h2>
+                  {label && <Label what={label} />}
+                </div>
+                <p className="max-w-[45ch] text-[15px] leading-[1.75] text-blue-on">{t(label === 'demo' ? 'stageLead' : 'stageAnyLead')}</p>
+                <CampaignRows campaigns={few} />
+              </BluePanel>
+            )
           }
         >
           <Actions>

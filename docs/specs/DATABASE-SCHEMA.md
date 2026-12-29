@@ -74,7 +74,8 @@ campaigns
   client_can_review boolean default false,
   audience_rule jsonb,                                    -- شرط الجمهور إن وُجد
   starts_at, ends_at, submissions_closed_at, completed_at, settled_at,
-  managed_by → profiles, created_by, current_terms_version int
+  managed_by → profiles, created_by, current_terms_version int,
+  cover_file_id → files, cover_allowed_by text            -- الغلاف ومن سمح به: كلاهما أو لا شيء (BR-8.6)
   -- campaign_status: draft, in_review, approved, active, paused, completed, cancelled, settled
   check (rewards_budget > 0), check (rate_per_1000 is not null or fixed_reward is not null)
 
@@ -291,7 +292,7 @@ inquiries                   -- أُضيف في الوحدة ٣: طلبات ال�
 | `audit_log` | مالك فقط | لا شيء | لا شيء |
 | `social_accounts` | حسب الدور | المعرّف الظاهر فقط لمقاطع حملاته | حساباته |
 
-الأعمدة الحساسة تُحجب بعروض (`views`) مخصصة لكل جمهور بدل كشف الجدول كاملاً: الكليبر يقرأ `clipper_campaigns` و`clipper_campaign_terms` ولا يقرأ جدول `campaigns`. ثلاثة أعمدة لا تُمنح لأحد: `invitations.token_hash`، `social_accounts.oauth_token_ref`، `payout_methods.iban_encrypted`. جدول `profiles` لا يقرؤه إلا صاحبه وفريق الوكالة؛ أعضاء الفريق يظهرون عبر الدالة `team_members(org)`.
+الأعمدة الحساسة تُحجب بعروض (`views`) مخصصة لكل جمهور بدل كشف الجدول كاملاً: الكليبر يقرأ `clipper_campaigns` و`clipper_campaign_terms` ولا يقرأ جدول `campaigns`. الزائر بلا حساب لا يقرأ أي جدول أو عرض؛ الحملات المفتوحة تصله من الدالة `open_campaigns()` وحدها، بأعمدة BR-8.3 دون ميزانية ولا اسم عميل. ثلاثة أعمدة لا تُمنح لأحد: `invitations.token_hash`، `social_accounts.oauth_token_ref`، `payout_methods.iban_encrypted`. جدول `profiles` لا يقرؤه إلا صاحبه وفريق الوكالة؛ أعضاء الفريق يظهرون عبر الدالة `team_members(org)`.
 
 **جدولان أضافتهما الوحدة ٢** بلا أي صلاحية قراءة: `session_activity` (آخر نشاط لكل جلسة، لفرض مهلة الخمول) و`rate_limit_events` (عدّ المحاولات؛ الموضوع مجزَّأ).
 

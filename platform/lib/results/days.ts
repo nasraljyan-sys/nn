@@ -2,12 +2,12 @@ import type { Platform } from '@/lib/campaigns/types';
 import { platforms as order } from '@/lib/campaigns/vocabulary';
 import { riyadhDayOf } from '@/lib/dates';
 
-/** One approved reading of one clip, as the person may read it. */
-export interface CountedReading {
-  clip_id: string;
+/** What the approved readings of one day added on one platform: a row of `campaign_views_by_day()`. */
+export interface DayViews {
+  /** `YYYY-MM-DD` in Riyadh. */
+  day: string;
   platform: Platform;
   views: number;
-  captured_at: string;
 }
 
 export interface DayColumn {
@@ -32,20 +32,12 @@ export const MOST_DAYS = 45;
 const atNoon = (day: string) => Date.parse(`${day}T09:00:00Z`);
 
 /**
- * Approved views by the day they were read. A clip is worth its highest reading so far
- * (BR-4.4), so a reading adds only what it has above the ones before it, and all the columns
- * together are the total the report states. Null when there is nothing to draw.
+ * The columns of the drawing: a column for every day from the first to the last, or for every week
+ * of a long campaign. All of them together are the total the report states. Null when there is
+ * nothing to draw.
  */
-export function viewsByDay(readings: CountedReading[]): DaySeries | null {
-  const sorted = [...readings].sort((a, b) => Date.parse(a.captured_at) - Date.parse(b.captured_at));
-  const highest = new Map<string, number>();
-  const added: { day: string; platform: Platform; views: number }[] = [];
-  for (const { clip_id: clip, platform, views, captured_at: at } of sorted) {
-    const before = highest.get(clip) ?? 0;
-    if (views <= before) continue;
-    highest.set(clip, views);
-    added.push({ day: riyadhDayOf(at), platform, views: views - before });
-  }
+export function viewsByDay(rows: DayViews[]): DaySeries | null {
+  const added = rows.filter(({ views }) => views > 0).sort((a, b) => a.day.localeCompare(b.day));
   const first = added[0]?.day;
   const last = added.at(-1)?.day;
   if (first === undefined || last === undefined) return null;

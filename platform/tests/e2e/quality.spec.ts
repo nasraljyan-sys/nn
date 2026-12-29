@@ -8,7 +8,7 @@ import { campaignScenes } from '../support/campaign-scenes';
 import { clipAt, verifiedAccount } from '../support/clip-world';
 import { approvedReading, earningClip, enterReading, runRewardsTask } from '../support/reward-world';
 import { supportScene } from '../support/support-world';
-import { agencyMember, ar, as, campaignAt, en, expect, grantOwner, makeApplicant, makeBrandOwner, makeClipper, PASSWORD, press, setUpAuthenticator, signIn, stackPool, test, uniqueEmail, visitor, watchConsole } from './fixtures';
+import { agencyMember, ar, as, campaignAt, en, expect, grantOwner, makeApplicant, makeBrandOwner, makeClipper, PASSWORD, press, reachesTheSite, setUpAuthenticator, signIn, stackPool, test, uniqueEmail, visitor, watchConsole } from './fixtures';
 
 const WIDTHS = [360, 768, 1440];
 
@@ -68,8 +68,14 @@ test.describe('quality of every screen', () => {
       }
     });
 
-    test(`the public site (${locale})`, async ({ page }) => {
-      for (const path of ['/', '/campaigns', '/campaigns/drb7h-stream-moments', '/how-it-works', '/advertisers', '/clippers', '/faq', '/contact', '/join/advertiser', '/join/clipper', '/terms', '/privacy']) {
+    test(`the public site (${locale})`, async ({ page, request }) => {
+      test.setTimeout(240_000);
+      // With a campaign of the platform among the demo ones, and its own page.
+      const { campaigns } = await campaignScenes();
+      const { rows } = await stackPool().query<{ page: string }>(`select '/campaigns/' || lower(code) as page from public.campaigns where id = $1`, [campaigns.open]);
+      const open = rows[0]!.page;
+      await reachesTheSite(async () => expect(await (await request.get('/campaigns')).text()).toContain(open));
+      for (const path of ['/', '/campaigns', open, '/campaigns/drb7h-stream-moments', '/how-it-works', '/advertisers', '/clippers', '/faq', '/contact', '/join/advertiser', '/join/clipper', '/terms', '/privacy']) {
         await check(page, path, locale);
       }
       // Trying a demo campaign out, in its window.

@@ -247,7 +247,7 @@ export const clipperCampaignForbiddenColumns = ['fee_amount', 'fee_model', 'rewa
 
 /** Functions callable through the API, per role. Everything else in `public` is refused. */
 export const callable: Record<'anon' | 'authenticated' | 'service_role_only', string[]> = {
-  anon: ['invite_preview', 'signup_options'],
+  anon: ['invite_preview', 'open_campaigns', 'signup_options'],
   authenticated: [
     'adjustable_accounts',
     'appeals_queue',
@@ -261,6 +261,7 @@ export const callable: Record<'anon' | 'authenticated' | 'service_role_only', st
     'campaign_report',
     'campaign_reports_list',
     'campaign_timeline',
+    'campaign_views_by_day',
     'client_billing',
     'clients_refundable',
     'clip_audience',
@@ -308,6 +309,7 @@ export const callable: Record<'anon' | 'authenticated' | 'service_role_only', st
     'cmd_campaign_resume',
     'cmd_campaign_return',
     'cmd_campaign_set_asset_visibility',
+    'cmd_campaign_set_cover',
     'cmd_campaign_set_terms',
     'cmd_campaign_settle',
     'cmd_campaign_submit',
@@ -388,6 +390,7 @@ export const callable: Record<'anon' | 'authenticated' | 'service_role_only', st
     'my_tickets',
     'my_unread',
     'notification_templates_list',
+    'open_campaigns',
     'operations_overview',
     'payout_methods_queue',
     'platform_sync_status',
@@ -408,6 +411,7 @@ export const callable: Record<'anon' | 'authenticated' | 'service_role_only', st
     'withdrawals_queue',
   ],
   service_role_only: [
+    'campaign_cover',
     'cmd_email_done',
     'cmd_emails_claim',
     'cmd_file_attest',

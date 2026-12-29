@@ -1,6 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 import { formatAmount, formatCount } from '@/lib/money';
-import type { Example, ExampleTerms } from './reward-example';
+import type { Example, ExampleTerms } from '@/lib/rewards/example';
 
 /** The sum behind an amount, written out: views × rate ÷ 1,000, and the fixed part where there is one. */
 export async function Arithmetic({ example, terms, increase = false }: { example: Example; terms: ExampleTerms; /** The views are only those added since an earlier reading. */ increase?: boolean }) {

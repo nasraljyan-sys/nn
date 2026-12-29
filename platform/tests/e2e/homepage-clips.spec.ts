@@ -8,7 +8,7 @@ import type { ClipPlatform } from '../../content/homepage-clips';
 import { contentFields, fieldExamples } from '../../content/content-fields';
 import { demoCampaigns } from '../../content/demo-campaigns';
 import { readClipLink } from '../../lib/clips/link';
-import { ar, expect, press, standInPreviews, test, watchConsole } from './fixtures';
+import { ar, expect, onlyDemoCampaigns, press, standInPreviews, test, watchConsole } from './fixtures';
 
 const player = /^https:\/\/www\.(youtube-nocookie\.com\/embed|tiktok\.com\/player\/v1|instagram\.com\/reel\/[\w-]+\/embed)\//;
 const text = ar.home.posted;
@@ -61,6 +61,9 @@ async function clipOfStep(page: Page, platform: ClipPlatform) {
 }
 /** A visitor whose clips never start by themselves. */
 const calm = (page: Page) => page.emulateMedia({ reducedMotion: 'reduce' });
+
+// The clipper section offers the first few campaigns: here the demo ones, whose clips these are.
+test.beforeAll(({ request }) => onlyDemoCampaigns(request));
 
 test('the clip of the second step starts by itself without sound, and rests while it is out of sight', async ({ page }) => {
   const problems = watchConsole(page);

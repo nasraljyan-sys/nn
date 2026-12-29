@@ -8,7 +8,7 @@ import { holdTone } from '@/lib/rewards/tones';
 import { Amount } from '@/components/campaigns/amount';
 import { LocalText } from '@/components/campaigns/long-text';
 import { Arithmetic } from '@/components/clipper-campaigns/arithmetic';
-import type { RewardSum } from '@/components/clipper-campaigns/reward-example';
+import type { RewardSum } from '@/lib/rewards/example';
 import { ClipViews } from '@/components/results/figures';
 import { ClipThumb } from '@/components/ui/clip-thumb';
 import { StatusChip } from '@/components/ui/status-chip';

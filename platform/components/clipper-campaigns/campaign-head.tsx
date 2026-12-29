@@ -9,6 +9,7 @@ import { LocalText } from '@/components/campaigns/long-text';
 import { CampaignStatusChip, ParticipantChip } from '@/components/campaigns/status-chips';
 import { DemoChip } from '@/components/ui/chips';
 import { PlatformIcon } from '@/components/ui/platform-icon';
+import { CoverPicture } from './campaign-cover';
 import { ShareLeft } from './share-left';
 import { rewardsOf, showsBudget } from './view';
 
@@ -34,10 +35,14 @@ export async function CampaignHead({ campaign, action, locale }: { campaign: Cli
   const day = (moment: string) => <span className="whitespace-nowrap">{formatDate(moment, locale)}</span>;
   return (
     <header className="relative isolate grid min-w-0 gap-x-10 gap-y-6 overflow-hidden rounded-card bg-ink p-5 text-surface md:p-7 desk:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-      {/* The logo's cut, behind the head. What stands over it is white, which reads on both. */}
-      <svg aria-hidden="true" viewBox="0 0 320 320" preserveAspectRatio="xMaxYMid slice" className="absolute inset-y-0 end-0 -z-10 h-full w-3/5 overflow-visible opacity-60 rtl:-scale-x-100">
-        <polygon points="150,320 243,0 293,0 200,320" className="fill-blue-700" />
-      </svg>
+      {/* Its cover, or without one the logo's cut. What stands over it is white, which reads on both. */}
+      {campaign.cover_file_id !== null ? (
+        <CoverPicture file={campaign.cover_file_id} sizes="(width < 80rem) 100vw, 1100px" words="all" />
+      ) : (
+        <svg aria-hidden="true" viewBox="0 0 320 320" preserveAspectRatio="xMaxYMid slice" className="absolute inset-y-0 end-0 -z-10 h-full w-3/5 overflow-visible opacity-60 rtl:-scale-x-100">
+          <polygon points="150,320 243,0 293,0 200,320" className="fill-blue-700" />
+        </svg>
+      )}
       <div className="flex min-w-0 flex-col items-start gap-5">
         <div className="flex min-w-0 flex-col gap-2.5">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">

@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import type { ClipPlatform } from '@/content/homepage-clips';
 import { readClipLink } from '@/lib/clips/link';
 import { formatCount } from '@/lib/money';
-import { rewardEstimate, shortAmount, type CampaignPage } from '@/lib/site/demo-campaign';
+import { rewardEstimate, shortAmount, type CampaignPage } from '@/lib/site/market';
 import { stepOf, viewsAt, viewSteps } from '@/lib/site/view-scale';
 import { Button, buttonClass } from '@/components/ui/button';
 import { inputClass } from '@/components/ui/field';
@@ -15,7 +15,7 @@ import { css } from '@/components/home/css';
 import { FORMAT } from '@/components/home/data';
 import { Icon, PlatformIcon } from '@/components/home/icons';
 import { Badge, cx, Dialog } from '@/components/home/kit';
-import { Counting, DemoLabel } from './parts';
+import { Counting, Label } from './parts';
 
 const STEPS = ['terms', 'clip', 'link', 'result'] as const;
 
@@ -59,7 +59,7 @@ function Steps({ campaign }: { campaign: CampaignPage }) {
     <div className="grid gap-6">
       <div className="flex items-center justify-between gap-4">
         <ol aria-hidden="true" className="flex flex-1 gap-1.5">{STEPS.map((one, i) => <li key={one} className={cx('h-1.5 flex-1 rounded-full transition-colors duration-300', i <= at ? 'bg-blue-600' : 'bg-line')} />)}</ol>
-        <DemoLabel className="bg-blue-100 text-blue-700" />
+        <Label what="demo" className="bg-blue-100 text-blue-700" />
       </div>
       <h3 ref={top} tabIndex={-1} className="font-display text-[26px] leading-tight font-extrabold text-balance outline-none md:text-[32px]"><span className="sr-only">{t('try.step', { now: at + 1, all: STEPS.length })} </span>{t(`try.${STEPS[at]!}.t`)}</h3>
 

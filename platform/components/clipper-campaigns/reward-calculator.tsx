@@ -4,7 +4,7 @@ import { useId, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { inputClass } from '@/components/ui/field';
 import { formatAmount, formatCount, normaliseDigits } from '@/lib/money';
-import { exampleOf, exampleRange, type ExampleTerms } from './reward-example';
+import { exampleOf, exampleRange, type ExampleTerms } from '@/lib/rewards/example';
 
 const MOST = 9_999_999;
 // The box is 44px tall for a finger; what is drawn in it is a thin line and its handle.

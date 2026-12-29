@@ -5,7 +5,7 @@ import { dataOf, known } from '@/lib/campaigns/read';
 import type { Page } from '@/lib/campaigns/types';
 import { createClient } from '@/lib/supabase/server';
 import {
-  clipFigureOf, clipperOverviewOf, clipperRewardOf, clipResultsOf, performanceOf, queuedAppealOf,
+  clipFigureOf, clipperOverviewOf, clipperRewardOf, clipResultsOf, dayViewsOf, performanceOf, queuedAppealOf,
   type ClipFigure, type ClipperOverview, type ClipperReward, type ClipResults, type Performance, type QueuedAppeal, type TotalFigure,
 } from './narrow';
 import { viewsByDay, type DaySeries } from './days';
@@ -52,38 +52,24 @@ export async function brandPerformance(orgId: string, campaignId?: string): Prom
   return performanceOf(dataOf('performance', await supabase.rpc('brand_performance', { p_org: orgId, p_campaign: campaignId })));
 }
 
-/**
- * More clips than this and the drawing is left out: access is checked on every reading of every
- * clip. It is also what one answer carries (`max_rows` in supabase/config.jsonc). A function in
- * the database would have no such limit: docs/redesign/BACKEND-PROPOSAL.md.
- */
-export const MOST_CLIPS = 200;
 /** Fewer days with a reading than this say nothing as a drawing. */
 const FEWEST_DAYS = 3;
 
 /**
- * A campaign's approved views by the day they were read, from the readings this person may
- * read (RLS). It starts from the campaign's clips: read the other way round, access would be
- * checked on every reading there is. `total` is what the campaign's report says, and a drawing
- * that does not come to it is left out rather than shown wrong. So is one that fails: the
- * report stands without it.
+ * A campaign's approved views by the day they were read, added up by the database for whoever may
+ * read its report (`campaign_views_by_day`, 0032). `total` is what the report says, and a drawing
+ * that does not come to it is left out rather than shown wrong. So is one that fails: the report
+ * stands without it.
  */
-export async function campaignDays(campaignId: string, { views: total, clips: read }: Pick<TotalFigure, 'views' | 'clips'>): Promise<DaySeries | null> {
-  if (total === 0 || read > MOST_CLIPS) return null;
+export async function campaignDays(campaignId: string, { views: total }: Pick<TotalFigure, 'views'>): Promise<DaySeries | null> {
+  if (total === 0) return null;
   const supabase = await createClient();
-  const { data: clips, error } = await supabase
-    .from('clips')
-    .select('id, platform, view_snapshots!inner(views, captured_at)')
-    .eq('campaign_id', campaignId)
-    .in('status', ['approved', 'suspended'])
-    .eq('view_snapshots.status', 'approved')
-    .eq('view_snapshots.counted', true)
-    .limit(MOST_CLIPS);
+  const { data, error } = await supabase.rpc('campaign_views_by_day', { p_campaign: campaignId });
   if (error) {
     console.error('the days of a campaign could not be read', error.code, error.message);
     return null;
   }
-  const series = viewsByDay(clips.flatMap(({ id, platform, view_snapshots: readings }) => readings.map((reading) => ({ ...reading, clip_id: id, platform }))));
+  const series = viewsByDay(known((Array.isArray(data) ? data : []).map(dayViewsOf)));
   if (series === null || series.total !== total) return null;
   return series.days.filter((day) => day.total > 0).length < FEWEST_DAYS ? null : series;
 }

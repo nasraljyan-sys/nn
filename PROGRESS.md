@@ -15,7 +15,12 @@
 
 - **Decided by the owner, 29 December 2026:** a closed trial first, on Vercel and Supabase, in accounts the owner opens and pays for themselves. Also approved with it: merging the redesign into the stable branch, four database changes, hiding the nine demo campaigns when the site opens to the public (unless their owners agree), and every payment staying simulated. **Opening to the public needs a second approval.**
 - **Before the merge**, on the merged state: 1,248 database and 2,051 stack tests pass (29 December); 921 unit and 113 browser tests passed on the same code on 26 December.
-- **Being built, in this order:** the four database changes with the real open campaigns on the public pages; the closed trial's entry code and the switch for the demo campaigns; a real mail sender, a schedule for the periodic work and a health check; search and sharing data and the error pages; the deployment files, the check before launch, the backup and the owner's step-by-step guide; a dry run of the first day on an empty database.
+- **Built: the four database changes and what shows them** (migration `0032`).
+  - Real open campaigns stand first in `/campaigns`, on the homepage, in its three steps and in the calculator, each with its own page `/campaigns/<code>`, labelled «حملة مفتوحة». They show the reward, the platforms and the percentage left; never the budget in riyals, the fee or the client (BR-8.3).
+  - A real campaign may have a cover (BR-8.6): the agency picks a picture from the campaign's content and writes who allowed it. It shows on the public pages and in the clipper's dashboard, and can be taken away at any time.
+  - The ledger check no longer raises a false alarm for a campaign cancelled before it ran. The chart of views by day works for a campaign of any size.
+  - The nine demo campaigns have a switch, `DEMO_CAMPAIGNS`: shown everywhere but in production, hidden there unless it is set to `on`.
+- **Being built, in this order:** the closed trial's entry code; a real mail sender, a schedule for the periodic work and a health check; search and sharing data and the error pages; the deployment files, the check before launch, the backup and the owner's step-by-step guide; a dry run of the first day on an empty database.
 
 ## Redesign (merged into the stable branch on 29 December 2026)
 

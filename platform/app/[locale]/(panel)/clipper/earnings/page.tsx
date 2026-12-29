@@ -11,7 +11,7 @@ import { panelMetadata } from '@/lib/panel/metadata';
 import { clipperOverview, clipperRewards } from '@/lib/results/data';
 import { rewardShows } from '@/lib/results/vocabulary';
 import { choiceParam, pageParam } from '@/lib/validation/campaigns';
-import { exampleTermsOf, sumOf } from '@/components/clipper-campaigns/reward-example';
+import { exampleTermsOf, sumOf } from '@/lib/rewards/example';
 import { StandingNotice } from '@/components/clipper-campaigns/standing-notice';
 import { standingKindOf } from '@/components/clipper-campaigns/view';
 import { Amount } from '@/components/campaigns/amount';

@@ -4,8 +4,9 @@
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
-import { test as base, expect, type Browser, type BrowserContext, type BrowserContextOptions, type Locator, type Page } from '@playwright/test';
+import { test as base, expect, type APIRequestContext, type Browser, type BrowserContext, type BrowserContextOptions, type Locator, type Page } from '@playwright/test';
 import { createTranslator } from 'next-intl';
+import { demoCampaigns } from '../../content/demo-campaigns';
 import { createAccount, latestEmail, PASSWORD, stackPool } from '../support/stack';
 import { totp } from '../support/totp';
 
@@ -127,6 +128,18 @@ export async function visitor(browser: Browser, options: BrowserContextOptions =
   return { page, problems: watchConsole(page) };
 }
 
+/** The site keeps the list of open campaigns for half a minute, so what changes in it may take that long to be seen. */
+export const reachesTheSite = (check: () => Promise<void>): Promise<void> => expect(check).toPass({ timeout: 45_000, intervals: [1_000, 3_000] });
+
+/**
+ * Leaves the demo campaigns alone on the site, for the tests that count them: the files that ran
+ * before leave open campaigns behind, and those come first.
+ */
+export async function onlyDemoCampaigns(request: APIRequestContext): Promise<void> {
+  await stackPool().query(`update public.campaigns set status = 'paused' where status = 'active'`);
+  await reachesTheSite(async () => expect((await (await request.get('/campaigns')).text()).match(/<article/g)).toHaveLength(demoCampaigns.length));
+}
+
 /** Runs `npm run owner:grant` exactly as the person installing the system would. */
 export function grantOwner(email: string): string {
   return execFileSync('node', ['scripts/owner.mjs', email], { cwd: path.join(import.meta.dirname, '..', '..'), encoding: 'utf8' });
@@ -172,6 +185,8 @@ export async function freshCode(secret: string): Promise<string> {
 
 /** Goes through "turn on two-step verification" on the page currently shown. Returns the secret. */
 export async function setUpAuthenticator(page: Page): Promise<string> {
+  // A link to it changes the page without a reload: until then the first button is the old page's sign-out.
+  await expect(page).toHaveURL(/\/mfa\/setup/);
   await page.locator('form button[type="submit"]').first().click();
   const secret = (await page.locator('code').innerText()).trim();
   await expect(page.locator('img[src^="data:image/svg+xml"]')).toBeVisible();

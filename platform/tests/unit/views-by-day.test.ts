@@ -1,16 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { axisEnd, MOST_DAYS, viewsByDay, type CountedReading } from '@/lib/results/days';
+import { axisEnd, MOST_DAYS, viewsByDay, type DayViews } from '@/lib/results/days';
+import { dayViewsOf } from '@/lib/results/narrow';
 
-const read = (clip: string, views: number, at: string, platform: CountedReading['platform'] = 'tiktok'): CountedReading => ({ clip_id: clip, views, captured_at: at, platform });
+const add = (day: string, views: number, platform: DayViews['platform'] = 'tiktok'): DayViews => ({ day, views, platform });
 
+/** What each reading adds, and to which day, is the database's: supabase/tests/open-campaigns.test.ts. */
 describe('approved views by the day they were read', () => {
-  it('counts only what a reading has above the clip’s highest before it', () => {
-    const series = viewsByDay([
-      read('a', 40_000, '2026-12-05T10:00:00Z'),
-      read('a', 10_000, '2026-12-03T10:00:00Z'),
-      read('a', 35_000, '2026-12-06T10:00:00Z'), // fewer than before: adds nothing (BR-4.4)
-      read('b', 7_000, '2026-12-05T12:00:00Z', 'youtube'),
-    ]);
+  it('have a column for every day between the first and the last, whatever order they come in', () => {
+    const series = viewsByDay([add('2026-12-05', 7_000, 'youtube'), add('2026-12-05', 30_000), add('2026-12-03', 10_000)]);
     expect(series).toMatchObject({ platforms: ['tiktok', 'youtube'], step: 1, total: 47_000 });
     expect(series?.days.map(({ day, views, total }) => [day, views, total])).toEqual([
       ['2026-12-03', [10_000, 0], 10_000],
@@ -19,14 +16,9 @@ describe('approved views by the day they were read', () => {
     ]);
   });
 
-  it('takes the day in Riyadh, not in UTC', () => {
-    expect(viewsByDay([read('a', 10, '2026-12-03T21:30:00Z')])?.days[0]?.day).toBe('2026-12-04');
-  });
-
-  it('draws a long campaign by the week, and loses nothing', () => {
+  it('are drawn by the week for a long campaign, and lose nothing', () => {
     const start = Date.parse('2026-10-01T09:00:00Z');
-    const readings = Array.from({ length: MOST_DAYS + 6 }, (_, i) => read('a', (i + 1) * 100, new Date(start + i * 86_400_000).toISOString()));
-    const series = viewsByDay(readings);
+    const series = viewsByDay(Array.from({ length: MOST_DAYS + 6 }, (_, i) => add(new Date(start + i * 86_400_000).toISOString().slice(0, 10), 100)));
     expect(series?.step).toBe(7);
     expect(series?.days).toHaveLength(Math.ceil((MOST_DAYS + 6) / 7));
     expect(series?.days[0]).toMatchObject({ day: '2026-10-01', last: '2026-10-07', total: 700 });
@@ -34,12 +26,17 @@ describe('approved views by the day they were read', () => {
     expect(series?.total).toBe((MOST_DAYS + 6) * 100);
   });
 
-  it('has nothing to draw without a reading above zero', () => {
+  it('are nothing to draw without a view', () => {
     expect(viewsByDay([])).toBeNull();
-    expect(viewsByDay([read('a', 0, '2026-12-03T10:00:00Z')])).toBeNull();
+    expect(viewsByDay([add('2026-12-03', 0)])).toBeNull();
   });
 
-  it('ends the axis at a round number at or above the highest column', () => {
+  it('are read value by value: a row of another shape is left out', () => {
+    expect(dayViewsOf(add('2026-12-03', 5))).toEqual(add('2026-12-03', 5));
+    for (const other of [null, 'x', { day: '2026-12-03', platform: 'myspace', views: 5 }, { day: '2026-12-03', platform: 'tiktok', views: 1.5 }]) expect(dayViewsOf(other)).toBeNull();
+  });
+
+  it('end the axis at a round number at or above the highest column', () => {
     expect([1, 37_000, 96_400, 100, 0].map(axisEnd)).toEqual([1, 40_000, 100_000, 100, 1]);
   });
 });

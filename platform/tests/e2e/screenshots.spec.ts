@@ -19,6 +19,8 @@ const SCALE = Number(process.env.SCREENSHOT_SCALE ?? 1);
 
 const publicScreens: Array<[name: string, path: string]> = [
   ['home', '/'],
+  ['campaigns', '/campaigns'],
+  ['campaign-demo', '/campaigns/drb7h-stream-moments'],
   ['how-it-works', '/how-it-works'],
   ['advertisers', '/advertisers'],
   ['clippers', '/clippers'],
@@ -129,7 +131,9 @@ test.describe('reference screenshots', () => {
       const staff = (role: string) => (page: Page) => agencyMember(page, [role]);
 
       // Who looks, and at what. Each signs in once: turning on the second step takes a while.
+      const { rows } = await stackPool().query<{ page: string }>(`select '/campaigns/' || lower(code) as page from public.campaigns where id = $1`, [campaigns.open]);
       const albums: Array<[enter: (page: Page) => Promise<unknown>, screens: Screen[]]> = [
+        [async () => {}, [['campaign-open', rows[0]!.page]]],
         [
           signedIn(client.email),
           [

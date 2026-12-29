@@ -13,6 +13,8 @@
     "campaign_asset_visibility": "Who sees a campaign’s content changed",
     "campaign_cancelled": "Campaign cancelled",
     "campaign_completed": "Campaign completed",
+    "campaign_cover_removed": "Campaign's cover removed",
+    "campaign_cover_set": "Campaign's cover chosen",
     "campaign_created": "Campaign created",
     "campaign_draft": "Campaign returned to draft",
     "campaign_draft_updated": "Campaign request edited",

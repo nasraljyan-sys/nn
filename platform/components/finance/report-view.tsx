@@ -4,7 +4,7 @@ import type { Report } from '@/lib/finance/narrow';
 import { formatDate, formatDateTime, formatPercent } from '@/lib/format';
 import type { Locale } from '@/lib/i18n/routing';
 import { formatAmount, formatCount } from '@/lib/money';
-import { campaignDays, MOST_CLIPS } from '@/lib/results/data';
+import { campaignDays } from '@/lib/results/data';
 import type { Figure, TotalFigure } from '@/lib/results/narrow';
 import { CampaignCover } from '@/components/brand-campaigns/campaign-cover';
 import { Amount } from '@/components/campaigns/amount';
@@ -145,7 +145,7 @@ export async function ReportView({ report, titled = false, action, locale }: { r
         </div>
 
         {/* It follows the rest of the report, which does not wait for it. */}
-        {views.views > 0 && views.clips <= MOST_CLIPS ? (
+        {views.views > 0 ? (
           <Suspense
             fallback={
               <Part title={t('days.title')}>
@@ -155,8 +155,6 @@ export async function ReportView({ report, titled = false, action, locale }: { r
           >
             <DaysPart campaignId={report.id} views={views} locale={locale} />
           </Suspense>
-        ) : views.views > 0 ? (
-          <p className="text-label text-muted print:hidden">{t('days.tooMany', { count: MOST_CLIPS })}</p>
         ) : null}
 
         {read.length > 1 ? (

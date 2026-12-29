@@ -33,6 +33,7 @@
   "SETTLE_BLOCKED": "The campaign cannot be settled until this is dealt with:",
   "FILE_TYPE_NOT_ALLOWED": "This file type is not accepted. Accepted: MP4, MOV, JPG, PNG, WebP and PDF.",
   "FILE_TOO_LARGE": "The file is larger than the limit for its type. For long footage, add a link instead of uploading.",
+  "COVER_TOO_LARGE": "The cover picture is larger than 4 MB. Make it smaller and add it again.",
   "TOO_MANY_FILES": "The campaign's content has reached its maximum number of items. One has to be removed before another is added.",
   "UPLOAD_NOT_FOUND": "The upload did not complete. Upload the file again.",
   "ALREADY_DECIDED": "This application has already been decided. Reload the page.",

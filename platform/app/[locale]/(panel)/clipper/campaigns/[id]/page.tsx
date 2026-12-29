@@ -18,7 +18,7 @@ import { CampaignHead } from '@/components/clipper-campaigns/campaign-head';
 import { JoinForm } from '@/components/clipper-campaigns/join-form';
 import { LeaveCampaign } from '@/components/clipper-campaigns/leave-campaign';
 import { RewardCalculator } from '@/components/clipper-campaigns/reward-calculator';
-import { exampleTermsOf } from '@/components/clipper-campaigns/reward-example';
+import { exampleTermsOf } from '@/lib/rewards/example';
 import { StandingNotice } from '@/components/clipper-campaigns/standing-notice';
 import { StateNotice } from '@/components/clipper-campaigns/state-notice';
 import { showsBudget, standingKindOf } from '@/components/clipper-campaigns/view';

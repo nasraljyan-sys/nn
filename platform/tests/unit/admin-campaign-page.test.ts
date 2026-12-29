@@ -7,9 +7,9 @@ import type { CampaignRow, CampaignStatus } from '@/lib/campaigns/types';
 import { campaignStatuses } from '@/lib/campaigns/vocabulary';
 import { messages } from '@/lib/i18n/messages';
 
-type State = Pick<CampaignRow, 'status' | 'settled_at' | 'pause_requested_at' | 'submissions_closed_at'>;
+type State = Pick<CampaignRow, 'status' | 'settled_at' | 'pause_requested_at' | 'submissions_closed_at' | 'cover_file_id'>;
 const at = '2026-12-23T09:00:00Z';
-const row = (status: CampaignStatus, changes: Partial<State> = {}): State => ({ status, settled_at: null, pause_requested_at: null, submissions_closed_at: null, ...changes });
+const row = (status: CampaignStatus, changes: Partial<State> = {}): State => ({ status, settled_at: null, pause_requested_at: null, submissions_closed_at: null, cover_file_id: null, ...changes });
 const CM: AgencyRole[] = ['campaign_manager'];
 const FN: AgencyRole[] = ['finance'];
 const AO: AgencyRole[] = ['agency_owner'];

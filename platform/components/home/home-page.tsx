@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type { PostedClip } from '@/lib/site/clip-player';
-import type { CampaignCard } from '@/lib/site/demo-campaign';
+import type { CampaignCard } from '@/lib/site/market';
 import { ChosenCampaign } from '@/components/campaigns/chosen';
 import { Advertisers } from './advertisers';
 import { useApp } from './app';
@@ -20,11 +20,12 @@ import { TwoWays } from './two-ways';
 
 /**
  * The homepage, for two readers at once: the owner of the content and the clipper. The clips and the
- * creators on it are real, published on their own platforms and named; the nine campaigns and every
- * figure on them are invented, and each says so (content/demo-campaigns.ts). The movement and the
- * smooth scrolling live here only, and only for visitors who have not asked for less motion.
+ * creators on it are real, published on their own platforms and named. A campaign is either open to
+ * clippers today or one of the nine whose every figure is invented (content/demo-campaigns.ts), and
+ * each says which. The movement and the smooth scrolling live here only, and only for visitors who
+ * have not asked for less motion.
  */
-export function HomePage({ clips, original, campaigns, fields }: { clips: readonly PostedClip[]; original: PostedClip | null; campaigns: readonly CampaignCard[]; fields: readonly FieldClip[] }) {
+export function HomePage({ clips, original, campaigns, count, fields }: { clips: readonly PostedClip[]; original: PostedClip | null; /** The first of them, and how many there are in all. */ campaigns: readonly CampaignCard[]; count: number; fields: readonly FieldClip[] }) {
   const { motion } = useApp();
   const root = useRef<HTMLDivElement>(null);
   useSmoothScroll(motion);
@@ -55,11 +56,11 @@ export function HomePage({ clips, original, campaigns, fields }: { clips: readon
 
   return (
     <PostedProvider clips={clips} original={original}>
-      <ChosenCampaign campaigns={campaigns}>
+      <ChosenCampaign campaigns={campaigns} count={count}>
         <div ref={root} data-motion={motion}>
           <Hero />
           <Reel />
-          <Market />
+          {campaigns.length > 0 && <Market />}
           <ClipperSteps />
           <Calculator />
           <Fields list={fields} />

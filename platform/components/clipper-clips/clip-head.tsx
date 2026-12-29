@@ -6,7 +6,7 @@ import { Link } from '@/lib/i18n/navigation';
 import type { Locale } from '@/lib/i18n/routing';
 import type { ClipResults } from '@/lib/results/narrow';
 import { Arithmetic } from '@/components/clipper-campaigns/arithmetic';
-import { explained, type ExampleTerms } from '@/components/clipper-campaigns/reward-example';
+import { explained, type ExampleTerms } from '@/lib/rewards/example';
 import { Amount } from '@/components/campaigns/amount';
 import { LocalText } from '@/components/campaigns/long-text';
 import { ClipLink } from '@/components/clips/clip-link';

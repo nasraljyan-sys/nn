@@ -207,6 +207,10 @@ export const assetVisibilityInput = z.object({
   visible: z.preprocess(posted, z.enum(['1', '0'])).transform((value) => value === '1'),
 });
 
+/** A picture of the content as the campaign's cover in public, with the name of who allowed it. */
+export const coverInput = z.object({ campaign_id: uuid, asset_id: uuid, cover_allowed_by: text(1, 120) });
+export const coverRemoveInput = z.object({ campaign_id: uuid });
+
 // ── Commercial terms ─────────────────────────────────────────────────────────
 
 export const termsFields = [

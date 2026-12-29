@@ -1,5 +1,6 @@
 import 'server-only';
 import { createClient } from '@supabase/supabase-js';
+import { coverTypes } from '@/lib/campaigns/cover';
 import { HEAD_BYTES, downloadName, isUploadBucket, isUploadPath } from '@/lib/campaigns/file-type';
 import { serverEnv } from '@/lib/env.server';
 import { errorCodeOf, type ErrorCode } from '@/lib/errors';
@@ -19,6 +20,9 @@ import type { Database } from './database.types';
  *   - signDownload: the one-minute address a stored file is downloaded from. Nobody signed
  *     in may read the bucket, so a file leaves only after `cmd_file_open` has agreed and
  *     written the opening down. Called only by `openFile` in lib/campaigns/uploads.ts.
+ *   - readCover: the picture of a campaign that is shown to everybody. Visitors have no account
+ *     and nobody may read the bucket; the database answers only for a file that is a cover now.
+ *     Called only by app/api/covers.
  *   - removeExpiredProofs: deleting the proofs of views that are past the agency's own time
  *     limit (BUSINESS-RULES §10). Called only by lib/campaigns/upkeep.ts.
  *   - claimEmails, emailDone: the addresses and texts of the notification emails that wait, and
@@ -181,6 +185,23 @@ export async function signDownload(bucket: string, path: string, title: string |
     return null;
   }
   return data.signedUrl;
+}
+
+/**
+ * The picture that is the cover of some campaign at this moment, or null for every other file.
+ * Needs the secret key: a visitor has no account, and nobody may read the bucket. The bucket and
+ * the path are the database's own answer (`campaign_cover`), never anything from the request.
+ */
+export async function readCover(fileId: string): Promise<{ picture: Blob; mime: string } | null> {
+  const system = systemClient();
+  const { data, error } = await system.rpc('campaign_cover', { p_file: fileId });
+  if (error) console.error('cover not looked up', error.message);
+  const cover = data as { bucket: string; path: string; mime: string } | null;
+  if (error || !cover || !coverTypes.includes(cover.mime)) return null;
+  checkUploadPath(cover.bucket, cover.path);
+  const { data: picture, error: unread } = await system.storage.from(cover.bucket).download(cover.path);
+  if (unread) console.error('cover not read', unread.message);
+  return picture ? { picture, mime: cover.mime } : null;
 }
 
 /**

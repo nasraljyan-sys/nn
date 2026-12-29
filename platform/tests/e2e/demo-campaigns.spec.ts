@@ -3,7 +3,7 @@
 // The creators' pictures and players are stood in for; `npm run check:clips` asks their platforms.
 import type { Locator, Page } from '@playwright/test';
 import { campaignFields, demoCampaigns } from '../../content/demo-campaigns';
-import { ar, en, expect, press, standInPreviews, stackPool, test, watchConsole } from './fixtures';
+import { ar, en, expect, onlyDemoCampaigns, press, standInPreviews, stackPool, test, watchConsole } from './fixtures';
 
 const text = ar.market;
 const riyals = (halalas: number) => (halalas / 100).toLocaleString('en-US');
@@ -19,6 +19,7 @@ const writes = (page: Page): string[] => {
 const withoutPlayers = (page: Page) => page.route(/^https:\/\/www\.(youtube-nocookie|tiktok|instagram)\.com\//, (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>stand-in</title>' }));
 const figure = (place: Locator) => place.getByText(text.calc.reward, { exact: true }).locator('xpath=following::*[contains(@class,"sr-only")][1]');
 
+test.beforeAll(({ request }) => onlyDemoCampaigns(request));
 test.beforeEach(async ({ page }) => { await withoutPlayers(page); });
 
 test.describe('the campaigns page', () => {
@@ -56,9 +57,8 @@ test.describe('the campaigns page', () => {
     await expect(cards(page)).toHaveCount(8);
     await expect(page.getByRole('status').filter({ hasText: '8' })).toBeVisible();
 
-    // The address can be sent to somebody, who then sees the same.
-    const address = new URL(page.url());
-    expect([...address.searchParams]).toEqual([['platform', 'youtube'], ['sort', 'remaining']]);
+    // The address can be sent to somebody, who then sees the same. It follows the list, a moment later.
+    await expect.poll(() => [...new URL(page.url()).searchParams]).toEqual([['platform', 'youtube'], ['sort', 'remaining']]);
     await page.reload();
     await expect(cards(page)).toHaveCount(8);
     expect(await names(page)).toEqual(titles(demoCampaigns.filter((one) => one.platforms.includes('youtube')).sort((a, b) => b.remaining - a.remaining)));
@@ -68,7 +68,7 @@ test.describe('the campaigns page', () => {
     await expect(page.getByText(text.noneFound)).toBeVisible();
     await page.getByRole('button', { name: text.showAll }).click();
     await expect(cards(page)).toHaveCount(9);
-    expect(new URL(page.url()).search).toBe('');
+    await expect(page).toHaveURL(/\/campaigns$/);
   });
 
   test('keeps the saved ones in this browser, on every page and after a reload', async ({ page }) => {

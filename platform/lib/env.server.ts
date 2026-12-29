@@ -22,6 +22,8 @@ const schema = z.object({
   MAIL_PROVIDER: z.preprocess((value) => value || 'none', z.enum(['none', 'mailpit'])),
   /** Address of the local mail catcher. Only used with MAIL_PROVIDER=mailpit. */
   MAILPIT_URL: z.preprocess((value) => value || undefined, z.url().optional()),
+  /** `on` or `off`: the nine demo campaigns on the public site. Empty: on everywhere but in production (lib/site/campaigns.ts). */
+  DEMO_CAMPAIGNS: z.preprocess((value) => value || undefined, z.enum(['on', 'off']).optional()),
   /** The agency's own YouTube Data API key. Empty until the owner approves connecting it; readings are then by hand. */
   YOUTUBE_API_KEY: z.preprocess((value) => value || undefined, z.string().min(20).optional()),
 });

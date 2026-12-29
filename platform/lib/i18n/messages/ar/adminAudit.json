@@ -13,6 +13,8 @@
     "campaign_asset_visibility": "تغيّر من يرى محتوى الحملة",
     "campaign_cancelled": "أُلغيت الحملة",
     "campaign_completed": "انتهت الحملة",
+    "campaign_cover_removed": "أُزيل غلاف الحملة",
+    "campaign_cover_set": "اختير غلاف للحملة",
     "campaign_created": "أُنشئت حملة",
     "campaign_draft": "أُعيدت الحملة إلى مسودة",
     "campaign_draft_updated": "عُدّل طلب الحملة",

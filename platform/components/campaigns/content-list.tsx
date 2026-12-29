@@ -1,13 +1,15 @@
 import type { ReactNode } from 'react';
 import { getTranslations } from 'next-intl/server';
-import { removeAssetAction, setAssetVisibilityAction } from '@/lib/campaigns/content-actions';
-import type { ClipperContentItem, ContentItem } from '@/lib/campaigns/types';
+import { removeAssetAction, removeCoverAction, setAssetVisibilityAction } from '@/lib/campaigns/content-actions';
+import { coverTypes } from '@/lib/campaigns/cover';
+import type { CampaignRow, ClipperContentItem, ContentItem } from '@/lib/campaigns/types';
 import { formatDateTime } from '@/lib/format';
 import type { Locale } from '@/lib/i18n/routing';
 import { httpUrl } from '@/lib/validation/site';
 import { ActionButton } from '@/components/ui/action-button';
 import { Icon } from '@/components/ui/icon';
 import { StatusChip } from '@/components/ui/status-chip';
+import { CoverDialog } from './cover-dialog';
 import { FileLink } from './file-link';
 
 /**
@@ -70,12 +72,15 @@ async function ItemRow({ item, locale, chip, meta, actions }: { item: ClipperCon
 export async function ContentList({
   items,
   can,
+  cover,
   showVisibility,
   locale,
   empty,
 }: {
   items: ContentItem[];
   can: { remove: boolean; toggle: boolean };
+  /** Which of the pictures is the campaign's cover in public, and whether this person chooses it. */
+  cover?: { campaign: Pick<CampaignRow, 'id' | 'cover_file_id' | 'cover_allowed_by'>; set: boolean; remove: boolean };
   /** Says beside each item whether clippers get it. */
   showVisibility: boolean;
   locale: Locale;
@@ -83,6 +88,7 @@ export async function ContentList({
 }) {
   if (items.length === 0) return <p className="text-body text-muted">{empty}</p>;
   const t = await getTranslations('campaignParts.content');
+  const tv = await getTranslations('campaignParts.cover');
   const ts = await getTranslations('campaigns.side');
   const tc = await getTranslations('common');
   const addedBy = (item: ContentItem) => {
@@ -95,22 +101,36 @@ export async function ContentList({
     <ul className="flex min-w-0 flex-col">
       {items.map((item) => {
         const by = addedBy(item);
+        const shown = cover && item.file_id !== null && item.file_id === cover.campaign.cover_file_id ? cover : null;
+        const offered = cover?.set && !shown && item.mime !== null && coverTypes.includes(item.mime) ? cover : null;
         return (
           <ItemRow
             key={item.id}
             item={item}
             locale={locale}
-            chip={showVisibility ? <StatusChip tone={item.visible_to_clippers ? 'ok' : 'wait'}>{t(item.visible_to_clippers ? 'visible' : 'hidden')}</StatusChip> : null}
+            chip={
+              <>
+                {showVisibility ? <StatusChip tone={item.visible_to_clippers ? 'ok' : 'wait'}>{t(item.visible_to_clippers ? 'visible' : 'hidden')}</StatusChip> : null}
+                {shown ? <StatusChip tone="info">{tv('chip')}</StatusChip> : null}
+              </>
+            }
             meta={
-              <p className="text-label text-muted">
-                {by}
-                {by ? ' · ' : null}
-                <time dateTime={item.created_at}>{formatDateTime(item.created_at, locale)}</time>
-              </p>
+              <div className="text-label text-muted">
+                <p>
+                  {by}
+                  {by ? ' · ' : null}
+                  <time dateTime={item.created_at}>{formatDateTime(item.created_at, locale)}</time>
+                </p>
+                {shown && shown.campaign.cover_allowed_by !== null ? <p>{tv.rich('by', { person: shown.campaign.cover_allowed_by, name: (chunks) => <bdi>{chunks}</bdi> })}</p> : null}
+              </div>
             }
             actions={
-              can.toggle || can.remove ? (
+              can.toggle || can.remove || offered || shown?.remove ? (
                 <>
+                  {offered ? <CoverDialog campaignId={offered.campaign.id} assetId={item.id} allowedBy={offered.campaign.cover_allowed_by} /> : null}
+                  {shown?.remove ? (
+                    <ActionButton action={removeCoverAction} hidden={{ campaign_id: shown.campaign.id }} label={tv('remove')} pending={tv('removing')} confirm={{ question: tv('removeAsk'), yes: tv('removeYes'), no: tv('removeNo') }} />
+                  ) : null}
                   {can.toggle ? (
                     <ActionButton
                       action={setAssetVisibilityAction}

@@ -16,7 +16,7 @@ vi.mock('@/lib/i18n/navigation', async () => {
     useRouter: () => ({ refresh: () => {} }),
   };
 });
-vi.mock('@/lib/campaigns/content-actions', () => ({ prepareUploadAction: vi.fn(), attachUploadAction: vi.fn(), addLinkAction: vi.fn(), removeAssetAction: vi.fn(), setAssetVisibilityAction: vi.fn() }));
+vi.mock('@/lib/campaigns/content-actions', () => ({ prepareUploadAction: vi.fn(), attachUploadAction: vi.fn(), addLinkAction: vi.fn(), removeAssetAction: vi.fn(), setAssetVisibilityAction: vi.fn(), setCoverAction: vi.fn(), removeCoverAction: vi.fn() }));
 vi.mock('@/lib/campaigns/actions', () => ({ createDraftAction: vi.fn(), updateDraftAction: vi.fn() }));
 
 const { ActivityList } = await import('@/components/campaigns/activity-list');
@@ -165,6 +165,22 @@ describe('the content lists', () => {
     expect(html).toContain('Episode');
     expect(html).not.toContain('Noura');
     expect(html).not.toContain('<button');
+  });
+
+  it('say which picture is the cover and who allowed it, and offer the cover only for a picture', async () => {
+    const campaign = { id: 'c1', cover_file_id: 'f1', cover_allowed_by: 'Huda' };
+    const picture = (file_id: string) => item({ url: null, file_id, mime: 'image/png', size_bytes: 9 });
+    const html = (items: ContentItem[], set: boolean, remove: boolean) => renderServer('en', h(ContentList, { items, can: { remove: false, toggle: false }, cover: { campaign, set, remove }, showVisibility: false, locale: 'en', empty: '' }));
+    const chosen = await html([picture('f1')], true, true);
+    expect(chosen).toContain('Allowed by: <bdi>Huda</bdi>');
+    expect(chosen).toContain('Remove the cover');
+    expect(chosen).not.toContain('Make it the cover');
+    expect(await html([picture('f2')], true, true)).toContain('Make it the cover');
+    for (const other of [item({ url: 'https://files.example.com/raw' }), item({ url: null, file_id: 'f3', mime: 'video/mp4', size_bytes: 9 })]) expect(await html([other], true, true)).not.toContain('Make it the cover');
+    // The client sees which one it is, and decides nothing.
+    const forClient = await html([picture('f1'), picture('f2')], false, false);
+    expect(forClient).toContain('Allowed by');
+    expect(forClient).not.toContain('<button');
   });
 
   it('say so when there is nothing', async () => {

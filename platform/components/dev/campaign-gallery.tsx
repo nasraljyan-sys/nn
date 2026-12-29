@@ -106,6 +106,8 @@ export async function CampaignGallery({ locale, campaignId }: { locale: Locale; 
     created_at: at,
     updated_at: at,
     is_demo: true,
+    cover_file_id: null,
+    cover_allowed_by: null,
   };
   const forClipper: ClipperCampaign = {
     id: campaign.id,
@@ -138,6 +140,7 @@ export async function CampaignGallery({ locale, campaignId }: { locale: Locale; 
     participation: 'joined',
     budget_remaining_pct: 62,
     is_demo: true,
+    cover_file_id: null,
   };
   const versions: TermsVersion[] = [
     { version: 2, body_ar: t('bodyNew'), body_en: t('bodyNew'), requirements: { hashtags: [t('tagA'), t('tagB')], disclosure: true }, change_note: t('changeNote'), published_at: '2026-12-21T12:00:00Z' },

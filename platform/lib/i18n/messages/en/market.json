@@ -1,8 +1,11 @@
 {
   "demo": "Demo campaign",
+  "open": "Open campaign",
+  "example": "Example",
   "title": "Pick a campaign. Start earning.",
   "lead": "Discover campaigns, make your clips, and get rewarded for approved views.",
   "notReal": "These are demo campaigns that show how it works. Their figures are made up, and they do not mean a partnership with the creators. Pictures and clips come from the creators' own published accounts.",
+  "someNotReal": "Campaigns labelled “Demo campaign” show how it works. Their figures are made up, and they do not mean a partnership with the creators. Pictures and clips come from the creators' own published accounts.",
   "allCampaigns": "See all campaigns ({count})",
   "register": "Sign up as a clipper",
   "start": "Start as a clipper",
@@ -11,10 +14,15 @@
   "sar": "SAR",
   "per1000": "per 1,000 views",
   "sarPer1000": "SAR per 1,000",
+  "perClip": "per accepted clip",
+  "sarPerClip": "SAR per clip",
+  "plusClip": "plus {amount} SAR per accepted clip",
+  "fromViews": "Counts from {views} views",
   "left": "Left",
   "ofTotal": "of",
   "leftLabel": "{percent}% of the rewards budget left",
   "leftShort": "{percent}% of the budget left",
+  "leftShare": "<b>{percent}%</b> of the rewards budget left",
   "save": "Save campaign",
   "saved": "Saved",
   "saveNamed": "Save campaign: {title}",
@@ -25,10 +33,12 @@
   "sort": {
     "featured": "Featured",
     "reward": "Top reward",
-    "remaining": "Most left"
+    "remaining": "Most left",
+    "share": "Most left"
   },
   "search": "Search by creator name",
   "searchHint": "Search by creator name",
+  "searchAny": "Search by campaign or field",
   "platform": "Platform",
   "all": "All",
   "field": "Category",
@@ -41,6 +51,8 @@
   "noneSaved": "You have not saved a campaign yet",
   "noneSavedHow": "Press the bookmark on any campaign you like, and find it here later.",
   "showAll": "Show all campaigns",
+  "nothingOpen": "No open campaigns right now",
+  "nothingOpenHow": "Sign up as a clipper now so your account is ready when the first one opens, or launch your own.",
   "hero": {
     "spreads": "Your content travels.",
     "yourTalent": "Your talent",
@@ -48,6 +60,7 @@
     "lead": "Laqta brings content owners and clippers together to make short clips that spread across social platforms, with rewards based on approved views.",
     "brandFor": "For content owners and brands",
     "brandWhat": "We turn your streams and episodes into clips that travel. You pay for approved views.",
+    "clipperFor": "For clippers and editors",
     "clipperWhat": "You make the clip. Your approved views earn the reward.",
     "postOn": "Post on"
   },
@@ -59,8 +72,10 @@
     "presets": "Ready-made view counts",
     "reward": "Your estimated reward",
     "capped": "That is all the budget left: {amount} SAR covers {views} views.",
+    "below": "This campaign counts from {views} approved views.",
     "net": "Laqta's fee is paid by the advertiser. It is never taken from your reward.",
-    "estimate": "These figures are estimates for demonstration. Actual rewards depend on the campaign's terms and approved views."
+    "estimate": "These figures are estimates for demonstration. Actual rewards depend on the campaign's terms and approved views.",
+    "estimateOpen": "These figures are estimates. The reward may be lower because of the campaign's limit per clip or what is left of its budget, and only approved views count."
   },
   "earn": {
     "title": "Turn your views into income",
@@ -80,11 +95,14 @@
     },
     "choose": "Picked it. What's next?",
     "realClip": "A clip from their own account",
+    "yourClip": "Your clip goes here",
     "postOn": "Post your clip on",
     "posted": "Posted it. What's next?",
     "inPanel": "In your dashboard",
     "viewsApproved": "Approved views",
     "rateOf": "Reward for {creator}",
+    "rateEach": "Reward per 1,000 views",
+    "fixedEach": "Reward per accepted clip",
     "count": "Work it out yourself"
   },
   "kinds": {
@@ -223,8 +241,19 @@
     },
     "reward": "How is your reward worked out?",
     "rewardLead": "Approved views ÷ 1,000 × {rate} SAR, until the campaign's budget runs out.",
+    "rewardLeadOpen": "Approved views ÷ 1,000 × {rate} SAR.",
+    "rewardLeadBoth": "Approved views ÷ 1,000 × {rate} SAR, plus {amount} SAR for each accepted clip.",
+    "rewardFixed": "A fixed amount for each accepted clip: {amount} SAR.",
     "questions": "About this campaign",
-    "next": "Next campaign"
+    "next": "Next campaign",
+    "mine": "Open it in my account",
+    "afterTitle": "What you see once you are accepted",
+    "afterLead": "Approved clippers read the full details in their dashboards.",
+    "after1": "Whose content it is, what the campaign is for, and who it speaks to.",
+    "after2": "The full instructions for the clip and for posting. You accept them before you start.",
+    "after3": "The original content to cut from, once you join.",
+    "after4": "The most one clip can earn, how long views are counted, and the day the campaign ends.",
+    "openMeta": "An open campaign for clippers on Laqta: {title}. Sign up, make your clip, post it from your own account, and get rewarded for your approved views."
   },
   "try": {
     "title": "Try taking part",

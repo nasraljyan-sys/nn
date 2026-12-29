@@ -35,6 +35,7 @@ export const clientSections = {
     'auth.common',
     'campaignParts',
     'campaigns',
+    'home.fields',
     'learning.form',
     'noticeTexts.form',
     'rewards',
@@ -42,7 +43,7 @@ export const clientSections = {
     'support.reply',
     'team',
   ],
-  brand: [...forms, 'platforms', 'adminClients.form', 'auth.common', 'brandCampaigns.new', 'campaignParts', 'campaigns', 'results.board', 'support.categories', 'support.form', 'support.reply', 'team'],
+  brand: [...forms, 'platforms', 'adminClients.form', 'auth.common', 'brandCampaigns.new', 'campaignParts', 'campaigns', 'home.fields', 'results.board', 'support.categories', 'support.form', 'support.reply', 'team'],
   clipper: [
     ...forms,
     'platforms',
@@ -63,7 +64,7 @@ export const clientSections = {
     'support.form',
     'support.reply',
   ],
-  dev: [...forms, 'platforms', 'campaignParts', 'campaigns', 'gallery'],
+  dev: [...forms, 'platforms', 'campaignParts', 'campaigns', 'gallery', 'home.fields'],
 } as const satisfies Record<string, readonly string[]>;
 
 export type ClientArea = keyof typeof clientSections;

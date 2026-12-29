@@ -48,6 +48,7 @@ const campaign = (changes: Partial<ClipperCampaign> = {}): ClipperCampaign => ({
   submissions_closed_at: null,
   current_terms_version: 1,
   is_demo: false,
+  cover_file_id: null,
   brand_name_ar: 'عميل',
   brand_name_en: 'A client',
   joined: false,

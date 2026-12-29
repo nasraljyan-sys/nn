@@ -5,7 +5,7 @@ import { readClipLink } from '@/lib/clips/link';
 import type { Locale } from '@/lib/i18n/routing';
 import { avatarOf, withPreviews } from './clip-previews';
 import type { PostedClip } from './clip-player';
-import { plainText, type CampaignCard, type CampaignPage } from './demo-campaign';
+import { plainText, type CampaignPage, type DemoCard } from './market';
 import { youtubeFrames } from './posted-clips';
 
 /**
@@ -42,9 +42,10 @@ const FIELD_CATEGORY: Record<DemoCampaign['field'], PostedClip['category']> = {
 };
 const both = ({ ar, en }: Words) => `${ar} ${en}`;
 
-function cardOf(entry: DemoCampaign, locale: Locale): CampaignCard {
+function cardOf(entry: DemoCampaign, locale: Locale): DemoCard {
   const creator = { name: entry.creator.name[locale], handle: entry.creator.handle };
   return {
+    kind: 'demo',
     isDemo: true,
     id: entry.id,
     slug: entry.slug,
@@ -65,23 +66,23 @@ function cardOf(entry: DemoCampaign, locale: Locale): CampaignCard {
 }
 
 /** The creator's own profile picture, or the still of theirs that the settings name in its place. */
-async function pictureOf(from: string | Still): Promise<CampaignCard['avatar']> {
+async function pictureOf(from: string | Still): Promise<DemoCard['avatar']> {
   if (typeof from !== 'string') return { src: youtubeFrames(idOf(from.url), from.frame, true)[0]!, focus: from.focus };
   const src = await avatarOf(from);
   return src ? { src } : null;
 }
 
 /** Its pictures, asked from their platforms. `most`: how many of its clips the page shows. */
-async function withPictures<T extends CampaignCard>(card: T, avatarFrom: string | Still, most: number): Promise<T> {
+async function withPictures<T extends DemoCard>(card: T, avatarFrom: string | Still, most: number): Promise<T> {
   const [avatar, clips] = await Promise.all([pictureOf(avatarFrom), Promise.all(card.clips.slice(0, most).map(withPreviews))]);
   return { ...card, avatar, clips };
 }
 
 /** All nine, for a grid of cards: each with the one clip that its card can play. */
-export const campaignCards = (locale: Locale): Promise<CampaignCard[]> => Promise.all(demoCampaigns.map((entry) => withPictures(cardOf(entry, locale), entry.creator.avatar, 1)));
+export const campaignCards = (locale: Locale): Promise<DemoCard[]> => Promise.all(demoCampaigns.map((entry) => withPictures(cardOf(entry, locale), entry.creator.avatar, 1)));
 
 /** One of them as a card, without the clips: only its picture and its figures are shown. */
-export async function campaignCard(slug: string, locale: Locale): Promise<CampaignCard | null> {
+export async function campaignCard(slug: string, locale: Locale): Promise<DemoCard | null> {
   const entry = demoCampaigns.find((one) => one.slug === slug);
   return entry ? { ...cardOf(entry, locale), clips: [] } : null;
 }

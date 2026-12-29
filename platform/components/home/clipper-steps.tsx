@@ -3,9 +3,9 @@
 import { useId, useRef, useState, type KeyboardEvent } from 'react';
 import { useTranslations } from 'next-intl';
 import { formatCount } from '@/lib/money';
-import { percentLeft, rewardEstimate, shortAmount } from '@/lib/site/demo-campaign';
+import { labelOf, labelOfAll, rewardEstimate, shortAmount } from '@/lib/site/market';
 import { useChosen } from '@/components/campaigns/chosen';
-import { Avatar, Counting, Cover, DemoLabel, Platforms } from '@/components/campaigns/parts';
+import { Avatar, Counting, Cover, Label, Platforms, Row } from '@/components/campaigns/parts';
 import { TileLink } from '@/components/ui/tile';
 import { useApp } from './app';
 import { phoneWide, Section, Sum } from './base';
@@ -87,25 +87,24 @@ const next = 'inline-flex min-h-12 items-center justify-center gap-2 rounded-[13
 
 function Pick({ onNext }: { onNext: () => void }) {
   const t = useTranslations('market');
-  const { campaigns, chosen, choose } = useChosen();
+  const { choices, chosen, choose } = useChosen();
   const name = useId();
-  const first = campaigns.slice(0, 4);
+  const first = choices.slice(0, 4);
   // One picked further down the page stands here too.
-  const list = first.includes(chosen) ? first : [...first.slice(0, 3), chosen];
+  const list = first.some((one) => one.id === chosen.id) ? first : [...first.slice(0, 3), chosen];
+  const label = labelOfAll(list);
   return (
-    <fieldset className="grid min-w-0 content-between gap-5">
+    <fieldset className="grid min-w-0 grid-rows-[1fr_auto] gap-5">
       <legend className="sr-only">{t('earn.pick.t')}</legend>
-      <div className="grid gap-2.5">
+      <div className={cx('grid gap-2.5', list.length < 3 ? 'self-center' : 'self-start')}>
         {list.map((one) => (
           <label key={one.id} data-part className="group/pick relative grid cursor-pointer grid-cols-[92px_1fr_auto] items-center gap-3 rounded-card bg-blue-700 p-2 transition-colors hover:bg-surface/16 has-checked:bg-surface has-checked:text-ink has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus md:grid-cols-[124px_1fr_auto] md:gap-4">
             <input type="radio" name={name} value={one.id} checked={one.id === chosen.id} onChange={() => choose(one.id)} className="peer sr-only" />
-            <span className="relative aspect-[16/10] overflow-hidden rounded-[9px] bg-ink"><Cover campaign={one} sizes="124px" className="absolute inset-0 size-full" /></span>
-            <span className="grid min-w-0"><bdi className="truncate text-[15px] font-semibold md:text-[17px]">{one.creator}</bdi><span className="text-label leading-snug text-blue-on group-has-checked/pick:text-muted">{t('leftShort', { percent: percentLeft(one) })}</span></span>
-            <span className="grid justify-items-end pe-2 md:pe-3"><span className="fig text-[26px] leading-none! group-has-checked/pick:text-blue-700 md:text-[30px]">{shortAmount(one.rate)}</span><span className="text-micro text-blue-on group-has-checked/pick:text-muted">{t('sarPer1000')}</span></span>
+            <Row campaign={one} labelled={label === null} soft="text-blue-on group-has-checked/pick:text-muted" figure="group-has-checked/pick:text-blue-700" />
           </label>
         ))}
       </div>
-      <div data-part className="flex flex-wrap items-center justify-between gap-3"><DemoLabel className="bg-surface/16 text-surface" /><button type="button" onClick={onNext} className={next}>{t('earn.choose')}<Icon name="arrow" size={18} /></button></div>
+      <div data-part className="flex flex-wrap items-center justify-between gap-3">{label ? <Label what={label} className="bg-surface/16 text-surface" /> : <span />}<button type="button" onClick={onNext} className={next}>{t('earn.choose')}<Icon name="arrow" size={18} /></button></div>
     </fieldset>
   );
 }
@@ -114,13 +113,19 @@ function Cut({ onNext }: { onNext: () => void }) {
   const t = useTranslations('market');
   const { chosen } = useChosen();
   const may = useSelfPlay();
-  const clip = chosen.clips[0];
+  const demo = chosen.kind === 'demo' ? chosen : null;
+  const clip = demo?.clips[0];
   return (
     <div className="grid grid-cols-[minmax(0,5fr)_minmax(0,6fr)] items-stretch gap-4 md:gap-7">
-      <div data-part className="grid content-center">{clip && <PostedPlayer key={clip.id} clip={clip} self={may} sizes="280px" className="mx-auto aspect-[9/16] w-full max-w-[280px] shadow-clip" />}</div>
+      <div data-part className="grid content-center">
+        {clip ? <PostedPlayer key={clip.id} clip={clip} self={may} sizes="280px" className="mx-auto aspect-[9/16] w-full max-w-[280px] shadow-clip" /> : (
+          // Nobody has cut from it in public yet, and no clip is made up for it.
+          <span className="relative mx-auto flex aspect-[9/16] w-full max-w-[280px] items-end overflow-hidden rounded-stage bg-ink shadow-clip ring-2 ring-surface/30"><Cover campaign={chosen} sizes="280px" className="absolute inset-0 size-full" /><span className="relative w-full bg-linear-to-t from-ink to-transparent p-4 pt-16 font-display text-[19px] leading-snug font-bold text-balance md:text-[24px]">{t('earn.yourClip')}</span></span>
+        )}
+      </div>
       <div className="grid content-between gap-5">
         <div className="grid gap-5">
-          <div data-part className="flex items-center gap-3"><Avatar campaign={chosen} className="size-11 ring-2 ring-surface/40" /><p className="grid min-w-0"><bdi className="truncate text-[15px] font-semibold">{chosen.creator}</bdi><span className="text-label text-blue-on">{t('earn.realClip')}</span></p></div>
+          {demo ? <div data-part className="flex items-center gap-3"><Avatar campaign={demo} className="size-11 ring-2 ring-surface/40" /><p className="grid min-w-0"><bdi className="truncate text-[15px] font-semibold">{demo.creator}</bdi><span className="text-label text-blue-on">{t('earn.realClip')}</span></p></div> : <p data-part><Label what={labelOf(chosen)} className="bg-surface/16 text-surface" /></p>}
           <p data-part className="font-display text-[21px] leading-snug font-bold text-balance md:text-[27px]">{chosen.title}</p>
           <div data-part className="grid gap-2.5"><p className="text-small text-blue-on">{t('earn.postOn')}</p><Platforms list={chosen.platforms} names className="[&>li]:bg-surface [&>li]:text-ink" /></div>
         </div>
@@ -133,16 +138,22 @@ function Cut({ onNext }: { onNext: () => void }) {
 function Earn() {
   const t = useTranslations('market');
   const { chosen } = useChosen();
-  const { reward } = rewardEstimate(EXAMPLE_VIEWS, chosen);
-  const lines = [[t('earn.viewsApproved'), formatCount(EXAMPLE_VIEWS)], [t('earn.rateOf', { creator: chosen.creator }), `${shortAmount(chosen.rate)} ${t('sar')}`]] as const;
+  const { reward, sum } = rewardEstimate(EXAMPLE_VIEWS, chosen);
+  const amount = (halalas: number) => `${shortAmount(halalas)} ${t('sar')}`;
+  const lines: [string, string][] = [[t('earn.viewsApproved'), formatCount(EXAMPLE_VIEWS)]];
+  if (chosen.kind === 'demo') lines.push([t('earn.rateOf', { creator: chosen.creator }), amount(chosen.rate)]);
+  else {
+    if (chosen.rate > 0) lines.push([t('earn.rateEach'), amount(chosen.rate)]);
+    if (chosen.fixed > 0) lines.push([t('earn.fixedEach'), amount(chosen.fixed)]);
+  }
   return (
     <div className="grid content-between gap-6">
       <div className="grid gap-5">
-        <div data-part className="flex items-center justify-between gap-3"><span className="text-[15px] font-semibold text-blue-on">{t('earn.inPanel')}</span><DemoLabel className="bg-surface/16 text-surface" /></div>
+        <div data-part className="flex items-center justify-between gap-3"><span className="text-[15px] font-semibold text-blue-on">{t('earn.inPanel')}</span><Label what={labelOf(chosen)} className="bg-surface/16 text-surface" /></div>
         <div data-part className="grid gap-5 rounded-card bg-surface p-4 text-ink md:p-6">
           <p className="grid gap-1"><span className="text-[15px] text-muted">{t('calc.reward')}</span><span className="flex flex-wrap items-baseline gap-x-2 text-blue-700"><Counting value={reward} format={shortAmount} className="text-[clamp(54px,7vw,92px)] leading-none! font-black!" /><span className="text-[22px] font-semibold">{t('sar')}</span></span></p>
           <dl className="grid divide-y divide-line-soft border-t border-line-soft">{lines.map(([term, value]) => <div key={term} className="flex items-baseline justify-between gap-4 py-2.5 text-[15px]"><dt className="text-muted">{term}</dt><dd className="fig text-[18px] whitespace-nowrap">{value}</dd></div>)}</dl>
-          <p className="rounded-control bg-line-soft px-3.5 py-2.5 text-center text-[16px]"><Sum>{`${formatCount(EXAMPLE_VIEWS)} ÷ 1,000 × ${shortAmount(chosen.rate)} = ${shortAmount(reward)}`}</Sum></p>
+          {sum && <p className="rounded-control bg-line-soft px-3.5 py-2.5 text-center text-[16px]"><Sum>{`${sum} = ${shortAmount(reward)}`}</Sum></p>}
         </div>
       </div>
       <a data-part href="#calculator" className={cx(next, 'w-full')}>{t('earn.count')}<Icon name="arrow" size={18} className="-rotate-90 rtl:rotate-90" /></a>

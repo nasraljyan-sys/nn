@@ -32,14 +32,15 @@ const FN: AgencyRole[] = ['finance'];
 const CY: AgencyRole[] = ['community'];
 const RV: AgencyRole[] = ['reviewer'];
 
-const content: AgencyOffer[] = ['add_content', 'remove_content', 'toggle_content'];
+const content: AgencyOffer[] = ['add_content', 'remove_content', 'toggle_content', 'set_cover'];
 
-function agency(status: CampaignStatus, roles: AgencyRole[], options: { funded?: boolean; settled?: boolean; pauseRequested?: boolean } = {}) {
+function agency(status: CampaignStatus, roles: AgencyRole[], options: { funded?: boolean; settled?: boolean; pauseRequested?: boolean; cover?: boolean } = {}) {
   return agencyOffers({
     campaign: {
       status,
       settled_at: options.settled ? '2026-12-20T10:00:00Z' : null,
       pause_requested_at: options.pauseRequested ? '2026-12-20T10:00:00Z' : null,
+      cover_file_id: options.cover ? 'f1' : null,
     },
     roles,
     funded: options.funded ?? false,
@@ -120,10 +121,19 @@ describe('what the agency is offered', () => {
     for (const roles of [AO, CM, FN]) expect(agency('settled', roles, { funded: true, settled: true })).toEqual([]);
   });
 
+  it('a cover: taken away by the manager in every state, also when the campaign takes no more content', () => {
+    for (const status of campaignStatuses) {
+      expect(agency(status, CM, { cover: true }), status).toContain('remove_cover');
+      expect(agency(status, CM), status).not.toContain('remove_cover');
+      expect(agency(status, FN, { cover: true }), status).not.toContain('remove_cover');
+      expect(agency(status, CM, { cover: true }).includes('set_cover'), status).toBe(takesContent(status));
+    }
+  });
+
   it('offers nothing to roles that have no part in a campaign', () => {
     for (const status of campaignStatuses) {
       for (const roles of [CY, RV, []]) {
-        expect(agency(status, roles, { funded: true, pauseRequested: true }), `${status} ${roles.join()}`).toEqual([]);
+        expect(agency(status, roles, { funded: true, pauseRequested: true, cover: true }), `${status} ${roles.join()}`).toEqual([]);
       }
     }
   });

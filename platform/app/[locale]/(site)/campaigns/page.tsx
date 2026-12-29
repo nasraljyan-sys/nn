@@ -1,8 +1,8 @@
 import { getTranslations } from 'next-intl/server';
-import { campaignFields } from '@/content/demo-campaigns';
 import { pageStart, type PageProps } from '@/lib/auth/page';
-import { sorts } from '@/lib/site/demo-campaign';
-import { campaignCards } from '@/lib/site/demo-campaigns';
+import { platforms } from '@/lib/campaigns/vocabulary';
+import { allCampaigns } from '@/lib/site/campaigns';
+import { sorts } from '@/lib/site/market';
 import { siteMetadata } from '@/lib/site-metadata';
 import { MarketPage } from '@/components/campaigns/market-page';
 import { PageBody } from '@/components/site/site-shell';
@@ -16,11 +16,12 @@ const oneOf = <T extends string>(value: string | null, known: readonly T[]): T |
 export default async function CampaignsPage(props: PageProps) {
   const { locale, query } = await pageStart(props);
   const t = await getTranslations('market');
-  const campaigns = await campaignCards(locale);
+  const campaigns = await allCampaigns(locale);
+  const fields = campaigns.flatMap((one) => (one.field ? [one.field] : []));
   const start = {
     text: (query('q') ?? '').slice(0, 60),
-    field: oneOf(query('field'), campaignFields) ?? null,
-    platform: oneOf(query('platform'), ['tiktok', 'instagram', 'youtube'] as const) ?? null,
+    field: oneOf(query('field'), fields) ?? null,
+    platform: oneOf(query('platform'), platforms) ?? null,
     sort: oneOf(query('sort'), sorts) ?? 'featured',
     savedOnly: query('saved') === '1',
   };

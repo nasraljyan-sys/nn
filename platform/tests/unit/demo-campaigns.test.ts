@@ -3,7 +3,7 @@ import { contentFields, fieldExamples } from '@/content/content-fields';
 import { campaignFields, demoCampaigns, type Words } from '@/content/demo-campaigns';
 import { homepageClips } from '@/content/homepage-clips';
 import { readClipLink } from '@/lib/clips/link';
-import { findCampaigns, percentLeft, plainText, rewardEstimate, shortAmount, viewsLeft } from '@/lib/site/demo-campaign';
+import { findCampaigns, nameOf, percentLeft, plainText, rewardEstimate, shortAmount, viewsLeft } from '@/lib/site/market';
 import { stepOf, viewMarks, viewsAt, viewSteps } from '@/lib/site/view-scale';
 
 vi.mock('server-only', () => ({}));
@@ -85,14 +85,14 @@ describe('the estimate of a reward', () => {
 
   it('is rounded down to the halala, and is never negative', () => {
     expect(rewardEstimate(1_999, { rate: 333, remaining: 1_000_000 }).reward).toBe(665);
-    expect(rewardEstimate(-5, { rate: 600, remaining: 1_000_000 })).toEqual({ reward: 0, capped: false });
+    expect(rewardEstimate(-5, { rate: 600, remaining: 1_000_000 })).toMatchObject({ reward: 0, capped: false });
   });
 
   it('never passes what the campaign has left, and says when it stops there', () => {
     const abuJulia = { rate: 500, remaining: 1_275_000 };
     expect(viewsLeft(abuJulia)).toBe(2_550_000);
-    expect(rewardEstimate(2_550_000, abuJulia)).toEqual({ reward: 1_275_000, capped: false });
-    expect(rewardEstimate(3_000_000, abuJulia)).toEqual({ reward: 1_275_000, capped: true });
+    expect(rewardEstimate(2_550_000, abuJulia)).toMatchObject({ reward: 1_275_000, capped: false });
+    expect(rewardEstimate(3_000_000, abuJulia)).toMatchObject({ reward: 1_275_000, capped: true });
   });
 
   it('shows what is left in whole percent, never more than there is', () => {
@@ -105,7 +105,7 @@ describe('the estimate of a reward', () => {
 
 describe('finding a campaign', async () => {
   const all = await campaignCards('ar');
-  const names = (more: Partial<Parameters<typeof findCampaigns>[1]>) => findCampaigns(all, { text: '', field: null, platform: null, sort: 'featured', ...more }).map((one) => one.creator);
+  const names = (more: Partial<Parameters<typeof findCampaigns>[1]>) => findCampaigns(all, { text: '', field: null, platform: null, sort: 'featured', ...more }).map(nameOf);
 
   it('looks in both languages and forgives the letters people type for one another', () => {
     for (const text of ['أبو فلة', 'ابو فله', 'ابوفلة', 'aboflah', 'ABOFLAH', '  فلة ']) expect(names({ text }), text).toEqual(['أبو فلة']);

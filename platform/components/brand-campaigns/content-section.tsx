@@ -38,7 +38,7 @@ export async function ContentSection({
     <section id="content" className="scroll-mt-24">
       <Card title={t('title')} lead={t('lead')}>
         {/* Who gets an item is worth saying between approval and the end: before there are no clippers, after they get nothing. */}
-        <ContentList items={content} can={{ remove: offers.includes('remove_content'), toggle: false }} showVisibility={!early && takesContent(status)} locale={locale} empty={t('empty')} />
+        <ContentList items={content} can={{ remove: offers.includes('remove_content'), toggle: false }} cover={{ campaign, set: false, remove: false }} showVisibility={!early && takesContent(status)} locale={locale} empty={t('empty')} />
         {adds && status !== 'draft' ? (
           <p className="text-small max-w-[75ch] text-muted">
             {t('noRemoval')}

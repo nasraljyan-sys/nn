@@ -29,7 +29,7 @@ export interface CampaignScenes {
     approved: string;
     /** `clipper` is in it, one file is there for them, and the client has asked for a pause. */
     active: string;
-    /** Open, and nobody has joined it. */
+    /** Open, with a cover, and nobody has joined it. */
     open: string;
     /** `clipper` accepted version 1; version 2 is out. */
     termsChanged: string;
@@ -86,6 +86,8 @@ async function build(): Promise<CampaignScenes> {
     p_changes: { rate_per_1000: 600 },
   });
   const open = await id(campaignAt('active', { ...named('قهوة الصباح مع ضيف', 'Morning coffee with a guest', podcast, 'زيادة متابعي البرنامج قبل الموسم القادم', 'الحلقة 7 كاملة', 'episode-7'), terms: { pricing_model: 'hybrid', fixed_reward: 2_000 } }));
+  const picture = await addFile(manager, open, samples['image/jpeg'], { kind: 'brand', title: 'صورة الضيف في المقهى' });
+  await as(manager, 'cmd_campaign_set_cover', { p_campaign: open, p_asset: picture, p_allowed_by: 'مدير محتوى البرنامج' });
   const active = await id(campaignAt('joined', { ...named('بودكاست الضحى، الموسم 2', 'Duha podcast, season 2', podcast, 'تعريف المشاهدين بالموسم الثاني من البودكاست', 'الحلقة 12 كاملة', 'episode-12'), clipper }));
   const footage = await addFile(manager, active, samples['video/mp4'], { kind: 'raw', title: 'أفضل لحظات الحلقة 12' });
   await as(manager, 'cmd_campaign_set_asset_visibility', { p_asset: footage, p_visible: true });

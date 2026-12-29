@@ -2,7 +2,7 @@ import { Icon } from '@/components/ui/icon';
 
 const sizes = { md: 'h-16 w-9', lg: 'h-[92px] w-13' } as const;
 
-/** Marks a campaign in a list: a plain tile with a sign. A campaign has no picture of its own, and none is made up for it. */
+/** Marks a campaign in a list: a plain tile with a sign, whether or not the agency has given it a cover for the public pages. */
 export function CampaignCover({ draft = false, size = 'md', onInk = false }: { draft?: boolean; size?: keyof typeof sizes; /** On the dark head it needs an edge of its own. */ onInk?: boolean }) {
   const look = draft
     ? `border border-dashed ${onInk ? 'border-surface/40 text-blue-on' : 'border-muted/50 text-muted'}`

@@ -29,12 +29,13 @@ function Stroke({ children }: { children: ReactNode }) {
 
 /**
  * Two readers and one screen: what Laqta does in a line each can finish, then a way in for either,
- * equal in size and weight. The faces are the creators of the demo campaigns below.
+ * equal in size and weight. The faces are the creators of the demo campaigns below, while those are shown.
  */
 export function Hero() {
   const { lang, motion } = useApp();
   const t = useTranslations('market');
   const { campaigns } = useChosen();
+  const creators = campaigns.filter((one) => one.kind === 'demo').slice(0, 5);
   const [root, setRoot] = useState<HTMLElement | null>(null);
   useGSAP(() => {
     if (motion !== 'full' || !root) return;
@@ -57,7 +58,7 @@ export function Hero() {
             <span className={cx(arrow, 'text-blue-700')}><Icon name="arrow" size={22} /></span>
           </A>
           <A href="/join/clipper" className={cx(way, 'bg-ink hover:bg-ink/90')}>
-            <span className="flex items-center max-md:hidden">{campaigns.slice(0, 5).map((one, i) => <Avatar key={one.id} campaign={one} size={36} className={cx('size-9 ring-3 ring-ink', i > 0 && '-ms-2.5')} />)}</span>
+            {creators.length > 0 ? <span className="flex items-center max-md:hidden">{creators.map((one, i) => <Avatar key={one.id} campaign={one} size={36} className={cx('size-9 ring-3 ring-ink', i > 0 && '-ms-2.5')} />)}</span> : <span className="text-small font-semibold text-blue-on max-md:hidden">{t('hero.clipperFor')}</span>}
             <span className={words}><span className="font-display text-[26px] leading-tight font-extrabold md:text-[38px]">{t('start')}</span><span className="text-small leading-snug text-blue-on md:text-[16px]">{t('hero.clipperWhat')}</span></span>
             <span className={cx(arrow, 'text-ink')}><Icon name="arrow" size={22} /></span>
           </A>

@@ -3,43 +3,74 @@
 import { getImageProps } from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import type { CampaignField } from '@/content/demo-campaigns';
-import type { ClipPlatform } from '@/content/homepage-clips';
-import { percentLeft, shortAmount, type CampaignCard } from '@/lib/site/demo-campaign';
+import type { Platform } from '@/lib/campaigns/types';
+import { labelOf, nameOf, percentLeft, shortAmount, type CampaignCard, type CampaignLabel, type OpenCard } from '@/lib/site/market';
+import { PlatformIcon } from '@/components/ui/platform-icon';
 import { useApp } from '@/components/home/app';
 import { useSeen } from '@/components/home/base';
 import { css } from '@/components/home/css';
 import { FORMAT } from '@/components/home/data';
-import { Icon, PlatformIcon } from '@/components/home/icons';
+import { Icon } from '@/components/home/icons';
 import { cx } from '@/components/home/kit';
 import { gsap } from '@/components/home/motion';
-import { Preview } from '@/components/home/posted';
+import { FIELD, Preview } from '@/components/home/posted';
 import { useSaved } from './saved';
 
-/* What a demo campaign is shown with, wherever it stands: its cover, its creator, its money, and saving it. */
+/* What a campaign is shown with, wherever it stands: what it is, its cover, whose content it is, its money, and saving it. */
 
-export const FIELD_NAME = {
-  streaming: 'fields.streaming', gaming: 'fields.gaming', entertainment: 'fields.entertainment', food: 'fields.food', travel: 'fields.travel',
-  tech: 'fields.tech', cars: 'fields.cars', sports: 'fields.sports', lifestyle: 'fields.lifestyle',
-} as const satisfies Record<CampaignField, string>;
-
-/** Says that a campaign is invented. It stands on every one of them, in every place. */
-export function DemoLabel({ className = '' }: { className?: string }) {
+/** Says what a campaign is: invented, an example, or open to clippers today. One stands on every campaign, in every place. */
+export function Label({ what, className = '' }: { what: CampaignLabel; className?: string }) {
   const t = useTranslations('market');
-  return <span className={cx('inline-flex items-center rounded-chip px-2 py-1 text-micro leading-none font-semibold whitespace-nowrap', className || 'bg-surface text-ink')}>{t('demo')}</span>;
+  return <span className={cx('inline-flex items-center rounded-chip px-2 py-1 text-micro leading-none font-semibold whitespace-nowrap', className || 'bg-surface text-ink')}>{t(what)}</span>;
 }
 
-/** A still from the creator's own video, at the address YouTube gives it. */
+/** The name of its field: ours, or the agency's own words. Nothing for a campaign that names none. */
+export function useFieldName() {
+  const { t } = useApp();
+  return (campaign: CampaignCard): string | null => (campaign.field ? t(FIELD[campaign.field]) : campaign.category);
+}
+
+/** What each platform calls a short clip, or the platform's own name where it has no word for one. */
+export function usePlatformName() {
+  const { t } = useApp();
+  const tp = useTranslations('platforms');
+  return (platform: Platform): string => (platform === 'snapchat' || platform === 'x' ? tp(platform) : t(FORMAT[platform]));
+}
+
+/** A demo campaign has a still from the creator's own video, at the address YouTube gives it; an open one has the picture the agency chose. */
 export function Cover({ campaign, sizes, className = '', eager = false }: { campaign: CampaignCard; sizes: string; className?: string; eager?: boolean }) {
+  if (campaign.kind !== 'demo') return <OwnCover campaign={campaign} sizes={sizes} eager={eager} className={className} />;
   return <Preview clip={{ previews: campaign.cover.sources, platform: 'youtube', wide: true }} focus={campaign.cover.focus} sizes={sizes} eager={eager} className={className} />;
 }
 
-/** The creator's own profile picture. Without one, the first letter of their name. `size-*` in `className` goes with `size`. */
+/** An open campaign's own picture, made small by this server. Without one it stands on our ground with the logo's cut: no picture is made up. */
+function OwnCover({ campaign, sizes, className, eager }: { campaign: OpenCard; sizes: string; className: string; eager: boolean }) {
+  const [failed, setFailed] = useState(false);
+  if (!campaign.cover || failed) {
+    return (
+      <span aria-hidden="true" className={cx('block bg-blue-600', className)}>
+        <svg viewBox="0 0 320 320" preserveAspectRatio="xMaxYMid slice" className="block size-full rtl:-scale-x-100"><polygon points="96,320 189,0 239,0 146,320" className="fill-blue-700" /><polygon points="196,320 289,0 339,0 246,320" className="fill-blue-700" /></svg>
+      </span>
+    );
+  }
+  const size = { width: 1280, height: 720 };
+  const { src, srcSet } = getImageProps({ src: campaign.cover, alt: '', ...size, sizes }).props;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- next/image's own address and sizes, without the inline style that the pages do not allow
+    <img
+      src={src} srcSet={srcSet} sizes={sizes} alt="" {...size} draggable={false} decoding="async" loading={eager ? 'eager' : 'lazy'}
+      ref={(el) => { if (el?.complete && !el.naturalWidth) setFailed(true); }} onError={() => setFailed(true)} className={cx('object-cover', className)}
+    />
+  );
+}
+
+/** The creator's own profile picture, or the campaign's cover. Without either, the first letter of its name. `size-*` in `className` goes with `size`. */
 export function Avatar({ campaign, size = 44, className = 'size-11' }: { campaign: CampaignCard; size?: number; className?: string }) {
   const [failed, setFailed] = useState(false);
   const look = cx('block shrink-0 overflow-hidden rounded-full bg-blue-100', className);
-  if (!campaign.avatar || failed) return <span aria-hidden="true" className={cx('grid! place-items-center font-display text-[18px] font-extrabold text-blue-700', look)}>{campaign.creator.slice(0, 1)}</span>;
-  const { src: from, focus } = campaign.avatar;
+  const picture = campaign.kind === 'demo' ? campaign.avatar : campaign.cover === null ? null : { src: campaign.cover };
+  if (!picture || failed) return <span aria-hidden="true" className={cx('grid! place-items-center font-display text-[18px] font-extrabold text-blue-700', look)}>{nameOf(campaign).slice(0, 1)}</span>;
+  const { src: from, focus }: { src: string; focus?: readonly [number, number] } = picture;
   // A still is wider than the circle and is closed in on: twice the size, and wider by its shape.
   const { src, srcSet } = getImageProps({ src: from, alt: '', width: focus ? size * 4 : size, height: focus ? size * 2 : size }).props;
   return (
@@ -54,31 +85,60 @@ export function Avatar({ campaign, size = 44, className = 'size-11' }: { campaig
   );
 }
 
-/** «8 ر.س لكل 1,000 مشاهدة»: the figure a clipper chooses by. */
-export function Rate({ halalas, size = 'text-[34px]', className = '', unit = 'text-muted' }: { halalas: number; size?: string; className?: string; unit?: string }) {
+/** «8 ر.س لكل 1,000 مشاهدة»: the figure a clipper chooses by. A campaign may pay for the accepted clip instead, or as well. With `short`, the first of the two alone. */
+export function Rate({ campaign, size = 'text-[34px]', className = '', unit = 'text-muted', short = false }: { campaign: CampaignCard; size?: string; className?: string; unit?: string; short?: boolean }) {
   const t = useTranslations('market');
+  const fixed = campaign.kind === 'demo' ? 0 : campaign.fixed;
+  const byViews = campaign.rate > 0;
   return (
-    <p className={cx('flex flex-wrap items-baseline gap-x-1.5 leading-none', className)}>
-      <span className={cx('fig leading-none!', size)}>{shortAmount(halalas)}</span>
-      <span className="text-[17px] font-semibold">{t('sar')}</span>
-      <span className={cx('text-small leading-none', unit)}>{t('per1000')}</span>
-    </p>
+    <div className={cx('grid gap-2', className)}>
+      <p className="flex flex-wrap items-baseline gap-x-1.5 leading-none">
+        <span className={cx('fig leading-none!', size)}>{shortAmount(byViews ? campaign.rate : fixed)}</span>
+        <span className="text-[17px] font-semibold">{t('sar')}</span>
+        <span className={cx('text-small leading-none', unit)}>{t(byViews ? 'per1000' : 'perClip')}</span>
+      </p>
+      {byViews && fixed > 0 && !short && <p className={cx('text-small leading-tight', unit)}>{t('plusClip', { amount: shortAmount(fixed) })}</p>}
+    </div>
   );
 }
 
-/** What is left of the rewards budget, and of how much. The bar is full when nothing has been spent. */
+/**
+ * A campaign in a short row: its picture, its name, what is left, and what it pays. `soft` is the look
+ * of the smaller words; `labelled` says in the row what the campaign is, where the list holds more than one kind.
+ */
+export function Row({ campaign, labelled, soft, figure = '' }: { campaign: CampaignCard; labelled: boolean; soft: string; figure?: string }) {
+  const t = useTranslations('market');
+  const left = percentLeft(campaign);
+  const byViews = campaign.rate > 0;
+  // A creator's name fits on one line; a campaign's title may need two on a phone, in place of what is left.
+  const titled = campaign.kind !== 'demo';
+  return (
+    <>
+      <span className="relative aspect-[16/10] overflow-hidden rounded-[9px] bg-ink"><Cover campaign={campaign} sizes="124px" className="absolute inset-0 size-full" /></span>
+      <span className="grid min-w-0 gap-0.5"><bdi className={cx('text-[15px] font-semibold md:text-[17px]', titled ? 'line-clamp-2 leading-snug [overflow-wrap:anywhere]' : 'truncate')}>{nameOf(campaign)}</bdi>{(labelled || left !== null) && <span className={cx('text-label leading-snug', soft)}>{labelled && <span className="block font-semibold">{t(labelOf(campaign))}</span>}{left !== null && <span className={titled ? 'max-md:hidden' : undefined}>{t('leftShort', { percent: left })}</span>}</span>}</span>
+      <span className="grid justify-items-end pe-2 md:pe-3"><span className={cx('fig text-[26px] leading-none! md:text-[30px]', figure)}>{shortAmount(byViews || campaign.kind === 'demo' ? campaign.rate : campaign.fixed)}</span><span className={cx('text-micro whitespace-nowrap', soft)}>{t(byViews ? 'sarPer1000' : 'sarPerClip')}</span></span>
+    </>
+  );
+}
+
+/** What is left of the rewards budget: of how much, for a demo campaign; as a share alone for an open one (BR-8.3). The bar is full when nothing has been spent. */
 export function BudgetLeft({ campaign, onDark = false, className = '' }: { campaign: CampaignCard; onDark?: boolean; className?: string }) {
   const t = useTranslations('market');
   const { motion } = useApp();
   const [ref, seen] = useSeen<HTMLDivElement>('0px');
   const left = percentLeft(campaign);
   const full = motion === 'full' && !seen;
+  if (left === null) return null;
   return (
     <div ref={ref} className={cx('grid gap-2', className)}>
-      <p className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-small">
-        <span className="whitespace-nowrap">{t('left')} <strong className="fig text-[17px]">{shortAmount(campaign.remaining)}</strong> {t('sar')}</span>
-        <span className={cx('whitespace-nowrap', onDark ? 'text-blue-on' : 'text-muted')}>{t('ofTotal')} <span className="fig font-bold!">{shortAmount(campaign.total)}</span> {t('sar')}</span>
-      </p>
+      {campaign.kind === 'demo' ? (
+        <p className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-small">
+          <span className="whitespace-nowrap">{t('left')} <strong className="fig text-[17px]">{shortAmount(campaign.remaining)}</strong> {t('sar')}</span>
+          <span className={cx('whitespace-nowrap', onDark ? 'text-blue-on' : 'text-muted')}>{t('ofTotal')} <span className="fig font-bold!">{shortAmount(campaign.total)}</span> {t('sar')}</span>
+        </p>
+      ) : (
+        <p className="text-small">{t.rich('leftShare', { percent: left, b: (chunks) => <strong className="fig text-[17px]">{chunks}</strong> })}</p>
+      )}
       <div role="img" aria-label={t('leftLabel', { percent: left })} className={cx('h-2 overflow-hidden rounded-full', onDark ? 'bg-surface/20' : 'bg-line')}>
         <span className={cx('block h-full rounded-full transition-[width] duration-1000 ease-out-soft', onDark ? 'bg-surface' : 'bg-blue-600')} ref={css({ width: `${full ? 100 : left}%` })} />
       </div>
@@ -87,14 +147,14 @@ export function BudgetLeft({ campaign, onDark = false, className = '' }: { campa
 }
 
 /** Where its clips are posted, by each platform's name for a short clip. */
-export function Platforms({ list, names = false, className = '' }: { list: readonly ClipPlatform[]; names?: boolean; className?: string }) {
-  const { t } = useApp();
+export function Platforms({ list, names = false, className = '' }: { list: readonly Platform[]; names?: boolean; className?: string }) {
+  const nameOfPlatform = usePlatformName();
   return (
     <ul className={cx('flex flex-wrap items-center', names ? 'gap-2' : 'gap-3', className)}>
       {list.map((platform) => (
         <li key={platform} className={cx('inline-flex items-center gap-1.5', names && 'rounded-control bg-line-soft px-3 py-1.5 text-small font-semibold')}>
-          <PlatformIcon name={platform} size={names ? 16 : 18} />
-          <span className={names ? undefined : 'sr-only'}>{t(FORMAT[platform])}</span>
+          <PlatformIcon platform={platform} size={names ? 16 : 18} />
+          <span className={names ? undefined : 'sr-only'}>{nameOfPlatform(platform)}</span>
         </li>
       ))}
     </ul>

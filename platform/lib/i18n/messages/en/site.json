@@ -177,7 +177,9 @@
     },
     "closing": "One application, reviewed by a person, then campaigns open to you.",
     "badge": "For clippers",
-    "stageLead": "Open any campaign, read its terms, and try taking part."
+    "stageLead": "Open any campaign, read its terms, and try taking part.",
+    "stageAnyTitle": "Campaigns to choose from",
+    "stageAnyLead": "Open any of them to see what it pays and how much of its budget is left."
   },
   "faq": {
     "metaTitle": "FAQ — Laqta",

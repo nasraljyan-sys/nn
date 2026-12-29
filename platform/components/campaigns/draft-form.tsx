@@ -8,6 +8,7 @@ import { platforms } from '@/lib/campaigns/vocabulary';
 import type { FormState } from '@/lib/errors';
 import type { Locale } from '@/lib/i18n/routing';
 import { formatAmount } from '@/lib/money';
+import type { MarketField } from '@/lib/site/market';
 import { Alert } from '@/components/ui/alert';
 import { AmountField, Check, ChoiceGroup, Field, SelectField, TextAreaField } from '@/components/ui/field';
 import { PlatformIcon } from '@/components/ui/platform-icon';
@@ -18,6 +19,9 @@ import { useAnswer, useFirstError } from './use-answer';
 export type DraftValues = Pick<CampaignRow, 'id' | 'title_ar' | 'title_en' | 'objective' | 'audience_note' | 'category' | 'platforms' | 'requested_budget'>;
 
 const shown = ['org_id', 'title_ar', 'title_en', 'objective', 'audience_note', 'category', 'platforms', 'requested_budget'] as const;
+
+/** The fields offered by name. Another may be typed, but the site's filter knows a campaign only by one of these. */
+const fields = ['streaming', 'gaming', 'entertainment', 'challenges', 'food', 'sports', 'cars', 'tech', 'travel', 'fashion', 'business', 'podcast', 'brands', 'lifestyle'] as const satisfies readonly MarketField[];
 
 /**
  * A campaign's draft: the client's request, written by the client or by the agency for it.
@@ -50,6 +54,7 @@ export function DraftForm({
   const tt = useTranslations('campaigns.terms');
   const tc = useTranslations('common');
   const tp = useTranslations('platforms');
+  const tf = useTranslations('home.fields');
   const [state, formAction] = useActionState(action, null);
   const { formError, fieldError, valueOf, failure } = useAnswer(state, shown);
   const form = useFirstError(state);
@@ -107,7 +112,8 @@ export function DraftForm({
         </div>
       </ChoiceGroup>
       <div className="grid gap-5 md:grid-cols-2">
-        <Field key={keyOf('category')} {...field('category')} label={tt('category')} optionalLabel={tc('optional')} hint={t('categoryHint')} maxLength={60} />
+        <Field key={keyOf('category')} {...field('category')} list={`${id}-fields`} label={tt('category')} optionalLabel={tc('optional')} hint={t('categoryHint')} maxLength={60} />
+        <datalist id={`${id}-fields`}>{fields.map((one) => <option key={one} value={tf(one)} />)}</datalist>
         <AmountField key={keyOf('requested_budget')} {...field('requested_budget')} label={tt('requested_budget')} hint={t('budgetHint')} currency={tc('currency')} />
       </div>
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-line pt-4">

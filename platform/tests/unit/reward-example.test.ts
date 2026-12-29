@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { exampleOf, exampleRange, exampleTermsOf, explained, sumOf, type ExampleTerms } from '@/components/clipper-campaigns/reward-example';
+import { exampleOf, exampleRange, exampleTermsOf, explained, sumOf, type ExampleTerms } from '@/lib/rewards/example';
 
 const perThousand: ExampleTerms = { rate: 500, fixed: 0, minViews: 0, excessOnly: false, clipCap: null, clipperCap: null };
 
