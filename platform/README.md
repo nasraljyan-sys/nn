@@ -78,6 +78,7 @@ npm run owner:grant -- name@example.com
 | `npm run db:types` | يولّد أنواع TypeScript من القاعدة المحلية بعد أي ترحيل |
 | `npm run db:reset` · `npm run db:seed` | يبنيان `clipmode_test` و`clipmode_dev` على PostgreSQL العادي |
 | `npm run check:conventions` | يمنع: اتجاهات CSS الفيزيائية، الألوان خارج الرموز، النص العربي داخل المكوّنات، مفاتيح ترجمة ناقصة |
+| `npm run share-images` | يعيد رسم صورتي المشاركة (العربية والإنجليزية) من `/dev/share`. تحتاج نسخة عاملة |
 | `npm run i18n:index` | يعيد كتابة قائمة أقسام النصوص (`lib/i18n/messages/index.ts`) بعد إضافة ملف قسم أو حذفه |
 
 أوامر `db:*` ترفض أي قاعدة لا ينتهي اسمها بـ `_test` أو `_dev`.
@@ -87,10 +88,13 @@ npm run owner:grant -- name@example.com
 ```
 proxy.ts                 لكل طلب: سياسة أمان المحتوى، تجديد الجلسة، تحويل الزائر عن الصفحات الخاصة
 app/[locale]/(site)/     الموقع العام: الرئيسية، كيف نعمل، للمعلنين، للكليبرز، الأسئلة، التواصل، طلب حملة، الانضمام، الشروط، الخصوصية
-app/[locale]/(auth)/     التسجيل، الدخول، الاستعادة، التحقق بخطوتين، قبول الدعوة
+app/[locale]/(auth)/     التسجيل، الدخول، الاستعادة، التحقق بخطوتين، قبول الدعوة، رمز التجربة المغلقة
 app/[locale]/(panel)/    لوحات الإدارة والمعلن والكليبر، وصفحة الحساب
 app/[locale]/(dev)/      للفريق فقط، وتختفي في الإنتاج: /dev/components (مكتبة المكوّنات) و /dev/admin-model (نموذج لوحة الإدارة)
 app/api/files/[id]/      تنزيل ملف محفوظ: القاعدة تقرر وتسجّل، ثم تحويل إلى رابط قصير العمر
+app/api/v1/              الأعمال الدورية (cron/upkeep) · فحص الصحة (health) · تصدير الجداول
+app/robots.ts · sitemap.ts · manifest.ts  ما تقرؤه محركات البحث والجوال، ولا شيء منه يُفهرس خارج الإنتاج
+vercel.json              إعداد الاستضافة: المنطقة، وجدول الأعمال الدورية، ومنع النشر التلقائي
 components/              ui (نظام التصميم) · campaigns (المشترك بين اللوحات) · admin-* و brand-campaigns و clipper-campaigns (لكل لوحة) · site · auth · panel · team · dev
 lib/auth/                الأفعال (actions.ts)، حراسة الصفحات (guards.ts)، سياق الجلسة
 lib/site/ · lib/site.ts  أفعال نماذج الموقع وطلب الانضمام · بيانات التذييل والتواصل من متغيرات البيئة

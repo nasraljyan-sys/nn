@@ -4,7 +4,7 @@
     "advertisers": "For advertisers",
     "clippers": "For clippers",
     "how": "How it works",
-    "faq": "Questions",
+    "faq": "FAQ",
     "login": "Sign in",
     "dashboard": "My dashboard",
     "requestCampaign": "Launch your campaign",
@@ -12,7 +12,7 @@
     "menuOpen": "Menu",
     "menuClose": "Close",
     "campaigns": "Campaigns",
-    "startClipper": "Start as a clipper"
+    "startClipper": "Start clipping"
   },
   "footer": {
     "label": "Footer links",
@@ -35,10 +35,12 @@
     "legal": "Legal"
   },
   "home": {
-    "metaTitle": "Laqta — your content travels, your talent earns"
+    "metaTitle": "Laqta — your content travels, your talent earns",
+    "metaDescription": "Laqta brings content owners and clippers together to make short clips that spread across social platforms, with rewards based on approved views."
   },
   "how": {
     "metaTitle": "How it works — Laqta",
+    "metaDescription": "From the brief to the settlement: what you do, what we do and what you see at each stage of a clip campaign.",
     "lead": "Four stages, from the campaign brief to its settlement. At each one you know what you do, what we do, and what you see.",
     "stageTitle": "From brief to settlement",
     "stageLead": "No stage starts before the one before it is complete.",
@@ -96,6 +98,7 @@
   },
   "advertisers": {
     "metaTitle": "For advertisers — Laqta",
+    "metaDescription": "Hand us your long content and your goal. We run the clippers, the review and the counting, you see it all in your dashboard, and you pay for approved views.",
     "title": "A clip campaign run for you, and accounted for by the number.",
     "lead": "You hand us the long content and the goal. We run the clippers, the review and the counting, and you see all of it in your dashboard.",
     "stageFigure": "Paid out of the rewards budget",
@@ -140,6 +143,7 @@
   },
   "clippers": {
     "metaTitle": "For clippers — Laqta",
+    "metaDescription": "Choose a campaign, make your clip and post it on your accounts. Its decision, views and reward are all on one dashboard.",
     "title": "Content you love. Rewards you earn.",
     "lead": "Choose a campaign, make your clip and post it on your accounts. Its decision, views and reward are all on one dashboard.",
     "stageTitle": "Campaigns to try now",
@@ -183,6 +187,7 @@
   },
   "faq": {
     "metaTitle": "FAQ — Laqta",
+    "metaDescription": "Short answers about Laqta’s campaigns, clips, approved views and rewards.",
     "title": "Frequently asked questions",
     "lead": "Short answers about campaigns, clips and rewards.",
     "stageTitle": "Didn’t find your answer?",
@@ -268,6 +273,7 @@
   },
   "contact": {
     "metaTitle": "Contact us — Laqta",
+    "metaDescription": "Write to the Laqta team about a clip campaign or a question. We reply by email.",
     "title": "Contact us",
     "lead": "Write to us and your message reaches the agency team. We reply by email.",
     "stageTitle": "We read every message.",
@@ -286,6 +292,7 @@
   },
   "joinBrand": {
     "metaTitle": "Request a campaign — Laqta",
+    "metaDescription": "Tell us what should reach people, and whom. We come back with a brief for the clip campaign and an offer.",
     "title": "Request a campaign",
     "lead": "Tell us what you want to reach people, and we come back with a brief and an offer.",
     "stageTitle": "Your campaign starts with a conversation.",
@@ -320,6 +327,7 @@
   },
   "joinClipper": {
     "metaTitle": "Join as a clipper — Laqta",
+    "metaDescription": "Apply to join Laqta’s clippers. The team reviews it, then you pick your campaigns and are rewarded for approved views.",
     "title": "Join as a clipper",
     "lead": "You join by an application the team reviews. Have your accounts and samples of your work ready.",
     "stageTitle": "One application, reviewed by a person.",
@@ -348,6 +356,7 @@
     "contents": "Contents",
     "terms": {
       "metaTitle": "Terms — Laqta",
+      "metaDescription": "The terms of using Laqta’s site and dashboards, for advertisers and clippers.",
       "title": "Terms of use",
       "s1": {
         "t": "Who we are and what these terms are",
@@ -384,6 +393,7 @@
     },
     "privacy": {
       "metaTitle": "Privacy — Laqta",
+      "metaDescription": "What data Laqta collects, why, who sees it, and how to ask for a copy of it or have it deleted.",
       "title": "Privacy policy",
       "s1": {
         "t": "What we collect",
@@ -447,6 +457,7 @@
     }
   },
   "campaigns": {
-    "metaTitle": "Campaigns — Laqta"
+    "metaTitle": "Campaigns — Laqta",
+    "metaDescription": "Open clip campaigns: the reward for every thousand approved views, the platforms, and what is left of each."
   }
 }

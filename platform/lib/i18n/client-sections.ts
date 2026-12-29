@@ -10,13 +10,15 @@ import type { Messages } from 'next-intl';
  * tests/unit/client-messages.test.ts fails when a list is short.
  */
 const forms = ['common', 'errors', 'fieldErrors'] as const;
+/** What components/ui/page-error.tsx says besides `errors`. */
+const failed = ['notFound', 'panel.error'] as const;
 
 export const clientSections = {
-  /** The frame around every page, and what stands in place of a dashboard page that failed. */
-  root: ['errors', 'notFound', 'panel.error'],
+  /** The frame around every page, and what stands in place of one that failed. */
+  root: ['errors', ...failed],
   auth: [...forms, 'auth.common', 'auth.mfa'],
-  site: [...forms, 'platforms', 'site'],
-  home: [...forms, 'platforms', 'site', 'home', 'market'],
+  site: [...forms, ...failed, 'platforms', 'site'],
+  home: [...forms, ...failed, 'platforms', 'site', 'home', 'market'],
   account: [...forms, 'account', 'auth.common'],
   admin: [
     ...forms,

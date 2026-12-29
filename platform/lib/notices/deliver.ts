@@ -14,16 +14,23 @@ export async function deliverEmails(limit = 20): Promise<number> {
   if (!mailer) return 0;
   const { APP_ORIGIN } = serverEnv();
   let sent = 0;
-  for (const mail of await claimEmails(limit)) {
-    const link = linkOf(mail.link);
-    const address = link === null ? '' : `\n\n${new URL(`${mail.locale === 'en' ? '/en' : ''}${link}`, APP_ORIGIN)}`;
-    try {
-      await mailer.send({ to: mail.email, subject: mail.subject, text: `${mail.body}${address}` });
-      sent += 1;
-      await emailDone(mail.notification_id, null);
-    } catch (error) {
-      await emailDone(mail.notification_id, error instanceof Error ? error.message : 'unknown');
+  try {
+    // Before the claim, which counts as an attempt: a wrong password must not use up all three of them.
+    await mailer.ready();
+    for (const mail of await claimEmails(limit)) {
+      const locale = mail.locale === 'en' ? 'en' : 'ar';
+      const link = linkOf(mail.link);
+      const address = link === null ? '' : `\n\n${new URL(`${locale === 'en' ? '/en' : ''}${link}`, APP_ORIGIN)}`;
+      try {
+        await mailer.send({ to: mail.email, subject: mail.subject, text: `${mail.body}${address}`, locale });
+        sent += 1;
+        await emailDone(mail.notification_id, null);
+      } catch (error) {
+        await emailDone(mail.notification_id, error instanceof Error ? error.message : 'unknown');
+      }
     }
+  } finally {
+    mailer.close();
   }
   return sent;
 }

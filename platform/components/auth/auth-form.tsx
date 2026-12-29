@@ -17,6 +17,8 @@ export interface FieldSpec {
   readOnly?: boolean;
   /** One-time codes: numeric keyboard, left-to-right. */
   code?: boolean;
+  /** Letters and digits typed exactly as given: left-to-right, and the keyboard corrects nothing. */
+  plain?: boolean;
 }
 
 /**
@@ -62,8 +64,9 @@ export function AuthForm({
           defaultValue={valueOf(field.name, field.defaultValue)}
           error={fieldError(field.name)}
           required
-          {...(field.type === 'email' || field.type === 'password' || field.code ? { dir: 'ltr' as const } : {})}
+          {...(field.type === 'email' || field.type === 'password' || field.code || field.plain ? { dir: 'ltr' as const } : {})}
           {...(field.code ? { inputMode: 'numeric' as const, maxLength: 6, pattern: '[0-9]*' } : {})}
+          {...(field.plain ? { autoCapitalize: 'none', autoCorrect: 'off', spellCheck: false } : {})}
         />
       ))}
       {children}

@@ -157,3 +157,22 @@ describe('many of them', () => {
     }
   });
 });
+
+describe('the health check', () => {
+  it('says only whether the database answers, and does not ask it again for each visitor', async () => {
+    const { GET } = await import('@/app/api/v1/health/route');
+    const checked = async () => { const response = await GET(); return [response.status, await response.text(), response.headers.get('cache-control')]; };
+    answer = () => ({ data: [], error: null });
+    vi.useFakeTimers();
+    expect(await checked()).toEqual([200, '{"ok":true}', 'no-store']);
+    expect(asked).toEqual([['the public key', 'open_campaigns', { p_code: 'none' }]]);
+
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    answer = () => ({ data: null, error: { message: 'connection refused at 10.0.0.1' } });
+    expect((await checked())[0]).toBe(200); // within ten seconds: the last answer
+    vi.advanceTimersByTime(10_000);
+    expect(await checked()).toEqual([503, '{"ok":false}', 'no-store']);
+    expect(logged).toHaveBeenCalledTimes(1);
+    answer = () => ({ data: [], error: null });
+  });
+});

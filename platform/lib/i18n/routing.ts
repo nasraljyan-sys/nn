@@ -10,6 +10,8 @@ export const routing = defineRouting({
   localePrefix: 'as-needed',
   // Arabic first: a visitor gets Arabic unless they choose English themselves.
   localeDetection: false,
+  // The public pages name their two addresses themselves (lib/site-metadata.ts); the dashboards need none.
+  alternateLinks: false,
 });
 
 export function directionOf(locale: Locale): 'rtl' | 'ltr' {

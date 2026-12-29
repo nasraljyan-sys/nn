@@ -86,3 +86,22 @@ export async function openCampaign(slug: string, locale: Locale): Promise<OpenCa
   const [row] = await ask(slug);
   return row ? openCardOf(row, locale) : null;
 }
+
+let checked: { until: number; ok: boolean } = { until: 0, ok: false };
+
+/**
+ * Whether the database answers a visitor now, for the health check. It asks for a campaign that cannot
+ * exist, the shortest question there is, and at most every ten seconds: the address is open to anybody.
+ */
+export async function databaseAnswers(): Promise<boolean> {
+  if (Date.now() < checked.until) return checked.ok;
+  const ok = await ask('none').then(
+    () => true,
+    (error: unknown) => {
+      console.error('the database does not answer', error instanceof Error ? error.message : 'unknown');
+      return false;
+    },
+  );
+  checked = { until: Date.now() + 10_000, ok };
+  return ok;
+}

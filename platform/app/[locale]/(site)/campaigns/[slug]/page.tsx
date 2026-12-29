@@ -9,6 +9,7 @@ import { routing, type Locale } from '@/lib/i18n/routing';
 import { demoShown } from '@/lib/site/campaigns';
 import { campaignCard, campaignPage } from '@/lib/site/demo-campaigns';
 import { openCampaign } from '@/lib/site/open-campaigns';
+import { described } from '@/lib/site-metadata';
 import { CampaignDetails } from '@/components/campaigns/campaign-details';
 import { OpenCampaign } from '@/components/campaigns/open-campaign';
 import { PageBody } from '@/components/site/site-shell';
@@ -27,10 +28,10 @@ export async function generateMetadata({ params }: Pick<Props, 'params'>): Promi
   const t = await getTranslations({ locale, namespace: 'market' });
   const entry = demoCampaigns[demoAt(slug)];
   // An invented campaign in a real creator's name has no place in a search engine's results.
-  if (entry) return { title: t('page.metaTitle', { title: entry.title[locale] }), description: entry.summary[locale], robots: { index: false } };
+  if (entry) return { ...(await described(locale, `/campaigns/${slug}`, t('page.metaTitle', { title: entry.title[locale] }), entry.summary[locale])), robots: { index: false } };
   const campaign = await open(slug, locale);
   if (!campaign) return {};
-  return { title: t('page.metaTitle', { title: campaign.title }), description: t('page.openMeta', { title: campaign.title }), ...(campaign.isDemo && { robots: { index: false } }) };
+  return { ...(await described(locale, `/campaigns/${slug}`, t('page.metaTitle', { title: campaign.title }), t('page.openMeta', { title: campaign.title }))), ...(campaign.isDemo && { robots: { index: false } }) };
 }
 
 export default async function CampaignDetailsPage(props: Props) {

@@ -214,9 +214,7 @@ attempts and check the input are in `lib/campaigns/content-actions.ts`.
 never does for a registered file. Before the database has confirmed the owner, `attachUpload`
 deletes only for a fault of the object itself (its type or size); any other refusal deletes
 nothing, so that nobody can destroy somebody else's upload. What is left behind is swept:
-`upkeep()` (`lib/campaigns/upkeep.ts`) removes objects without a record older than 6 hours,
-at most 10 a run and one run every 5 minutes per server process, when an agency campaign page
-opens. It also completes the campaigns that are due.
+the periodic work (§3.2) removes objects without a record older than 6 hours, at most 10 a run.
 
 The way out is `GET /api/files/[id]` → `openFile`, in two steps. `cmd_file_open`, under the
 person's own session, decides who may have the file **and records the opening**. Only then
@@ -248,6 +246,30 @@ same steps with its own bucket, path rule and commands. The functions of `system
 the campaign bucket and the bucket of view proofs (`isUploadBucket` in
 `lib/campaigns/file-type.ts`, `lib/rewards/proof.ts`); widen that check deliberately, never
 with a free-form path.
+
+### 3.2 Periodic work
+
+`runPeriodicWork()` (`lib/campaigns/upkeep.ts`) does all of it: completes due campaigns, closes clips
+whose time to fix has run out, releases rewards, sweeps uploads and old proofs, checks the ledger, sends
+the waiting emails, reads the connected platforms. On the host the schedule in `vercel.json` calls
+`/api/v1/cron/upkeep` every five minutes with `CRON_SECRET`. Without that variable the address does not
+exist, and the agency's pages set the work off themselves (`upkeep()`, at most once in five minutes per
+process). A new periodic task is one line there. It must be safe to run twice at the same moment: the
+scheduler may call twice, late, or not at all.
+
+### 3.3 Mail
+
+`Mailer` in `lib/notices/mail.ts` has three forms: none, the local mailbox, and any SMTP server, chosen by
+`MAIL_PROVIDER`. `ready()` is asked before anything is claimed from the queue, so an unreachable server
+leaves the letters waiting instead of using up their attempts. What a letter says comes from the owner's
+own text (`notification_templates`); `letterOf` only dresses it. The letters about an account (confirming
+an address, a new password) are Supabase's, from `supabase/templates/`.
+
+### 3.4 The door of the closed trial
+
+`lib/trial.ts`: with `TRIAL_CODE` set, `proxy.ts` sends whoever has not given the code to `/enter`, on
+every page. `/api` and files are not behind it, so nothing private may ever depend on it: it keeps
+strangers from seeing a site that is not open yet, and no more than that.
 
 ## 4. Screens
 
@@ -315,6 +337,13 @@ with a free-form path.
 - Every screen has its empty state, its error state and survives long names and large
   numbers at 360, 768 and 1440 pixels without scrolling sideways.
 - A new dashboard section: add its page, its line in `lib/panel/nav.ts` and its texts under `panel.<panel>.sections.<key>`.
+- A new public page: its line in `sitePages` and `siteMetadata()` (`lib/site-metadata.ts`), and its
+  `metaTitle` and `metaDescription` in both languages. The title, the description, the picture shown when a
+  link is shared, the other language's address and the site map all come from there. The two pictures are
+  drawn from `/dev/share` by `npm run share-images`.
+- A page that fails shows `PageError` inside the nearest frame that still stands: `(site)/error.tsx`
+  keeps the header and footer, `[locale]/error.tsx` and the dashboards' own replace the page, and
+  `global-error.tsx`, in both languages, stands when the frame itself failed. None of them says why.
 
 ### 4.1 Clips and social accounts
 

@@ -23,6 +23,7 @@
   "terms": "Agree to the terms and the privacy policy to continue.",
   "status": "Choose a valid status.",
   "note": "Shorten the note to 2,000 characters.",
+  "trial_code": "Enter the entry code that came with your link.",
   "invalid": "This value is not valid. Check it and send again.",
   "org_id": "Choose the client from the list.",
   "title_ar": "Enter the campaign's Arabic title (up to 160 characters).",

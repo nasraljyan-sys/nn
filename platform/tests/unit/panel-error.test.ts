@@ -13,10 +13,12 @@ vi.mock('@/lib/i18n/navigation', async () => {
   };
 });
 const { default: PanelError } = await import('@/app/[locale]/(panel)/error');
+const { default: SiteError } = await import('@/app/[locale]/(site)/error');
+const { default: GlobalError } = await import('@/app/global-error');
 
 const render = (locale: 'ar' | 'en', error: unknown) => renderWithTexts(locale, createElement(PanelError, { error, retry: () => {} }));
 
-describe('the error screen of the dashboards', () => {
+describe('the error screen', () => {
   it('says that the page could not be shown and offers to try again, in both languages', () => {
     for (const locale of ['ar', 'en'] as const) {
       const html = render(locale, new Error('boom'));
@@ -33,6 +35,20 @@ describe('the error screen of the dashboards', () => {
     expect(html.match(/<h1/g)).toHaveLength(1);
     expect(html.match(/<button /g)).toHaveLength(1);
     expect(html).toContain('<button type="button"');
+  });
+
+  it('stands inside the main region of the public site’s frame, not beside it', () => {
+    const html = renderWithTexts('ar', createElement(SiteError, { error: new Error('boom'), retry: () => {} }));
+    expect(html).not.toMatch(/<main|id="main"/);
+    expect(html).toContain(messages.ar.panel.error.title);
+    expect(html).toContain('<a href="/"');
+  });
+
+  it('is a whole document of its own when even the frame failed, in both languages and with nothing of the error', () => {
+    const html = renderWithTexts('ar', createElement(GlobalError, { error: new Error('relation "public.ledger_entries"'), retry: () => {} }));
+    expect(html).toMatch(/^<html lang="ar" dir="rtl">/);
+    for (const locale of ['ar', 'en'] as const) for (const words of [messages[locale].panel.error.title, messages[locale].errors.INTERNAL, messages[locale].panel.error.retry]) expect(html).toContain(words);
+    expect(html).not.toContain('ledger_entries');
   });
 
   it('keeps a way out for when trying again does not help: the start page, as on the "not found" page', () => {

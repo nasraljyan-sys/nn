@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "regions": ["fra1"],
+  "git": { "deploymentEnabled": false },
+  "schedules": {
+    "upkeep": { "schedule": "*/5 * * * *", "path": "/api/v1/cron/upkeep", "requestMethod": "POST" }
+  }
+}

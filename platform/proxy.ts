@@ -3,16 +3,19 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 import { routing } from '@/lib/i18n/routing';
 import { playerOrigins } from '@/lib/site/posted-clips';
+import { publicEnv } from '@/lib/env';
 import { sessionCookieOptions } from '@/lib/supabase/cookies';
+import { doorOf, isPass, TRIAL_COOKIE, TRIAL_NEXT } from '@/lib/trial';
 
 /**
  * Runs before every page request. In order:
  *   1. builds this response's Content-Security-Policy, with a one-time nonce;
- *   2. keeps the session fresh (an expired access token is renewed here);
- *   3. sends signed-out visitors away from the private areas;
- *   4. hands over to the language router.
+ *   2. while the trial is closed, shows its door to whoever has not given the code (lib/trial.ts);
+ *   3. keeps the session fresh (an expired access token is renewed here);
+ *   4. sends signed-out visitors away from the private areas;
+ *   5. hands over to the language router.
  *
- * Step 3 is a convenience, not the protection: each page checks again on the server
+ * Step 4 is a convenience, not the protection: each page checks again on the server
  * (lib/auth/guards.ts) and the database enforces access whatever happens here.
  */
 const intl = createIntlMiddleware(routing);
@@ -61,6 +64,20 @@ export default async function proxy(request: NextRequest): Promise<NextResponse>
   // Next.js reads the nonce from the request's own CSP header and applies it to its scripts.
   request.headers.set('x-nonce', nonce);
   request.headers.set('Content-Security-Policy', csp);
+  request.headers.delete(TRIAL_NEXT);
+
+  const code = process.env.TRIAL_CODE;
+  if (doorOf({ code, appEnv: publicEnv.NEXT_PUBLIC_APP_ENV }) !== 'open' && !isPass(request.cookies.get(TRIAL_COOKIE)?.value, code)) {
+    // The door stands at the address that was asked for, so that a link in an email still leads where it should.
+    const { pathname, search } = request.nextUrl;
+    const locale = /^\/en(?:\/|$)/.test(pathname) ? 'en' : 'ar';
+    request.headers.set(TRIAL_NEXT, /^\/(?:(?:ar|en)\/)?enter$/.test(pathname) ? '/' : `${pathname}${search}`);
+    request.headers.set('X-NEXT-INTL-LOCALE', locale);
+    const door = NextResponse.rewrite(new URL(`/${locale}/enter`, request.url), { request });
+    door.headers.set('Content-Security-Policy', csp);
+    door.headers.set('X-Robots-Tag', 'noindex, nofollow');
+    return door;
+  }
 
   const pendingCookies: Array<{ name: string; value: string; options?: Record<string, unknown> }> = [];
   let signedIn = false;

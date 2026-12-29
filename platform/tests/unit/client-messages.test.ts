@@ -7,7 +7,9 @@ import { messages } from '@/lib/i18n/messages';
 const areas: [folder: string, area: ClientArea][] = [
   ['layout.tsx', 'root'],
   ['not-found.tsx', 'root'],
+  ['error.tsx', 'root'],
   ['(panel)/error.tsx', 'root'],
+  ['(site)/error.tsx', 'site'],
   ['(auth)', 'auth'],
   ['(site)', 'home'],
   ['(site)/layout.tsx', 'site'],

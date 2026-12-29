@@ -36,6 +36,7 @@ import ar_envBanner from './ar/envBanner.json';
 import ar_errors from './ar/errors.json';
 import ar_fieldErrors from './ar/fieldErrors.json';
 import ar_gallery from './ar/gallery.json';
+import ar_globalError from './ar/globalError.json';
 import ar_home from './ar/home.json';
 import ar_learning from './ar/learning.json';
 import ar_market from './ar/market.json';
@@ -94,6 +95,7 @@ import en_envBanner from './en/envBanner.json';
 import en_errors from './en/errors.json';
 import en_fieldErrors from './en/fieldErrors.json';
 import en_gallery from './en/gallery.json';
+import en_globalError from './en/globalError.json';
 import en_home from './en/home.json';
 import en_learning from './en/learning.json';
 import en_market from './en/market.json';
@@ -155,6 +157,7 @@ export const messages = {
     errors: ar_errors,
     fieldErrors: ar_fieldErrors,
     gallery: ar_gallery,
+    globalError: ar_globalError,
     home: ar_home,
     learning: ar_learning,
     market: ar_market,
@@ -215,6 +218,7 @@ export const messages = {
     errors: en_errors,
     fieldErrors: en_fieldErrors,
     gallery: en_gallery,
+    globalError: en_globalError,
     home: en_home,
     learning: en_learning,
     market: en_market,

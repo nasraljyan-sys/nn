@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { isProduction } from '@/lib/env';
+import { serverEnv } from '@/lib/env.server';
 import { preloadFonts } from '@/lib/fonts';
 import { directionOf, routing } from '@/lib/i18n/routing';
 import { ClientTexts } from '@/components/ui/client-texts';
@@ -28,7 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
   const t = await getTranslations({ locale, namespace: 'meta' });
-  return { title: t('title'), description: t('description') };
+  return { metadataBase: new URL(serverEnv().APP_ORIGIN), title: t('title'), description: t('description') };
 }
 
 export default async function LocaleLayout({

@@ -9,7 +9,7 @@ import { LanguageSwitch } from '@/components/ui/language-switch';
 import { Logo } from '@/components/ui/logo';
 import { A, TileLink } from '@/components/ui/tile';
 
-const link = 'inline-flex min-h-11 items-center rounded-control px-3 text-[15px] font-medium whitespace-nowrap text-muted transition-colors hover:text-ink aria-[current=page]:text-blue-700';
+const link = 'inline-flex min-h-11 items-center rounded-control px-2.5 text-[15px] font-medium whitespace-nowrap text-muted transition-colors 2xl:px-3 hover:text-ink aria-[current=page]:text-blue-700';
 
 /**
  * The public site's header. It lies flat on the page at the top, then lifts into a white
@@ -46,16 +46,17 @@ export function SiteHeader({ dashboard }: { dashboard: string | null }) {
         <Link href="/" className="flex min-h-11 items-center gap-2.5 rounded-control">
           <Logo label={tc('brand')} />
         </Link>
-        <nav aria-label={t('nav.label')} className="mx-auto hidden items-center lg:flex">
+        {/* English says the same in more letters: its sections wait in the menu until there is room for them. */}
+        <nav aria-label={t('nav.label')} className="mx-auto hidden items-center lg:flex [&:lang(en)]:max-xl:hidden">
           {links.map((item) => (
             <A key={item.href} href={item.href} aria-current={current(item.href)} className={link}>
               {item.label}
             </A>
           ))}
         </nav>
-        <div className="flex items-center gap-1 max-lg:ms-auto">
+        <div className="flex items-center gap-1 max-lg:ms-auto [&:lang(en)]:max-xl:ms-auto">
           <div className="max-xl:hidden">
-            <LanguageSwitch className="px-3 text-muted hover:text-ink" />
+            <LanguageSwitch className="px-2.5 text-muted hover:text-ink 2xl:px-3" />
           </div>
           <A href={account.href} aria-current={current(account.href)} className={`${link} max-md:hidden`}>
             {account.label}

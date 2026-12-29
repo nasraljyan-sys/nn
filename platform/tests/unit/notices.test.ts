@@ -90,6 +90,12 @@ describe('sending the emails that wait', () => {
     expect(system.emailDone).toHaveBeenCalledWith(id, null);
   });
 
+  it('takes up no message while the mail server does not let us in', async () => {
+    Object.assign(env, { MAIL_PROVIDER: 'smtp', SMTP_HOST: '127.0.0.1', SMTP_PORT: 1, MAIL_FROM: 'notices@agency.test' });
+    await expect(deliverEmails()).rejects.toThrow();
+    expect(system.claimEmails).not.toHaveBeenCalled();
+  });
+
   it('writes down a failure and goes on, and never sends to another machine', async () => {
     system.claimEmails.mockResolvedValue([mail, { ...mail, notification_id: 'second', link: 'https://evil.test' }]);
     posted.mockResolvedValueOnce(new Response('', { status: 500 }));

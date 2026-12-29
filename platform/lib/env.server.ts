@@ -18,10 +18,18 @@ const schema = z.object({
   SUPABASE_PUBLISHABLE_KEY: z.string().min(20),
   /** The secret (service) key. Used only by lib/supabase/system.ts. */
   SUPABASE_SECRET_KEY: z.string().min(20),
-  /** Who sends notification emails. `none` until a provider is chosen; `mailpit` is the local mail catcher. */
-  MAIL_PROVIDER: z.preprocess((value) => value || 'none', z.enum(['none', 'mailpit'])),
+  /** Who sends notification emails: nobody, a mail server (`smtp`), or the local mail catcher (`mailpit`). */
+  MAIL_PROVIDER: z.preprocess((value) => value || 'none', z.enum(['none', 'smtp', 'mailpit'])),
   /** Address of the local mail catcher. Only used with MAIL_PROVIDER=mailpit. */
   MAILPIT_URL: z.preprocess((value) => value || undefined, z.url().optional()),
+  /** The mail server and the address the emails come from. Only used with MAIL_PROVIDER=smtp (lib/notices/mail.ts). */
+  SMTP_HOST: z.preprocess((value) => value || undefined, z.string().optional()),
+  SMTP_PORT: z.preprocess((value) => value || 465, z.coerce.number().int().min(1).max(65535)),
+  SMTP_USER: z.preprocess((value) => value || undefined, z.string().optional()),
+  SMTP_PASSWORD: z.preprocess((value) => value || undefined, z.string().optional()),
+  MAIL_FROM: z.preprocess((value) => value || undefined, z.email().optional()),
+  /** What the scheduler shows to be let in (app/api/cron). Empty: there is no scheduler, and the agency's pages do its work. */
+  CRON_SECRET: z.preprocess((value) => value || undefined, z.string().min(16).optional()),
   /** `on` or `off`: the nine demo campaigns on the public site. Empty: on everywhere but in production (lib/site/campaigns.ts). */
   DEMO_CAMPAIGNS: z.preprocess((value) => value || undefined, z.enum(['on', 'off']).optional()),
   /** The agency's own YouTube Data API key. Empty until the owner approves connecting it; readings are then by hand. */

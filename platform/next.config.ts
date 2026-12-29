@@ -13,6 +13,11 @@ const securityHeaders = [
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
 ];
 
+// Only the site that is open to the public belongs in a search engine. A copy for trying things out says
+// so with every answer. robots.txt does not close it as well: a crawler that is kept out never reads this.
+const isProduction = process.env.NEXT_PUBLIC_APP_ENV === 'production';
+const unlisted = [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }];
+
 const nextConfig: NextConfig = {
   // The repository also holds the previous site with its own lockfile; pin the root here.
   turbopack: { root: import.meta.dirname },
@@ -39,7 +44,7 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
-      { source: '/:path*', headers: securityHeaders },
+      { source: '/:path*', headers: [...securityHeaders, ...(isProduction ? [] : unlisted)] },
       // The download route redirects to a signed address in private storage: nothing about
       // the page the person came from goes with it. A later entry wins for the same header.
       { source: '/api/files/:id', headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }] },
