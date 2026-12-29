@@ -4,16 +4,23 @@
 
 ## الخلاصة بالعربية
 
-- **أين نحن:** نهاية المرحلة ٤ (التنفيذ). الوحدات ١ إلى ٣ معتمدة. **الوحدات ٤ إلى ١٢ مبنية ومختبرة ولم تعتمدها أنت بعد.** التالي عندك: قائمة القبول `docs/ACCEPTANCE-LIST.md`.
-- **إعادة التصميم مبنية في فرع منفصل** وتنتظر مراجعتك، وآخرها الصفحة الرئيسية وسوق الحملات والشعار الجديد (26 ديسمبر): `docs/redesign/BEFORE-AND-AFTER.md`. لم تُدمج ولم تُنشر.
+- **أين نحن:** بداية المرحلة ٥ (الإطلاق). اخترت في 29 ديسمبر 2026 أن نبدأ **بتجربة مغلقة** (القرار D16 في `CLAUDE.md`). العمل الآن على تجهيزها: القسم «Launch» أدناه.
+- **التصميم الجديد دُمج في الفرع المستقر** في 29 ديسمبر 2026 بموافقتك: `docs/redesign/BEFORE-AND-AFTER.md`. لم يُنشر شيء.
+- **الوحدات ٤ إلى ١٢ مبنية ومختبرة ولم تعتمدها أنت بعد.** تجربتها بيدك هي غرض التجربة المغلقة: `docs/ACCEPTANCE-LIST.md`.
 - **الملاحظات الأمنية الثلاث أُصلحت**، ولكل منها اختبار فشل قبل الإصلاح ونجح بعده.
 - **كل المبالغ محاكاة، والنظام غير منشور، ولا ربط حقيقياً بأي منصة أو مزود دفع.**
 - **قرارات مؤقتة تنتظر مراجعتك:** القسم ٦. **أسئلة مفتوحة:** القسم ٨، وأقربها أثراً: هل يجوز أن يكون الشخص نفسه عضواً في فريق عميل وكليبراً؟
 
-## Redesign (separate branch; built, waits for the owner's review)
+## Launch (phase 5, decision D16)
+
+- **Decided by the owner, 29 December 2026:** a closed trial first, on Vercel and Supabase, in accounts the owner opens and pays for themselves. Also approved with it: merging the redesign into the stable branch, four database changes, hiding the nine demo campaigns when the site opens to the public (unless their owners agree), and every payment staying simulated. **Opening to the public needs a second approval.**
+- **Before the merge**, on the merged state: 1,248 database and 2,051 stack tests pass (29 December); 921 unit and 113 browser tests passed on the same code on 26 December.
+- **Being built, in this order:** the four database changes with the real open campaigns on the public pages; the closed trial's entry code and the switch for the demo campaigns; a real mail sender, a schedule for the periodic work and a health check; search and sharing data and the error pages; the deployment files, the check before launch, the backup and the owner's step-by-step guide; a dry run of the first day on an empty database.
+
+## Redesign (merged into the stable branch on 29 December 2026)
 
 - **Approval:** on 25 December 2026 (Riyadh) the owner approved the preview, except its homepage: that one is to follow the homepage of clippingculture.com. Reading chosen and told to the owner: the same layout, order and flow, with our own colours, fonts, words and clips. The approval covers building; it does not cover merging into the stable branch or publishing.
-- **Branch:** `claude/project-thread-dpvw8h`, from the stable `5bcbf66`. The stable branch, the database and the old website are untouched. Every commit message on it starts with `[CF-Pages-Skip]`, because Cloudflare Pages otherwise publishes a public copy of any pushed branch.
+- **Branch:** `claude/project-thread-dpvw8h`, from the stable `5bcbf66`, merged with the owner's approval. The old website is untouched. Every commit message on it starts with `[CF-Pages-Skip]`, because Cloudflare Pages otherwise publishes a public copy of any pushed branch.
 - **Done:** every screen of `platform/` in the approved design, Arabic and English. What changed, the measurements and what was fixed on the way: `docs/redesign/BEFORE-AND-AFTER.md`.
 - **Gates, 25 December 2026:** 1,248 database, 2,051 stack and 861 unit tests, types, lint, conventions and build pass. End-to-end on the production build: 89 of 89 across the runs, the last ones after fixing what they found; 39 of them (every screen, the public site, a settled report) run again after the last two speed fixes. The three speed runs on the large data set pass. After the stack run only screens, texts and one read (`lib/results/data.ts`) changed.
 - **Homepage refinement and the clipper experience** (the owner's brief of 26 December 2026, decision D15), built, tested and pushed, waits for the owner's eye:
@@ -26,8 +33,7 @@
   - Known limits: demo cards show the remaining budget in riyals because the brief asks for it, while BR-8.3 shows real clippers only a percentage; real campaigns have no cover field, so the dashboards show plain tiles (`docs/redesign/BACKEND-PROPOSAL.md`); the creators' permission is needed before launch.
 - **How the clips play:** TikTok's and YouTube's official players start by themselves without sound while in view and stop outside it, with a sound button beside them; Instagram's starts only on the visitor's tap (Instagram offers no other way). Nothing starts for a visitor who asked for less motion or less data. Covers of TikTok and Instagram are asked for every hour and never stored. A player that refuses leaves the cover and the button to the post. TikTok limits how often one site may ask for its player. The draft privacy text says that these players may set their own cookies. `npm run check:clips` asks the platforms whether every clip is still there.
 - **Provisional:** the name لقطة / Laqta (one text key changes it back); booking a call is stored as a contact message (no calendar behind it), Sunday to Thursday, not the same day, up to three months ahead; in the work list a wait turns amber after one day and red after three.
-- **Waits for the owner:** the review itself; the final name; the creators' permission, or Laqta's own campaigns and clips in place of the examples, before launch; the two database changes in `docs/redesign/BACKEND-PROPOSAL.md` (a false alarm in the ledger check, a read for the chart of large campaigns) and its homepage-content part; merging and publishing.
-- **Next step:** the owner's remarks on the new homepage and the nine campaigns. After a yes to merging: merge this branch into `claude/sharp-newton-sby8nt`, run the full gates once there.
+- **Waits for the owner:** the final name; the creators' permission, or Laqta's own campaigns and clips in place of the examples, before launch; the homepage-content part of `docs/redesign/BACKEND-PROPOSAL.md`.
 - **Preview package:** `platform/redesign/` (its own README) holds the approved preview and is not part of the application. It can be deleted at any time.
 
 ## 1. Where the project stands
@@ -45,7 +51,7 @@
 | 11 integrations | Adapter built and off; the roadmap's gate (running against the platform itself) is **not met** and waits for the owner | `MODULE-11-REPORT.md` |
 | 12 full testing | Done; the acceptance trial by the owner is pending | `MODULE-12-REPORT.md` |
 
-Branch: `claude/sharp-newton-sby8nt` (the only branch to push to; no pull request unless asked).
+Branch: `claude/sharp-newton-sby8nt` is the stable one; work is done on `claude/project-thread-dpvw8h` and merged into it when its gates pass. No pull request unless asked.
 
 ## 2. Last full gates
 
