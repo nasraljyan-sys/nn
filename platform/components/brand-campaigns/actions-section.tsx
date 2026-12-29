@@ -20,7 +20,7 @@ export async function ActionsSection({ campaign, offers, funding }: { campaign: 
   return (
     <section id={pause ? 'pause' : 'cancel'} className="scroll-mt-24">
       <Card title={t(pause ? 'pauseTitle' : 'cancelTitle')}>
-        <p className="text-body max-w-[65ch]">{t(pause ? 'pauseLead' : 'cancelLead')}</p>
+        <p className="text-small max-w-[65ch] text-muted">{t(pause ? 'pauseLead' : 'cancelLead')}</p>
         <div>
           {pause ? (
             <ReasonDialog

@@ -1,181 +1,192 @@
-import type { ReactNode } from 'react';
-import { getTranslations } from 'next-intl/server';
-import { Link } from '@/lib/i18n/navigation';
+import { useId, type ReactNode } from 'react';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { getSessionContext, homePathOf } from '@/lib/auth/context';
 import { isProduction } from '@/lib/env';
 import { siteFacts } from '@/lib/site';
-import { buttonClass } from '@/components/ui/button';
-import { Disclosure } from '@/components/ui/disclosure';
-import { Logo } from '@/components/ui/logo';
-import { LanguageSwitch } from '@/components/ui/language-switch';
-import { SiteNavLink } from './site-nav-link';
-
-const sections = [
-  { key: 'advertisers', href: '/advertisers' },
-  { key: 'clippers', href: '/clippers' },
-  { key: 'how', href: '/how-it-works' },
-  { key: 'faq', href: '/faq' },
-] as const;
+import { DemoChip } from '@/components/ui/chips';
+import { Eyebrow } from '@/components/ui/eyebrow';
+import { Icon, type IconName } from '@/components/ui/icon';
+import { PLAY } from '@/components/ui/logo';
+import { TileLink } from '@/components/ui/tile';
+import { SiteFooter } from './site-footer';
+import { SiteHeader } from './site-header';
 
 /**
- * The frame of every public page: the navigation pill, the page, and the footer.
- * A signed-in visitor is offered their dashboard instead of "sign in".
+ * The frame of every public page: the header, the page, and the footer, on a white ground.
+ * A signed-in visitor is offered their dashboard instead of "sign in". The page lays itself
+ * out: the homepage runs from edge to edge, the others stand in a `PageBody`.
  */
 export async function SiteShell({ children }: { children: ReactNode }) {
   const t = await getTranslations('site');
-  const tc = await getTranslations('common');
   const context = await getSessionContext();
-  const facts = siteFacts();
+  const { commercialRegistration } = siteFacts();
+  const dashboard = context ? homePathOf(context) : null;
+  const legal = commercialRegistration ? (
+    <span>{t.rich('footer.cr', { number: () => <bdi className="num">{commercialRegistration}</bdi> })}</span>
+  ) : isProduction ? null : (
+    <span>{t('footer.crMissing')}</span>
+  );
 
   return (
-    <div className="gutter mx-auto flex w-full max-w-[1280px] flex-col gap-[clamp(32px,6vw,72px)] py-4">
-      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-card bg-surface px-4 py-2.5 shadow-card">
-        <Link href="/" className="rounded-control">
-          <Logo label={tc('brand')} />
-        </Link>
-        <Disclosure
-          openLabel={t('nav.menuOpen')}
-          closeLabel={t('nav.menuClose')}
-          showFrom="desk"
-          panelClassName="flex basis-full flex-col gap-3"
-        >
-          <nav aria-label={t('nav.label')} className="flex flex-col gap-1 desk:flex-row desk:items-center">
-            {sections.map((section) => (
-              <SiteNavLink key={section.key} href={section.href}>
-                {t(`nav.${section.key}`)}
-              </SiteNavLink>
-            ))}
-          </nav>
-          <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3 desk:border-0 desk:pt-0">
-            <LanguageSwitch />
-            {context ? (
-              <Link href={homePathOf(context)} className={buttonClass('secondary')}>
-                {t('nav.dashboard')}
-              </Link>
-            ) : (
-              <Link href="/login" className={buttonClass('secondary')}>
-                {t('nav.login')}
-              </Link>
-            )}
-            <Link href="/join/advertiser" className={buttonClass('primary')}>
-              {t('nav.requestCampaign')}
-            </Link>
-          </div>
-        </Disclosure>
-      </header>
-
-      <main id="main" className="flex flex-col gap-[clamp(40px,7vw,88px)]">
+    <div className="flex min-h-dvh flex-col bg-surface">
+      <SiteHeader dashboard={dashboard} />
+      <main id="main" className="flex-1">
         {children}
       </main>
-
-      <footer className="text-small flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-line py-6 text-muted">
-        <p className="flex flex-wrap items-center gap-x-2">
-          <span>{t('footer.rights', { year: new Date().getFullYear() })}</span>
-          {facts.commercialRegistration ? (
-            <>
-              <span aria-hidden="true">·</span>
-              <span>{t.rich('footer.cr', { number: () => <bdi className="num">{facts.commercialRegistration}</bdi> })}</span>
-            </>
-          ) : isProduction ? null : (
-            <>
-              <span aria-hidden="true">·</span>
-              <span>{t('footer.crMissing')}</span>
-            </>
-          )}
-        </p>
-        <nav aria-label={t('footer.label')} className="flex flex-wrap gap-x-1">
-          {(['terms', 'privacy', 'contact'] as const).map((key) => (
-            <Link
-              key={key}
-              href={`/${key}`}
-              className="inline-flex min-h-11 items-center rounded-control px-2 font-semibold text-muted underline-offset-4 hover:text-ink hover:underline"
-            >
-              {t(`footer.${key}`)}
-            </Link>
-          ))}
-        </nav>
-      </footer>
+      <SiteFooter year={new Date().getFullYear()} legal={legal} dashboard={dashboard} />
     </div>
   );
 }
 
-/** The opening of a public page: its one `h1` and a lead paragraph. */
-export function PageIntro({ title, lead, children }: { title: ReactNode; lead?: string; children?: ReactNode }) {
-  return (
-    <div className="flex max-w-[820px] flex-col gap-4">
-      <h1 className="t-display">{title}</h1>
-      {lead ? <p className="text-body max-w-[62ch] text-muted md:text-[18px]">{lead}</p> : null}
+/** The column of a public page that is not the homepage, clear of the header that floats over its top. */
+export function PageBody({ children }: { children: ReactNode }) {
+  return <div className="shell flex flex-col gap-[clamp(40px,7vw,88px)] pt-[104px] pb-16 md:pt-[132px] md:pb-24">{children}</div>;
+}
+
+/**
+ * The opening of a public page: its name, its one `h1`, a lead paragraph and what to do next.
+ * With `side`, a picture or a panel stands beside the words on wide screens and under them on a phone.
+ */
+export function PageIntro({ badge, title, lead, side, children }: { badge?: string; title: ReactNode; lead?: string; side?: ReactNode; children?: ReactNode }) {
+  const words = (
+    <div className={`flex flex-col items-start gap-4 md:gap-5 ${side ? '' : 'max-w-[860px]'}`}>
+      {badge ? <Eyebrow>{badge}</Eyebrow> : null}
+      <h1 className="font-display text-[clamp(33px,4.3vw,62px)] leading-[1.12] font-extrabold text-balance">{title}</h1>
+      {lead ? <p className="lead max-w-[56ch] md:text-[18px]">{lead}</p> : null}
       {children}
     </div>
   );
+  if (!side) return words;
+  return (
+    <div className="grid items-center gap-9 lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] lg:gap-16">
+      {words}
+      <div className="min-w-0">{side}</div>
+    </div>
+  );
 }
 
-/** A titled part of a public page. */
+/** The buttons of a page's opening: one under the other on a phone, side by side after that. */
+export function Actions({ children }: { children: ReactNode }) {
+  return <div className="mt-2 flex w-full flex-col gap-2.5 max-sm:[&>a>span:last-child]:flex-1 max-sm:[&>a>span:last-child]:ps-3 max-sm:[&>a>span:last-child]:pe-16 max-sm:[&>a>span:last-child]:text-center sm:w-auto sm:flex-row sm:flex-wrap">{children}</div>;
+}
+
+/** A titled part of a public page. `split` puts the heading beside the content on wide screens, and keeps it in sight. */
 export function Section({
   title,
   lead,
   action,
+  split = false,
+  id,
   children,
 }: {
   title: string;
   lead?: string;
   action?: ReactNode;
+  split?: boolean;
+  id?: string;
   children: ReactNode;
 }) {
+  const heading = useId();
   return (
-    <section className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-        <div className="flex max-w-[70ch] flex-col gap-2">
-          <h2 className="t-h2">{title}</h2>
-          {lead ? <p className="text-body text-muted">{lead}</p> : null}
+    <section
+      id={id}
+      aria-labelledby={heading}
+      className={`scroll-mt-28 ${split ? 'grid gap-7 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16' : 'flex flex-col gap-7 md:gap-10'}`}
+    >
+      <div className={split ? 'flex flex-col items-start gap-3 lg:sticky lg:top-[calc(var(--bar)+112px)] lg:self-start' : 'flex flex-wrap items-end justify-between gap-x-8 gap-y-4'}>
+        <div className="flex max-w-[46ch] flex-col gap-3">
+          <h2 id={heading} className="font-display text-[clamp(26px,3vw,42px)] leading-[1.18] font-bold text-balance">
+            {title}
+          </h2>
+          {lead ? <p className="lead">{lead}</p> : null}
         </div>
         {action}
       </div>
-      {children}
+      <div className="min-w-0">{children}</div>
     </section>
   );
 }
 
 /** Three or four short cards side by side; one column on a phone. */
-export function CardGrid({ columns = 3, children }: { columns?: 3 | 4; children: ReactNode }) {
-  return (
-    <ul className={`grid gap-4 md:grid-cols-2 ${columns === 4 ? 'desk:grid-cols-4' : 'desk:grid-cols-3'}`}>{children}</ul>
-  );
+export function CardGrid({ columns = 3, ordered = false, children }: { columns?: 2 | 3 | 4; ordered?: boolean; children: ReactNode }) {
+  const List = ordered ? 'ol' : 'ul';
+  const wide = { 2: '', 3: 'lg:grid-cols-3', 4: 'lg:grid-cols-4' }[columns];
+  return <List className={`grid gap-3 sm:grid-cols-2 md:gap-5 ${wide}`}>{children}</List>;
 }
 
-export function InfoCard({ title, body, step }: { title: string; body: string; step?: number }) {
+/** A card with one hairline. It opens with an icon or the number of its step. */
+export function InfoCard({ title, body, step, icon }: { title: string; body: string; step?: number; icon?: IconName }) {
   return (
-    <li className="flex flex-col gap-2 rounded-card bg-surface p-6 shadow-card">
+    <li className="flex min-h-[180px] min-w-0 flex-col gap-2 rounded-card bg-surface p-5 ring-1 ring-line ring-inset md:p-6">
       {step ? (
-        <span aria-hidden="true" className="num flex size-9 items-center justify-center rounded-chip bg-blue-100 font-extrabold text-blue-700">
-          {step}
+        <span aria-hidden="true" className="fig mb-auto grid h-7 w-9 place-items-center rounded-chip bg-ink text-[14px] text-surface">
+          {String(step).padStart(2, '0')}
+        </span>
+      ) : icon ? (
+        <span className="mb-auto grid size-11 place-items-center rounded-control bg-blue-100 text-blue-700">
+          <Icon name={icon} />
         </span>
       ) : null}
-      <h3 className="t-h3">{title}</h3>
-      <p className="text-body text-muted">{body}</p>
+      <h3 className="h-item pt-4">{title}</h3>
+      <p className="text-[15px] leading-[1.75] text-pretty text-muted">{body}</p>
     </li>
   );
 }
 
-/** The closing call to action: a white card, so the page keeps its single blue stage. */
+/** Short statements, each with a tick, parted by hairlines. */
+export function Ticks({ items }: { items: string[] }) {
+  return (
+    <ul className="divide-y divide-line border-y border-line">
+      {items.map((item) => (
+        <li key={item} className="flex items-start gap-3.5 py-4 text-[15px] leading-[1.7] md:text-[16px]">
+          <span aria-hidden="true" className="mt-1 grid size-5 shrink-0 place-items-center rounded-chip bg-blue-600 text-surface">
+            <Icon name="check" size={13} />
+          </span>
+          {item}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** One of our dashboards with demo data in it, as a window on a pale ground. */
+export async function DashboardShot({ screen, alt }: { screen: 'campaign'; alt: string }) {
+  const locale = await getLocale();
+  return (
+    <figure className="rounded-stage bg-blue-100 p-2.5 md:p-4">
+      {/* eslint-disable-next-line @next/next/no-img-element -- a fixed file with its size written on it */}
+      <img src={`/media/s-${screen}-${locale}.webp`} alt={alt} width={1200} height={900} loading="lazy" decoding="async" className="block w-full rounded-card shadow-clip ring-1 ring-line" />
+      <figcaption className="flex justify-end pt-2.5 text-muted md:pt-3">
+        <DemoChip />
+      </figcaption>
+    </figure>
+  );
+}
+
+/** What ends a public page: the next step, on a pale ground with the logo's play sign behind it. */
 export async function ClosingCta({ title, primary = 'brand' }: { title: string; primary?: 'brand' | 'clipper' }) {
   const t = await getTranslations('site.nav');
   const brand = (
-    <Link href="/join/advertiser" className={buttonClass(primary === 'brand' ? 'primary' : 'secondary')}>
+    <TileLink href="/join/advertiser" v={primary === 'brand' ? 'primary' : 'outline'}>
       {t('requestCampaign')}
-    </Link>
+    </TileLink>
   );
   const clipper = (
-    <Link href="/join/clipper" className={buttonClass(primary === 'clipper' ? 'primary' : 'secondary')}>
+    <TileLink href="/join/clipper" v={primary === 'clipper' ? 'primary' : 'outline'}>
       {t('joinClipper')}
-    </Link>
+    </TileLink>
   );
   return (
-    <section className="flex flex-wrap items-center justify-between gap-6 rounded-stage bg-surface p-[clamp(24px,5vw,56px)] shadow-card">
-      <h2 className="t-h1 max-w-[20ch]">{title}</h2>
-      <div className="flex flex-wrap gap-3">
-        {primary === 'brand' ? brand : clipper}
-        {primary === 'brand' ? clipper : brand}
+    <section className="relative overflow-hidden rounded-stage bg-blue-100 px-[clamp(20px,5vw,72px)] py-[clamp(36px,6vw,84px)]">
+      <svg viewBox="940 236 130 122" aria-hidden="true" className="pointer-events-none absolute -end-14 -bottom-16 size-[240px] md:end-6 md:-bottom-24 md:size-[440px]">
+        <path d={PLAY} className="fill-surface" />
+      </svg>
+      <div className="relative flex flex-col items-start gap-7">
+        <h2 className="h-sec max-w-[19ch]">{title}</h2>
+        <Actions>
+          {primary === 'brand' ? brand : clipper}
+          {primary === 'brand' ? clipper : brand}
+        </Actions>
       </div>
     </section>
   );
@@ -184,18 +195,47 @@ export async function ClosingCta({ title, primary = 'brand' }: { title: string; 
 /** A list of questions that open in place. Uses the browser's own disclosure element. */
 export function FaqList({ items }: { items: Array<{ q: string; a: string }> }) {
   return (
-    <div className="flex flex-col gap-3">
+    <div className="divide-y divide-line border-y border-line">
       {items.map((item) => (
-        <details key={item.q} className="group rounded-card bg-surface shadow-card">
-          <summary className="text-body flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-card px-6 py-3 font-bold [&::-webkit-details-marker]:hidden">
+        <details key={item.q} className="group">
+          <summary className="flex min-h-15 cursor-pointer list-none items-center justify-between gap-5 py-4 font-display text-[19px] leading-[1.35] font-bold transition-colors hover:text-blue-700 md:text-[21px] [&::-webkit-details-marker]:hidden">
             {item.q}
-            <span aria-hidden="true" className="num text-[22px] leading-none text-blue-700 transition-transform duration-100 group-open:rotate-45">
-              +
-            </span>
+            <Icon name="plus" className="size-5 text-blue-600 transition-transform duration-200 group-open:rotate-45" />
           </summary>
-          <p className="text-body max-w-[70ch] px-6 pb-5 text-muted">{item.a}</p>
+          <p className="max-w-[68ch] pb-6 text-[15px] leading-[1.85] text-pretty text-muted md:text-[16px]">{item.a}</p>
         </details>
       ))}
     </div>
+  );
+}
+
+/** The blue panel beside a public form, or behind a page's key figure: at most one on a page. */
+export function BluePanel({ children, className = '' }: { children: ReactNode; className?: string }) {
+  return <div className={`flex flex-col gap-4 overflow-hidden rounded-stage bg-blue-600 p-[clamp(20px,3.4vw,40px)] text-surface ${className}`}>{children}</div>;
+}
+
+/** A form and what stands beside it. */
+export function FormLayout({ side, children }: { side: ReactNode; children: ReactNode }) {
+  return (
+    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-8">
+      <div className="lg:sticky lg:top-[calc(var(--bar)+104px)]">{side}</div>
+      <div className="flex min-w-0 flex-col gap-6 rounded-stage bg-surface p-[clamp(18px,3.4vw,40px)] ring-1 ring-line ring-inset">{children}</div>
+    </div>
+  );
+}
+
+/** Numbered steps on the blue panel. */
+export function PanelSteps({ items }: { items: string[] }) {
+  return (
+    <ol className="flex flex-col divide-y divide-surface/20 border-t border-surface/20">
+      {items.map((item, index) => (
+        <li key={item} className="flex items-center gap-3.5 py-3.5 text-[15px] leading-[1.6]">
+          <span aria-hidden="true" className="fig grid h-7 w-9 shrink-0 place-items-center rounded-chip bg-surface text-[14px] text-blue-700">
+            {String(index + 1).padStart(2, '0')}
+          </span>
+          {item}
+        </li>
+      ))}
+    </ol>
   );
 }

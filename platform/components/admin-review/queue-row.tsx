@@ -1,61 +1,43 @@
 import { getTranslations } from 'next-intl/server';
 import type { QueueItem } from '@/lib/clips/types';
 import { formatDate } from '@/lib/format';
-import { Link } from '@/lib/i18n/navigation';
 import type { Locale } from '@/lib/i18n/routing';
-import { ClipRow } from '@/components/clips/clip-row';
-import { Handle } from '@/components/clips/handle';
+import { ClipLine } from '@/components/admin-ops/clip-line';
+import { Waited } from '@/components/admin-ops/waited';
 import { ClipStatusChip, OpinionChip, ResubmittedChip } from '@/components/clips/status-chips';
-import { TimeLeft, WaitedSince } from '@/components/clips/time-left';
-import { LocalText } from '@/components/campaigns/long-text';
-import { buttonClass } from '@/components/ui/button';
-import { StatusChip } from '@/components/ui/status-chip';
+import { TimeLeft } from '@/components/clips/time-left';
 
-/** One clip in the agency's queue: whose it is, how long it has waited, and who is on it. */
+/** One clip in the agency's queue: whose it is, its state, who is on it, and how long it has waited. */
 export async function QueueRow({ clip, locale }: { clip: QueueItem; locale: Locale }) {
   const t = await getTranslations('adminReview.queue.row');
   const waits = clip.status === 'submitted' || clip.status === 'in_review';
-  const when = waits ? (
-    <WaitedSince since={clip.waiting_since} locale={locale} />
-  ) : clip.status === 'needs_changes' && clip.fix_deadline !== null ? (
-    <TimeLeft until={clip.fix_deadline} locale={locale} />
-  ) : clip.decided_at !== null ? (
-    t('decided', { date: formatDate(clip.decided_at, locale) })
-  ) : null;
   return (
-    <ClipRow
-      platform={clip.platform}
-      url={clip.url}
-      title={
-        <>
-          <bdi>{clip.clipper_name}</bdi> · <Handle handle={clip.handle} />
-        </>
-      }
-      meta={
-        <>
-          <bdi dir="ltr" className="num">
-            {clip.campaign_code}
-          </bdi>{' '}
-          <LocalText ar={clip.campaign_title_ar} en={clip.campaign_title_en} locale={locale} />
-          {when ? <> · {when}</> : null}
-        </>
-      }
+    <ClipLine
+      href={`/admin/review/${clip.clip_id}`}
+      act={t(waits ? 'review' : 'open')}
+      clip={clip}
+      locale={locale}
       chips={
         <>
           <ClipStatusChip status={clip.status} />
           {clip.resubmission_count > 0 ? <ResubmittedChip /> : null}
           {waits && clip.client_can_review ? <OpinionChip opinion={clip.opinion} /> : null}
           {waits && clip.review_started_by_name !== null ? (
-            <StatusChip tone="mute">{clip.review_started_by_me ? t('onItMe') : t.rich('onIt', { name: () => <bdi>{clip.review_started_by_name}</bdi> })}</StatusChip>
+            <span className="text-label text-muted">{clip.review_started_by_me ? t('onItMe') : t.rich('onIt', { name: () => <bdi>{clip.review_started_by_name}</bdi> })}</span>
+          ) : null}
+          {clip.status === 'needs_changes' && clip.fix_deadline !== null ? (
+            <span className="text-label text-muted">
+              <TimeLeft until={clip.fix_deadline} locale={locale} />
+            </span>
           ) : null}
         </>
       }
-      actions={
-        <Link href={`/admin/review/${clip.clip_id}`} className={buttonClass(waits ? 'primary' : 'secondary')}>
-          {t(waits ? 'review' : 'open')}
-          <span className="sr-only"> {clip.clipper_name}</span>
-        </Link>
-      }
+      waited={waits ? <Waited since={clip.waiting_since} locale={locale} /> : clip.decided_at !== null ? (
+          <span className="flex flex-col whitespace-nowrap max-md:items-end">
+            <span className="text-micro">{t('decided')}</span>
+            <time dateTime={clip.decided_at}>{formatDate(clip.decided_at, locale)}</time>
+          </span>
+        ) : null}
     />
   );
 }

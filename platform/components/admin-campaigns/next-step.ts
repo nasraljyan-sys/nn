@@ -1,5 +1,6 @@
 import type { ActivationBlocker, AgencyOffer } from '@/lib/campaigns/offers';
 import type { CampaignRow } from '@/lib/campaigns/types';
+import type { SectionName } from './sections';
 
 /** The sentences of `adminCampaigns.page.next`. */
 export type NextStep =
@@ -50,4 +51,31 @@ export function nextStepOf({
     default:
       return campaign.status;
   }
+}
+
+/** The card where the reader takes that step; null when it is somebody else's to take, or there is none. */
+export function whereNext({
+  campaign,
+  next,
+  offers,
+  versions,
+}: {
+  campaign: Pick<CampaignRow, 'pricing_model'>;
+  next: NextStep;
+  offers: readonly AgencyOffer[];
+  /** How many versions of the instructions were published. */
+  versions: number;
+}): SectionName | null {
+  const from: Partial<Record<NextStep, [AgencyOffer, SectionName]>> = {
+    draft: ['submit', 'request'],
+    in_review: ['approve', campaign.pricing_model === null ? 'terms' : versions === 0 ? 'instructions' : 'approval'],
+    approved_finance: ['record_funding', 'funding'],
+    approved_ready: ['activate', 'lifecycle'],
+    active_pause_requested: ['answer_pause_request', 'pause-request'],
+    paused: ['resume', 'lifecycle'],
+    completed_finance: ['settle', 'funding'],
+    cancelled_unsettled_finance: ['settle', 'funding'],
+  };
+  const step = from[next];
+  return step && offers.includes(step[0]) ? step[1] : null;
 }

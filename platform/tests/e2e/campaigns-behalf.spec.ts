@@ -66,7 +66,6 @@ test('the agency creates a client and its campaign, and the client takes over', 
     await expect(me).toContainText(ar.roles.brand_owner);
     await own.page.goto('/brand/campaigns');
     await expect(own.page.getByRole('heading', { name: ar.brandCampaigns.list.stage.first })).toBeVisible();
-    await expect(own.page.locator('main').getByRole('heading', { name: ar.brandCampaigns.list.empty.title })).toBeVisible();
     await expect(own.page.locator('main').getByRole('row')).toHaveCount(0);
   });
 

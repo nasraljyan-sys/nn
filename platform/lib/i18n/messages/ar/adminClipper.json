@@ -1,12 +1,6 @@
 {
-  "eyebrow": "ملف كليبر",
   "back": "كل الكليبرز",
   "notGiven": "غير مذكور",
-  "stage": {
-    "title": "المتاح للسحب",
-    "pending": "قيد الانتظار:",
-    "paid": "صُرف:"
-  },
   "banReason": "سبب الحظر",
   "suspendReason": "سبب الإيقاف المؤقت",
   "person": {
@@ -41,17 +35,12 @@
   "campaigns": {
     "title": "حملاته",
     "none": "لم ينضم إلى حملة بعد.",
-    "campaign": "الحملة",
-    "status": "حالتها",
-    "participation": "المشاركة",
     "joined": "انضم في",
-    "clips": "المقاطع"
+    "count": "{count, plural, =0 {بلا مقاطع} one {مقطع واحد} two {مقطعان} few {# مقاطع} many {# مقطعاً} other {# مقطع}}"
   },
   "recent": {
     "title": "أحدث مقاطعه",
     "none": "لم يسلّم مقطعاً بعد.",
-    "platform": "المنصة",
-    "status": "الحالة",
     "at": "سُلّم في"
   },
   "history": {
@@ -77,5 +66,11 @@
     "unbanHint": "يُحفظ في سجل التدقيق، ولا يقرؤه الكليبر.",
     "unbanYes": "ارفع الحظر",
     "unbanning": "يُرفع…"
+  },
+  "money": {
+    "title": "ماله",
+    "available": "المتاح للسحب",
+    "pending": "قيد الانتظار",
+    "paid": "صُرف"
   }
 }

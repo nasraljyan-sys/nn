@@ -19,17 +19,18 @@ export function AssignForm({ ticketId, current, staff }: { ticketId: string; cur
       {state?.ok ? <Alert tone="ok">{t('saved')}</Alert> : null}
       {formError ? <Alert tone="no">{formError}</Alert> : null}
       <input type="hidden" name="ticket_id" value={ticketId} />
-      <SelectField
-        key={chosen}
-        name="member"
-        label={t('label')}
-        placeholder={chosen === '' ? t('nobody') : undefined}
-        defaultValue={chosen}
-        error={fieldError('member')}
-        options={staff.map(({ user_id, full_name }) => ({ value: user_id, label: full_name }))}
-      />
-      <div>
-        <SubmitButton variant="secondary" pendingLabel={t('saving')}>
+      <div className="flex min-w-0 items-end gap-2">
+        <SelectField
+          key={chosen}
+          name="member"
+          label={t('label')}
+          placeholder={chosen === '' ? t('nobody') : undefined}
+          defaultValue={chosen}
+          error={fieldError('member')}
+          options={staff.map(({ user_id, full_name }) => ({ value: user_id, label: full_name }))}
+          className="min-w-0 flex-1"
+        />
+        <SubmitButton variant="secondary" pendingLabel={t('saving')} className="shrink-0">
           {t('save')}
         </SubmitButton>
       </div>

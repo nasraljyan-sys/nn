@@ -1,80 +1,89 @@
 import { getTranslations } from 'next-intl/server';
 import { pageStart, type PageProps } from '@/lib/auth/page';
-import { demoWeekClips } from '@/lib/demo';
+import { campaignCards } from '@/lib/site/demo-campaigns';
 import { siteMetadata } from '@/lib/site-metadata';
-import { DemoChip } from '@/components/ui/chips';
-import { ClipColumns } from '@/components/ui/clip-columns';
-import { Icon } from '@/components/ui/icon';
-import { Stage } from '@/components/ui/stage';
-import { CardGrid, ClosingCta, InfoCard, PageIntro, Section } from '@/components/site/site-shell';
+import { DemoLabel } from '@/components/campaigns/parts';
+import { CampaignRows, EarningsOfAll } from '@/components/campaigns/try-now';
+import { TextLink, TileLink } from '@/components/ui/tile';
+import { Actions, BluePanel, CardGrid, ClosingCta, InfoCard, PageBody, PageIntro, Section, Ticks } from '@/components/site/site-shell';
+import { ClientTexts } from '@/components/ui/client-texts';
 
 export const generateMetadata = siteMetadata('clippers');
 
+const take = [
+  { key: 'c1', icon: 'book' },
+  { key: 'c2', icon: 'scale' },
+  { key: 'c3', icon: 'wallet' },
+] as const;
+
 export default async function ClippersPage(props: PageProps) {
-  await pageStart(props);
+  const { locale } = await pageStart(props);
   const t = await getTranslations('site.clippers');
-  const tHome = await getTranslations('site.home');
-  const tc = await getTranslations('common');
+  const tTake = await getTranslations('site.take');
+  const tNav = await getTranslations('site.nav');
+  const tMarket = await getTranslations('market');
+  const campaigns = await campaignCards(locale);
 
   return (
-    <>
-      <div className="flex flex-col gap-8">
-        <PageIntro title={t('title')} lead={t('lead')} />
-        <Stage eyebrow={<DemoChip />}>
-          <ClipColumns
-            tone="on-stage"
-            title={t('stageTitle')}
-            unit={t('stageUnit')}
-            legend={{ approved: tc('chart.approved'), review: tc('chart.review') }}
-            tableHeaders={{ item: tc('chart.item'), value: tHome('stage.tableValue') }}
-            reviewLabel={tc('chart.review')}
-            columns={demoWeekClips.map((value, index) => ({
-              label: tc('chart.clip', { n: index + 1 }),
-              value,
-              display: String(value),
-              state: index === 4 ? 'review' : 'approved',
-            }))}
-          />
-        </Stage>
-      </div>
+    <ClientTexts area="home">
+      <PageBody>
+        <PageIntro
+          badge={t('badge')}
+          title={t('title')}
+          lead={t('lead')}
+          side={
+            <BluePanel>
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <h2 className="font-display text-[clamp(24px,2.4vw,32px)] leading-tight font-bold">{t('stageTitle')}</h2>
+                <DemoLabel />
+              </div>
+              <p className="max-w-[45ch] text-[15px] leading-[1.75] text-blue-on">{t('stageLead')}</p>
+              <CampaignRows campaigns={campaigns.slice(0, 4)} />
+            </BluePanel>
+          }
+        >
+          <Actions>
+            <TileLink href="/join/clipper">{tNav('joinClipper')}</TileLink>
+            <TileLink href="/campaigns" v="outline">
+              {tMarket('explore')}
+            </TileLink>
+          </Actions>
+        </PageIntro>
 
-      <Section title={t('getTitle')}>
-        <CardGrid>
-          {([1, 2, 3] as const).map((n) => (
-            <InfoCard key={n} title={tHome(`take.c${n}.t`)} body={tHome(`take.c${n}.d`)} />
-          ))}
-        </CardGrid>
-      </Section>
-
-      <Section title={t('join.title')}>
-        <ol className="grid gap-4 md:grid-cols-2 desk:grid-cols-4">
-          {([1, 2, 3, 4] as const).map((n) => (
-            <InfoCard key={n} step={n} title={t(`join.j${n}.t`)} body={t(`join.j${n}.d`)} />
-          ))}
-        </ol>
-      </Section>
-
-      <div className="grid gap-4 md:grid-cols-2">
-        <section className="flex flex-col gap-4 rounded-card bg-surface p-[clamp(16px,3vw,28px)] shadow-card">
-          <h2 className="t-h2">{t('rules.title')}</h2>
-          <ul className="flex flex-col gap-3">
-            {(['r1', 'r2', 'r3', 'r4'] as const).map((key) => (
-              <li key={key} className="text-body flex items-start gap-3 text-muted">
-                <span className="mt-1 text-blue-700">
-                  <Icon name="check" />
-                </span>
-                {t(`rules.${key}`)}
-              </li>
+        <Section title={t('getTitle')}>
+          <CardGrid>
+            {take.map(({ key, icon }) => (
+              <InfoCard key={key} icon={icon} title={tTake(`${key}.t`)} body={tTake(`${key}.d`)} />
             ))}
-          </ul>
-        </section>
-        <section className="flex flex-col gap-3 rounded-card bg-surface p-[clamp(16px,3vw,28px)] shadow-card">
-          <h2 className="t-h2">{t('pay.title')}</h2>
-          <p className="text-body text-muted">{t('pay.body')}</p>
-        </section>
-      </div>
+          </CardGrid>
+        </Section>
 
-      <ClosingCta title={t('closing')} primary="clipper" />
-    </>
+        <Section
+          title={t('pay.title')}
+          lead={t('pay.body')}
+          action={
+            <TextLink href="/faq#clipper" className="inline-flex min-h-11 items-center text-[15px]">
+              {t('pay.link')}
+            </TextLink>
+          }
+        >
+          <EarningsOfAll campaigns={campaigns} />
+        </Section>
+
+        <Section title={t('join.title')}>
+          <CardGrid columns={4} ordered>
+            {([1, 2, 3, 4] as const).map((n) => (
+              <InfoCard key={n} step={n} title={t(`join.j${n}.t`)} body={t(`join.j${n}.d`)} />
+            ))}
+          </CardGrid>
+        </Section>
+
+        <Section title={t('rules.title')} split>
+          <Ticks items={(['r1', 'r2', 'r3', 'r4'] as const).map((key) => t(`rules.${key}`))} />
+        </Section>
+
+        <ClosingCta title={t('closing')} primary="clipper" />
+      </PageBody>
+    </ClientTexts>
   );
 }

@@ -13,17 +13,17 @@ export async function StandingNotice({ kind, reason, kept = false }: { kind: Sta
   const t = await getTranslations('clipperCampaigns.standing');
   return (
     <Stage compact titleAs="h2" title={t(`${kind}.title`)}>
-      <p className="text-body max-w-[60ch] text-blue-on">{t(`${kind}.body`)}</p>
+      <p className="text-body max-w-[60ch] text-muted">{t(`${kind}.body`)}</p>
       {kind === 'suspended' && reason?.trim() ? (
         <div className="text-body flex flex-col gap-1">
-          <p className="text-small font-semibold text-blue-on">{t('suspended.reason')}</p>
+          <p className="text-small font-semibold text-muted">{t('suspended.reason')}</p>
           <FreeText text={reason} />
         </div>
       ) : null}
-      {kind === 'suspended' && kept ? <p className="text-body max-w-[60ch] text-blue-on">{t('suspended.kept')}</p> : null}
+      {kind === 'suspended' && kept ? <p className="text-body max-w-[60ch] text-muted">{t('suspended.kept')}</p> : null}
       {kind === 'missing' || kind === 'pending' || kind === 'rejected' ? (
         <div>
-          <Link href="/clipper/application" className={buttonClass('on-stage')}>
+          <Link href="/clipper/application" className={buttonClass()}>
             {t(`${kind}.action`)}
           </Link>
         </div>

@@ -40,7 +40,8 @@
     "defaultNow": "The usual value at the moment: {value}.",
     "clientCanReview": "The client reviews clips too",
     "clientCanReviewHint": "If it is not ticked, only the agency reviews clips.",
-    "audienceHint": "A condition on the audience of the clipper's account. Clippers read it before joining."
+    "audienceHint": "A condition on the audience of the clipper's account. Clippers read it before joining.",
+    "all": "All the terms"
   },
   "instructions": {
     "title": "Instructions",

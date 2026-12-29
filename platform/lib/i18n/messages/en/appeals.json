@@ -25,8 +25,6 @@
   "admin": {
     "title": "Appeals",
     "lead": "An appeal is decided by a campaign manager who did not take the decision it is against.",
-    "stage": "{count, plural, =0 {No appeals await a decision} one {1 appeal awaits a decision} other {{shown} appeals await a decision}}",
-    "stageLead": "A campaign is not settled while an appeal is open on it.",
     "filter": "Show",
     "show": {
       "open": "Open",
@@ -47,7 +45,7 @@
     "settled": "The campaign is settled: accepting records what the agency owes and moves no amount.",
     "own": "You took part in the first decision, so somebody else decides the appeal.",
     "readOnly": "A campaign manager decides the appeal.",
-    "open": "Open the clip",
+    "open": "Review page",
     "accept": "Accept the appeal",
     "acceptTitle": "Accept the appeal",
     "acceptBody": "The clip becomes accepted, and its reward is counted by the campaign’s terms and what is left of its budget.",
@@ -65,6 +63,7 @@
     },
     "owedPaid": "The agency paid what the campaign could not cover:",
     "payOwed": "Pay what is owed",
-    "payOwedQuestion": "The amount is added to the clipper’s available balance from the agency’s own account. It is done once."
+    "payOwedQuestion": "The amount is added to the clipper’s available balance from the agency’s own account. It is done once.",
+    "settlement": "No campaign is settled while an appeal on it is open."
   }
 }

@@ -1,20 +1,8 @@
 {
   "list": {
     "title": "My clips",
-    "lead": "Every clip you submitted, and where it stands.",
     "submit": "Submit a clip",
     "filter": "State",
-    "submittedOn": "submitted on {date}",
-    "stage": {
-      "fix": "{count, plural, one {1 clip needs a change} other {{shown} clips need a change}}",
-      "fixLead": "Open the clip to read what to fix, and resubmit it before the time runs out.",
-      "waiting": "{count, plural, one {1 clip is awaiting a decision} other {{shown} clips are awaiting a decision}}",
-      "waitingLead": "The agency is reviewing them. The decision appears here.",
-      "accepted": "{count, plural, =0 {None of your clips has been accepted yet} one {1 of your clips was accepted} other {{shown} of your clips were accepted}}",
-      "acceptedLead": "Nothing is waiting for you now.",
-      "none": "No clips yet",
-      "noneLead": "Publish your clip from your verified account, then submit its link here."
-    },
     "empty": {
       "title": "Start with your first clip",
       "accounts": "A clip is taken only from a verified account. Add yours and have it verified first.",
@@ -34,11 +22,9 @@
     "back": "My clips",
     "stage": {
       "open": "{count, plural, =0 {No campaign takes clips from you right now} one {1 campaign takes your clips now} other {{shown} campaigns take your clips now}}",
-      "lead": "Check that the clip follows the campaign’s instructions before you submit it.",
       "none": "Join an open campaign to submit clips to it."
     },
     "form": {
-      "title": "The clip",
       "campaign": "Which campaign is this clip for?",
       "readTerms": "Read the new version and accept it",
       "url": "Link of the clip",
@@ -51,7 +37,9 @@
       "toAccounts": "Add an account and have it verified",
       "submit": "Submit the clip",
       "pending": "Submitting…",
-      "after": "The agency reviews it and the decision appears in My clips. A link is taken once in the whole network."
+      "after": "The agency reviews the clip, and its decision appears in My clips. A link is taken once in the whole network.",
+      "check": "Check the clip against",
+      "instructions": "the campaign instructions"
     },
     "notOpen": {
       "title": "Campaigns that take no clips from you now",
@@ -78,7 +66,6 @@
       "submitted": "Your clip was submitted. The agency’s decision will appear here."
     },
     "clip": "The clip",
-    "instructions": "Instructions",
     "rounds": {
       "title": "Decisions",
       "empty": "No decision yet."
@@ -94,8 +81,7 @@
       },
       "fix": {
         "title": "Your clip needs a change",
-        "body": "Fix it on the platform, then resubmit it before the time runs out.",
-        "action": "Read what to fix"
+        "body": "Fix it on the platform, then resubmit it before the time runs out."
       },
       "fix_passed": {
         "title": "The time to fix has run out",
@@ -103,7 +89,7 @@
       },
       "approved": {
         "title": "Your clip was accepted",
-        "body": "Your reward is counted from approved views. They are below, with their source."
+        "body": "Your reward is counted from the approved views."
       },
       "rejected": {
         "title": "Your clip was rejected",
@@ -136,7 +122,7 @@
     "title": "My clips in this campaign",
     "none": "You have not submitted a clip to this campaign yet.",
     "submit": "Submit a clip",
-    "mine": "Open my clips in it",
+    "mine": "All my clips in it",
     "notOpen": {
       "not_joined": "You are not in this campaign now, so you cannot submit clips to it.",
       "paused": "The campaign is paused. It takes clips again once it resumes.",
@@ -145,5 +131,26 @@
       "terms_outdated": "A newer version of the instructions is out. Accept it first, then submit.",
       "on_hold": "Your account is on hold, so you cannot submit clips now."
     }
+  },
+  "line": {
+    "on": "Submitted on {date}",
+    "noViews": "Views show once approved",
+    "noReward": "No reward",
+    "noneYet": "No views",
+    "afterApproval": "After acceptance",
+    "afterReading": "After an approved reading",
+    "clip": "Clip",
+    "state": "State",
+    "views": "Views",
+    "reward": "Reward",
+    "open": "Details of the clip for {campaign}, {date}"
+  },
+  "more": {
+    "submitted": "Submitted on",
+    "decided": "Decided on",
+    "deadline": "Last day to fix it",
+    "fix": "Open the clip to read what is asked, and resubmit it before the time runs out.",
+    "fixAction": "Read what is asked and resubmit",
+    "openAction": "Open the clip’s page"
   }
 }

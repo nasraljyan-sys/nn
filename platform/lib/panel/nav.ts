@@ -10,31 +10,34 @@ export interface NavItem {
   icon: IconName;
   /** Agency sections: who may open it. The owner may open everything. */
   roles?: AgencyRole[];
+  /** The heading it stands under (`panel.groups.*`). Without one it stands at the top. */
+  group?: NavGroup;
 }
+export type NavGroup = 'operations' | 'people' | 'money' | 'content' | 'system' | 'account';
 
 const admin: NavItem[] = [
-  { key: '', icon: 'grid' },
-  { key: 'notifications', icon: 'bell' },
-  { key: 'requests', icon: 'inbox', roles: ['campaign_manager', 'community'] },
-  { key: 'clients', icon: 'building', roles: ['campaign_manager'] },
+  { key: '', icon: 'grid', group: 'operations' },
+  { key: 'review', icon: 'review', roles: ['reviewer', 'campaign_manager'], group: 'operations' },
+  { key: 'views', icon: 'eye', roles: ['reviewer'], group: 'operations' },
+  { key: 'accounts', icon: 'link', roles: ['reviewer', 'community'], group: 'operations' },
+  { key: 'appeals', icon: 'scale', roles: ['campaign_manager', 'reviewer', 'community'], group: 'operations' },
+  { key: 'flags', icon: 'flag', roles: ['campaign_manager', 'reviewer'], group: 'operations' },
   // Finance opens campaigns too: recording and confirming their funding happens on the campaign's page.
-  { key: 'campaigns', icon: 'megaphone', roles: ['campaign_manager', 'finance'] },
-  { key: 'clippers', icon: 'users', roles: ['community', 'campaign_manager'] },
-  { key: 'review', icon: 'review', roles: ['reviewer', 'campaign_manager'] },
-  { key: 'accounts', icon: 'link', roles: ['reviewer', 'community'] },
-  { key: 'views', icon: 'eye', roles: ['reviewer'] },
-  { key: 'flags', icon: 'flag', roles: ['campaign_manager', 'reviewer'] },
-  { key: 'appeals', icon: 'scale', roles: ['campaign_manager', 'reviewer', 'community'] },
-  { key: 'rewards', icon: 'gift', roles: ['finance'] },
-  { key: 'withdrawals', icon: 'upload', roles: ['finance'] },
-  { key: 'ledger', icon: 'table', roles: ['finance'] },
-  { key: 'reports', icon: 'columns', roles: ['finance', 'campaign_manager'] },
-  { key: 'content', icon: 'book', roles: ['community'] },
-  { key: 'support', icon: 'support', roles: ['community', 'campaign_manager'] },
-  { key: 'team', icon: 'user' },
-  { key: 'settings', icon: 'sliders', roles: [] },
-  { key: 'audit', icon: 'search', roles: [] },
-  { key: 'deletions', icon: 'bin', roles: [] },
+  { key: 'campaigns', icon: 'megaphone', roles: ['campaign_manager', 'finance'], group: 'people' },
+  { key: 'clients', icon: 'building', roles: ['campaign_manager'], group: 'people' },
+  { key: 'clippers', icon: 'users', roles: ['community', 'campaign_manager'], group: 'people' },
+  { key: 'requests', icon: 'inbox', roles: ['campaign_manager', 'community'], group: 'people' },
+  { key: 'withdrawals', icon: 'upload', roles: ['finance'], group: 'money' },
+  { key: 'ledger', icon: 'table', roles: ['finance'], group: 'money' },
+  { key: 'rewards', icon: 'gift', roles: ['finance'], group: 'money' },
+  { key: 'reports', icon: 'columns', roles: ['finance', 'campaign_manager'], group: 'money' },
+  { key: 'content', icon: 'book', roles: ['community'], group: 'content' },
+  { key: 'support', icon: 'support', roles: ['community', 'campaign_manager'], group: 'content' },
+  { key: 'notifications', icon: 'bell', group: 'system' },
+  { key: 'team', icon: 'user', group: 'system' },
+  { key: 'settings', icon: 'sliders', roles: [], group: 'system' },
+  { key: 'audit', icon: 'search', roles: [], group: 'system' },
+  { key: 'deletions', icon: 'bin', roles: [], group: 'system' },
 ];
 
 const brand: NavItem[] = [
@@ -43,9 +46,9 @@ const brand: NavItem[] = [
   { key: 'clips', icon: 'clip' },
   { key: 'reports', icon: 'columns' },
   { key: 'billing', icon: 'receipt' },
-  { key: 'messages', icon: 'message' },
-  { key: 'notifications', icon: 'bell' },
-  { key: 'team', icon: 'users' },
+  { key: 'messages', icon: 'message', group: 'account' },
+  { key: 'notifications', icon: 'bell', group: 'account' },
+  { key: 'team', icon: 'users', group: 'account' },
 ];
 
 const clipper: NavItem[] = [
@@ -55,10 +58,10 @@ const clipper: NavItem[] = [
   { key: 'clips', icon: 'clip' },
   { key: 'earnings', icon: 'wallet' },
   { key: 'withdrawals', icon: 'upload' },
-  { key: 'accounts', icon: 'link' },
-  { key: 'learn', icon: 'book' },
-  { key: 'support', icon: 'support' },
-  { key: 'notifications', icon: 'bell' },
+  { key: 'notifications', icon: 'bell', group: 'account' },
+  { key: 'accounts', icon: 'link', group: 'account' },
+  { key: 'learn', icon: 'book', group: 'account' },
+  { key: 'support', icon: 'support', group: 'account' },
 ];
 
 const all: Record<Panel, NavItem[]> = { admin, brand, clipper };
@@ -78,3 +81,26 @@ export function navOf(panel: Panel, context: SessionContext): NavItem[] {
 
 /** Every section of a panel, whoever is looking — for the tests and the admin model. */
 export const allSections = (panel: Panel): NavItem[] => all[panel];
+
+/** What the bar at the bottom of a phone holds, most used first. The rest is under «More». */
+const forTheThumb: Record<Panel, string[]> = {
+  admin: ['', 'review', 'campaigns', 'withdrawals', 'requests', 'clippers', 'views', 'accounts', 'rewards', 'support'],
+  brand: ['', 'campaigns', 'clips', 'reports'],
+  clipper: ['', 'application', 'campaigns', 'clips', 'earnings'],
+};
+
+/** The four sections of that bar, among those this person is offered. */
+export function tabsOf(panel: Panel, items: NavItem[]): NavItem[] {
+  return forTheThumb[panel].flatMap((key) => items.find((item) => item.key === key) ?? []).slice(0, 4);
+}
+
+/** The sections by heading, in the order they are listed. */
+export function groupsOf(items: NavItem[]): { group: NavGroup | null; items: NavItem[] }[] {
+  const groups: { group: NavGroup | null; items: NavItem[] }[] = [];
+  for (const item of items) {
+    const last = groups.at(-1);
+    if (last && last.group === (item.group ?? null)) last.items.push(item);
+    else groups.push({ group: item.group ?? null, items: [item] });
+  }
+  return groups;
+}

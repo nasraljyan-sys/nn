@@ -1,6 +1,5 @@
 {
   "title": "Withdrawals",
-  "lead": "Ask for what is available to you, and follow each request until it is paid.",
   "stage": "Available to withdraw",
   "simulated": "Every amount is simulated: no real transfer reaches your account.",
   "status": {
@@ -16,7 +15,8 @@
     "to": "In the name of",
     "paid": "Paid",
     "reference": "Reference: {reference}",
-    "why": "Why it was refused"
+    "why": "Why it was refused",
+    "state": "State"
   },
   "open": {
     "title": "Your current request",
@@ -30,11 +30,13 @@
   },
   "request": {
     "title": "Request a withdrawal",
-    "amount": "Amount",
+    "amount": "Amount in riyals",
     "hint": "From {minimum} to {available} SAR",
     "send": "Send the request",
     "sending": "Sending…",
-    "sent": "The request is sent, and its amount is held from your available balance."
+    "sent": "The request is sent, and its amount is held from your available balance.",
+    "all": "All of it",
+    "ready": "Ready amounts"
   },
   "why": {
     "hold": "Your account is on hold, so no withdrawal can be requested. Your balance is kept.",
@@ -63,10 +65,17 @@
     "adding": "Saving…",
     "added": "Saved. The agency checks it before the first withdrawal.",
     "replaceOpen": "Change the payout method",
-    "replaceNote": "{hours, plural, =0 {The agency checks the new method before you withdraw with it.} one {The agency checks the new method, and it can be used after at least 1 hour.} other {The agency checks the new method, and it can be used after at least # hours.}}"
+    "replaceNote": "{hours, plural, =0 {The agency checks the new method before you withdraw with it.} one {The agency checks the new method, and it can be used after at least 1 hour.} other {The agency checks the new method, and it can be used after at least # hours.}}",
+    "open": "Payout method"
   },
   "past": "Earlier requests",
   "paidTotal": "Paid to you in all:",
   "empty": "No withdrawals yet",
-  "emptyBody": "Every request you send appears here, with what became of it."
+  "emptyBody": "Every request you send appears here, with what became of it.",
+  "rule": "One open request at a time. One person in finance approves it and another pays it.",
+  "steps": {
+    "requested": "Sent",
+    "approved": "Approved",
+    "paid": "Paid"
+  }
 }

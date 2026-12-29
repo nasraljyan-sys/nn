@@ -11,22 +11,31 @@ const MB = 1024 * KB;
 const GB = 1024 * MB;
 
 describe('a moment', () => {
+  const later = new Date('2027-03-01T09:00:00Z');
+  const sameYear = new Date('2026-12-30T09:00:00Z');
+
   it('shows the day and the time of day in Riyadh, whatever the zone it was written in', () => {
-    expect(formatDateTime('2026-12-22T12:05:00Z', 'en')).toBe('22 Dec 2026, 15:05');
-    expect(formatDateTime('2026-12-22T15:05:00+03:00', 'en')).toBe('22 Dec 2026, 15:05');
-    expect(formatDateTime(new Date('2026-12-22T21:30:00Z'), 'en')).toBe('23 Dec 2026, 00:30');
+    expect(formatDateTime('2026-12-22T12:05:00Z', 'en', later)).toBe('22 Dec 2026, 15:05');
+    expect(formatDateTime('2026-12-22T15:05:00+03:00', 'en', later)).toBe('22 Dec 2026, 15:05');
+    expect(formatDateTime(new Date('2026-12-22T21:30:00Z'), 'en', later)).toBe('23 Dec 2026, 00:30');
   });
 
-  it('uses Latin digits and the Gregorian calendar in Arabic', () => {
-    const text = plain(formatDateTime('2026-12-22T12:05:00Z', 'ar'));
-    expect(text).toMatch(/^22\/12\/2026/);
-    expect(text).toContain('3:05');
+  it('leaves out the year while it is the present one, by the calendar of Riyadh', () => {
+    expect(formatDateTime('2026-12-22T12:05:00Z', 'en', sameYear)).toBe('22 Dec, 15:05');
+    expect(formatDateTime('2026-12-31T20:59:00Z', 'en', new Date('2026-12-31T21:01:00Z'))).toBe('31 Dec 2026, 23:59');
+    expect(plain(formatDateTime('2026-12-22T12:05:00Z', 'ar', sameYear))).not.toContain('2026');
+  });
+
+  it('uses Latin digits, the Gregorian calendar and the name of the month in Arabic', () => {
+    const text = plain(formatDateTime('2026-12-22T12:05:00Z', 'ar', later));
+    expect(text).toMatch(/^22 ديسمبر 2026/);
+    expect(text).toContain('15:05');
     expect(text).not.toMatch(arabicIndicDigit);
   });
 
-  it('leaves the day-only formatter as it was', () => {
+  it('writes a day with its year', () => {
     expect(formatDate('2026-12-22T21:30:00Z', 'en')).toBe('23 Dec 2026');
-    expect(plain(formatDate('2026-12-22T21:30:00Z', 'ar'))).toBe('23/12/2026');
+    expect(plain(formatDate('2026-12-22T21:30:00Z', 'ar'))).toBe('23 ديسمبر 2026');
   });
 });
 

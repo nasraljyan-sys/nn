@@ -12,7 +12,7 @@ export async function TermsSection({ campaign, locale }: { campaign: CampaignRow
   return (
     <section id="terms" className="scroll-mt-24">
       <Card title={t('title')} lead={set && campaign.status === 'in_review' ? t('proposed') : undefined}>
-        {set ? <TermsList campaign={campaign} show="brand" locale={locale} /> : <p className="text-body text-muted">{t('unset')}</p>}
+        {set ? <TermsList campaign={campaign} show="brand" rows locale={locale} /> : <p className="text-body text-muted">{t('unset')}</p>}
       </Card>
     </section>
   );

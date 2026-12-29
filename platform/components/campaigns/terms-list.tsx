@@ -69,7 +69,7 @@ export async function RequestList({ campaign, locale }: { campaign: Pick<Campaig
  * sees how it runs the budget: the reserve and the share at which submissions close.
  * Never on a clipper's page: it names the budget and the fee (`ClipperTermsList` does not).
  */
-export async function TermsList({ campaign, show, locale }: { campaign: CampaignRow; show: 'agency' | 'brand'; locale: Locale }) {
+export async function TermsList({ campaign, show, rows, locale }: { campaign: CampaignRow; show: 'agency' | 'brand'; /** Each label opposite its value, for a narrow column. */ rows?: boolean; locale: Locale }) {
   if (campaign.pricing_model === null) return null;
   const t = await getTranslations('campaigns');
   const tp = await getTranslations('campaignParts');
@@ -105,7 +105,7 @@ export async function TermsList({ campaign, show, locale }: { campaign: Campaign
     );
   }
   items.push({ label: t('terms.client_can_review'), value: t(campaign.client_can_review ? 'terms.yes' : 'terms.no') }, audience);
-  return <DefinitionList columns={2} items={items} />;
+  return <DefinitionList columns={2} rows={rows} items={items} />;
 }
 
 /** What a clipper is told: what a clip earns and until when. No budget and no fee (BR-8.3). */

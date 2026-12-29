@@ -19,8 +19,8 @@ describe('the browser-tab title of a dashboard page', () => {
   });
 
   it('is what the page is about, then the product', async () => {
-    expect(await campaigns(at({ locale: 'en', id: 'seen' }))).toEqual({ title: 'A campaign — Clip Mode' });
-    expect(await panelMetadata(null, ({ t }) => t('account.eyebrow'))(at({ locale: 'ar' }))).toEqual({ title: `${messages.ar.account.eyebrow} — Clip Mode` });
+    expect(await campaigns(at({ locale: 'en', id: 'seen' }))).toEqual({ title: 'A campaign — Laqta' });
+    expect(await panelMetadata(null, ({ t }) => t('account.eyebrow'))(at({ locale: 'ar' }))).toEqual({ title: `${messages.ar.account.eyebrow} — ${messages.ar.common.brand}` });
   });
 
   it('names nothing the person may not open, nor what is not there', async () => {

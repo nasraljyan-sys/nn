@@ -18,6 +18,25 @@ const nextConfig: NextConfig = {
   turbopack: { root: import.meta.dirname },
   poweredByHeader: false,
   reactStrictMode: true,
+  // The pictures of published clips (content/homepage-clips.ts, demo-campaigns.ts, content-fields.ts) are fetched, made
+  // small and served by this server, so a visitor's browser never fetches a picture from a platform.
+  images: {
+    remotePatterns: [
+      { protocol: 'https', hostname: 'i.ytimg.com', pathname: '/vi/**' },
+      { protocol: 'https', hostname: '**.tiktokcdn.com' },
+      { protocol: 'https', hostname: '**.tiktokcdn-us.com' },
+      { protocol: 'https', hostname: '**.tiktokcdn-eu.com' },
+      { protocol: 'https', hostname: '**.cdninstagram.com' },
+      { protocol: 'https', hostname: '**.fbcdn.net' },
+    ],
+  },
+  // The page of one invented campaign gave way to the campaigns themselves (December 2026).
+  async redirects() {
+    return [
+      { source: '/example-campaign', destination: '/campaigns', permanent: false },
+      { source: '/en/example-campaign', destination: '/en/campaigns', permanent: false },
+    ];
+  },
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },

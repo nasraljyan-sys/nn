@@ -9,7 +9,6 @@ import { ReasonDialog } from '@/components/campaigns/reason-dialog';
 import { ClipperStatusChip, ParticipantChip } from '@/components/campaigns/status-chips';
 import { Card } from '@/components/ui/card';
 import { DataTable, type Column } from '@/components/ui/data-table';
-import { EmptyState } from '@/components/ui/empty-state';
 import { StatusChip } from '@/components/ui/status-chip';
 
 /** Who joined the campaign, on which version of the instructions, and taking somebody out of it. */
@@ -80,7 +79,11 @@ export async function ParticipantsSection({
           rowKey={(row) => row.clipper_id}
           tableFrom="desk"
           columns={columns}
-          empty={<EmptyState icon="users" level={3} title={t('emptyTitle')} body={t('emptyBody')} />}
+          empty={
+            <p className="text-small text-muted">
+              {t('emptyTitle')}. {t('emptyBody')}
+            </p>
+          }
         />
         <Pager
           pathname={`/admin/campaigns/${campaign.id}`}

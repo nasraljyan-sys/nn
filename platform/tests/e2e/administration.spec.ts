@@ -8,6 +8,8 @@ test.describe('the agency’s administration', () => {
     try {
       const { email } = await agencyOwner(page);
       await page.goto('/admin/settings');
+      // The row says the value and opens onto its form.
+      await page.locator('summary').filter({ hasText: ar.adminSettings.items.social_accounts_max.label }).click();
       const field = page.getByLabel(ar.adminSettings.items.social_accounts_max.label, { exact: true });
       const form = page.locator('form').filter({ has: field });
       const save = form.getByRole('button');

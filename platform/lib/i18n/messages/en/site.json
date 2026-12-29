@@ -4,110 +4,41 @@
     "advertisers": "For advertisers",
     "clippers": "For clippers",
     "how": "How it works",
-    "faq": "FAQ",
+    "faq": "Questions",
     "login": "Sign in",
     "dashboard": "My dashboard",
-    "requestCampaign": "Request a campaign",
-    "joinClipper": "Join as a clipper",
+    "requestCampaign": "Launch your campaign",
+    "joinClipper": "Sign up as a clipper",
     "menuOpen": "Menu",
-    "menuClose": "Close"
+    "menuClose": "Close",
+    "campaigns": "Campaigns",
+    "startClipper": "Start as a clipper"
   },
   "footer": {
     "label": "Footer links",
-    "rights": "© {year} Clip Mode",
-    "cr": "Commercial registration {number}",
+    "rights": "© {year} Laqta",
+    "cr": "Commercial registration <number></number>",
     "crMissing": "The commercial registration number is added before launch",
     "terms": "Terms",
     "privacy": "Privacy",
-    "contact": "Contact us"
+    "contact": "Contact us",
+    "about": "We bring content owners and clippers together, and count approved views.",
+    "explore": "Explore campaigns",
+    "management": "How we run your campaign",
+    "bookCall": "Book a call",
+    "help": "Help",
+    "signIn": "Sign in to your account",
+    "forClippers": "For clippers",
+    "forAdvertisers": "For advertisers",
+    "howEarn": "How you earn",
+    "calculator": "Work out your reward",
+    "legal": "Legal"
   },
   "home": {
-    "metaTitle": "Clip Mode — pay for verified views",
-    "chip": "A Saudi clipping agency run by one team",
-    "title1": "Pay for verified views.",
-    "title2": "Not for promises.",
-    "lead": "Clip Mode runs short-clip campaigns from brief to settlement: approved clippers, a human review of every clip, and a report that shows where every riyal went.",
-    "stage": {
-      "title": "Each column is a clip. Its height is its approved views.",
-      "unit": "The campaign’s top 12 clips, in thousands of views.",
-      "tableValue": "Views, in thousands"
-    },
-    "demo": {
-      "campaign": "Sadeem Coffee campaign",
-      "views": "approved views",
-      "accepted": "Accepted clips",
-      "clippers": "Clippers taking part",
-      "spent": "Rewards paid out"
-    },
-    "take": {
-      "title": "What do you get from Clip Mode?",
-      "toggle": "Choose what describes you",
-      "brand": "I advertise",
-      "clipper": "I’m a clipper",
-      "b1": {
-        "t": "We write the campaign with you",
-        "d": "Goal, audience, platforms and clip rules in one brief that you approve before launch."
-      },
-      "b2": {
-        "t": "We review every clip",
-        "d": "A human reviewer accepts or rejects with a written reason, and every decision shows in your dashboard."
-      },
-      "b3": {
-        "t": "You pay for what happened",
-        "d": "Rewards are counted on approved views only, and whatever is not paid out is settled when the campaign closes."
-      },
-      "c1": {
-        "t": "You know the terms before you start",
-        "d": "The rate per thousand, the minimum and the cap per clip are written on every campaign page."
-      },
-      "c2": {
-        "t": "A clear decision on every clip",
-        "d": "Accepted, an edit requested, or rejected with a written reason. And you may appeal."
-      },
-      "c3": {
-        "t": "Your earnings in front of you",
-        "d": "Approved views, available balance and the rewards log in one dashboard."
-      }
-    },
-    "steps": {
-      "title": "From brief to settlement",
-      "more": "How it works, in detail",
-      "s1": {
-        "t": "The brief",
-        "d": "You set the goal and the budget, and hand over your raw content."
-      },
-      "s2": {
-        "t": "Opening the campaign",
-        "d": "It opens to approved clippers, under written terms."
-      },
-      "s3": {
-        "t": "Review and counting",
-        "d": "Every clip is reviewed and its views approved."
-      },
-      "s4": {
-        "t": "Report and settlement",
-        "d": "A final report, then the campaign is settled."
-      }
-    },
-    "source": {
-      "title": "Every number has a source",
-      "lead": "Next to every view count you see where it came from and when it was last read. When the platform cannot be read, the reviewer enters the number with its proof, and you are shown that.",
-      "r1": "A clip on TikTok",
-      "r1when": "2 hours ago",
-      "r2": "A clip on Instagram",
-      "r2when": "yesterday",
-      "note": "An illustration with demo data.",
-      "listLabel": "Two example numbers and their sources"
-    },
-    "faq": {
-      "title": "Common questions",
-      "all": "All questions"
-    },
-    "closing": "Start with one campaign, and a budget you can follow."
+    "metaTitle": "Laqta — your content travels, your talent earns"
   },
   "how": {
-    "metaTitle": "How it works — Clip Mode",
-    "title": "How it works",
+    "metaTitle": "How it works — Laqta",
     "lead": "Four stages, from the campaign brief to its settlement. At each one you know what you do, what we do, and what you see.",
     "stageTitle": "From brief to settlement",
     "stageLead": "No stage starts before the one before it is complete.",
@@ -158,15 +89,16 @@
       "p1": "We read the count from the platform through its official interfaces when that is possible. When it is not, the reviewer enters the count by hand, with proof.",
       "p2": "Either way, the source and the time of the last reading are shown next to the number. The reward is counted on the increase between two readings, so no view is counted twice.",
       "p3": "Unusual numbers open a flag that a person reviews. The system points; it does not judge."
-    }
+    },
+    "closing": "Start with one campaign, and a budget you can follow.",
+    "badge": "How it works",
+    "explore": "Explore campaigns"
   },
   "advertisers": {
-    "metaTitle": "For advertisers — Clip Mode",
+    "metaTitle": "For advertisers — Laqta",
     "title": "A clip campaign run for you, and accounted for by the number.",
     "lead": "You hand us the long content and the goal. We run the clippers, the review and the counting, and you see all of it in your dashboard.",
-    "stageTitle": "Your rewards budget, in front of you at every moment",
-    "stageLead": "What was paid out, what is held for clips under review, and what is left.",
-    "stageFigure": "of the rewards budget",
+    "stageFigure": "Paid out of the rewards budget",
     "who": {
       "title": "Who is it for?",
       "w1": {
@@ -189,7 +121,8 @@
       "d2": "Every clip: its status, its approved views, and where the number came from.",
       "d3": "Approved views, day by day.",
       "d4": "The actual cost per thousand: what was paid out divided by approved views.",
-      "d5": "A final report when the campaign closes."
+      "d5": "A final report when the campaign closes.",
+      "alt": "A campaign’s page in the advertiser’s dashboard, with demo data."
     },
     "pricing": {
       "title": "How do we price?",
@@ -197,16 +130,19 @@
     },
     "manage": {
       "title": "Want us to run all of it?",
-      "body": "Your campaign manager creates and follows the campaign on your behalf, and everything they do shows in your dashboard."
+      "body": "Your campaign manager creates and follows the campaign on your behalf, and everything they do shows in your dashboard.",
+      "link": "See how the work runs"
     },
-    "closing": "Tell us what you want to reach people, and we come back with a brief and an offer."
+    "closing": "Tell us what you want to reach people, and we come back with a brief and an offer.",
+    "badge": "For advertisers",
+    "shotAlt": "The advertiser’s dashboard on a phone: the budget, the approved views and the top clips, with demo data.",
+    "book": "Book a call"
   },
   "clippers": {
-    "metaTitle": "For clippers — Clip Mode",
-    "title": "Clip, publish, and know what each clip earns you.",
-    "lead": "You join campaigns with written terms, submit your clip’s link, and follow its decision, its views and its reward in one dashboard.",
-    "stageTitle": "Your clips this week",
-    "stageUnit": "In thousands of views. The dashed column is under review.",
+    "metaTitle": "For clippers — Laqta",
+    "title": "Content you love. Rewards you earn.",
+    "lead": "Choose a campaign, make your clip and post it on your accounts. Its decision, views and reward are all on one dashboard.",
+    "stageTitle": "Campaigns to try now",
     "getTitle": "What you get",
     "join": {
       "title": "How do you join?",
@@ -235,13 +171,16 @@
       "r4": "Deleting a clip during its counting period stops it from counting."
     },
     "pay": {
-      "title": "When does the reward arrive?",
-      "body": "Once a clip is accepted, its reward is counted on its approved views and stays pending for a written period before it becomes available to withdraw. The payout method is announced before the first campaign opens."
+      "title": "How much you earn, and when it reaches you",
+      "body": "Once a clip is accepted, its reward is counted on its approved views and stays pending for a written period before it becomes available to withdraw. The payout method is announced before the first campaign opens.",
+      "link": "Questions about rewards and withdrawals"
     },
-    "closing": "One application, reviewed by a person, then campaigns open to you."
+    "closing": "One application, reviewed by a person, then campaigns open to you.",
+    "badge": "For clippers",
+    "stageLead": "Open any campaign, read its terms, and try taking part."
   },
   "faq": {
-    "metaTitle": "FAQ — Clip Mode",
+    "metaTitle": "FAQ — Laqta",
     "title": "Frequently asked questions",
     "lead": "Short answers about campaigns, clips and rewards.",
     "stageTitle": "Didn’t find your answer?",
@@ -262,7 +201,7 @@
       },
       "b3": {
         "q": "Who reviews the clips?",
-        "a": "The Clip Mode team. The client can be given permission to accept and reject as well."
+        "a": "The Laqta team. The client can be given permission to accept and reject as well."
       },
       "b4": {
         "q": "Can I accept or reject clips myself?",
@@ -301,8 +240,8 @@
         "a": "A reward becomes available to withdraw after a written waiting period. The payout method and its minimum are announced before the first campaign opens."
       },
       "g1": {
-        "q": "Is Clip Mode an open marketplace?",
-        "a": "No. Clip Mode is an agency run by one team: we approve the clippers, write the campaign with the advertiser, and review every clip."
+        "q": "Is Laqta an open marketplace?",
+        "a": "No. Laqta is an agency run by one team: we approve the clippers, write the campaign with the advertiser, and review every clip."
       },
       "g2": {
         "q": "Which platforms do you work on?",
@@ -312,7 +251,9 @@
         "q": "How do I reach you?",
         "a": "Through the “Contact us” page. Your message reaches the team and we reply by email."
       }
-    }
+    },
+    "badge": "Questions",
+    "groupsLabel": "Groups of questions"
   },
   "form": {
     "full_name": "Your name",
@@ -324,11 +265,11 @@
     "trap": "Leave this field empty"
   },
   "contact": {
-    "metaTitle": "Contact us — Clip Mode",
+    "metaTitle": "Contact us — Laqta",
     "title": "Contact us",
     "lead": "Write to us and your message reaches the agency team. We reply by email.",
     "stageTitle": "We read every message.",
-    "stageLead": "For campaigns, use “Request a campaign” so your request arrives complete.",
+    "stageLead": "If it is a campaign you want, its own form asks for what we need to write you an offer.",
     "subject": "Subject",
     "message": "Your message",
     "submit": "Send the message",
@@ -337,10 +278,12 @@
     "direct": "Direct contact",
     "directEmail": "Email",
     "directPhone": "Phone",
-    "directMissing": "Direct contact details are added before launch."
+    "directMissing": "Direct contact details are added before launch.",
+    "badge": "Contact",
+    "campaignLink": "Open the campaign form"
   },
   "joinBrand": {
-    "metaTitle": "Request a campaign — Clip Mode",
+    "metaTitle": "Request a campaign — Laqta",
     "title": "Request a campaign",
     "lead": "Tell us what you want to reach people, and we come back with a brief and an offer.",
     "stageTitle": "Your campaign starts with a conversation.",
@@ -369,10 +312,12 @@
     "doneBody": "The campaign manager will contact you by email.",
     "doneHome": "Back to the home page",
     "haveAccount": "Already have an advertiser account?",
-    "signIn": "Open your dashboard"
+    "signIn": "Open your dashboard",
+    "badge": "For advertisers",
+    "callLink": "Or book a call"
   },
   "joinClipper": {
-    "metaTitle": "Join as a clipper — Clip Mode",
+    "metaTitle": "Join as a clipper — Laqta",
     "title": "Join as a clipper",
     "lead": "You join by an application the team reviews. Have your accounts and samples of your work ready.",
     "stageTitle": "One application, reviewed by a person.",
@@ -391,7 +336,8 @@
     "open": "Open your dashboard",
     "closed": "Joining is by invitation only at the moment. If you received an invitation, open its link.",
     "haveAccount": "Already have an account?",
-    "signIn": "Sign in"
+    "signIn": "Sign in",
+    "badge": "For clippers"
   },
   "legal": {
     "draft": "A draft for legal review. It is not the final text and is not in force until a specialist has reviewed it.",
@@ -399,11 +345,11 @@
     "stageLead": "A short, plain text. If a question remains, write to us.",
     "contents": "Contents",
     "terms": {
-      "metaTitle": "Terms — Clip Mode",
+      "metaTitle": "Terms — Laqta",
       "title": "Terms of use",
       "s1": {
         "t": "Who we are and what these terms are",
-        "b": "Clip Mode is a Saudi agency that runs short-clip campaigns between advertisers and a network of clippers. These terms govern use of the site and the dashboards. Each campaign’s commercial terms are written in its offer and prevail over these terms where they differ."
+        "b": "Laqta is a Saudi agency that runs short-clip campaigns between advertisers and a network of clippers. These terms govern use of the site and the dashboards. Each campaign’s commercial terms are written in its offer and prevail over these terms where they differ."
       },
       "s2": {
         "t": "Accounts",
@@ -435,7 +381,7 @@
       }
     },
     "privacy": {
-      "metaTitle": "Privacy — Clip Mode",
+      "metaTitle": "Privacy — Laqta",
       "title": "Privacy policy",
       "s1": {
         "t": "What we collect",
@@ -463,12 +409,42 @@
       },
       "s7": {
         "t": "Cookies",
-        "b": "We use essential cookies only: for your sign-in session and your language. No tracking or advertising cookies."
+        "b": "We use essential cookies only: for your sign-in session and your language. We set no tracking or advertising cookies. The clips on the homepage play inside the official players of TikTok, Instagram and YouTube, and those platforms may set their own cookies when a clip plays."
       },
       "s8": {
         "t": "Contact",
         "b": "For any request about your data, use the “Contact us” page."
       }
+    },
+    "badge": "Terms and privacy"
+  },
+  "take": {
+    "b1": {
+      "t": "We write the campaign with you",
+      "d": "Goal, audience, platforms and clip rules in one brief that you approve before launch."
+    },
+    "b2": {
+      "t": "We review every clip",
+      "d": "A human reviewer accepts or rejects with a written reason, and every decision shows in your dashboard."
+    },
+    "b3": {
+      "t": "You pay for what happened",
+      "d": "Rewards are counted on approved views only, and whatever is not paid out is settled when the campaign closes."
+    },
+    "c1": {
+      "t": "You know the terms before you start",
+      "d": "The rate per thousand, the minimum and the cap per clip are written on every campaign page."
+    },
+    "c2": {
+      "t": "A clear decision on every clip",
+      "d": "Accepted, an edit requested, or rejected with a written reason. And you may appeal."
+    },
+    "c3": {
+      "t": "Your earnings in front of you",
+      "d": "Approved views, available balance and the rewards log in one dashboard."
     }
+  },
+  "campaigns": {
+    "metaTitle": "Campaigns — Laqta"
   }
 }

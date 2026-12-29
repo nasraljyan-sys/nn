@@ -16,12 +16,13 @@ export async function ReadingActions({ reading, clipStatus, reviewer }: { readin
   const shown = formatCount(reading.views);
   return (
     <div className="flex min-w-0 flex-col items-start gap-2">
-      {offer.why ? <p className="text-small max-w-[48ch] text-muted">{t(`why.${offer.why}`)}</p> : null}
+      {offer.why ? <p className="text-label max-w-[48ch] text-muted">{t(`why.${offer.why}`)}</p> : null}
       <div className="flex flex-wrap items-start gap-2">
         {offer.approve ? (
-          <CommandButton action={approveReadingAction} hidden={hidden} label={t('approve')} pending={t('sending')} confirm={{ question: t('approveAsk', { shown }), yes: t('approve'), no: t('cancel') }} />
+          <CommandButton variant="ok" action={approveReadingAction} hidden={hidden} label={t('approve')} pending={t('sending')} confirm={{ question: t('approveAsk', { shown }), yes: t('approve'), no: t('cancel') }} />
         ) : null}
         <ReasonDialog
+          tone="danger"
           trigger={t('reject')}
           title={t('rejectTitle', { shown })}
           body={t('rejectBody')}

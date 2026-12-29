@@ -284,7 +284,7 @@ export async function startMfaSetupAction(): Promise<FormState<MfaSetup>> {
   for (const factor of factors.all) {
     if (factor.status === 'unverified') await supabase.auth.mfa.unenroll({ factorId: factor.id });
   }
-  const { data, error } = await supabase.auth.mfa.enroll({ factorType: 'totp', issuer: 'Clip Mode' });
+  const { data, error } = await supabase.auth.mfa.enroll({ factorType: 'totp', issuer: 'Laqta' });
   if (error || !data) {
     console.error('mfa enrol failed', error?.code, error?.message);
     return fail('INTERNAL');

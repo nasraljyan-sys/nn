@@ -9,28 +9,28 @@
       "hint": "Fixed in each campaign when it is approved, so this changes no approved campaign."
     },
     "hold_days": {
-      "label": "Days a reward is held before it becomes available",
+      "label": "How long a reward is held before it becomes available",
       "hint": "The value suggested in a new campaign’s terms, where it can be changed."
     },
     "earning_window_days": {
-      "label": "Days a clip’s views keep counting",
+      "label": "How long a clip’s views keep counting",
       "hint": "The value suggested in a new campaign’s terms, where it can be changed."
     },
     "close_submissions_pct": {
-      "label": "Share of the budget at which submissions close (%)",
+      "label": "Share of the budget at which submissions close",
       "hint": "The value suggested in a new campaign’s terms, where it can be changed."
     },
     "fix_window_hours": {
-      "label": "Time to fix a clip (hours)",
+      "label": "Time to fix a clip",
       "hint": "Starts when changes are requested. Time already running does not change."
     },
     "appeal_window_days": {
-      "label": "Time to appeal (days)",
+      "label": "Time to appeal",
       "hint": "From the day of the decision. A change also applies to past decisions."
     },
     "evidence_retention_months": {
-      "label": "Months proofs are kept after settlement",
-      "hint": "After that, proof images and recordings are deleted for good. Shortening it deletes what is past it, and that cannot be undone."
+      "label": "Keeping proofs after settlement",
+      "hint": "After that, proof images and recordings are deleted for good. Shortening it deletes what is past it."
     },
     "clipper_signup": {
       "label": "How clippers join",
@@ -45,7 +45,7 @@
       "hint": "Accounts already added stay."
     },
     "social_account_claim_hours": {
-      "label": "Time to prove an account is theirs (hours)",
+      "label": "Time to prove an account is theirs",
       "hint": "After that the account is open to others if no check was requested."
     },
     "vat_base": {
@@ -53,7 +53,7 @@
       "hint": "No campaign can be funded before it is chosen. Decide it with your accountant; it applies to what is not funded yet."
     },
     "vat_rate": {
-      "label": "Tax rate (%)",
+      "label": "Tax rate",
       "hint": "Applies to what is not funded yet."
     },
     "campaign_content_max_items": {
@@ -61,49 +61,49 @@
       "hint": "Files and links together."
     },
     "invite_ttl_days": {
-      "label": "How long an invitation lasts (days)",
+      "label": "How long an invitation lasts",
       "hint": "For new invitations."
     },
     "reauth_window_minutes": {
-      "label": "How long an identity check lasts (minutes)",
+      "label": "How long an identity check lasts",
       "hint": "How long after entering a verification code settings and roles can be changed."
     },
     "session_idle_minutes_agency": {
-      "label": "Signing the team out when idle (minutes)",
+      "label": "Signing the team out when idle",
       "hint": "For members of the agency."
     },
     "session_idle_minutes_other": {
-      "label": "Signing clients and clippers out when idle (minutes)",
+      "label": "Signing clients and clippers out when idle",
       "hint": "For everybody outside the agency."
     },
     "payouts_frozen": {
       "label": "Emergency stop",
-      "hint": "Stops requests, approvals and payments for everybody at once. Balances are untouched."
+      "hint": "Stops requests, approvals and payments. Balances are untouched."
     },
     "min_withdrawal": {
-      "label": "Least amount to withdraw (SAR)",
-      "hint": "In riyals. For new requests."
+      "label": "Least amount to withdraw",
+      "hint": "For new requests."
     },
     "payout_method_change_delay_hours": {
-      "label": "Wait after changing the payout method (hours)",
+      "label": "Wait after changing the payout method",
       "hint": "Protects the clipper if somebody else changed it. The first method does not wait."
     }
   },
   "parts": {
     "view_jump_pct": {
-      "label": "Rise in views that raises a flag (%)",
+      "label": "Rise in views that raises a flag",
       "hint": "The rise between two readings. Leave it empty to stop the automatic flag."
     },
     "video": {
-      "label": "Largest video (MB)",
+      "label": "Largest video",
       "hint": "For each file."
     },
     "image": {
-      "label": "Largest image (MB)",
+      "label": "Largest image",
       "hint": "For each file."
     },
     "document": {
-      "label": "Largest document (MB)",
+      "label": "Largest document",
       "hint": "For each file."
     }
   },
@@ -158,16 +158,12 @@
     "ticket_reply": "Writing in a support message"
   },
   "title": "Settings",
-  "lead": "The agency’s limits, periods and rates. Each value is saved on its own.",
-  "stage": {
-    "title": "{count, plural, other {# settings are yours to change}}",
-    "body": "Every change goes into the audit log with your name and the previous value. Prices and fees are not here: they are written in each campaign’s terms."
-  },
+  "lead": "Every change is kept in the audit log under your name with the value before it. Prices and fees are not here: they are written in each campaign’s terms.",
   "reauth": "Saving a setting needs your identity confirmed with a verification code in the last few minutes.",
   "nav": "Sections of the settings",
   "range": "From {min} to {max}.",
-  "last": "Last changed {when}, {name}.",
-  "limitsOpen": "Show all the limits",
+  "last": "Last changed",
+  "limitsOpen": "All the limits",
   "form": {
     "save": "Save",
     "saving": "Saving…",
@@ -221,7 +217,7 @@
     "saved": "The reason is saved."
   },
   "fixed": {
-    "title": "What cannot be changed here",
+    "title": "Not changed here",
     "lead": "Values the system has, each with its reason.",
     "items": {
       "ledger_mode": "Financial ledger",
@@ -237,5 +233,43 @@
       "mail": "No notification email is sent before a provider is chosen and you approve.",
       "platforms": "Off. Views are entered by hand until you approve connecting a platform and the agency has a developer account."
     }
-  }
+  },
+  "edit": "Edit",
+  "unset": "No value",
+  "stopped": "Off",
+  "limitValue": "<max></max> in {count, plural, one {a minute} other {<n></n> minutes}}",
+  "careful": {
+    "require_dual_control": "Turning it off removes the second person from money",
+    "payouts_frozen": "Reaches everybody at once",
+    "evidence_retention_months": "What is deleted does not come back"
+  },
+  "units": {
+    "days": {
+      "value": "{count, plural, one {<n></n> day} other {<n></n> days}}",
+      "in": "In days."
+    },
+    "hours": {
+      "value": "{count, plural, one {<n></n> hour} other {<n></n> hours}}",
+      "in": "In hours."
+    },
+    "minutes": {
+      "value": "{count, plural, one {<n></n> minute} other {<n></n> minutes}}",
+      "in": "In minutes."
+    },
+    "months": {
+      "value": "{count, plural, one {<n></n> month} other {<n></n> months}}",
+      "in": "In months."
+    },
+    "percent": {
+      "in": "A percentage."
+    },
+    "megabytes": {
+      "value": "<n></n> MB",
+      "in": "In megabytes."
+    },
+    "riyals": {
+      "in": "In riyals."
+    }
+  },
+  "never": "Never changed"
 }

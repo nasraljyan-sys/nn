@@ -1,4 +1,4 @@
-import { StatusChip } from './status-chip';
+import { Icon } from './icon';
 
 /**
  * A view count never appears alone: beside it, where it came from — read from the platform
@@ -24,12 +24,16 @@ export function SourcedNumber({
   return (
     <div className="flex min-w-0 flex-col gap-1">
       <p className="flex flex-wrap items-baseline gap-x-2">
-        <span className={`num ${size === 'lg' ? 't-stat' : 'text-body font-bold'}`}>{value}</span>
-        {unit ? <span className="text-small text-muted">{unit}</span> : null}
+        <span className={`num ${size === 'lg' ? 't-stat' : 'text-[17px] leading-tight font-extrabold'}`}>{value}</span>
+        {unit ? <span className="text-label text-muted">{unit}</span> : null}
       </p>
-      <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <StatusChip tone={source === 'platform' ? 'info' : 'mute'}>{sourceLabel}</StatusChip>
-        <span className="text-label text-muted">{readAt}</span>
+      <p className="text-micro flex items-start gap-1.5 text-muted">
+        <Icon name={source === 'platform' ? 'link' : 'pencil'} className="mt-0.5 size-3.5" />
+        <span>
+          <span className="font-semibold">{sourceLabel}</span>
+          {' · '}
+          {readAt}
+        </span>
       </p>
     </div>
   );

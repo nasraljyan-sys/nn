@@ -6,8 +6,6 @@
     "clipper": "Decisions on your clips and rewards, and changes to your campaigns."
   },
   "stage": "{count, plural, =0 {Nothing new} one {One unread notification} other {{shown} unread notifications}}",
-  "stageLead": "Open one to go where it leads. It then counts as read.",
-  "stageClear": "You have read everything. Anything new appears here and beside the menu.",
   "filter": "Showing",
   "all": "All",
   "unread": "Unread",

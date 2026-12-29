@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
-import { campaignManagers } from '@/lib/administration/data';
+import { campaignManagers, operations } from '@/lib/administration/data';
 import { requireAgency } from '@/lib/auth/guards';
 import { pageStart, type PageProps } from '@/lib/auth/page';
 import { agencyHas } from '@/lib/auth/permissions';
@@ -28,28 +28,24 @@ import { FundingSection } from '@/components/admin-campaign-deal/funding-section
 import { InstructionsSection } from '@/components/admin-campaign-deal/instructions-section';
 import { TermsSection } from '@/components/admin-campaign-deal/terms-section';
 import { ApprovalSection } from '@/components/admin-campaigns/approval-section';
-import { CampaignStage } from '@/components/admin-campaigns/campaign-stage';
+import { CampaignHead } from '@/components/admin-campaigns/campaign-head';
 import { ContentSection } from '@/components/admin-campaigns/content-section';
 import { LifecycleSection } from '@/components/admin-campaigns/lifecycle-section';
 import { ManagerSection } from '@/components/admin-campaigns/manager-section';
-import { nextStepOf } from '@/components/admin-campaigns/next-step';
+import { nextStepOf, whereNext } from '@/components/admin-campaigns/next-step';
 import { ParticipantsSection } from '@/components/admin-campaigns/participants-section';
 import { PauseRequest } from '@/components/admin-campaigns/pause-request';
 import { RequestSection } from '@/components/admin-campaigns/request-section';
 import { sectionsOf, type SectionName } from '@/components/admin-campaigns/sections';
+import { SectionLinks } from '@/components/admin-ops/section-links';
 import { CampaignClipsCard } from '@/components/admin-review/campaign-clips-card';
 import { ActivityList } from '@/components/campaigns/activity-list';
-import { BackLink } from '@/components/campaigns/back-link';
 import { DoneAlert } from '@/components/campaigns/done-alert';
 import { LaterNote } from '@/components/campaigns/later-note';
-import { LocalText } from '@/components/campaigns/long-text';
 import { Pager } from '@/components/campaigns/pager';
-import { SectionNav } from '@/components/campaigns/section-nav';
-import { CampaignStatusChip } from '@/components/campaigns/status-chips';
 import { buttonClass } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { DemoChip } from '@/components/ui/chips';
-import { PageHeader, PanelShell } from '@/components/panel/panel-shell';
+import { PanelShell } from '@/components/panel/panel-shell';
 
 /** A list's place in the address; its first page has none. */
 const placeOf = (page: number): string | undefined => (page > 1 ? String(page) : undefined);
@@ -72,7 +68,7 @@ export default async function AdminCampaignPage(props: PageProps<{ id: string }>
 
   const activityPage = pageParam(query('activity') ?? undefined);
   const peoplePage = pageParam(query('people') ?? undefined);
-  const [content, versions, timeline, pauseRequest, funding, invoices, records, rules, participants, defaults, clips, managers] = await Promise.all([
+  const [content, versions, timeline, pauseRequest, funding, invoices, records, rules, participants, defaults, clips, managers, cancelled, overview] = await Promise.all([
     campaignContent(id),
     campaignVersions(id),
     campaignTimeline(id, activityPage),
@@ -86,6 +82,9 @@ export default async function AdminCampaignPage(props: PageProps<{ id: string }>
     campaign.status === 'in_review' ? termsDefaults() : null,
     stats ? clipCounts({ side: 'agency', campaignId: id }) : null,
     agencyHas(context, ['campaign_manager']) && campaign.status !== 'settled' && campaign.status !== 'cancelled' ? campaignManagers() : null,
+    campaign.status === 'cancelled' && !stats ? timelineLatest(id, 'state', 'cancelled') : null,
+    // Already read by the menu beside every page.
+    operations(),
   ]);
 
   const now = new Date();
@@ -99,28 +98,35 @@ export default async function AdminCampaignPage(props: PageProps<{ id: string }>
   });
   const shows = (section: SectionName) => sections.includes(section);
   const t = await getTranslations('adminCampaigns.page');
+  const next = nextStepOf({ campaign, offers, funded, blockers });
+  const before = cancelled?.from_status;
+  // From its approval to its settlement a campaign is steered; before and after, it is read.
+  const steered = campaign.status === 'approved' || campaign.status === 'active' || campaign.status === 'paused' || campaign.status === 'completed';
 
-  return (
-    <PanelShell context={context} panel="admin" current="campaigns">
-      <PageHeader
-        eyebrow={<LocalText ar={client.name_ar} en={client.name_en} locale={locale} />}
-        title={<LocalText ar={campaign.title_ar} en={campaign.title_en} locale={locale} />}
-        chip={
-          <>
-            <CampaignStatusChip status={campaign.status} />
-            {campaign.is_demo ? <DemoChip /> : null}
-          </>
-        }
-        lead={
-          <span dir="ltr" className="num">
-            {campaign.code}
-          </span>
-        }
-        action={<BackLink href="/admin/campaigns" label={t('back')} />}
-      />
-      <DoneAlert done={query('done')} messages={{ created: t('done.created') }} />
-      <CampaignStage campaign={campaign} next={nextStepOf({ campaign, offers, funded, blockers })} locale={locale} />
-      <SectionNav label={t('nav.label')} sections={sections.map((id) => ({ id, label: t(`nav.${id}`) }))} />
+  const sided = shows('lifecycle') || clips !== null || managers !== null || funded || campaign.settled_at !== null;
+
+  const activity = (
+    <div className={`flex min-w-0 flex-col gap-4 desk:col-start-2 ${sided ? 'desk:row-start-2' : 'desk:row-start-1'}`}>
+      <section id="activity" className="min-w-0 scroll-mt-24">
+        <Card title={t('activity.title')}>
+          <ActivityList entries={timeline.rows} locale={locale} />
+          <Pager
+            pathname={`/admin/campaigns/${id}`}
+            query={{ people: placeOf(peoplePage) }}
+            page={timeline.page}
+            hasPrevious={timeline.hasPrevious}
+            hasNext={timeline.hasNext}
+            param="activity"
+            anchor="activity"
+          />
+        </Card>
+      </section>
+      <LaterNote items={['top_up']} />
+    </div>
+  );
+
+  const work = (
+    <div className="flex min-w-0 flex-col gap-4 desk:col-start-1 desk:row-span-2 desk:row-start-1">
       {shows('pause-request') ? <PauseRequest campaign={campaign} askedBy={pauseRequest?.actor_name ?? null} locale={locale} /> : null}
       <RequestSection campaign={campaign} content={content} offers={offers} locale={locale} />
       {shows('terms') ? <TermsSection campaign={campaign} canEdit={offers.includes('set_terms')} defaults={defaults} locale={locale} /> : null}
@@ -143,35 +149,46 @@ export default async function AdminCampaignPage(props: PageProps<{ id: string }>
           locale={locale}
         />
       ) : null}
-      {shows('lifecycle') ? <LifecycleSection campaign={campaign} offers={offers} blockers={blockers} locale={locale} /> : null}
       <ContentSection campaign={campaign} content={content} rules={rules} offers={offers} locale={locale} />
-      {managers ? <ManagerSection campaignId={id} current={campaign.managed_by} managers={managers} /> : null}
       {participants ? (
         <ParticipantsSection campaign={campaign} participants={participants} joined={stats?.clippers_count ?? 0} offers={offers} query={{ activity: placeOf(activityPage) }} locale={locale} />
       ) : null}
-      <section id="activity" className="scroll-mt-24">
-        <Card title={t('activity.title')}>
-          <ActivityList entries={timeline.rows} locale={locale} />
-          <Pager
-            pathname={`/admin/campaigns/${id}`}
-            query={{ people: placeOf(peoplePage) }}
-            page={timeline.page}
-            hasPrevious={timeline.hasPrevious}
-            hasNext={timeline.hasNext}
-            param="activity"
-            anchor="activity"
-          />
-        </Card>
-      </section>
+    </div>
+  );
+
+  const side = sided ? (
+    <div className="flex min-w-0 flex-col gap-4 desk:col-start-2 desk:row-start-1">
       {clips ? <CampaignClipsCard campaignId={id} counts={clips} roles={context.agency_roles} /> : null}
       {funded || campaign.settled_at !== null ? (
-        <p>
-          <Link href={`/admin/reports/${id}`} className={buttonClass('secondary')}>
-            {t('report')}
-          </Link>
-        </p>
+        <Link href={`/admin/reports/${id}`} className={buttonClass('secondary')}>
+          {t('report')}
+        </Link>
       ) : null}
-      <LaterNote items={['top_up']} />
+      {shows('lifecycle') ? <LifecycleSection campaign={campaign} offers={offers} blockers={blockers} locale={locale} /> : null}
+      {managers ? <ManagerSection campaignId={id} current={campaign.managed_by} managers={managers} /> : null}
+    </div>
+  ) : null;
+
+  return (
+    <PanelShell context={context} panel="admin" current="campaigns">
+      <DoneAlert done={query('done')} messages={{ created: t('done.created') }} />
+      <CampaignHead
+        campaign={campaign}
+        client={{ ...client, href: agencyHas(context, ['campaign_manager']) ? `/admin/clients/${client.id}` : null }}
+        stats={stats}
+        money={overview?.running?.find((running) => running.id === id) ?? null}
+        reached={stats ? 'active' : before && before !== 'cancelled' ? before : 'draft'}
+        next={next}
+        act={whereNext({ campaign, next, offers, versions: versions.length })}
+        locale={locale}
+      />
+      <SectionLinks label={t('nav.label')} sections={sections.map((id) => ({ id, label: t(`nav.${id}`) }))} />
+      <div className="grid min-w-0 items-start gap-4 desk:grid-cols-[minmax(0,1fr)_320px] desk:grid-rows-[auto_1fr]">
+        {/* On phones what is steered comes before what is read; beside each other there is room for both. */}
+        {steered ? side : work}
+        {steered ? work : side}
+        {activity}
+      </div>
     </PanelShell>
   );
 }

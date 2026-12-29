@@ -4,9 +4,11 @@ import { formatAmount, type Halalas } from '@/lib/money';
 import { SimulatedChip } from '@/components/ui/chips';
 
 const sizes = {
-  inherit: { figure: 'font-bold', currency: '' },
-  stat: { figure: 't-stat', currency: 'text-small' },
-  stage: { figure: 't-stat-xl', currency: 'text-body' },
+  inherit: { figure: 'text-[1.12em] leading-tight font-extrabold', currency: 'text-[0.85em]' },
+  stat: { figure: 't-stat', currency: 'text-label font-medium' },
+  stage: { figure: 't-stat-xl', currency: 'text-body font-medium' },
+  strip: { figure: 'text-[19px] leading-tight font-extrabold', currency: 'text-micro font-medium' },
+  key: { figure: 'text-[27px] leading-tight font-black md:text-[30px]', currency: 'text-label font-medium' },
 } as const;
 
 /**
@@ -23,7 +25,7 @@ export async function Amount({
   /** The figure reads the same in both languages; the currency follows the page. */
   locale: Locale;
   simulated?: boolean;
-  /** `stat` for a card's figure, `stage` for the key number of a screen. */
+  /** `stat` for a card's figure, `stage` for the key number of a screen; `strip` and `key` for a row of figures under a title and the first of them. */
   size?: keyof typeof sizes;
 }) {
   const t = await getTranslations('campaignParts');

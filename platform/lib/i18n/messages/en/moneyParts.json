@@ -1,6 +1,6 @@
 {
   "reauth": {
-    "body": "Money steps ask you to confirm your identity with the second step shortly before.",
+    "body": "Money steps need your identity confirmed with a verification code in the last few minutes.",
     "link": "Confirm your identity",
     "setupBody": "To add a payout method, first turn on the second step for your account. It protects your money if somebody learns your password.",
     "setup": "Turn on the second step"

@@ -19,6 +19,7 @@ export function CommandButton<T = undefined>({
   label,
   pending,
   variant = 'primary',
+  wide = false,
   confirm,
   done,
 }: {
@@ -27,6 +28,8 @@ export function CommandButton<T = undefined>({
   label: string;
   pending: string;
   variant?: ButtonVariant;
+  /** Fills the width it is given, beside another of the same kind. */
+  wide?: boolean;
   /** Asks first; the `yes` button names the act. */
   confirm?: { question: string; yes: string; no: string };
   /** What to say once it is done, for a client component that needs the answer. */
@@ -68,7 +71,7 @@ export function CommandButton<T = undefined>({
       <div ref={opener} className="flex flex-col gap-2">
         {answer}
         <div>
-          <Button variant={variant} onClick={() => setAsking(true)}>
+          <Button variant={variant} className={wide ? 'w-full' : ''} onClick={() => setAsking(true)}>
             {label}
           </Button>
         </div>

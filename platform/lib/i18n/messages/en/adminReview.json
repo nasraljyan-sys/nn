@@ -1,24 +1,17 @@
 {
   "queue": {
     "title": "Clip review",
-    "lead": "The clip waiting longest comes first.",
-    "stage": {
-      "waiting": "{count, plural, =0 {Nothing awaits a decision} one {1 clip awaits a decision} other {{shown} clips await a decision}}",
-      "oldest": "The oldest: <since></since>.",
-      "lead": "Open a clip to watch it and decide.",
-      "none": "Clips appear here when clippers submit them."
-    },
     "filter": {
       "show": "State",
       "platform": "Platform",
       "allPlatforms": "All platforms"
     },
     "row": {
-      "decided": "decided on {date}",
       "onItMe": "You are on it",
       "onIt": "<name></name> is on it",
       "review": "Review",
-      "open": "Open"
+      "open": "Open",
+      "decided": "Decided"
     },
     "empty": {
       "title": "The queue is clear",
@@ -26,49 +19,39 @@
       "noneTitle": "No clips here",
       "noneBody": "Change the state or the platform, or go back to what awaits a decision.",
       "back": "What awaits a decision"
-    }
+    },
+    "waiting": "{count, plural, one {1 clip awaits a decision.} other {{shown} clips await a decision.}}",
+    "oldest": "The oldest has waited <since></since>."
   },
   "clip": {
     "title": "Clip by <name></name>",
     "back": "Review queue",
     "about": "The clip",
     "note": "The clipper’s note on resubmitting",
-    "stage": {
-      "submitted": "Awaiting a decision",
-      "in_review": "In review",
-      "needs_changes": "Waiting for the clipper’s fix",
-      "approved": "The clip was accepted",
-      "rejected": "The clip was rejected",
-      "suspended": "On hold for a check",
-      "reversed": "Acceptance reversed",
-      "byMe": "You are on it now.",
-      "by": "<name></name> is on it now.",
-      "toDecide": "Go to the decision"
-    },
     "account": {
       "verified": "This account was verified on {date}.",
       "named": "The submitted link named this account.",
       "unnamed": "The submitted link named no account.",
-      "look": "A name in a link proves nothing. Open the clip and confirm this account published it; otherwise reject it as not published from the verified account."
+      "look": "A name in a link proves nothing. Open the clip and confirm this account published it; otherwise reject it as not published from the verified account.",
+      "title": "The publishing account"
     },
     "opinion": {
       "title": "The client’s opinion",
       "lead": "An opinion is recorded and decides nothing. The agency decides, and need not wait for it."
     },
     "decide": {
-      "title": "Decision",
       "lead": "Neither accepting nor rejecting changes once recorded, unless an appeal is accepted. The clipper reads the reason and the explanation, never who decided.",
       "start_review": "Start the review",
       "take": "I will review it",
       "claiming": "Recording…",
-      "approve": "Accept the clip",
+      "approve": "Accept",
       "approving": "Accepting…",
       "approveAsk": "Have you watched the clip and checked the account and the instructions? An acceptance cannot be undone here.",
-      "change": "Request a change",
+      "change": "Ask for an edit",
       "changeTitle": "What needs to change?",
       "changeBody": "The clipper fixes the clip under the same link within the time given, and it comes back for review.",
-      "changeYes": "Request the change",
-      "reject": "Reject the clip",
+      "changeYes": "Ask for the edit",
+      "reject": "Reject",
       "rejectTitle": "Reject the clip",
       "rejectBody": "This link cannot be submitted again after it is rejected.",
       "reason": "Reason",
@@ -86,7 +69,10 @@
         "reversed": "This clip’s acceptance was reversed."
       },
       "next": "Review the next clip",
-      "clear": "No other clip awaits a decision."
+      "clear": "No other clip awaits a decision.",
+      "approveTitle": "Accept the clip",
+      "approveYes": "Accept the clip",
+      "rejectYes": "Reject the clip"
     },
     "instructions": {
       "title": "Instructions (version {version})",
@@ -98,9 +84,13 @@
     },
     "money": {
       "title": "Views and flags",
-      "lead": "The clip's view readings and reward, and any flag on it.",
       "views": "Views and reward",
       "flags": "Flags"
+    },
+    "standing": {
+      "nobody": "Nobody has started on it yet.",
+      "byMe": "You are on it now.",
+      "by": "<name></name> is on it now."
     }
   },
   "campaignCard": {
@@ -110,5 +100,23 @@
     "views": "View readings",
     "flags": "Flags",
     "rewards": "Rewards"
+  },
+  "strip": {
+    "title": "{count, plural, one {1 clip waiting} other {{shown} clips waiting}}",
+    "more": "The oldest {shown} waiting",
+    "all": "The whole queue"
+  },
+  "keys": {
+    "open": "Keyboard shortcuts",
+    "press": {
+      "O": "Open the clip on its platform",
+      "A": "Accept",
+      "E": "Ask for an edit",
+      "R": "Reject",
+      "N": "The next clip",
+      "help": "This list"
+    },
+    "on": "Use the shortcuts on this device",
+    "close": "Close"
   }
 }

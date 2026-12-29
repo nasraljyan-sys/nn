@@ -12,9 +12,7 @@
       "first": "Start your first campaign",
       "firstLead": "You write the request and add the raw footage. The agency then reviews it and agrees the prices and dates with you before the campaign starts.",
       "drafts": "{count, plural, one {# draft not sent yet} other {# drafts not sent yet}}",
-      "running": "{count, plural, =0 {No campaigns are running now} one {# campaign is running now} other {# campaigns are running now}}",
-      "runningToo": "{count, plural, =0 {No campaigns are running now.} one {# campaign is running now.} other {# campaigns are running now.}} The agency does not review a draft until it is sent.",
-      "noDrafts": "No drafts are waiting to be sent."
+      "running": "{count, plural, =0 {No campaigns in progress} one {# campaign in progress} other {# campaigns in progress}}"
     },
     "filters": {
       "label": "Showing",
@@ -24,24 +22,30 @@
     },
     "columns": {
       "campaign": "Campaign",
-      "status": "State",
-      "platforms": "Platforms",
       "budget": "Budget",
       "days": "Dates",
-      "changed": "Last change"
+      "views": "Approved views"
     },
     "pauseRequested": "Pause requested",
     "budgetRequested": "The budget you requested",
     "budgetProposed": "Rewards budget, not approved yet",
     "budgetAgreed": "Rewards budget agreed",
-    "noDays": "Not set yet",
+    "noDays": "Dates not set yet",
     "empty": {
       "title": "No campaigns yet",
-      "body": "Your campaigns appear here from the first draft you save, each with its state, budget and dates.",
       "noPermission": "The organisation's campaigns appear here once they are requested. Requesting a campaign is open to the account owner and to members given the right to request campaigns.",
       "noneTitle": "No campaigns here",
       "noneBody": "Choose another group, or show all your campaigns.",
       "showAll": "Show all campaigns"
+    },
+    "changed": "Last changed {date}",
+    "spent": "Spent",
+    "of": "of",
+    "notStarted": "Not started yet",
+    "groups": {
+      "running": "In progress",
+      "before": "Before the start",
+      "over": "Past"
     }
   },
   "new": {
@@ -49,12 +53,32 @@
     "back": "All campaigns",
     "stageTitle": "Three steps until your request reaches the agency",
     "steps": {
-      "draft": "Save a draft of the request. You can edit it any time before sending.",
-      "content": "Add the content: at least one item of raw footage, a file or a link.",
-      "send": "Send the request for review."
+      "draft": "Request draft",
+      "content": "Content",
+      "send": "Send for review"
     },
-    "cardTitle": "Campaign request",
-    "after": "The budget here is a request, not a commitment. After the review, the agency proposes the prices, the fee and the dates, and you see them on the campaign's page."
+    "after": "The budget here is a request, not a commitment. After the review, the agency proposes the prices, the fee and the dates, and you see them on the campaign's page.",
+    "stepNotes": {
+      "draft": "You can edit it any time before sending.",
+      "content": "At least one item of raw footage, a file or a link.",
+      "send": "Your request reaches the agency."
+    },
+    "summary": {
+      "label": "What you have written so far",
+      "untitled": "Untitled campaign",
+      "notSet": "Not set",
+      "platforms": "Platforms",
+      "budget": "Requested budget",
+      "needs": "Needed before sending",
+      "met": "done",
+      "need": {
+        "title": "The Arabic title",
+        "platforms": "At least one platform",
+        "objective": "The goal of the campaign",
+        "budget": "The requested budget",
+        "content": "Raw footage, added once the draft is saved"
+      }
+    }
   },
   "page": {
     "back": "All campaigns",
@@ -62,7 +86,6 @@
       "created": "The draft was saved. Add the content now, then send it for review."
     },
     "stage": {
-      "eyebrow": "Campaign state",
       "toSend": "Go to send for review",
       "clippers": "{count, plural, =0 {No clippers have joined yet} one {# clipper is in the campaign now} other {# clippers are in the campaign now}}",
       "clippersWere": "{count, plural, =0 {It ended with no clippers in it} one {# clipper was in it when it ended} other {# clippers were in it when it ended}}"
@@ -117,7 +140,8 @@
       "empty": "No files or links yet.",
       "noRemoval": "You can still add content after sending. Only the agency can remove it.",
       "released": "What you add now reaches clippers once the agency makes it available.",
-      "over": "The campaign is over, so no more content can be added."
+      "over": "The campaign is over, so no more content can be added.",
+      "add": "Add content"
     },
     "send": {
       "title": "Send for review",
@@ -180,6 +204,25 @@
     "activity": {
       "title": "Campaign history"
     },
-    "report": "Open the campaign report"
+    "report": "Open the campaign report",
+    "head": {
+      "days": "Dates",
+      "accepted": "Accepted clips",
+      "acceptedOf": "{approved} of {total}",
+      "clippers": "Clippers",
+      "opinion": "{count, plural, one {Give your opinion on 1 clip} other {Give your opinion on {shown} clips}}"
+    },
+    "path": {
+      "label": "The way of the campaign",
+      "request": "Request",
+      "review": "Review",
+      "agreed": "Approval",
+      "running": "Running",
+      "finished": "Finished",
+      "settled": "Settled",
+      "cancelled": "Cancelled",
+      "done": "done"
+    },
+    "settledNote": "The campaign is settled, and what its budget did not spend went back to your balance."
   }
 }

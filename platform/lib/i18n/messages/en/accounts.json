@@ -1,7 +1,6 @@
 {
   "mine": {
     "title": "My accounts",
-    "lead": "The accounts you publish your clips from. A clip is taken only from a verified one.",
     "stage": {
       "verified": "{count, plural, one {You have 1 verified account} other {You have {shown} verified accounts}}",
       "verifiedLead": "You can submit clips published from them.",
@@ -16,7 +15,7 @@
     },
     "add": {
       "title": "Add an account",
-      "lead": "If you change your account’s name on the platform, add it here as a new account.",
+      "lead": "A clip is accepted only from a verified account. If you renamed an account on its platform, add it here as a new one.",
       "platform": "Platform",
       "platformChoose": "Choose the platform",
       "handle": "Account name",
@@ -28,7 +27,7 @@
     "card": {
       "code": "Verification code",
       "step1": "Open your profile on {platform}.",
-      "step2": "Put the code below in your bio and save it.",
+      "step2": "Put the verification code in your bio and save it.",
       "step3": "Come back here and ask for the check.",
       "ask": "I placed the code, ask for the check",
       "askAgain": "Ask for the check again",
@@ -47,12 +46,6 @@
   "queue": {
     "title": "Account checks",
     "lead": "Accounts whose owners say the code is in their bio.",
-    "stage": {
-      "waiting": "{count, plural, =0 {No account awaits a check} one {1 account awaits a check} other {{shown} accounts await a check}}",
-      "many": "{shown} accounts or more await a check",
-      "lead": "The oldest request comes first.",
-      "none": "Accounts appear here when their owners ask for a check."
-    },
     "how": {
       "title": "How to check",
       "open": "Open the account’s profile on the platform.",
@@ -75,6 +68,8 @@
       "note": "Note",
       "noteHint": "The clipper reads it as you write it.",
       "sending": "Recording…"
-    }
+    },
+    "waiting": "{count, plural, one {1 account awaits a check.} other {{shown} accounts await a check, the oldest first.}}",
+    "many": "{shown} or more accounts await a check, the oldest first."
   }
 }

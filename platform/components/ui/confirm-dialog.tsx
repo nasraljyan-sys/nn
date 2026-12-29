@@ -2,6 +2,7 @@
 
 import { useId, useRef, type ReactNode } from 'react';
 import { buttonClass, type ButtonVariant } from './button';
+import { dialogActionsClass, dialogBodyClass, dialogClass } from './dialog';
 import { SubmitButton } from './submit-button';
 
 /**
@@ -52,7 +53,7 @@ export function ConfirmDialog({
       <dialog
         ref={dialog}
         aria-labelledby={titleId}
-        className="m-auto w-[min(92vw,480px)] rounded-card bg-surface p-0 text-ink shadow-card backdrop:bg-scrim open:animate-enter"
+        className={dialogClass}
       >
         <form
           action={
@@ -72,7 +73,7 @@ export function ConfirmDialog({
                   close();
                 }
           }
-          className="flex flex-col gap-4 p-6"
+          className={dialogBodyClass}
         >
           <h2 id={titleId} className="t-h3">
             {title}
@@ -81,7 +82,7 @@ export function ConfirmDialog({
           {Object.entries(fields ?? {}).map(([name, value]) => (
             <input key={name} type="hidden" name={name} value={value} />
           ))}
-          <div className="flex flex-wrap justify-end gap-2 pt-2">
+          <div className={dialogActionsClass}>
             <button type="button" className={buttonClass('secondary')} onClick={close}>
               {cancel}
             </button>

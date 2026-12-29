@@ -4,7 +4,7 @@ import { messages } from '@/lib/i18n/messages';
 import type { SessionContext } from '@/lib/auth/context';
 
 vi.mock('server-only', () => ({}));
-const { allSections, navOf } = await import('@/lib/panel/nav');
+const { allSections, groupsOf, navOf, tabsOf } = await import('@/lib/panel/nav');
 
 const { ar, en } = messages;
 const panels = ['admin', 'brand', 'clipper'] as const;
@@ -71,8 +71,8 @@ describe('dashboard navigation', () => {
       navOf('admin', context({ agency_roles: [role] as SessionContext['agency_roles'] }))
         .map((item) => item.key)
         .filter((key) => ['notifications', 'support', 'content'].includes(key));
-    expect(shown('community')).toEqual(['notifications', 'content', 'support']);
-    expect(shown('campaign_manager')).toEqual(['notifications', 'support']);
+    expect(shown('community')).toEqual(['content', 'support', 'notifications']);
+    expect(shown('campaign_manager')).toEqual(['support', 'notifications']);
     for (const role of ['reviewer', 'finance']) expect(shown(role), role).toEqual(['notifications']);
   });
 
@@ -89,5 +89,22 @@ describe('dashboard navigation', () => {
       navOf('clipper', context({ clipper: { status, display_name: 'x' } as SessionContext['clipper'] })).map((item) => item.key);
     expect(keys('applied')).toContain('application');
     expect(keys('approved')).not.toContain('application');
+  });
+
+  it('lists every section once under its heading, and offers a phone four of them', () => {
+    for (const panel of panels) {
+      const items = allSections(panel);
+      expect(groupsOf(items).flatMap((group) => group.items)).toEqual(items);
+      const headings = groupsOf(items).map((group) => group.group);
+      expect(new Set(headings).size, `${panel}: a heading twice`).toBe(headings.length);
+    }
+    const tabs = (roles: string[]) => {
+      const items = navOf('admin', context({ agency_roles: roles as SessionContext['agency_roles'] }));
+      return tabsOf('admin', items).map((item) => item.key);
+    };
+    for (const role of ['agency_owner', 'campaign_manager', 'reviewer', 'finance', 'community']) {
+      expect(tabs([role]).length, role).toBe(4);
+      expect(tabs([role])[0], role).toBe('');
+    }
   });
 });

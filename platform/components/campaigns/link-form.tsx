@@ -35,7 +35,7 @@ export function LinkForm({ campaignId, action = addLinkAction }: { campaignId: s
       {state?.ok ? <Alert tone="ok">{t('link.added')}</Alert> : null}
       <input type="hidden" name="campaign_id" value={campaignId} />
       <Field key={`url:${valueOf('asset_url')}`} {...field('asset_url')} type="url" label={t('link.url')} placeholder="https://" maxLength={500} required />
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-[repeat(auto-fit,minmax(200px,1fr))]">
         <SelectField
           key={`kind:${valueOf('asset_kind')}`}
           {...field('asset_kind')}

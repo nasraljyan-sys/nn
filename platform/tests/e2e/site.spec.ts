@@ -20,7 +20,7 @@ test.describe('the public site', () => {
   test('a visitor requests a campaign: mistakes are shown beside their fields, then the request is stored once', async ({ page }) => {
     const email = uniqueEmail('visitor');
     await page.goto('/');
-    await page.locator('main').getByRole('link', { name: ar.site.nav.requestCampaign }).first().click();
+    await page.locator('main').getByRole('link', { name: ar.market.launch }).first().click();
     await expect(page).toHaveURL(/\/join\/advertiser$/);
 
     // Sent incomplete: what was typed stays, and each mistake is named beside its field.
@@ -219,7 +219,7 @@ test.describe('the public site', () => {
     await clipperPage.goto('/join/clipper');
     await expect(clipperPage.locator('main').getByRole('link', { name: ar.site.joinClipper.continue })).toHaveAttribute('href', '/clipper/application');
     // The site's header now leads to the dashboard instead of the sign-in page.
-    await expect(clipperPage.getByRole('link', { name: ar.site.nav.dashboard })).toBeVisible();
+    await expect(clipperPage.getByRole('banner').getByRole('link', { name: ar.site.nav.dashboard })).toBeVisible();
     await other.close();
   });
 

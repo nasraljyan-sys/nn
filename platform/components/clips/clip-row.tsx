@@ -13,6 +13,7 @@ export async function ClipRow({ platform, url, title, meta, chips, actions }: { 
   return (
     <ReviewRow
       thumbLabel={t(platform)}
+      platform={platform}
       title={<span className="[overflow-wrap:anywhere]">{title}</span>}
       meta={<span className="[overflow-wrap:anywhere]">{meta}</span>}
       link={<ClipLink url={url} platform={platform} />}

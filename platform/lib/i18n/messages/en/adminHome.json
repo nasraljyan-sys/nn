@@ -1,11 +1,6 @@
 {
-  "waiting": "{count, plural, one {thing waits for you} other {things wait for you}}",
-  "oldest": "The oldest since {when}",
   "nothing": "Nothing waits for you now. Whatever comes in appears here.",
   "queuesTitle": "Waiting for a decision",
-  "queuesLead": "Only what belongs to your roles, each list with its oldest item.",
-  "since": "Oldest since {when}",
-  "clear": "Nothing waiting",
   "queues": {
     "clips": "Clips to review",
     "readings": "View readings to approve",
@@ -24,23 +19,45 @@
   },
   "daily": {
     "title": "Clips received",
-    "unit": "on each of the last 14 days",
+    "unit": "last 14 days",
     "day": "Day",
     "clips": "Clips"
   },
   "running": {
-    "title": "Running campaigns",
-    "lead": "The soonest to end first, up to 8 campaigns.",
-    "all": "All active campaigns",
+    "title": "Running budgets",
+    "all": "Campaigns",
     "ends": "Ends {when}",
     "manager": "Managed by {name}",
     "noManager": "No manager",
-    "budget": "Rewards budget",
-    "currency": "SAR",
-    "spent": "Spent",
-    "reserved": "Held for review",
-    "remaining": "Remaining",
-    "noneTitle": "No campaigns are running",
-    "noneBody": "Every active or paused campaign appears here with what was spent of its budget."
+    "left": "<amount></amount> left of <total></total>",
+    "used": "<spent></spent> spent, <reserved></reserved> held for review",
+    "share": "{percent} of the budget used",
+    "none": "No campaigns are running now.",
+    "most": "The {shown} that end soonest are shown."
+  },
+  "figures": {
+    "label": "Work in figures",
+    "waiting": "Awaiting action",
+    "oldest": "Longest wait",
+    "today": "Clips in today",
+    "fortnight": "Clips in 14 days"
+  },
+  "queuesOrder": "Oldest first",
+  "clear": "Nothing waiting in:",
+  "act": {
+    "clips": "Review",
+    "readings": "Review",
+    "flags": "Look into",
+    "appeals": "Read",
+    "campaigns": "Review",
+    "pauses": "Answer",
+    "funding": "Open",
+    "withdrawals": "Review",
+    "methods": "Check",
+    "refunds": "Carry out",
+    "applications": "Review",
+    "accounts": "Check",
+    "requests": "Follow up",
+    "tickets": "Answer"
   }
 }

@@ -30,7 +30,7 @@ export function TemplateForm({ kind, channel, hasCode, own }: { kind: EventKind;
   const email = channel === 'email';
   const active = failure?.values ? failure.values.active === 'on' : (own?.active ?? true);
   return (
-    <div className="flex min-w-0 flex-col gap-3">
+    <div className="flex min-w-0 flex-col gap-2">
       <form ref={form} action={action} noValidate className="flex min-w-0 flex-col gap-4">
         {state?.ok ? <Alert tone="ok">{t('saved')}</Alert> : null}
         {formError ? <Alert tone="no">{formError}</Alert> : null}
@@ -40,12 +40,12 @@ export function TemplateForm({ kind, channel, hasCode, own }: { kind: EventKind;
         <div className="grid gap-4 md:grid-cols-2">
           <Field key={`sa${value('subject_ar')}`} {...field('subject_ar')} dir="rtl" lang="ar" maxLength={160} required />
           <Field key={`se${value('subject_en')}`} {...field('subject_en')} optionalLabel={t('optional')} dir="ltr" lang="en" maxLength={160} />
-          <TextAreaField key={`ba${value('body_ar')}`} {...field('body_ar')} optionalLabel={email ? undefined : t('optional')} dir="rtl" lang="ar" maxLength={1000} required={email} />
-          <TextAreaField key={`be${value('body_en')}`} {...field('body_en')} optionalLabel={t('optional')} dir="ltr" lang="en" maxLength={1000} />
+          <TextAreaField key={`ba${value('body_ar')}`} {...field('body_ar')} optionalLabel={email ? undefined : t('optional')} dir="rtl" lang="ar" maxLength={1000} rows={3} required={email} />
+          <TextAreaField key={`be${value('body_en')}`} {...field('body_en')} optionalLabel={t('optional')} dir="ltr" lang="en" maxLength={1000} rows={3} />
         </div>
-        <Check key={String(active)} name="active" label={t('active')} hint={t(email ? 'activeEmail' : 'activeInApp')} defaultChecked={active} />
-        <div>
-          <SubmitButton variant="secondary" pendingLabel={t('saving')}>
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-line-soft pt-3">
+          <Check key={String(active)} name="active" label={t('active')} hint={t(email ? 'activeEmail' : 'activeInApp')} defaultChecked={active} />
+          <SubmitButton pendingLabel={t('saving')} className="max-sm:w-full">
             {t('save')}
           </SubmitButton>
         </div>

@@ -304,7 +304,7 @@ describe('the texts other screens were promised', () => {
   it('has the home page texts the screen slices use', () => {
     for (const language of languages) {
       const panel = section(language, 'panel') as Record<string, { home: Record<string, string> }>;
-      for (const key of ['emptyTitle', 'emptyBody', 'emptyAction', 'openCampaigns', 'noPermission']) expect(panel.brand?.home[key], `${language} brand.${key}`).toBeTruthy();
+      for (const key of ['emptyTitle', 'emptyBody', 'emptyAction', 'noPermission']) expect(panel.brand?.home[key], `${language} brand.${key}`).toBeTruthy();
       for (const key of ['emptyTitle', 'emptyBody', 'rejectedTitle', 'rejectedBody', 'viewApplication', 'browseCampaigns']) {
         expect(panel.clipper?.home[key], `${language} clipper.${key}`).toBeTruthy();
       }

@@ -7,14 +7,13 @@ import type { Locale } from '@/lib/i18n/routing';
 import { Amount } from '@/components/campaigns/amount';
 import { DefinitionList, type Definition } from '@/components/campaigns/definition-list';
 import { FundingStateChip } from '@/components/campaigns/status-chips';
-import { textLinkClass } from '@/components/auth/auth-shell';
 import { Link } from '@/lib/i18n/navigation';
 import { Card } from '@/components/ui/card';
 
 function Part({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="flex min-w-0 flex-col gap-4 border-t border-line-soft pt-5">
-      <h3 className="text-body font-bold">{title}</h3>
+    <div className="flex min-w-0 flex-col gap-2.5 border-t border-line-soft pt-3.5">
+      <h3 className="text-small font-bold">{title}</h3>
       {children}
     </div>
   );
@@ -35,7 +34,7 @@ export async function FundingBlock({ campaign, funding, locale }: { campaign: Ca
   // Money left from another campaign can cover this one: without a word, "received" would contradict the figure.
   const covered = state === 'ready' && due !== null && funding.received < due.total;
   const toBilling = (
-    <Link href="/brand/billing" className={`${textLinkClass} self-start`}>
+    <Link href="/brand/billing" className="text-small inline-flex min-h-11 items-center self-start font-semibold text-blue-700 underline-offset-4 hover:underline">
       {t('toBilling')}
     </Link>
   );
@@ -63,7 +62,7 @@ export async function FundingBlock({ campaign, funding, locale }: { campaign: Ca
       >
         {due ? (
           <Part title={t(cancelled ? 'wasDue' : 'due')}>
-            <DefinitionList columns={2} items={dueLines} />
+            <DefinitionList rows items={dueLines} />
           </Part>
         ) : null}
         {returned ? (
@@ -71,12 +70,12 @@ export async function FundingBlock({ campaign, funding, locale }: { campaign: Ca
             <p className="text-small max-w-[75ch]">
               {campaign.settled_at !== null ? t('settledOn', { date: formatDateTime(campaign.settled_at, locale) }) : t(funded ? 'returnLater' : 'returned')}
             </p>
-            <DefinitionList items={[{ label: t('refundable'), value: money(funding.refundable), note: t('refundableNote') }]} />
+            <DefinitionList rows items={[{ label: t('refundable'), value: money(funding.refundable), note: t('refundableNote') }]} />
             {toBilling}
           </Part>
         ) : (
           <Part title={t('receivedTitle')}>
-            <DefinitionList items={[{ label: t('received'), value: money(funding.received), note: covered ? t('covered') : undefined }]} />
+            <DefinitionList rows items={[{ label: t('received'), value: money(funding.received), note: covered ? t('covered') : undefined }]} />
             {campaign.status === 'approved' && !funded ? <p className="text-small max-w-[75ch] text-muted">{t('byAgency')}</p> : null}
             {toBilling}
           </Part>

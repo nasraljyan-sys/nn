@@ -3,12 +3,12 @@
  * `label` is read once by screen readers; the grey blocks themselves are hidden from them.
  */
 export function Skeleton({ className = 'h-4 w-full' }: { className?: string }) {
-  return <span aria-hidden="true" className={`block animate-pulse rounded-chip bg-line ${className}`} />;
+  return <span aria-hidden="true" className={`block animate-pulse rounded-chip bg-line-soft ${className}`} />;
 }
 
 export function SkeletonCard({ label, rows = 3 }: { label: string; rows?: number }) {
   return (
-    <div role="status" className="flex flex-col gap-4 rounded-card bg-surface p-6 shadow-card">
+    <div role="status" className="flex flex-col gap-4 rounded-card bg-surface p-5 ring-1 ring-line">
       <span className="sr-only">{label}</span>
       <Skeleton className="h-6 w-40" />
       {Array.from({ length: rows }, (_, index) => (
@@ -27,7 +27,7 @@ export function SkeletonCard({ label, rows = 3 }: { label: string; rows?: number
 
 export function SkeletonStat({ label }: { label: string }) {
   return (
-    <div role="status" className="flex flex-col gap-3 rounded-card bg-surface p-5 shadow-card">
+    <div role="status" className="flex flex-col gap-3 rounded-card bg-surface p-5 ring-1 ring-line">
       <span className="sr-only">{label}</span>
       <Skeleton className="h-3 w-24" />
       <Skeleton className="h-8 w-32" />

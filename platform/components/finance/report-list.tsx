@@ -4,7 +4,6 @@ import { formatDate } from '@/lib/format';
 import { Link } from '@/lib/i18n/navigation';
 import type { Locale } from '@/lib/i18n/routing';
 import { formatCount } from '@/lib/money';
-import { textLinkClass } from '@/components/auth/auth-shell';
 import { Amount } from '@/components/campaigns/amount';
 import { LocalText } from '@/components/campaigns/long-text';
 import { CampaignStatusChip } from '@/components/campaigns/status-chips';
@@ -29,7 +28,7 @@ export async function ReportList({ reports, base, showClient = false, locale }: 
             header: t('columns.campaign'),
             cell: (report) => (
               <span className="flex min-w-0 flex-col gap-0.5">
-                <Link href={`${base}/${report.campaign_id}`} className={textLinkClass}>
+                <Link href={`${base}/${report.campaign_id}`} className="inline-flex min-h-6 items-center font-semibold text-blue-700 max-md:min-h-11 underline-offset-4 hover:underline">
                   <LocalText ar={report.title_ar} en={report.title_en} locale={locale} />
                 </Link>
                 {showClient ? (

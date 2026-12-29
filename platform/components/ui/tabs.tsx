@@ -53,7 +53,7 @@ export function Tabs({
       : 'flex flex-wrap gap-x-1 border-b border-line';
   const tab =
     variant === 'toggle'
-      ? 'text-small min-h-11 rounded-chip px-4 font-semibold text-muted transition-colors duration-100 hover:text-ink aria-selected:bg-surface aria-selected:text-blue-700 aria-selected:shadow-card'
+      ? 'text-small min-h-11 rounded-[7px] px-4 font-semibold text-muted transition-colors duration-150 hover:text-ink aria-selected:bg-surface aria-selected:text-ink aria-selected:shadow-card'
       : 'text-small -mb-px min-h-11 border-b-2 border-transparent px-3 font-semibold text-muted transition-colors duration-100 hover:text-ink aria-selected:border-blue-600 aria-selected:text-blue-700';
 
   return (

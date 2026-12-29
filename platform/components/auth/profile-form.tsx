@@ -4,7 +4,7 @@ import { useActionState } from 'react';
 import { useTranslations } from 'next-intl';
 import { updateProfileAction } from '@/lib/auth/actions';
 import { Alert } from '@/components/ui/alert';
-import { Field, inputClass } from '@/components/ui/field';
+import { Field, SelectField } from '@/components/ui/field';
 import { SubmitButton } from '@/components/ui/submit-button';
 import { useFormMessages } from './use-form-messages';
 
@@ -14,7 +14,7 @@ export function ProfileForm({ fullName, locale, phone, saved }: { fullName: stri
   const [state, action] = useActionState(updateProfileAction, null);
   const { formError, fieldError, valueOf } = useFormMessages(state);
   return (
-    <form action={action} noValidate className="flex max-w-[480px] flex-col gap-5">
+    <form action={action} noValidate className="flex flex-col gap-5">
       {formError ? <Alert tone="no">{formError}</Alert> : null}
       {saved && !state ? <Alert tone="ok">{t('saved')}</Alert> : null}
       <Field
@@ -37,19 +37,15 @@ export function ProfileForm({ fullName, locale, phone, saved }: { fullName: stri
         defaultValue={valueOf('phone', phone)}
         error={fieldError('phone')}
       />
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="field-locale" className="text-small font-semibold">
-          {t('language')}
-        </label>
-        <select id="field-locale" name="locale" defaultValue={valueOf('locale', locale)} className={inputClass}>
-          <option value="ar" lang="ar">
-            {t('languageAr')}
-          </option>
-          <option value="en" lang="en">
-            {t('languageEn')}
-          </option>
-        </select>
-      </div>
+      <SelectField
+        name="locale"
+        label={t('language')}
+        defaultValue={valueOf('locale', locale)}
+        options={[
+          { value: 'ar', label: t('languageAr') },
+          { value: 'en', label: t('languageEn') },
+        ]}
+      />
       <div>
         <SubmitButton pendingLabel={tc('pending')}>{t('save')}</SubmitButton>
       </div>

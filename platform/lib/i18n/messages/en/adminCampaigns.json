@@ -1,7 +1,6 @@
 {
   "list": {
     "title": "Campaigns",
-    "lead": "Every campaign, from request to settlement.",
     "new": "New campaign",
     "stageTitle": "{count, plural, =0 {No campaigns in review} one {# campaign in review} other {# campaigns in review}}",
     "stageApproved": "{count, plural, =0 {No approved campaigns are waiting for funding or activation.} one {# more is approved and waiting for funding or activation.} other {# more are approved and waiting for funding or activation.}}",
@@ -9,7 +8,6 @@
     "all": "All",
     "caption": "Campaigns, newest first",
     "campaign": "Campaign",
-    "client": "Client",
     "status": "State",
     "budget": "Budget",
     "days": "Dates",
@@ -23,17 +21,20 @@
     "emptyBody": "A campaign appears here when a client requests one, or when it is created on a client's behalf.",
     "noneTitle": "No campaigns here",
     "noneBody": "Choose another state, or show all campaigns.",
-    "showAll": "Show all campaigns"
+    "showAll": "Show all campaigns",
+    "used": "Spent and held",
+    "usedShare": "{percent} of the budget is spent or held",
+    "left": "<amount></amount> left",
+    "noUse": "Shown for running campaigns only"
   },
   "new": {
     "title": "New campaign",
     "back": "All campaigns",
-    "stageTitle": "The campaign is created on the client's behalf",
-    "stageLead": "The draft appears in the client's dashboard, and its history shows that the agency created it and who did. The client can finish it, or leave it to you.",
     "cardTitle": "Campaign request",
     "emptyTitle": "No active client yet",
     "emptyBody": "Every campaign belongs to a client. Add the client first, then come back here.",
-    "emptyAction": "Go to clients"
+    "emptyAction": "Go to clients",
+    "lead": "The draft appears in the client's dashboard, and its history shows that the agency created it and who did. The client can finish it, or leave it to you."
   },
   "page": {
     "back": "All campaigns",
@@ -41,14 +42,13 @@
       "created": "The draft was saved. Add the content and send it for review, or leave it for the client to finish in their dashboard."
     },
     "stage": {
-      "eyebrow": "Campaign state",
       "returned": "The agency's note when returning it",
       "paused": "Reason for the pause",
       "cancelled": "Reason for cancelling"
     },
     "next": {
       "draft": "Next: complete the request, add the raw footage and send it for review. The client does this, or the campaign manager on their behalf.",
-      "in_review": "Next: set the commercial terms, publish the instructions, then approve the campaign, or return the request to the client with a note.",
+      "in_review": "Approval needs the commercial terms set and the instructions published. The request can also be returned to the client with a note.",
       "approved": "Next, for finance: record the client's payment and confirm the funding. The campaign can then be activated.",
       "approved_finance": "Next: record the client's payment, then confirm the campaign's funding.",
       "approved_funded": "The funding is confirmed and nothing is needed from finance now. Next, for the campaign manager: activate the campaign once its start date arrives.",
@@ -162,7 +162,8 @@
       "title": "Content",
       "lead": "The files and links clippers cut from. A clipper sees only what was made available, and only after joining the campaign.",
       "empty": "No files or links yet.",
-      "over": "The campaign is over, so no more content can be added."
+      "over": "The campaign is over, so no more content can be added.",
+      "add": "Add a file or a link"
     },
     "participants": {
       "title": "Clippers",
@@ -198,6 +199,10 @@
       "saving": "Assigning…",
       "saved": "The campaign is assigned."
     },
-    "report": "Open the campaign report"
+    "report": "Open the campaign report",
+    "head": {
+      "clippers": "Clippers in it"
+    },
+    "goTo": "Go to {section}"
   }
 }

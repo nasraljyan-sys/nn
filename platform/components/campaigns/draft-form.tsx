@@ -10,6 +10,7 @@ import type { Locale } from '@/lib/i18n/routing';
 import { formatAmount } from '@/lib/money';
 import { Alert } from '@/components/ui/alert';
 import { AmountField, Check, ChoiceGroup, Field, SelectField, TextAreaField } from '@/components/ui/field';
+import { PlatformIcon } from '@/components/ui/platform-icon';
 import { SubmitButton } from '@/components/ui/submit-button';
 import { useAnswer, useFirstError } from './use-answer';
 
@@ -84,20 +85,34 @@ export function DraftForm({
         <Field key={keyOf('title_ar')} {...field('title_ar')} label={t('titleAr')} dir="rtl" lang="ar" maxLength={160} required />
         <Field key={keyOf('title_en')} {...field('title_en')} label={t('titleEn')} optionalLabel={tc('optional')} dir="ltr" lang="en" maxLength={160} />
       </div>
-      <TextAreaField key={keyOf('objective')} {...field('objective')} label={tt('objective')} hint={t('objectiveHint')} maxLength={2000} />
-      <TextAreaField key={keyOf('audience_note')} {...field('audience_note')} label={tt('audience_note')} optionalLabel={tc('optional')} hint={t('audienceHint')} rows={3} maxLength={1000} />
+      <TextAreaField key={keyOf('objective')} {...field('objective')} label={tt('objective')} hint={t('objectiveHint')} rows={3} maxLength={2000} />
+      <TextAreaField key={keyOf('audience_note')} {...field('audience_note')} label={tt('audience_note')} optionalLabel={tc('optional')} hint={t('audienceHint')} rows={2} maxLength={1000} />
       <ChoiceGroup name={`${id}-platforms`} legend={t('platforms')} error={fieldError('platforms')}>
-        {platforms.map((platform) => (
-          <Check key={`${platform}:${chosen.includes(platform)}`} name="platforms" value={platform} label={tp(platform)} defaultChecked={chosen.includes(platform)} />
-        ))}
+        <div className="flex flex-wrap gap-2">
+          {platforms.map((platform) => (
+            <div key={`${platform}:${chosen.includes(platform)}`} className="rounded-control bg-surface px-3.5 ring-1 ring-line transition-colors duration-150 ring-inset hover:ring-muted/45 has-checked:bg-blue-100 has-checked:ring-blue-600">
+              <Check
+                name="platforms"
+                value={platform}
+                label={
+                  <span className="flex min-h-7 items-center gap-2">
+                    <PlatformIcon platform={platform} className="size-4" />
+                    {tp(platform)}
+                  </span>
+                }
+                defaultChecked={chosen.includes(platform)}
+              />
+            </div>
+          ))}
+        </div>
       </ChoiceGroup>
       <div className="grid gap-5 md:grid-cols-2">
         <Field key={keyOf('category')} {...field('category')} label={tt('category')} optionalLabel={tc('optional')} hint={t('categoryHint')} maxLength={60} />
         <AmountField key={keyOf('requested_budget')} {...field('requested_budget')} label={tt('requested_budget')} hint={t('budgetHint')} currency={tc('currency')} />
       </div>
-      <p className="text-small max-w-[75ch] text-muted">{t('needs')}</p>
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-line pt-4">
         <SubmitButton pendingLabel={tc('saving')}>{t(mode === 'create' ? 'create' : 'save')}</SubmitButton>
+        <p className="text-label max-w-[72ch] min-w-0 flex-1 basis-72 text-muted">{t('needs')}</p>
         {mode === 'edit' ? (
           <p role="status" className="text-small font-semibold text-ok-fg">
             {state?.ok ? t('saved') : null}

@@ -27,7 +27,7 @@ function mailpit(address: string): Mailer {
       const response = await fetch(url, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ From: { Name: 'Clip Mode', Email: 'notifications@clipmode.invalid' }, To: [{ Email: to }], Subject: subject, Text: text }),
+        body: JSON.stringify({ From: { Name: 'Laqta', Email: 'notifications@clipmode.invalid' }, To: [{ Email: to }], Subject: subject, Text: text }),
         redirect: 'error',
         signal: AbortSignal.timeout(5000),
       });

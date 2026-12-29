@@ -3,6 +3,7 @@ import { returnCampaignAction, submitCampaignAction } from '@/lib/campaigns/acti
 import { missingForSubmit, type AgencyOffer } from '@/lib/campaigns/offers';
 import type { CampaignRow, ContentItem } from '@/lib/campaigns/types';
 import type { Locale } from '@/lib/i18n/routing';
+import { FoldCard } from '@/components/admin-ops/fold-card';
 import { CommandButton } from '@/components/campaigns/command-button';
 import { DraftForm } from '@/components/campaigns/draft-form';
 import { Fold } from '@/components/campaigns/fold';
@@ -19,8 +20,18 @@ export async function RequestSection({ campaign, content, offers, locale }: { ca
   const tp = await getTranslations('campaignParts');
   const missing = missingForSubmit(campaign, content);
   const { id, title_ar, title_en, objective, audience_note, category, platforms, requested_budget } = campaign;
+  // Sent, answered and agreed: nothing is done here any more, so it opens on demand.
+  if (!offers.includes('edit_draft') && !offers.includes('submit') && !offers.includes('return') && campaign.status !== 'draft' && campaign.status !== 'in_review') {
+    return (
+      <section id="request" className="min-w-0 scroll-mt-24">
+        <FoldCard title={t('title')} line={objective?.trim() ? <bdi>{objective}</bdi> : undefined}>
+          <RequestList campaign={campaign} locale={locale} />
+        </FoldCard>
+      </section>
+    );
+  }
   return (
-    <section id="request" className="scroll-mt-24">
+    <section id="request" className="min-w-0 scroll-mt-24">
       <Card title={t('title')} lead={offers.includes('edit_draft') ? t('leadBehalf') : undefined}>
         <RequestList campaign={campaign} locale={locale} />
         {offers.includes('edit_draft') ? (

@@ -16,11 +16,10 @@ export default async function BrandMessagesPage(props: PageProps) {
   const { locale } = await pageStart(props);
   const { context, brand } = await requireBrand('/brand/messages');
   const t = await getTranslations('support.brand');
-  const tp = await getTranslations('panel');
   const [tickets, articles] = await Promise.all([myTickets(brand.org_id), articlesFor('brand')]);
   return (
     <PanelShell context={context} panel="brand" current="messages">
-      <PageHeader eyebrow={tp('brand.eyebrow')} title={t('title')} lead={t('lead')} />
+      <PageHeader title={t('title')} lead={t('lead')} />
       <MyTickets tickets={tickets} orgId={brand.org_id} base="/brand/messages" locale={locale} />
       {articles.length > 0 ? (
         <Card title={t('articles')} lead={t('articlesLead')}>

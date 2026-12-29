@@ -57,5 +57,7 @@
   "t1": "12 minutes ago",
   "t2": "1 hour ago",
   "t3": "yesterday",
-  "demoToast": "A display model: nothing was carried out."
+  "demoToast": "A display model: nothing was carried out.",
+  "person": "Abdullah",
+  "personRole": "Agency owner"
 }

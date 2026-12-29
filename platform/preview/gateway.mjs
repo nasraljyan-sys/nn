@@ -40,13 +40,13 @@ const card = (a) => `<li><h3>${a.role}</h3><p>${a.about}</p>
 
 function page(nonce) {
   return `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>معاينة Clip Mode</title><style nonce="${nonce}">
+<title>معاينة لقطة</title><style nonce="${nonce}">
 body{margin:0;background:#F5F7FB;color:#10182B;font:16px/1.7 system-ui,"Noto Sans Arabic",sans-serif}main{max-width:1100px;margin:auto;padding:24px 16px 64px}
 header{background:#1F4BFF;color:#fff;border-radius:24px;padding:32px}h1{margin:0;font-size:32px;line-height:1.3}header p{margin:8px 0 0}header a{color:#fff}
 h2{margin:32px 0 12px;font-size:20px}ul{list-style:none;margin:0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
 li{background:#fff;border-radius:16px;padding:20px}h3{margin:0;font-size:18px}li p{overflow-wrap:anywhere;margin:4px 0;font-size:14px;color:#4A556F}.mail{text-align:end}
 button{margin:8px 0;min-height:44px;width:100%;border:0;border-radius:12px;background:#1F4BFF;color:#fff;font:inherit;font-weight:700;cursor:pointer}:focus-visible{outline:3px solid #10182B;outline-offset:2px}</style>
-<main><header><h1>معاينة Clip Mode</h1><p>بيانات تجريبية، وكل المبالغ محاكاة. اختر دوراً لتدخل به مباشرة، وارجع إلى هذه الصفحة لتبدّل الدور.</p>
+<main><header><h1>معاينة لقطة</h1><p>بيانات تجريبية، وكل المبالغ محاكاة. اختر دوراً لتدخل به مباشرة، وارجع إلى هذه الصفحة لتبدّل الدور.</p>
 <p><a href="/">الموقع العام</a> · <a href="/preview/mail">صندوق البريد التجريبي</a></p></header>
 ${groups.map(([title, keys]) => `<h2>${title}</h2><ul>${keys.map((key) => card(accounts.find((a) => a.key === key))).join('')}</ul>`).join('')}
 <h2>إن طلبت صفحة كلمة المرور أو الرمز</h2><p>كلمة المرور لكل الحسابات: <b dir="ltr">${password}</b>. الرمز يتغير كل 30 ثانية، وهو في بطاقة كل حساب يحتاجه.</p></main>

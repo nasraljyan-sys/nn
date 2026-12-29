@@ -27,6 +27,7 @@ import { Tabs } from '@/components/ui/tabs';
 import { CampaignGallery } from '@/components/dev/campaign-gallery';
 import { ClipGallery } from '@/components/dev/clip-gallery';
 import { RewardGallery } from '@/components/dev/reward-gallery';
+import { LayoutGallery } from '@/components/dev/layout-gallery';
 import { DemoConfirm, ToastButton } from '@/components/dev/demo-pieces';
 import { DemoReviewActions } from '@/components/dev/review-actions';
 
@@ -66,7 +67,18 @@ export default async function ComponentGalleryPage(props: PageProps) {
         </div>
 
         <Stage title={t('stageTitle')} titleAs="h2" eyebrow={<DemoChip />}>
-          <p className="text-body max-w-[60ch] text-blue-on">{t('stageLead')}</p>
+          <p className="text-body max-w-[60ch] text-muted">{t('stageLead')}</p>
+          <p className="flex flex-wrap items-baseline gap-x-3">
+            <span className="num t-stat-xl">{formatCount(demoCampaign.approvedViews)}</span>
+            <span className="text-body text-muted">{t('statViews')}</span>
+          </p>
+          <div>
+            <Button>{t('stageAction')}</Button>
+          </div>
+        </Stage>
+
+        <Stage tone="ink" title={t('stageInkTitle')} titleAs="h2" eyebrow={<DemoChip />}>
+          <p className="text-body max-w-[60ch] text-blue-on">{t('stageInkLead')}</p>
           <p className="flex flex-wrap items-baseline gap-x-3">
             <span className="num t-stat-xl">{formatCount(demoCampaign.approvedViews)}</span>
             <span className="text-body text-blue-on">{t('statViews')}</span>
@@ -288,6 +300,7 @@ export default async function ComponentGalleryPage(props: PageProps) {
           </ul>
         </Card>
 
+        <LayoutGallery />
         <CampaignGallery locale={locale} campaignId={isUuid(campaign) ? campaign : null} />
 
         <ClipGallery locale={locale} />

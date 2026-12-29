@@ -1,13 +1,6 @@
 {
   "list": {
     "title": "Open campaigns",
-    "lead": "What is open to you now, and what you joined before.",
-    "stageTitle": "{count, plural, =0 {No campaign is open to join right now} one {# campaign open to join} other {# campaigns open to join}}",
-    "stageLead": "Open a campaign to read its terms and instructions before you join.",
-    "stageNone": "A campaign is listed here when the agency opens it.",
-    "stageChanged": "{count, plural, one {The instructions of # campaign you are in have changed and await your acceptance.} other {The instructions of # campaigns you are in have changed and await your acceptance.}}",
-    "stagePaged": "Counted on this page of the list.",
-    "stagePlatform": "Only campaigns for {platform} are shown.",
     "filter": "Platform",
     "all": "All platforms",
     "campaigns": "Campaigns",
@@ -15,7 +8,11 @@
     "emptyBody": "When the agency opens a new campaign, it appears here with its terms and rate.",
     "noneTitle": "No campaigns here",
     "noneBody": "Choose another platform, or show all campaigns.",
-    "showAll": "Show all campaigns"
+    "showAll": "Show all campaigns",
+    "open": "{count, plural, =0 {No campaign is open to join right now. It is listed here when the agency opens it.} one {# campaign open to join.} other {# campaigns open to join.}}",
+    "changed": "{count, plural, one {The instructions of # campaign you are in have changed and await your acceptance.} other {The instructions of # campaigns you are in have changed and await your acceptance.}}",
+    "onPlatform": "Only campaigns for {platform} are shown.",
+    "onPage": "Counted on this page of the list."
   },
   "standing": {
     "missing": {
@@ -25,7 +22,7 @@
     },
     "pending": {
       "title": "Your application is under review",
-      "body": "The agency team is reviewing your application. Once it is accepted, open campaigns are shown here.",
+      "body": "The agency team is reviewing your application. This page opens for you once it is accepted.",
       "action": "Review your application"
     },
     "rejected": {
@@ -52,7 +49,9 @@
     "ends": "Ends on <day>{date}</day>",
     "endPassed": "Its end date passed on <day>{date}</day>",
     "changed": "Instructions changed",
-    "closed": "Closed to new clippers"
+    "closed": "Closed to new clippers",
+    "from": "From {views} views",
+    "cap": "Up to <amount></amount> a clip"
   },
   "page": {
     "title": "Campaign",
@@ -100,7 +99,7 @@
         "paused": "The campaign is paused for now.",
         "submissions_closed": "Most of its budget is spent, so it no longer takes new clips.",
         "end_passed": "Its end date has passed.",
-        "accept": "Read the new version, then accept it below the instructions.",
+        "accept": "Read the new version, then accept it on this page.",
         "accept_late": "The campaign's end date has passed, so the new version can no longer be accepted.",
         "rejoin": "You can join again while it is open.",
         "rejoin_paused": "The campaign is paused, so it cannot be joined right now.",
@@ -155,6 +154,23 @@
       "title": "This campaign is no longer available",
       "body": "You were taking part in it. It was cancelled and is no longer shown to clippers.",
       "action": "Browse campaigns"
+    },
+    "head": {
+      "period": "Period",
+      "days": "<day>{start}</day> <day>to {end}</day>"
+    },
+    "example": {
+      "title": "What would a clip earn?",
+      "label": "An example, not a promise",
+      "views": "Approved views",
+      "result": "The clip’s reward in this example",
+      "fixed": "plus {amount} for the accepted clip",
+      "below": "Below the minimum of {views} views",
+      "excess": "Only views above {views} count",
+      "capped": "The cap per clip is reached: the reward stops there.",
+      "cappedClipper": "The cap per clipper is reached: your rewards in this campaign stop there.",
+      "note": "Worked out from this campaign’s rate and terms only. A real reward is counted from readings the agency approves, within what is left of the budget.",
+      "increase": "for the increase only"
     }
   }
 }

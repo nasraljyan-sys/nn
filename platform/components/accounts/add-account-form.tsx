@@ -24,7 +24,7 @@ export function AddAccountForm() {
     <form ref={form} action={action} noValidate className="flex flex-col gap-4">
       {formError ? <Alert tone="no">{formError}</Alert> : null}
       {state?.ok ? <Alert tone="ok">{t('done')}</Alert> : null}
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 md:max-desk:grid-cols-2">
         <SelectField
           key={`platform:${platform}`}
           name="platform"

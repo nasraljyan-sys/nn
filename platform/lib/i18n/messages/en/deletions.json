@@ -3,9 +3,7 @@
   "lead": "People asked for these from their own account pages. Erasing cannot be undone.",
   "stage": "{count, plural, =0 {No requests waiting} one {One request waiting} other {# requests waiting}}",
   "stageLead": "What identifies the person goes. The books, the audit trail and clip links stay, without a name.",
-  "waiting": "Waiting",
   "done": "Carried out",
-  "emptyTitle": "No requests waiting",
   "emptyBody": "When someone asks, the request appears here with what must be finished first.",
   "clipper": "Clipper",
   "client": "Client: {names}",
@@ -30,5 +28,5 @@
   "closeLogin": "Remove the sign-in",
   "closing": "Removing…",
   "account": "Erased account",
-  "reauth": "Erasing asks you to have confirmed your identity in the last quarter of an hour."
+  "reauth": "Erasing needs your identity confirmed with a verification code in the last few minutes."
 }

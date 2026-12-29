@@ -5,7 +5,7 @@
   "noAccessBody": "The organisation’s owner can grant it from the team page.",
   "refundable": "Your refundable balance",
   "refundableNote": "What is left of settled or cancelled campaigns. The agency arranges with you to refund it or move it to your next campaign.",
-  "balance": "Funding not yet assigned to a campaign:",
+  "balance": "Not yet given to a campaign",
   "empty": "No invoices or payments yet",
   "emptyBody": "They appear here once your first payment is recorded.",
   "invoices": "Invoices",
@@ -49,5 +49,6 @@
     "total": "Total",
     "notTax": "This is not a tax invoice.",
     "creditNote": "This document lowers the campaign’s invoice by what came back of its budget."
-  }
+  },
+  "openToPrint": "Open the document to print"
 }

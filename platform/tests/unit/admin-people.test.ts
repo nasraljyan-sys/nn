@@ -27,7 +27,8 @@ vi.mock('@/components/panel/panel-shell', async () => {
   const react = await import('react');
   return {
     PanelShell: ({ children }: { children: ReactNode }) => react.createElement('main', null, children),
-    PageHeader: ({ title, chip, action }: { title: ReactNode; chip?: ReactNode; action?: ReactNode }) => react.createElement('header', null, react.createElement('h1', null, title), chip, action),
+    PageHeader: ({ title, lead, chip, action }: { title: ReactNode; lead?: ReactNode; chip?: ReactNode; action?: ReactNode }) =>
+      react.createElement('header', null, react.createElement('h1', null, title), chip, lead, action),
     Stage: (await import('@/components/ui/stage')).Stage,
   };
 });

@@ -8,7 +8,7 @@ import { campaignScenes } from '../support/campaign-scenes';
 import { clipAt, verifiedAccount } from '../support/clip-world';
 import { approvedReading, earningClip, enterReading, runRewardsTask } from '../support/reward-world';
 import { supportScene } from '../support/support-world';
-import { agencyMember, as, campaignAt, expect, grantOwner, makeApplicant, makeBrandOwner, makeClipper, PASSWORD, press, setUpAuthenticator, signIn, stackPool, test, uniqueEmail, visitor, watchConsole } from './fixtures';
+import { agencyMember, ar, as, campaignAt, en, expect, grantOwner, makeApplicant, makeBrandOwner, makeClipper, PASSWORD, press, setUpAuthenticator, signIn, stackPool, test, uniqueEmail, visitor, watchConsole } from './fixtures';
 
 const WIDTHS = [360, 768, 1440];
 
@@ -40,7 +40,8 @@ async function violations(page: Page): Promise<string[]> {
     Promise.all(
       document
         .getAnimations()
-        .filter((animation) => animation.effect?.getComputedTiming().iterations !== Infinity)
+        // One that repeats, or stands paused such as a slide's timer, has no end to wait for.
+        .filter((animation) => animation.playState === 'running' && animation.effect?.getComputedTiming().iterations !== Infinity)
         .map((animation) => animation.finished.catch(() => null)),
     ),
   );
@@ -68,9 +69,15 @@ test.describe('quality of every screen', () => {
     });
 
     test(`the public site (${locale})`, async ({ page }) => {
-      for (const path of ['/', '/how-it-works', '/advertisers', '/clippers', '/faq', '/contact', '/join/advertiser', '/join/clipper', '/terms', '/privacy']) {
+      for (const path of ['/', '/campaigns', '/campaigns/drb7h-stream-moments', '/how-it-works', '/advertisers', '/clippers', '/faq', '/contact', '/join/advertiser', '/join/clipper', '/terms', '/privacy']) {
         await check(page, path, locale);
       }
+      // Trying a demo campaign out, in its window.
+      await page.setViewportSize({ width: 360, height: 800 });
+      await page.goto(`${locale === 'en' ? '/en' : ''}/campaigns/abu-julia-recipes`);
+      await press(page.getByRole('button', { name: (locale === 'en' ? en : ar).market.try.short }));
+      await expect(page.getByRole('dialog')).toBeVisible();
+      expect(await violations(page), `${locale} trying a campaign out`).toEqual([]);
       // Forms showing their errors, and the site's menu open on a phone.
       await page.setViewportSize({ width: 1440, height: 800 });
       for (const path of ['/join/advertiser', '/contact']) {
@@ -81,7 +88,7 @@ test.describe('quality of every screen', () => {
       }
       await page.setViewportSize({ width: 360, height: 800 });
       await page.goto(locale === 'en' ? '/en' : '/');
-      await page.locator('header button[aria-expanded]').click();
+      await page.locator('header button[aria-haspopup="dialog"]:visible').click();
       expect(await violations(page), `${locale} site menu open`).toEqual([]);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     });

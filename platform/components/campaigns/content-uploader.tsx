@@ -219,7 +219,7 @@ export function ContentUploader({ campaignId, rules, itemsLeft }: { campaignId: 
 
       {itemsLeft > 0 ? (
         <form ref={form} onSubmit={submit} noValidate className="flex min-w-0 flex-col gap-4">
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-4 md:grid-cols-[repeat(auto-fit,minmax(200px,1fr))]">
             <SelectField
               id={`${id}-kind`}
               name="kind"

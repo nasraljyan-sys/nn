@@ -4,6 +4,7 @@ import type { CampaignRow, ContentItem, UploadRules } from '@/lib/campaigns/type
 import type { Locale } from '@/lib/i18n/routing';
 import { ContentList } from '@/components/campaigns/content-list';
 import { ContentUploader } from '@/components/campaigns/content-uploader';
+import { Fold } from '@/components/campaigns/fold';
 import { LinkForm } from '@/components/campaigns/link-form';
 import { Card } from '@/components/ui/card';
 
@@ -26,6 +27,13 @@ export async function ContentSection({
   const { status } = campaign;
   const adds = offers.includes('add_content');
   const early = status === 'draft' || status === 'in_review';
+  // While the request is written the raw footage is part of it; later adding is the exception.
+  const forms = (
+    <div className="grid min-w-0 gap-8 desk:grid-cols-2">
+      {rules ? <ContentUploader campaignId={campaign.id} rules={rules} itemsLeft={rules.max_items - content.length} /> : null}
+      <LinkForm campaignId={campaign.id} />
+    </div>
+  );
   return (
     <section id="content" className="scroll-mt-24">
       <Card title={t('title')} lead={t('lead')}>
@@ -37,12 +45,7 @@ export async function ContentSection({
             {early ? null : <> {t('released')}</>}
           </p>
         ) : null}
-        {adds ? (
-          <div className="grid min-w-0 gap-8 border-t border-line pt-6 desk:grid-cols-2">
-            {rules ? <ContentUploader campaignId={campaign.id} rules={rules} itemsLeft={rules.max_items - content.length} /> : null}
-            <LinkForm campaignId={campaign.id} />
-          </div>
-        ) : null}
+        {adds ? status === 'draft' ? <div className="border-t border-line pt-5">{forms}</div> : <Fold summary={t('add')}>{forms}</Fold> : null}
         {takesContent(status) ? null : <p className="text-small text-muted">{t('over')}</p>}
       </Card>
     </section>

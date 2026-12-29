@@ -1,22 +1,25 @@
 import type { Locale } from '@/lib/i18n/routing';
 
+const numbers = (locale: Locale): string => (locale === 'ar' ? 'ar-u-nu-latn-ca-gregory' : 'en-GB');
+/** The month by its name in both languages: figures alone read in two orders ("5/12"). */
+const day = (locale: Locale) => ({ day: 'numeric', month: locale === 'ar' ? 'long' : 'short', year: 'numeric', timeZone: 'Asia/Riyadh' }) as const;
+
 /** Dates in the Gregorian calendar with Latin digits, in both languages (design system §2.2). */
 export function formatDate(value: string | Date, locale: Locale): string {
-  return new Intl.DateTimeFormat(locale === 'ar' ? 'ar-u-nu-latn-ca-gregory' : 'en-GB', {
-    dateStyle: 'medium',
-    timeZone: 'Asia/Riyadh',
-  }).format(new Date(value));
+  return new Intl.DateTimeFormat(numbers(locale), day(locale)).format(new Date(value));
 }
 
-const numbers = (locale: Locale): string => (locale === 'ar' ? 'ar-u-nu-latn-ca-gregory' : 'en-GB');
-
-/** A moment: the day and the time of day, in Riyadh. */
-export function formatDateTime(value: string | Date, locale: Locale): string {
+/** A moment: the day and the time of day, in Riyadh. This year's go without the year. */
+export function formatDateTime(value: string | Date, locale: Locale, now: Date = new Date()): string {
+  const at = new Date(value);
+  const yearOf = (date: Date) => new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: 'Asia/Riyadh' }).format(date);
   return new Intl.DateTimeFormat(numbers(locale), {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-    timeZone: 'Asia/Riyadh',
-  }).format(new Date(value));
+    ...day(locale),
+    ...(yearOf(at) === yearOf(now) ? { year: undefined } : {}),
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(at);
 }
 
 const sizeUnits = ['byte', 'kilobyte', 'megabyte', 'gigabyte'] as const;
