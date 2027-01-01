@@ -290,6 +290,7 @@ Taken to keep the work moving (D12). Each is easy to change and none is recorded
 
 ## 9. Exact next step
 
+0. **Saved and stopped on 1 January 2027 at the owner's request** («احفظ كل شي و توقف»). The pre-launch review is complete and written in `docs/reports/PRE-LAUNCH-REVIEW.md`: the entry code's hole and the sign-in link are fixed. Next, before the first launch: its list "To fix, no database change", then the owner's answer on its list "Needs the owner's approval".
 1. **The owner's turn:** the five keys (`platform/docs/LAUNCH-GUIDE.md`, steps 1 to 4), then the word that they are in place.
 2. **Then ours, at once:** add the first line to `docs/TRIAL-RELEASES.md` on the stable branch, follow the run at https://github.com/nasraljyan-sys/nn/actions/workflows/closed-trial.yml, mend what the real accounts show, and give the owner the address and the first sign-in steps.
 3. The owner and the team try `docs/ACCEPTANCE-LIST.md` on it. Their remarks are the next work, and Modules 4 to 12 are approved or sent back there.

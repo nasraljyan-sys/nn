@@ -120,6 +120,7 @@ export default async function proxy(request: NextRequest): Promise<NextResponse>
 }
 
 export const config = {
-  // Everything except API routes, Next.js internals and static files.
-  matcher: '/((?!api|_next|_vercel|.*\\..*).*)',
+  // Everything except our own API routes and real files, each named exactly. A page's actions run at any
+  // address that reaches the page, so an address left out here is a way around the door.
+  matcher: '/((?!_next/static/|_next/image$|media/[^/]+\\.(?:png|webp)$|api/(?:covers|files|session|v1)/|(?:apple-icon\\.png|icon\\.svg|manifest\\.webmanifest|robots\\.txt|sitemap\\.xml)$).*)',
 };

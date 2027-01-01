@@ -39,7 +39,7 @@ export async function checkSite(origin, { trialCode, cronSecret, patience = 90 }
 
   const shut = [];
   let door = '';
-  for (const path of ['/', '/en', '/campaigns', '/login', '/admin']) {
+  for (const path of ['/', '/en', '/campaigns', '/login', '/admin', '/api/login', '/ar/invite/a.b']) {
     const answer = await ask(path);
     const page = await answer.text();
     const form = page.match(/<form\b[\s\S]*?<\/form>/)?.[0] ?? '';
@@ -54,6 +54,8 @@ export async function checkSite(origin, { trialCode, cronSecret, patience = 90 }
     ].filter(([name, right]) => !right.test(answer.headers.get(name) ?? ''));
     note('ترويسات الأمان كاملة', lacking.length === 0, lacking.map(([name]) => name).join('، '));
   }
+  // Vercel also serves every page's data at its own address, which holds no form to look for.
+  if (!(await (await ask('/ar/campaigns.rsc')).text()).includes('"name":"trial_code"')) shut.push('/ar/campaigns.rsc');
   note('لا صفحة تُفتح قبل رمز الدخول، ولا تُفهرس', shut.length === 0, shut.join('، '));
 
   const stranger = await ask('/api/v1/cron/upkeep', { method: 'POST' });

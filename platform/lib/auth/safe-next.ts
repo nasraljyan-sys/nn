@@ -25,9 +25,12 @@ export function safeNextPath(value: string | null | undefined, origin?: string):
   if (/[\u0000-\u001f\\]/.test(path)) return null;
   for (const locale of locales) {
     if (path === `/${locale}`) return '/';
-    if (path.startsWith(`/${locale}/`)) return path.slice(locale.length + 1);
+    if (path.startsWith(`/${locale}/`)) {
+      path = path.slice(locale.length + 1);
+      break;
+    }
   }
-  return path;
+  return path.startsWith('//') ? null : path;
 }
 
 /** The language a "next" value was written for, when it carries a prefix. */
