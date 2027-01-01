@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { hiddenFields } from '../../scripts/check-site.mjs';
-import { adviceFor, conceal, hostedSettings, paidTeams, projectKeys, readJsonc, readKeys, siteAddress, siteVariables } from '../../scripts/launch-parts.mjs';
+import { adviceFor, conceal, hostedSettings, ownerStep, paidTeams, projectKeys, readJsonc, readKeys, siteAddress, siteVariables } from '../../scripts/launch-parts.mjs';
 
 const right = {
   SUPABASE_ACCESS_TOKEN: `sbp_${'a'.repeat(40)}`,
@@ -135,6 +135,17 @@ describe('the hosts’ answers', () => {
   it('does not blame a key for what the database refused, or for a build that broke', () => {
     expect(adviceFor('supabase', 'ERROR: permission denied for schema internal (SQLSTATE 42501)')).toBeNull();
     expect(adviceFor('vercel', 'Command "npm run build" exited with 1')).toBeNull();
+  });
+});
+
+describe('the agency’s owner', () => {
+  const owner = (email: string, signed_in = false) => ({ email, signed_in });
+  it('is made once, and corrected only while nobody has come in', () => {
+    expect(ownerStep([], 'a@example.test')).toBe('first');
+    expect(ownerStep([owner('wrong@example.test')], 'a@example.test')).toBe('correct');
+    expect(ownerStep([owner('A@Example.test')], 'a@example.test')).toBe('keep');
+    expect(ownerStep([owner('wrong@example.test', true)], 'a@example.test')).toBe('keep');
+    expect(ownerStep([owner('wrong@example.test'), owner('b@example.test', true)], 'a@example.test')).toBe('keep');
   });
 });
 

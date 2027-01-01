@@ -142,6 +142,16 @@ export function projectKeys(answer) {
   return publishable && secret ? { publishable, secret } : null;
 }
 
+/**
+ * What to do about the agency's owner. Once somebody has signed in as an owner the team is theirs, and the launch
+ * leaves it alone. Until then the address may be corrected: a mistyped one would leave nobody able to come in.
+ */
+export function ownerStep(owners, email) {
+  const same = owners.some((owner) => owner.email.toLowerCase() === email.toLowerCase());
+  if (owners.length === 0) return 'first';
+  return same || owners.length > 1 || owners[0].signed_in ? 'keep' : 'correct';
+}
+
 /** The teams that may be used for business: the free plan's terms do not allow it. */
 export const paidTeams = (teams) => teams.filter(({ plan }) => plan && plan !== 'hobby');
 

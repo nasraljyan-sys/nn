@@ -157,7 +157,7 @@ Taken to keep the work moving (D12). Each is easy to change and none is recorded
 78. A reading counts when it was *taken* inside the earning window and approved before settlement; a later one is kept as approved and not counted.
 79. While a clip is under review its possible reward is set aside from the budget; acceptance turns it into a reward, rejection gives it back.
 80. Every accrual waits its own hold time. It is released only while the clip is accepted, has no open flag, and its clipper has no open flag of high severity.
-81. What the budget cannot cover is recorded as "not counted" and picked up only at that clip's next higher reading, not when money returns to the budget.
+81. **Replaced** on 1 January 2027 with the owner's approval (migration 0033): what the budget cannot cover is recorded as "not counted", and paid, oldest clip first, when money returns to the budget.
 82. Two people: whoever entered a reading cannot approve it; whoever raised a flag by hand can neither confirm it nor reverse on it. A flag the system raised may be handled by one campaign manager from start to end. The setting `require_dual_control` turns this off, and the audit then says that it was the same person.
 83. Reviewers enter, approve and reject readings; any agency role raises a flag; campaign managers decide flags, put clips on hold and reverse.
 84. No reading is approved on a clip on hold; it waits. Nothing ends a hold by itself.
@@ -290,7 +290,7 @@ Taken to keep the work moving (D12). Each is easy to change and none is recorded
 
 ## 9. Exact next step
 
-0. **Saved and stopped on 1 January 2027 at the owner's request** («احفظ كل شي و توقف»). The pre-launch review is complete and written in `docs/reports/PRE-LAUNCH-REVIEW.md`: the entry code's hole and the sign-in link are fixed. Next, before the first launch: its list "To fix, no database change", then the owner's answer on its list "Needs the owner's approval".
+0. **The pre-launch review is finished (1 January 2027).** Everything it found is fixed, including the six database changes the owner approved that day (migration 0033): `docs/reports/PRE-LAUNCH-REVIEW.md`. Nothing is left on our side before the first launch.
 1. **The owner's turn:** the five keys (`platform/docs/LAUNCH-GUIDE.md`, steps 1 to 4), then the word that they are in place.
 2. **Then ours, at once:** add the first line to `docs/TRIAL-RELEASES.md` on the stable branch, follow the run at https://github.com/nasraljyan-sys/nn/actions/workflows/closed-trial.yml, mend what the real accounts show, and give the owner the address and the first sign-in steps.
 3. The owner and the team try `docs/ACCEPTANCE-LIST.md` on it. Their remarks are the next work, and Modules 4 to 12 are approved or sent back there.

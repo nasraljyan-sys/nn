@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
 import { createTransport } from 'nodemailer';
 import { checkSite } from './check-site.mjs';
-import { adviceFor, conceal, GMAIL, hostedSettings, KEYS, paidTeams, PROJECT, projectKeys, readJsonc, readKeys, REGION, siteAddress, siteVariables } from './launch-parts.mjs';
+import { adviceFor, conceal, GMAIL, hostedSettings, KEYS, ownerStep, paidTeams, PROJECT, projectKeys, readJsonc, readKeys, REGION, siteAddress, siteVariables } from './launch-parts.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -142,12 +142,18 @@ async function launch(work) {
     [project] = await listed();
     if (project?.status === 'ACTIVE_HEALTHY') break;
     if (['INACTIVE', 'PAUSING', 'PAUSED'].includes(project?.status)) throw new Stop(`مشروع ${PROJECT} في Supabase متوقف. افتحه من لوحته واضغط Restore، ثم أعد التشغيل.`);
+    if (project?.status === 'INIT_FAILED') throw new Stop(`لم يكتمل إنشاء مشروع ${PROJECT} عند Supabase، ولا بيانات فيه. احذفه من لوحته: Project Settings ثم General ثم Delete project، وأعد التشغيل ليُنشأ من جديد.`);
     if (Date.now() > until) throw new Stop('لم يجهز مشروع Supabase خلال عشر دقائق. أعد التشغيل بعد قليل.', `status: ${project?.status}`);
   }
   const { ref } = project;
   const target = `--remote=${ref}`;
   hide(ref);
-  const found = projectKeys(read(await supabase(['projects', 'api-keys', target, '--reveal'])));
+  // A new project can be running for a moment before its keys are there.
+  let found = null;
+  for (const until = Date.now() + 2 * 60_000; !found; await pause(5000)) {
+    found = projectKeys(read(await supabase(['projects', 'api-keys', target, '--reveal'])));
+    if (found || Date.now() > until) break;
+  }
   if (!found) throw new Stop('مشروع Supabase بلا المفتاحين الجديدين (publishable وsecret). أنشئهما من صفحة API Keys في لوحته، ثم أعد التشغيل.');
   hide(found.secret, found.publishable);
   const connection = { url: `https://${ref}.supabase.co`, ...found };
@@ -242,15 +248,21 @@ async function launch(work) {
 
   // ── The first owner ──────────────────────────────────────────────────────────────────
   title('مالك الوكالة');
-  const [{ owned }] = await sql(`select exists (select 1 from public.memberships where 'agency_owner' = any(roles)) as owned`);
-  if (!owned) {
+  const owners = await sql(`select u.email::text, u.last_sign_in_at is not null as signed_in from public.memberships m join auth.users u on u.id = m.user_id where 'agency_owner' = any(m.roles)`);
+  const step = ownerStep(owners, keys.OWNER_EMAIL);
+  if (step !== 'keep') {
     const admin = createClient(connection.url, connection.secret, { auth: { persistSession: false, autoRefreshToken: false } });
     const { error } = await admin.auth.admin.createUser({ email: keys.OWNER_EMAIL, email_confirm: true });
     if (error && error.code !== 'email_exists') throw new Stop('لم يُنشأ حساب المالك.', error.message);
     await sql(`select internal.grant_agency_owner('${keys.OWNER_EMAIL}') as granted`);
   }
-  done(owned ? 'للوكالة مالك من قبل، ولم يتغير شيء' : 'أُنشئ حساب المالك، ويختار كلمة مروره بنفسه');
-  return { origin, first: !owned };
+  if (step === 'correct') {
+    // The one it replaces never came in, so there is nothing of theirs to keep but the account itself, without a role.
+    await sql(`with gone as (delete from public.memberships m using auth.users u where u.id = m.user_id and 'agency_owner' = any(m.roles) and u.last_sign_in_at is null and lower(u.email) <> lower('${keys.OWNER_EMAIL}') returning m.*)
+      select internal.audit_write('team.member_removed', 'memberships', g.id, jsonb_build_object('user_id', g.user_id, 'org_id', g.org_id, 'roles', g.roles), null, null, 'installation') as removed from gone g`);
+  }
+  done({ keep: 'للوكالة مالك من قبل، ولم يتغير شيء', first: 'أُنشئ حساب المالك، ويختار كلمة مروره بنفسه', correct: 'انتقلت الملكية إلى البريد الجديد، لأن البريد السابق لم يدخل به أحد' }[step]);
+  return { origin, first: step !== 'keep' };
 }
 
 const summary = (text) => {
