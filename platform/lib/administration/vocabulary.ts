@@ -101,7 +101,7 @@ export const auditActions = [
   'account.brand_created', 'account.clipper_applied', 'appeal.opened', 'appeal.owed_paid', 'appeal.overturned', 'appeal.upheld', 'appeal.withdrawn', 'article.published', 'article.saved', 'article.unpublished',
   'campaign.active', 'campaign.approved', 'campaign.asset_added', 'campaign.asset_removed', 'campaign.asset_visibility', 'campaign.cancelled', 'campaign.completed',
   'campaign.cover_removed', 'campaign.cover_set', 'campaign.created', 'campaign.draft', 'campaign.draft_updated', 'campaign.funding_refunded', 'campaign.in_review', 'campaign.left', 'campaign.manager_assigned',
-  'campaign.participant_removed', 'campaign.pause_request_dismissed', 'campaign.pause_requested', 'campaign.paused', 'campaign.settled', 'campaign.submissions_closed',
+  'campaign.participant_removed', 'campaign.pause_request_dismissed', 'campaign.pause_requested', 'campaign.paused', 'campaign.settled', 'campaign.submissions_closed', 'campaign.submissions_reopened',
   'campaign.terms_accepted', 'campaign.terms_published', 'campaign.terms_set', 'client.active', 'client.created', 'client.suspended', 'client.updated',
   'clip.approved', 'clip.changes_requested', 'clip.client_opinion', 'clip.expired', 'clip.reinstated', 'clip.rejected', 'clip.resubmitted', 'clip.reversed',
   'clip.review_started', 'clip.submitted', 'clip.suspended', 'clipper.application_approved', 'clipper.application_rejected', 'clipper.application_submitted',

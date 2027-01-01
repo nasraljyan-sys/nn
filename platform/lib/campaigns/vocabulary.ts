@@ -92,6 +92,7 @@ export const timelineKinds = [
   'pause_requested',
   'pause_request_dismissed',
   'submissions_closed',
+  'submissions_reopened',
   'funding_recorded',
   'funding_confirmed',
   'funding_refunded',

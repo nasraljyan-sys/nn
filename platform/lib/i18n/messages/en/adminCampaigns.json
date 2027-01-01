@@ -57,7 +57,7 @@
       "approved_ended": "The end date passed before the campaign was activated, so it can only be cancelled.",
       "active": "The campaign is running and completes by itself after its end date. The campaign manager can pause it or end it earlier.",
       "active_pause_requested": "The client asked to pause the campaign. Next: answer the request.",
-      "active_closed": "New submissions closed once the set share of the budget was spent. The campaign completes by itself after its end date.",
+      "active_closed": "New submissions closed: the set share of the budget is spent or set aside. They open again if money set aside returns. The campaign completes by itself after its end date.",
       "paused": "No new clippers can join during the pause. Next, for the campaign manager: resume the campaign or end it.",
       "completed": "Next, for finance: settle the campaign and return what is left of its budget to the client's refundable balance.",
       "completed_finance": "Next: settle the campaign and return what is left of its budget to the client's refundable balance.",

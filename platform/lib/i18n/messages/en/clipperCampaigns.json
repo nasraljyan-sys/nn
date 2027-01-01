@@ -97,7 +97,7 @@
       },
       "line": {
         "paused": "The campaign is paused for now.",
-        "submissions_closed": "Most of its budget is spent, so it no longer takes new clips.",
+        "submissions_closed": "Most of its budget is spent or set aside for clips in review, so it takes no new clips for now.",
         "end_passed": "Its end date has passed.",
         "accept": "Read the new version, then accept it on this page.",
         "accept_late": "The campaign's end date has passed, so the new version can no longer be accepted.",
