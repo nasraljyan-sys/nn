@@ -169,6 +169,6 @@ export function adviceFor(tool, output) {
   return null;
 }
 
-/** Text with every secret taken out of it, in case a tool repeats one. */
+/** Text with every secret taken out of it, in case a tool repeats one, and every email address: a tool may repeat an earlier one. */
 export const conceal = (text, secrets) =>
-  secrets.filter((secret) => secret && secret.length >= 6).sort((a, b) => b.length - a.length).reduce((shown, secret) => shown.replaceAll(secret, '•••'), text);
+  secrets.filter((secret) => secret && secret.length >= 6).sort((a, b) => b.length - a.length).reduce((shown, secret) => shown.replaceAll(secret, '•••'), text).replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, '•••');

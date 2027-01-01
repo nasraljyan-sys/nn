@@ -143,6 +143,10 @@ describe('what is printed', () => {
     expect(conceal('postgres://u:abcdef-long@h, key abcdef', ['abcdef', 'abcdef-long'])).toBe('postgres://u:•••@h, key •••');
   });
 
+  it('holds no email address, not even one the launch was never told', () => {
+    expect(conceal('remote: "first.one+x@example.test"', [])).toBe('remote: "•••"');
+  });
+
   it('is left alone when there is nothing to hide', () => {
     expect(conceal('ok', ['', 'ok'])).toBe('ok');
   });
