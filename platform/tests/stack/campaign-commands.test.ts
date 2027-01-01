@@ -147,6 +147,13 @@ const spend = (id: string, clipper: WorldPerson, amount: number) =>
     [`spend-${randomUUID()}`, id, clipper.id, amount],
   );
 
+/** Money set aside from the budget for clips in review, or returned to it. */
+const setAside = (id: string, amount: number, back = false) =>
+  stackPool().query(
+    `select internal.ledger_transfer($1::public.txn_kind, $2, internal.ledger_account($3::public.account_kind, null, $5, null), internal.ledger_account($4::public.account_kind, null, $5, null), $6, true)`,
+    [back ? 'reserve_released' : 'reward_reserved', `aside-${randomUUID()}`, ...(back ? ['campaign_reserved', 'campaign_budget'] : ['campaign_budget', 'campaign_reserved']), id, amount],
+  );
+
 /** A clip in review: the clip review module will let a clipper submit one. Returns its id. */
 async function clipInReview(id: string, clipper: WorldPerson): Promise<string> {
   const video = randomUUID();
@@ -614,7 +621,7 @@ describe('what the pages read', () => {
     expect(forMember.map(({ kind }) => kind)).toEqual(story.map(({ kind }) => kind));
   });
 
-  it('a refund and the settlement of a cancelled campaign are steps the application knows as well', async () => {
+  it('a refund, the settlement of a cancelled campaign and opening again are steps the application knows as well', async () => {
     const refunded = await funded();
     await as(people.client, 'cmd_campaign_cancel', { p_campaign: refunded, p_reason: REASON });
     const { due } = await fundingOfCampaign(refunded);
@@ -622,9 +629,19 @@ describe('what the pages read', () => {
     const settled = await at('cancelled');
     await as(people.finance, 'cmd_campaign_settle', { p_campaign: settled });
 
+    // Closed on money only set aside, then opened again when it returned (BR-2.13).
+    const reopened = await at('active');
+    await setAside(reopened, 900_000);
+    await runDueCampaigns();
+    expect((await campaignOf(reopened)).submissions_closed_at).not.toBeNull();
+    await setAside(reopened, 900_000, true);
+    await runDueCampaigns();
+    expect((await campaignOf(reopened)).submissions_closed_at).toBeNull();
+    expect(await reading(people.client, () => timelineLatest(reopened, 'submissions_reopened'))).toMatchObject({ actor_side: 'system', actor_name: null });
+
     const seen = new Set(story.map(({ kind }) => kind));
-    for (const other of [refunded, settled]) for (const { kind } of await as<TimelineEntry[]>(people.manager, 'campaign_timeline', { p_campaign: other })) seen.add(kind);
-    // Between them the three campaigns show every kind there is; `other` is the application's own word.
+    for (const other of [refunded, settled, reopened]) for (const { kind } of await as<TimelineEntry[]>(people.manager, 'campaign_timeline', { p_campaign: other })) seen.add(kind);
+    // Between them the four campaigns show every kind there is; `other` is the application's own word.
     expect([...seen].sort()).toEqual(timelineKinds.filter((kind) => kind !== 'other').sort());
   });
 
