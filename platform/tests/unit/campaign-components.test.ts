@@ -73,10 +73,8 @@ describe('the terms lists', () => {
   it('show the agency how the budget is run, and the client not', async () => {
     const agency = await renderServer('en', h(TermsList, { campaign, show: 'agency', locale: 'en' }));
     const brand = await renderServer('en', h(TermsList, { campaign, show: 'brand', locale: 'en' }));
-    for (const label of [terms.review_reserve_pct, terms.close_submissions_pct]) {
-      expect(agency).toContain(label);
-      expect(brand).not.toContain(label);
-    }
+    expect(agency).toContain(terms.close_submissions_pct);
+    expect(brand).not.toContain(terms.close_submissions_pct);
     for (const html of [agency, brand]) {
       expect(html).toContain('40,000.00');
       expect(html).toContain('12.5%');
@@ -101,7 +99,7 @@ describe('the terms lists', () => {
   it('never tell a clipper the budget or the fee, even when handed the whole campaign (BR-8.3)', async () => {
     const html = await renderServer('en', h(ClipperTermsList, { campaign: campaign as unknown as ClipperCampaign, locale: 'en' }));
     expect(html).toContain('5.00');
-    for (const secret of [terms.rewards_budget, terms.requested_budget, terms.fee_model, terms.fee_amount, terms.review_reserve_pct, terms.close_submissions_pct, '40,000.00', '50,000.00', '5,555.00', '3,000.00', '12.5']) expect(html, secret).not.toContain(secret);
+    for (const secret of [terms.rewards_budget, terms.requested_budget, terms.fee_model, terms.fee_amount, terms.close_submissions_pct, '40,000.00', '50,000.00', '5,555.00', '3,000.00', '12.5']) expect(html, secret).not.toContain(secret);
   });
 });
 

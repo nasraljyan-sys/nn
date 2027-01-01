@@ -15,7 +15,7 @@ export async function chooseBrandAction(form: FormData): Promise<void> {
   const brand = (await getSessionContext())?.brands.find(({ org_id }) => org_id === wanted);
   if (brand) {
     (await cookies()).set(brandCookie, brand.org_id, { ...sessionCookieOptions, maxAge: 60 * 60 * 24 * 180 });
-    revalidatePath('/', 'layout');
+    revalidatePath('/[locale]/(panel)', 'layout');
   }
   redirect({ href: '/brand', locale: (await getLocale()) as Locale });
 }

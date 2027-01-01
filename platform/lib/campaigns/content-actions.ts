@@ -52,7 +52,7 @@ export async function attachUploadAction(input: { campaignId: string; path: stri
   const parsed = check(v.uploadAttachInput, input);
   if ('failure' in parsed) return parsed.failure;
   const attached = await attachUpload(await createClient(), parsed.data);
-  if (attached.ok) revalidatePath('/', 'layout');
+  if (attached.ok) revalidatePath('/[locale]/(panel)', 'layout');
   return attached;
 }
 

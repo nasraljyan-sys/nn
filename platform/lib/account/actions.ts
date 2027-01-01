@@ -36,6 +36,6 @@ export async function closeLoginAction(_previous: FormState, form: FormData): Pr
   const request = (await erasureRequests()).find((row) => row.request_id === id && row.status === 'done' && !row.login_closed);
   if (!request) return fail('NOT_FOUND');
   if (!(await closeLogin(request.user_id))) return fail('INTERNAL');
-  revalidatePath('/', 'layout');
+  revalidatePath('/[locale]/(panel)', 'layout');
   return { ok: true };
 }

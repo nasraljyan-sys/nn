@@ -320,7 +320,7 @@ export async function updateProfileAction(_previous: FormState, form: FormData):
     p_phone: parsed.data.phone || undefined,
   });
   if (error) return fail(errorCodeOf(error.message), { values: typed(form) });
-  revalidatePath('/', 'layout');
+  revalidatePath('/[locale]/(panel)', 'layout');
   // The interface follows the chosen language at once.
   return go('/account?saved=1', parsed.data.locale);
 }
@@ -345,7 +345,7 @@ export async function inviteMemberAction(_previous: FormState<{ link: string; em
     p_permissions: permissionsObject(parsed.data.permissions),
   });
   if (error || !data) return fail(errorCodeOf(error?.message), { values: typed(form) });
-  revalidatePath('/', 'layout');
+  revalidatePath('/[locale]/(panel)', 'layout');
   const token = (data as { token: string }).token;
   // Shown once. Until the notifications module sends it by email (Module 10), the person
   // inviting copies this link and sends it themselves.
@@ -356,7 +356,7 @@ export async function revokeInviteAction(_previous: FormState, form: FormData): 
   const supabase = await createClient();
   const { error } = await supabase.rpc('cmd_revoke_invite', { p_invitation_id: String(form.get('invitation_id') ?? '') });
   if (error) return fail(errorCodeOf(error.message));
-  revalidatePath('/', 'layout');
+  revalidatePath('/[locale]/(panel)', 'layout');
   return { ok: true };
 }
 
@@ -374,7 +374,7 @@ export async function updateMemberAction(_previous: FormState, form: FormData): 
     p_permissions: permissionsObject(parsed.data.permissions),
   });
   if (error) return fail(errorCodeOf(error.message));
-  revalidatePath('/', 'layout');
+  revalidatePath('/[locale]/(panel)', 'layout');
   return { ok: true };
 }
 
@@ -382,7 +382,7 @@ export async function removeMemberAction(_previous: FormState, form: FormData): 
   const supabase = await createClient();
   const { error } = await supabase.rpc('cmd_remove_member', { p_membership_id: String(form.get('membership_id') ?? '') });
   if (error) return fail(errorCodeOf(error.message));
-  revalidatePath('/', 'layout');
+  revalidatePath('/[locale]/(panel)', 'layout');
   return { ok: true };
 }
 

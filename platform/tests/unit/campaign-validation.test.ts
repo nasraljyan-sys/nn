@@ -364,7 +364,6 @@ describe('the commercial terms', () => {
     clipper_cap: '',
     starts_on: '2026-12-25',
     ends_on: '2027-01-25',
-    review_reserve_pct: '0',
     close_submissions_pct: '90',
     earning_window_days: '30',
     hold_days: '3',
@@ -386,7 +385,6 @@ describe('the commercial terms', () => {
     clipper_cap: null,
     starts_on: '2026-12-25',
     ends_on: '2027-01-25',
-    review_reserve_pct: 0,
     close_submissions_pct: 90,
     earning_window_days: 30,
     hold_days: 3,
@@ -508,10 +506,7 @@ describe('the commercial terms', () => {
     expect(accepted({ starts_on: '2026-12-20', ends_on: '2026-12-24' }).ends_on).toBe('2026-12-24');
   });
 
-  it('the two percentages keep their ranges', () => {
-    expect(accepted({ review_reserve_pct: '100' }).review_reserve_pct).toBe(100);
-    expect(accepted({ review_reserve_pct: '12.5' }).review_reserve_pct).toBe(12.5);
-    for (const review_reserve_pct of ['', '100.01', '-1', '1.234']) expect(names({ review_reserve_pct }), review_reserve_pct).toEqual(['review_reserve_pct']);
+  it('the share that closes submissions keeps its range', () => {
     expect(accepted({ close_submissions_pct: '0.01' }).close_submissions_pct).toBe(0.01);
     expect(accepted({ close_submissions_pct: '100' }).close_submissions_pct).toBe(100);
     for (const close_submissions_pct of ['', '0', '0.00', '100.01', '101']) {
@@ -552,7 +547,6 @@ describe('the commercial terms', () => {
         'min_views',
         'starts_on',
         'ends_on',
-        'review_reserve_pct',
         'close_submissions_pct',
         'earning_window_days',
         'hold_days',
@@ -577,7 +571,6 @@ describe('the commercial terms', () => {
       'clipper_cap',
       'starts_at',
       'ends_at',
-      'review_reserve_pct',
       'close_submissions_pct',
       'earning_window_days',
       'hold_days',
@@ -604,7 +597,6 @@ describe('the commercial terms', () => {
         clipper_cap: null,
         starts_at: '2026-12-25T00:00:00+03:00',
         ends_at: '2027-01-25T23:59:59+03:00',
-        review_reserve_pct: 0,
         close_submissions_pct: 90,
         earning_window_days: 30,
         hold_days: 3,

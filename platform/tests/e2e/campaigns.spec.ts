@@ -192,7 +192,6 @@ test('a campaign goes from the first draft to a clipper joining it', async ({ pa
       clipper_cap: '1500', // not the fee's figure: a clipper may read this one
       starts_on: inDays(0),
       ends_on: inDays(30),
-      review_reserve_pct: '10',
       close_submissions_pct: '90',
       earning_window_days: '30',
       hold_days: '3',

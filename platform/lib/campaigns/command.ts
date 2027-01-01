@@ -39,7 +39,7 @@ export async function runCommand<S extends z.ZodType, T>(
 /** The second half of `runCommand`, for an action that reads something before its command. */
 export function settled<T>(form: FormData, { data, error }: Answer<T>): Outcome<NonNullable<T>> {
   if (error) return { failure: fail(failureOf(error), { values: typed(form) }) };
-  revalidatePath('/', 'layout');
+  revalidatePath('/[locale]/(panel)', 'layout');
   // A command that returns nothing answers null; its action does not look at the answer.
   return { answer: data as NonNullable<T> };
 }

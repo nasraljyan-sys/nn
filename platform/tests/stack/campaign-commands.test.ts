@@ -349,7 +349,6 @@ describe('what the forms make is what the database takes', () => {
     clipper_cap: '',
     starts_on: todayInRiyadh(),
     ends_on: todayInRiyadh(),
-    review_reserve_pct: '10',
     close_submissions_pct: '92.5',
     earning_window_days: '30',
     hold_days: '3',

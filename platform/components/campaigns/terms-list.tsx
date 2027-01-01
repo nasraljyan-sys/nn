@@ -100,7 +100,6 @@ export async function TermsList({ campaign, show, rows, locale }: { campaign: Ca
   ];
   if (show === 'agency') {
     items.push(
-      { label: t('terms.review_reserve_pct'), value: percent(campaign.review_reserve_pct) },
       { label: t('terms.close_submissions_pct'), value: percent(campaign.close_submissions_pct) },
     );
   }

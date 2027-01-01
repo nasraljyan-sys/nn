@@ -29,7 +29,6 @@ const shown = [
   'clipper_cap',
   'starts_on',
   'ends_on',
-  'review_reserve_pct',
   'close_submissions_pct',
   'earning_window_days',
   'hold_days',
@@ -165,7 +164,6 @@ export function TermsForm({
       </Group>
 
       <Group title={t('groups.review')}>
-        <PercentField key={keyOf('review_reserve_pct')} {...field('review_reserve_pct')} label={tc('terms.review_reserve_pct')} hint={t('reserveHint')} required />
         <PercentField
           key={keyOf('close_submissions_pct')}
           {...field('close_submissions_pct')}

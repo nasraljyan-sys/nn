@@ -124,7 +124,6 @@
     "noCap": "No cap",
     "starts_at": "Start date",
     "ends_at": "End date",
-    "review_reserve_pct": "Reserve for clips in review",
     "close_submissions_pct": "Budget share at which submissions close",
     "earning_window_days": "Earning window",
     "hold_days": "Hold period before an amount is released",

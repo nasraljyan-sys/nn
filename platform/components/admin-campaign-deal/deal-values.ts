@@ -37,7 +37,6 @@ export function termsValuesOf(campaign: CampaignRow): Record<TermsField, string>
     clipper_cap: amount(campaign.clipper_cap),
     starts_on: day(campaign.starts_at),
     ends_on: day(campaign.ends_at),
-    review_reserve_pct: figure(campaign.review_reserve_pct),
     close_submissions_pct: figure(campaign.close_submissions_pct),
     earning_window_days: figure(campaign.earning_window_days),
     hold_days: figure(campaign.hold_days),

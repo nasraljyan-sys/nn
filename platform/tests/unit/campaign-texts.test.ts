@@ -77,7 +77,6 @@ const termLabels = [
   'noCap',
   'starts_at',
   'ends_at',
-  'review_reserve_pct',
   'close_submissions_pct',
   'earning_window_days',
   'hold_days',

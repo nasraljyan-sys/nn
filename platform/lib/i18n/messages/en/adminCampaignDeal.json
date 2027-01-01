@@ -31,7 +31,6 @@
     "minViewsHint": "The fewest views at which a clip earns a reward. Enter 0 for no minimum.",
     "clipCapHint": "The most that is paid for one clip.",
     "clipperCapHint": "The most that is paid to one clipper in this campaign.",
-    "reserveHint": "A part of the budget held for clips that were not reviewed yet.",
     "closeHint": "Once this share of the budget is spent, no more clips are accepted.",
     "earningWindow": "Earning window in days",
     "earningWindowHint": "How many days after a clip is submitted its views are counted.",

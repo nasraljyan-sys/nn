@@ -140,7 +140,7 @@ export async function submitClipperApplicationAction(_previous: FormState, form:
     p_terms_accepted: true,
   });
   if (error) return fail(errorCodeOf(error.message), { values: typed(form) });
-  revalidatePath('/', 'layout');
+  revalidatePath('/[locale]/(panel)', 'layout');
   return { ok: true };
 }
 
@@ -159,5 +159,5 @@ export async function updateInquiryAction(form: FormData): Promise<void> {
     p_note: parsed.data.note,
   });
   if (error) console.error('inquiry not updated', errorCodeOf(error.message));
-  revalidatePath('/', 'layout');
+  revalidatePath('/[locale]/(panel)', 'layout');
 }

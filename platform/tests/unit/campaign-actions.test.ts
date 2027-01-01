@@ -211,7 +211,7 @@ describe('money', () => {
     fake.answer = { data: { fee_amount: 2000 }, error: null };
     const terms = {
       ...one, pricing_model: 'cpm', rate_per_1000: '5', rewards_budget: '100', fee_type: 'percent', fee_percent: '20', min_views: '0', starts_on: '2126-01-01', ends_on: '2126-01-31',
-      review_reserve_pct: '10', close_submissions_pct: '90', earning_window_days: '30', hold_days: '3',
+      close_submissions_pct: '90', earning_window_days: '30', hold_days: '3',
     };
     expect(await actions.setTermsAction(null, form(terms))).toEqual({ ok: true, data: { fee_amount: 2000 } });
     expect(fake.calls[1]).toEqual(['cmd_campaign_set_terms', { p_campaign: ID, p_terms: expect.objectContaining({ rate_per_1000: 500, starts_at: '2126-01-01T00:00:00+03:00', audience_rule: '' }) }]);

@@ -228,7 +228,6 @@ export const termsFields = [
   'clipper_cap',
   'starts_on',
   'ends_on',
-  'review_reserve_pct',
   'close_submissions_pct',
   'earning_window_days',
   'hold_days',
@@ -256,7 +255,6 @@ export interface TermsInput {
   clipper_cap: number | null;
   starts_on: string;
   ends_on: string;
-  review_reserve_pct: number;
   close_submissions_pct: number;
   earning_window_days: number;
   hold_days: number;
@@ -305,7 +303,6 @@ export const termsInput = wholeForm.transform((form, ctx): TermsInput => {
   // Days compare as text. The end day may be the start day, and may be today, but not earlier.
   if (endsOn !== null && ((startsOn !== null && endsOn < startsOn) || endsOn < todayInRiyadh())) wrong('ends_on');
 
-  const reserve = take('review_reserve_pct', (value) => percentOf(value));
   const close = take('close_submissions_pct', (value) => percentOf(value, true));
   const earningWindow = take('earning_window_days', (value) => wholeOf(value, 1, 365));
   const hold = take('hold_days', (value) => wholeOf(value, 0, 90));
@@ -320,7 +317,6 @@ export const termsInput = wholeForm.transform((form, ctx): TermsInput => {
     minViews === null ||
     startsOn === null ||
     endsOn === null ||
-    reserve === null ||
     close === null ||
     earningWindow === null ||
     hold === null
@@ -342,7 +338,6 @@ export const termsInput = wholeForm.transform((form, ctx): TermsInput => {
     clipper_cap: clipperCap,
     starts_on: startsOn,
     ends_on: endsOn,
-    review_reserve_pct: reserve,
     close_submissions_pct: close,
     earning_window_days: earningWindow,
     hold_days: hold,
@@ -359,7 +354,8 @@ function feeModelFrom(terms: Pick<TermsInput, 'fee_type' | 'fee_percent' | 'fee_
 }
 
 /**
- * The object `cmd_campaign_set_terms` takes, with every key present. A chosen day is a
+ * The object `cmd_campaign_set_terms` takes. Its `review_reserve_pct` is left out: no rule
+ * reads it, and the database stores 0. A chosen day is a
  * Riyadh day: the campaign starts at its first moment and ends at its last second.
  */
 export function termsPayload(terms: TermsInput) {
@@ -374,7 +370,6 @@ export function termsPayload(terms: TermsInput) {
     clipper_cap: terms.clipper_cap,
     starts_at: dayStartIso(terms.starts_on),
     ends_at: dayEndIso(terms.ends_on),
-    review_reserve_pct: terms.review_reserve_pct,
     close_submissions_pct: terms.close_submissions_pct,
     earning_window_days: terms.earning_window_days,
     hold_days: terms.hold_days,

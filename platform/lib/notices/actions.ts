@@ -18,7 +18,7 @@ export async function openNoticeAction(form: FormData): Promise<void> {
   const input = noticeIdInput.safeParse({ notice_id: form.get('notice_id') });
   const { data, error } = input.success ? await (await createClient()).rpc('cmd_notifications_read', { p_id: input.data.notice_id }) : { data: null, error: null };
   if (error) console.error('notification not opened', error.message);
-  revalidatePath('/', 'layout');
+  revalidatePath('/[locale]/(panel)', 'layout');
   redirect({ href: linkOf(data) ?? `/${panel}/notifications`, locale: await localeOf(form) });
 }
 
